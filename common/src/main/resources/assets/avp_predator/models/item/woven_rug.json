@@ -1,0 +1,176 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "0": "avp_predator:block/wright/stone",
+  "particle": "avp_predator:block/wright/stone"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      15.0,
+      3.0,
+      16.0,
+      3.0625
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      15.0,
+      3.0,
+      16.0,
+      3.0625
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      15.0,
+      3.0,
+      16.0,
+      3.0625
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      15.0,
+      3.0,
+      16.0,
+      3.0625
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      15.0,
+      3.0,
+      16.0,
+      4.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      15.0,
+      3.0,
+      16.0,
+      4.0
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ],
+ "overrides": [
+  {
+   "predicate": {
+    "avp_predator:dye": 0.0625
+   },
+   "model": "avp_predator:item/dyed/woven_rug_white"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.125
+   },
+   "model": "avp_predator:item/dyed/woven_rug_orange"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.1875
+   },
+   "model": "avp_predator:item/dyed/woven_rug_magenta"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.25
+   },
+   "model": "avp_predator:item/dyed/woven_rug_light_blue"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.3125
+   },
+   "model": "avp_predator:item/dyed/woven_rug_yellow"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.375
+   },
+   "model": "avp_predator:item/dyed/woven_rug_lime"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.4375
+   },
+   "model": "avp_predator:item/dyed/woven_rug_pink"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.5
+   },
+   "model": "avp_predator:item/dyed/woven_rug_gray"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.5625
+   },
+   "model": "avp_predator:item/dyed/woven_rug_light_gray"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.625
+   },
+   "model": "avp_predator:item/dyed/woven_rug_cyan"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.6875
+   },
+   "model": "avp_predator:item/dyed/woven_rug_purple"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.75
+   },
+   "model": "avp_predator:item/dyed/woven_rug_blue"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.8125
+   },
+   "model": "avp_predator:item/dyed/woven_rug_brown"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.875
+   },
+   "model": "avp_predator:item/dyed/woven_rug_green"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.9375
+   },
+   "model": "avp_predator:item/dyed/woven_rug_red"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 1.0
+   },
+   "model": "avp_predator:item/dyed/woven_rug_black"
+  }
+ ]
+}

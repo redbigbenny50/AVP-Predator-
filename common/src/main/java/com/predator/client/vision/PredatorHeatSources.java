@@ -6,7 +6,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * What a block is worth as a heat source, on the same 0..1+ scale the thermal shader's gradient uses — 0 is ambient,
@@ -68,8 +70,64 @@ public final class PredatorHeatSources {
         put(Blocks.JACK_O_LANTERN, HEAT_HOT);
         put(Blocks.CANDLE, HEAT_HOT);
 
+        // The worshipper village's own flames are in FLAME_LIT below, not here: they are multi-part or staged blocks
+        // whose flame is only in some parts or some states.
         // Deliberately absent, and worth stating so nobody "fixes" it later: glowstone, sea lantern, redstone lamp,
         // shroomlight, glow lichen, froglights, ochre/verdant/pearlescent — all bright, none hot.
+    }
+
+    /**
+     * Nov 8 - the worshipper village's flame blocks ([stated] "none of the cosmetic items that light up give off a heat
+     * source"). Every one is an open flame, candle or ember that will not burn you, so all read HOT, like vanilla's
+     * torches, lanterns and lit furnace.
+     * <p>
+     * The rating is still AUTHORED - only blocks on this list are ever hot, so a glowing block that is not a flame
+     * stays cold. What each block's own light rule decides is WHERE and WHEN its flame is: a torch post's flame is only
+     * in its top part, the arena altar's braziers only burn in the stages that light them, the totem only while lit. So
+     * a part of one of these blocks counts as hot exactly while it gives off light.
+     */
+    private static final List<String> FLAME_LIT_IDS = List.of(
+        // Wright pieces
+        "standing_brazier",
+        "temple_brazier",
+        "fire_bowl",
+        "torch_post",
+        "lamp_post",
+        "wall_sconce",
+        "clay_lantern",
+        "candle_cluster",
+        "clay_candles",
+        "skull_lamp",
+        "bone_altar",
+        "incense_burner",
+        "clay_hearth",
+        "hearth_mantel",
+        "stone_forge",
+        "smoking_pit",
+        // The arena
+        "arena_altar",
+        "arena_totem"
+    );
+
+    /** Resolved from the registry on first use: the blocks are registered long before anything is rendered. */
+    private static volatile Set<Block> flameLit;
+
+    private static Set<Block> flameLit() {
+        var set = flameLit;
+
+        if (set == null) {
+            var built = new java.util.HashSet<Block>();
+
+            for (var id : FLAME_LIT_IDS) {
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                    .getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.predator.Predator.MOD_ID, id))
+                    .ifPresent(built::add);
+            }
+
+            set = flameLit = Set.copyOf(built);
+        }
+
+        return set;
     }
 
     private PredatorHeatSources() {
@@ -84,7 +142,8 @@ public final class PredatorHeatSources {
         var rating = RATINGS.get(state.getBlock());
 
         if (rating == null) {
-            return 0.0F;
+            // A village flame block: hot exactly where and while its own light rule says the flame is.
+            return flameLit().contains(state.getBlock()) && state.getLightEmission() > 0 ? HEAT_HOT : 0.0F;
         }
 
         // Switchable sources: cold until lit. Blocks without the property are always on.

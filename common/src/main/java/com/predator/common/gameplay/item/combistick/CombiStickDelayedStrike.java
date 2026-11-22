@@ -1,6 +1,5 @@
 package com.predator.common.gameplay.item.combistick;
 
-import com.predator.common.registry.init.item.PredatorItems;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
@@ -93,7 +92,11 @@ public final class CombiStickDelayedStrike {
         }
 
         // ⚠ Dropping the spear mid-thrust cancels the strike — the point never arrived.
-        if (!player.getMainHandItem().is(PredatorItems.COMBI_STICK.get())) {
+        // Nov 11 fix - [stated] the two spears "only do thrown damage no melee damage. they should do both". defer()
+        // takes ANY combi-stick-type weapon out in the hand (CombiStickItem.isExtendedInHand, true for the spears,
+        // which extend CombiStickItem), but this release only passed the combi stick ITEM itself - so a spear's hit
+        // was cancelled at the swing and never landed. The release now asks the same question the defer did.
+        if (!CombiStickItem.isExtendedInHand(player)) {
             return;
         }
 

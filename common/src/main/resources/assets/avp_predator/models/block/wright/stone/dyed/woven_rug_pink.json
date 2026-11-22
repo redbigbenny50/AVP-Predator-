@@ -1,0 +1,7 @@
+{
+ "parent": "avp_predator:block/wright/stone/woven_rug",
+ "textures": {
+  "0": "avp_predator:block/wright/stone_pink",
+  "particle": "avp_predator:block/wright/stone_pink"
+ }
+}

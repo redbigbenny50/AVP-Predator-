@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "avp_predator:block/wright/pelt_hanging"
+  },
+  "facing=east": {
+   "model": "avp_predator:block/wright/pelt_hanging",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "avp_predator:block/wright/pelt_hanging",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "avp_predator:block/wright/pelt_hanging",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,51 @@
+package com.predator.client.render.block;
+
+import com.blib.api.client.render.v1.block.AzBlockEntityRenderer;
+import com.blib.api.client.render.v1.block.AzBlockEntityRendererConfig;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.predator.common.gameplay.wright.skull.TrophyStandBlock;
+import com.predator.common.gameplay.wright.skull.TrophyStandBlockEntity;
+import net.minecraft.client.renderer.MultiBufferSource;
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * Draws the skull mounted on a stand (the stand itself is a baked block model). The skull sits on the stand's top and
+ * looks along the stand's FACING, which BLib's block renderer applies itself.
+ */
+public class TrophyStandRenderer extends AzBlockEntityRenderer<TrophyStandBlockEntity> {
+
+    public TrophyStandRenderer() {
+        super(
+            AzBlockEntityRendererConfig.<TrophyStandBlockEntity>builder(
+                entity -> XenoSkullRenderer.geo(entity.caste()),
+                entity -> XenoSkullRenderer.texture(entity.caste())
+            ).build()
+        );
+    }
+
+    @Override
+    public void render(
+        @NotNull TrophyStandBlockEntity entity,
+        float partialTick,
+        @NotNull PoseStack poseStack,
+        @NotNull MultiBufferSource source,
+        int packedLight,
+        int packedOverlay
+    ) {
+        if (!entity.hasSkull() || !(entity.getBlockState().getBlock() instanceof TrophyStandBlock stand)) {
+            return;
+        }
+
+        poseStack.pushPose();
+        poseStack.translate(0.0D, stand.size().seat() / 16.0D, 0.0D);
+        XenoSkullRenderer.scaleAboutBase(poseStack, entity.caste());
+        super.render(entity, partialTick, poseStack, source, packedLight, packedOverlay);
+        poseStack.popPose();
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(@NotNull TrophyStandBlockEntity entity) {
+        // A large skull reaches well outside its block; keep it drawn while the block itself is just off screen.
+        return true;
+    }
+}

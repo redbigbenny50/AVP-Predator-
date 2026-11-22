@@ -81,7 +81,9 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .add(PredatorItems.NET.get())
             .add(PredatorItems.CHAIN_WHIP.get())
             // ⚠ In the tag or it cycles in the gauntlet but cannot be PLACED in its slot — the chain whip lesson.
-            .add(PredatorItems.PLASMA_SHURIKEN.get());
+            .add(PredatorItems.PLASMA_SHURIKEN.get())
+            // Nov 18 - [stated] the hand caster goes into a gauntlet ammo slot as the shoulder caster; same lesson.
+            .add(PredatorItems.HAND_CASTER.get());
 
         // [stated] "it needs a whitelist and to have only the weapons for the yautja minus the handcaster" — the only
         // items
@@ -127,12 +129,65 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .add(PredatorItems.CLOAKING_DEVICE.get());
 
         getOrCreateTagBuilder(ItemTags.TRIDENT_ENCHANTABLE)
-            .add(PredatorItems.COMBI_STICK.get());
+            .add(PredatorItems.COMBI_STICK.get())
+            .add(PredatorItems.VERITANIUM_SPEAR.get())
+            .add(PredatorItems.XENO_SPEAR.get());
 
         // ⚠ Durability too — the stick has 512 uses, and without this Unbreaking and Mending are refused on an item
         // that can visibly wear out, which reads as a bug rather than a rule.
         getOrCreateTagBuilder(ItemTags.DURABILITY_ENCHANTABLE)
-            .add(PredatorItems.COMBI_STICK.get());
+            .add(PredatorItems.COMBI_STICK.get())
+            .add(PredatorItems.VERITANIUM_SPEAR.get())
+            .add(PredatorItems.XENO_SPEAR.get())
+            .add(PredatorItems.WORSHIPPER_SHIELD.get())
+            .add(PredatorItems.WAR_PAINTED_DRONE_SHIELD.get());
+
+        // Nov 8 - the Armorer's dog armour wears out like vanilla's (Unbreaking and Mending), and is dyed like it (the
+        // overlay vanilla's wolf armour layer tints only for items in minecraft:dyeable).
+        for (var kind : com.predator.common.gameplay.item.mount.MountArmor.values()) {
+            if (!kind.isHorse()) {
+                getOrCreateTagBuilder(ItemTags.DURABILITY_ENCHANTABLE).add(PredatorItems.MOUNT_ARMOR.get(kind).get());
+                getOrCreateTagBuilder(ItemTags.DYEABLE).add(PredatorItems.MOUNT_ARMOR.get(kind).get());
+            }
+        }
+
+        // Nov 8 - never in an arena loadout or reward set: the valuables (and the convention tags other mods fill).
+        getOrCreateTagBuilder(PredatorItemTags.ARENA_VALUABLES)
+            .add(
+                Items.DIAMOND,
+                Items.EMERALD,
+                Items.GOLD_INGOT,
+                Items.GOLD_NUGGET,
+                Items.RAW_GOLD,
+                Items.IRON_INGOT,
+                Items.IRON_NUGGET,
+                Items.RAW_IRON,
+                Items.NETHERITE_INGOT,
+                Items.NETHERITE_SCRAP,
+                Items.COPPER_INGOT,
+                Items.RAW_COPPER,
+                Items.LAPIS_LAZULI,
+                Items.AMETHYST_SHARD,
+                Items.QUARTZ,
+                Items.NETHER_STAR,
+                Items.ECHO_SHARD
+            )
+            .addOptionalTag(net.minecraft.resources.ResourceLocation.parse("c:gems"))
+            .addOptionalTag(net.minecraft.resources.ResourceLocation.parse("c:ingots"))
+            .addOptionalTag(net.minecraft.resources.ResourceLocation.parse("c:nuggets"))
+            .addOptionalTag(net.minecraft.resources.ResourceLocation.parse("c:raw_materials"));
+        // Nov 8 - ammo INFINITE AMMO keeps topped up besides arrows: avp_human's ammo, and the shared convention tag.
+        getOrCreateTagBuilder(PredatorItemTags.ARENA_AMMO)
+            .addOptionalTag(net.minecraft.resources.ResourceLocation.parse("avp_human:ammo_items"))
+            .addOptionalTag(net.minecraft.resources.ResourceLocation.parse("c:ammo"));
+        // Nov 8 - never in an arena loadout or reward: things whose use outlives the fight.
+        getOrCreateTagBuilder(PredatorItemTags.ARENA_REFUSED)
+            .add(Items.EGG, Items.EXPERIENCE_BOTTLE, Items.ENDER_EYE, Items.LEAD, Items.BUNDLE);
+        // Nov 8 - extra arena round rewards a pack allows (empty).
+        getOrCreateTagBuilder(PredatorItemTags.ARENA_REWARDS_ALLOWED);
+
+        // Nov 8 - weapons the Metalsmith may hone that its own rules miss (empty; for packs).
+        getOrCreateTagBuilder(com.predator.common.gameplay.workstation.sharpen.Sharpening.SHARPENABLE);
 
         // [stated] "let it be enchantable with sword fire enchantment." SWORD_ENCHANTABLE alone is not enough:
         // Fire Aspect and Sharpness are gated on their own tags, so the whip joins the whole melee family.
@@ -160,11 +215,16 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
         // carry silently stops working for everything. Anything held in both hands belongs here.
         getOrCreateTagBuilder(PredatorItemTags.TWO_HANDED)
             .add(PredatorItems.BATTLEAXE.get())
-            .add(PredatorItems.COMBI_STICK.get());
+            .add(PredatorItems.COMBI_STICK.get())
+            .add(PredatorItems.VERITANIUM_SPEAR.get())
+            .add(PredatorItems.XENO_SPEAR.get());
 
         getOrCreateTagBuilder(PredatorItemTags.BLOCKS_GAUNTLET_FIRE)
             .add(Items.LEAD)
             .add(PredatorItems.COMBI_STICK.get())
+            // Nov 8 - right click is the spear's throw too.
+            .add(PredatorItems.VERITANIUM_SPEAR.get())
+            .add(PredatorItems.XENO_SPEAR.get())
             // ⚠ Two hands on the haft, and right click is the slam — [stated] "when equiped the gauntlet cant be
             // fired". The worn gauntlet still SHOWS in third person; it just cannot be used.
             .add(PredatorItems.BATTLEAXE.get());

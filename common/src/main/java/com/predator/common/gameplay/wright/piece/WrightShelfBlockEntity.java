@@ -1,0 +1,129 @@
+package com.predator.common.gameplay.wright.piece;
+
+import com.predator.common.registry.init.PredatorBlockEntityTypes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Containers;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Arrays;
+
+/**
+ * What players put on a shelf, one item per display spot (empty = the spot shows its default group). Lives on the
+ * shelf's origin block, is saved, and is sent to clients so the renderer can draw it.
+ * <p>
+ * ⚠ Saved by spot NUMBER ("Slot"), not as a list, so an emptied spot in the middle stays empty after a reload, and an
+ * entry whose number no longer exists (a shelf model with fewer spots) is dropped instead of crashing.
+ */
+public class WrightShelfBlockEntity extends BlockEntity {
+
+    private ItemStack[] items;
+
+    public WrightShelfBlockEntity(BlockPos pos, BlockState state) {
+        super(PredatorBlockEntityTypes.WRIGHT_SHELF.get(), pos, state);
+        this.items = empty(spots(state));
+    }
+
+    private static int spots(BlockState state) {
+        return state.getBlock() instanceof WrightPieceBlock piece ? piece.spec().slots().length : 0;
+    }
+
+    private static ItemStack[] empty(int size) {
+        var array = new ItemStack[size];
+        Arrays.fill(array, ItemStack.EMPTY);
+        return array;
+    }
+
+    public int size() {
+        return items.length;
+    }
+
+    /** The item in a spot, or EMPTY (also for a spot number out of range). */
+    public ItemStack get(int spot) {
+        return spot >= 0 && spot < items.length ? items[spot] : ItemStack.EMPTY;
+    }
+
+    /** Puts an item in a spot (EMPTY clears it) and returns what was there. */
+    public ItemStack put(int spot, ItemStack stack) {
+        if (spot < 0 || spot >= items.length) {
+            return ItemStack.EMPTY;
+        }
+
+        var old = items[spot];
+        items[spot] = stack == null ? ItemStack.EMPTY : stack;
+        changed();
+        return old;
+    }
+
+    /** Throws everything that was put on the shelf into the world (the shelf is going). */
+    public void dropAll(Level level, BlockPos pos) {
+        for (int i = 0; i < items.length; i++) {
+            if (!items[i].isEmpty()) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), items[i]);
+                items[i] = ItemStack.EMPTY;
+            }
+        }
+    }
+
+    private void changed() {
+        setChanged();
+
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
+        super.saveAdditional(tag, registries);
+        var list = new ListTag();
+
+        for (int i = 0; i < items.length; i++) {
+            // ⚠ An EMPTY stack cannot be encoded (save throws); empty spots are simply not written.
+            if (!items[i].isEmpty()) {
+                var entry = new CompoundTag();
+                entry.putInt("Slot", i);
+                list.add(items[i].save(registries, entry));
+            }
+        }
+
+        tag.put("Items", list);
+    }
+
+    @Override
+    protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
+        super.loadAdditional(tag, registries);
+        items = empty(Math.max(items.length, spots(getBlockState())));
+        var list = tag.getList("Items", Tag.TAG_COMPOUND);
+
+        for (int i = 0; i < list.size(); i++) {
+            var entry = list.getCompound(i);
+            var spot = entry.getInt("Slot");
+
+            if (spot >= 0 && spot < items.length) {
+                items[spot] = ItemStack.parseOptional(registries, entry);
+            }
+        }
+    }
+
+    @Override
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+}

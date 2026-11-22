@@ -1,0 +1,196 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.avp_predator.iron_golem_statue",
+    "texture_width": 176,
+    "texture_height": 176,
+    "visible_bounds_width": 4,
+    "visible_bounds_height": 5,
+    "visible_bounds_offset": [
+     0,
+     1.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "gHead",
+     "parent": "root",
+     "pivot": [
+      -0.0,
+      3.0,
+      0.0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -4.0,
+        34.0,
+        -7.5
+       ],
+       "size": [
+        8,
+        10,
+        8
+       ],
+       "uv": [
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "origin": [
+        -1.0,
+        33.0,
+        -9.5
+       ],
+       "size": [
+        2,
+        4,
+        2
+       ],
+       "uv": [
+        24.0,
+        0.0
+       ]
+      },
+      {
+       "origin": [
+        -9.0,
+        22.0,
+        -6.0
+       ],
+       "size": [
+        18,
+        12,
+        11
+       ],
+       "uv": [
+        0.0,
+        40.0
+       ]
+      },
+      {
+       "origin": [
+        -4.5,
+        17.0,
+        -3.0
+       ],
+       "size": [
+        9,
+        5,
+        6
+       ],
+       "uv": [
+        0.0,
+        70.0
+       ]
+      },
+      {
+       "origin": [
+        -13.0,
+        3.5,
+        -3.0
+       ],
+       "size": [
+        4,
+        30,
+        6
+       ],
+       "uv": [
+        60.0,
+        21.0
+       ]
+      },
+      {
+       "origin": [
+        9.0,
+        3.5,
+        -3.0
+       ],
+       "size": [
+        4,
+        30,
+        6
+       ],
+       "uv": [
+        60.0,
+        58.0
+       ]
+      },
+      {
+       "origin": [
+        -7.0,
+        3.0,
+        -2.5
+       ],
+       "size": [
+        6,
+        16,
+        5
+       ],
+       "uv": [
+        37.0,
+        0.0
+       ]
+      },
+      {
+       "origin": [
+        1.0,
+        3.0,
+        -2.5
+       ],
+       "size": [
+        6,
+        16,
+        5
+       ],
+       "uv": [
+        60.0,
+        0.0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "gStone",
+     "parent": "root",
+     "pivot": [
+      -0.0,
+      0.0,
+      -1.0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -16.0,
+        0.0,
+        -16.0
+       ],
+       "size": [
+        32,
+        3,
+        32
+       ],
+       "uv": [
+        0.0,
+        128.0
+       ],
+       "inflate": -0.003
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

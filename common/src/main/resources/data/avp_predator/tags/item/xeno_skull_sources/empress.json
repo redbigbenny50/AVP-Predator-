@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "avp_alien:empress_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_empress_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_empress_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_empress_head",
+      "required": false
+    }
+  ]
+}

@@ -9,8 +9,11 @@ import com.predator.client.screen.GauntletScreen;
 import com.predator.client.vision.PredatorVisionAccessor;
 import com.predator.client.vision.PredatorVisionTransition;
 import com.predator.common.gameplay.item.GauntletItem;
+import com.predator.common.gameplay.item.gauntlet.GauntletAmmo;
+import com.predator.common.gameplay.item.gauntlet.ShoulderCaster;
 import com.predator.common.network.packet.C2SCyclePredatorVisionPayload;
 import com.predator.common.network.packet.C2SOpenGauntletPayload;
+import com.predator.common.network.packet.C2SShoulderCasterPayload;
 import com.predator.common.network.packet.C2SToggleGauntletCloakPayload;
 import com.predator.common.registry.init.PredatorSoundEvents;
 import com.predator.common.registry.init.item.PredatorArmorItems;
@@ -136,6 +139,53 @@ public class PredatorKeybindingRegistry {
             Predator.MOD.networking().sendToServer(C2SToggleGauntletCloakPayload.INSTANCE);
         }
     );
+
+    /**
+     * Nov 21 - X: the shoulder caster's targeting mode - [stated] "autofire locks on and auto charges and shoot / auto
+     * target just the auto targeting player hits right click to shoot and off". Steps auto fire, auto target, off. Only
+     * with a caster loaded in the worn gauntlet and the mask on; the server decides.
+     */
+    public static final Supplier<Tuple2<KeyMapping, Consumer<KeyInteractType>>> CASTER_TARGETING = register(
+        "caster_targeting",
+        "predator",
+        GLFW.GLFW_KEY_X,
+        keyType -> sendCaster(keyType, false, true, C2SShoulderCasterPayload.TOGGLE_TARGETING)
+    );
+
+    /**
+     * Nov 21 - Z: [stated] stand down "turns off the castor basically ... puts it in like passive mode so it doesnt
+     * target and autocorrect" - folds the selected shoulder caster down, or raises it again.
+     */
+    public static final Supplier<Tuple2<KeyMapping, Consumer<KeyInteractType>>> CASTER_STAND_DOWN = register(
+        "caster_stand_down",
+        "predator",
+        GLFW.GLFW_KEY_Z,
+        keyType -> sendCaster(keyType, true, false, C2SShoulderCasterPayload.STAND_DOWN)
+    );
+
+    /**
+     * Sends a shoulder caster hotkey on PRESS, only when a caster is loaded in the worn gauntlet (and, for stand down,
+     * selected; for the targeting mode, the mask worn) - otherwise the key does nothing, so it stays free for anything
+     * else bound to it.
+     */
+    private static void sendCaster(KeyInteractType keyType, boolean needsSelected, boolean needsMask, int action) {
+        if (keyType != KeyInteractType.PRESS) {
+            return;
+        }
+
+        var player = Minecraft.getInstance().player;
+        var gauntlet = player == null ? net.minecraft.world.item.ItemStack.EMPTY : GauntletItem.equipped(player);
+
+        if (!ShoulderCaster.isLoaded(gauntlet) || needsSelected && GauntletItem.selected(gauntlet) != GauntletAmmo.PLASMA_CASTER) {
+            return;
+        }
+
+        if (needsMask && !ShoulderCaster.wearsMask(player)) {
+            return;
+        }
+
+        Predator.MOD.networking().sendToServer(C2SShoulderCasterPayload.of(action));
+    }
 
     private static Supplier<Tuple2<KeyMapping, Consumer<KeyInteractType>>> register(
         String path,

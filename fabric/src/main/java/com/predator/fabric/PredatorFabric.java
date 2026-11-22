@@ -42,6 +42,22 @@ public class PredatorFabric implements ModInitializer {
             () -> new MenuType<>(com.predator.common.gameplay.menu.CorpseScrollMenu::new, FeatureFlagSet.of())
         );
 
+        // Nov 7 - the Wright Table, same reason as the three above. ⚠ Also BEFORE Predator.initialize().
+        PredatorMenuTypes.registerWrightTable(
+            () -> new MenuType<>(com.predator.common.gameplay.wright.WrightTableMenu::new, FeatureFlagSet.of())
+        );
+        PredatorMenuTypes.registerGathererStation(
+            () -> new MenuType<>(com.predator.common.gameplay.gatherer.GathererStationMenu::new, FeatureFlagSet.of())
+        );
+        // Nov 8 - the Armorer, Metalsmith, Butcher, Spirit Totem and Tracker screens, in one call.
+        PredatorMenuTypes.registerWorkstations(new PredatorMenuTypes.MenuMaker() {
+
+            @Override
+            public <T extends net.minecraft.world.inventory.AbstractContainerMenu> MenuType<T> make(MenuType.MenuSupplier<T> supplier) {
+                return new MenuType<>(supplier, FeatureFlagSet.of());
+            }
+        });
+
         Predator.initialize();
         UseBlockCallback.EVENT.register(MudBucketInteractions::fillMudBucket);
     }

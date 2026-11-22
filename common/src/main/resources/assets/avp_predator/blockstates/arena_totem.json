@@ -1,0 +1,94 @@
+{
+ "variants": {
+  "facing=north,glow=unlit,half=lower": {
+   "model": "avp_predator:block/arena/totem_lower_unlit"
+  },
+  "facing=north,glow=orange,half=lower": {
+   "model": "avp_predator:block/arena/totem_lower_orange"
+  },
+  "facing=north,glow=green,half=lower": {
+   "model": "avp_predator:block/arena/totem_lower_green"
+  },
+  "facing=north,glow=unlit,half=upper": {
+   "model": "avp_predator:block/arena/totem_upper_unlit"
+  },
+  "facing=north,glow=orange,half=upper": {
+   "model": "avp_predator:block/arena/totem_upper_orange"
+  },
+  "facing=north,glow=green,half=upper": {
+   "model": "avp_predator:block/arena/totem_upper_green"
+  },
+  "facing=east,glow=unlit,half=lower": {
+   "model": "avp_predator:block/arena/totem_lower_unlit",
+   "y": 90
+  },
+  "facing=east,glow=orange,half=lower": {
+   "model": "avp_predator:block/arena/totem_lower_orange",
+   "y": 90
+  },
+  "facing=east,glow=green,half=lower": {
+   "model": "avp_predator:block/arena/totem_lower_green",
+   "y": 90
+  },
+  "facing=east,glow=unlit,half=upper": {
+   "model": "avp_predator:block/arena/totem_upper_unlit",
+   "y": 90
+  },
+  "facing=east,glow=orange,half=upper": {
+   "model": "avp_predator:block/arena/totem_upper_orange",
+   "y": 90
+  },
+  "facing=east,glow=green,half=upper": {
+   "model": "avp_predator:block/arena/totem_upper_green",
+   "y": 90
+  },
+  "facing=south,glow=unlit,half=lower": {
+   "model": "avp_predator:block/arena/totem_lower_unlit",
+   "y": 180
+  },
+  "facing=south,glow=orange,half=lower": {
+   "model": "avp_predator:block/arena/totem_lower_orange",
+   "y": 180
+  },
+  "facing=south,glow=green,half=lower": {
+   "model": "avp_predator:block/arena/totem_lower_green",
+   "y": 180
+  },
+  "facing=south,glow=unlit,half=upper": {
+   "model": "avp_predator:block/arena/totem_upper_unlit",
+   "y": 180
+  },
+  "facing=south,glow=orange,half=upper": {
+   "model": "avp_predator:block/arena/totem_upper_orange",
+   "y": 180
+  },
+  "facing=south,glow=green,half=upper": {
+   "model": "avp_predator:block/arena/totem_upper_green",
+   "y": 180
+  },
+  "facing=west,glow=unlit,half=lower": {
+   "model": "avp_predator:block/arena/totem_lower_unlit",
+   "y": 270
+  },
+  "facing=west,glow=orange,half=lower": {
+   "model": "avp_predator:block/arena/totem_lower_orange",
+   "y": 270
+  },
+  "facing=west,glow=green,half=lower": {
+   "model": "avp_predator:block/arena/totem_lower_green",
+   "y": 270
+  },
+  "facing=west,glow=unlit,half=upper": {
+   "model": "avp_predator:block/arena/totem_upper_unlit",
+   "y": 270
+  },
+  "facing=west,glow=orange,half=upper": {
+   "model": "avp_predator:block/arena/totem_upper_orange",
+   "y": 270
+  },
+  "facing=west,glow=green,half=upper": {
+   "model": "avp_predator:block/arena/totem_upper_green",
+   "y": 270
+  }
+ }
+}

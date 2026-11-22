@@ -16,8 +16,9 @@ public class EnUsEntityProvider {
     public static final Consumer<FabricLanguageProvider.TranslationBuilder> CONSUMER = builder -> {
         addEntity(builder, PredatorEntityTypes.PLASMA_BOLT, "Plasma Bolt");
         addEntity(builder, PredatorEntityTypes.SHURIKEN, "Shuriken");
+        addEntity(builder, PredatorEntityTypes.WRIGHT_SEAT, "Seat");
         addEntity(builder, PredatorEntityTypes.VERITANIUM_DART, "Veritanium Dart");
-        addEntity(builder, PredatorEntityTypes.FIRE_PELLET, "Fire Pellet");
+        addEntity(builder, PredatorEntityTypes.FIRE_PELLET, "Energy Flechette");
         addEntity(builder, PredatorEntityTypes.YAUTJA_GRENADE, "Yautja Grenade");
         addEntity(builder, PredatorEntityTypes.PLASMA_CLOUD, "Plasma Cloud");
         addEntity(builder, PredatorEntityTypes.PLASMA_BOLT_ARROW, "Plasma Bolt");
@@ -28,6 +29,21 @@ public class EnUsEntityProvider {
         addEntity(builder, PredatorEntityTypes.VERITANIUM_ARROW, "Veritanium Arrow");
         addEntity(builder, PredatorEntityTypes.NET, "Net");
         addEntity(builder, PredatorEntityTypes.COMBI_STICK, "Combi Stick");
+        addEntity(builder, PredatorEntityTypes.WORSHIPPER, "Worshipper");
+        addEntity(builder, PredatorEntityTypes.WORSHIPPER_WARRIOR, "Worshipper Warrior");
+        // Nov 8 - a worshipper is named for its job.
+        for (var job : com.predator.common.gameplay.entity.living.worshipper.WorshipperJob.values()) {
+            if (job != com.predator.common.gameplay.entity.living.worshipper.WorshipperJob.NONE) {
+                builder.add(
+                    "entity.avp_predator.worshipper." + job.id(),
+                    job == com.predator.common.gameplay.entity.living.worshipper.WorshipperJob.CHOSEN
+                        ? "The Chosen"
+                        : Character.toUpperCase(job.id().charAt(0)) + job.id().substring(1)
+                );
+            }
+        }
+        addEntity(builder, PredatorEntityTypes.VERITANIUM_SPEAR, "Veritanium Spear");
+        addEntity(builder, PredatorEntityTypes.XENO_SPEAR, "Xeno Spear");
         addEntity(builder, PredatorEntityTypes.YAUTJA, "Jungle Yautja");
 
         var missingEntries = PredatorEntityTypes.TYPE_REGISTRY.computeMissingEntries(TOUCHED_ENTRIES);

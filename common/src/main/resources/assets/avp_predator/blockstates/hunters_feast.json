@@ -1,0 +1,160 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_plate",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "servings": "6|7|8"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_full",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "servings": "3|4|5"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_half",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "servings": "1|2"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_low",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_plate",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "servings": "6|7|8"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_full",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "servings": "3|4|5"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_half",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "servings": "1|2"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_low",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_plate",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "servings": "6|7|8"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_full",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "servings": "3|4|5"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_half",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "servings": "1|2"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_low",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_plate",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "servings": "6|7|8"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_full",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "servings": "3|4|5"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_half",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "servings": "1|2"
+      },
+      "apply": {
+        "model": "avp_predator:block/hunters_feast_low",
+        "y": 270
+      }
+    }
+  ]
+}

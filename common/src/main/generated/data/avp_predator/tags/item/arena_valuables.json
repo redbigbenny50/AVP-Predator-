@@ -1,0 +1,37 @@
+{
+  "values": [
+    "minecraft:diamond",
+    "minecraft:emerald",
+    "minecraft:gold_ingot",
+    "minecraft:gold_nugget",
+    "minecraft:raw_gold",
+    "minecraft:iron_ingot",
+    "minecraft:iron_nugget",
+    "minecraft:raw_iron",
+    "minecraft:netherite_ingot",
+    "minecraft:netherite_scrap",
+    "minecraft:copper_ingot",
+    "minecraft:raw_copper",
+    "minecraft:lapis_lazuli",
+    "minecraft:amethyst_shard",
+    "minecraft:quartz",
+    "minecraft:nether_star",
+    "minecraft:echo_shard",
+    {
+      "id": "#c:gems",
+      "required": false
+    },
+    {
+      "id": "#c:ingots",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+ "variants": {
+  "facing=north,part=0,stage=idle": {
+   "model": "avp_predator:block/arena/altar_right_unlit"
+  },
+  "facing=north,part=0,stage=selecting": {
+   "model": "avp_predator:block/arena/altar_right_orange"
+  },
+  "facing=north,part=0,stage=complete": {
+   "model": "avp_predator:block/arena/altar_right_green"
+  },
+  "facing=north,part=1,stage=idle": {
+   "model": "avp_predator:block/arena/altar_center"
+  },
+  "facing=north,part=1,stage=selecting": {
+   "model": "avp_predator:block/arena/altar_center"
+  },
+  "facing=north,part=1,stage=complete": {
+   "model": "avp_predator:block/arena/altar_center"
+  },
+  "facing=north,part=2,stage=idle": {
+   "model": "avp_predator:block/arena/altar_left_unlit"
+  },
+  "facing=north,part=2,stage=selecting": {
+   "model": "avp_predator:block/arena/altar_left_unlit"
+  },
+  "facing=north,part=2,stage=complete": {
+   "model": "avp_predator:block/arena/altar_left_green"
+  },
+  "facing=east,part=0,stage=idle": {
+   "model": "avp_predator:block/arena/altar_right_unlit",
+   "y": 90
+  },
+  "facing=east,part=0,stage=selecting": {
+   "model": "avp_predator:block/arena/altar_right_orange",
+   "y": 90
+  },
+  "facing=east,part=0,stage=complete": {
+   "model": "avp_predator:block/arena/altar_right_green",
+   "y": 90
+  },
+  "facing=east,part=1,stage=idle": {
+   "model": "avp_predator:block/arena/altar_center",
+   "y": 90
+  },
+  "facing=east,part=1,stage=selecting": {
+   "model": "avp_predator:block/arena/altar_center",
+   "y": 90
+  },
+  "facing=east,part=1,stage=complete": {
+   "model": "avp_predator:block/arena/altar_center",
+   "y": 90
+  },
+  "facing=east,part=2,stage=idle": {
+   "model": "avp_predator:block/arena/altar_left_unlit",
+   "y": 90
+  },
+  "facing=east,part=2,stage=selecting": {
+   "model": "avp_predator:block/arena/altar_left_unlit",
+   "y": 90
+  },
+  "facing=east,part=2,stage=complete": {
+   "model": "avp_predator:block/arena/altar_left_green",
+   "y": 90
+  },
+  "facing=south,part=0,stage=idle": {
+   "model": "avp_predator:block/arena/altar_right_unlit",
+   "y": 180
+  },
+  "facing=south,part=0,stage=selecting": {
+   "model": "avp_predator:block/arena/altar_right_orange",
+   "y": 180
+  },
+  "facing=south,part=0,stage=complete": {
+   "model": "avp_predator:block/arena/altar_right_green",
+   "y": 180
+  },
+  "facing=south,part=1,stage=idle": {
+   "model": "avp_predator:block/arena/altar_center",
+   "y": 180
+  },
+  "facing=south,part=1,stage=selecting": {
+   "model": "avp_predator:block/arena/altar_center",
+   "y": 180
+  },
+  "facing=south,part=1,stage=complete": {
+   "model": "avp_predator:block/arena/altar_center",
+   "y": 180
+  },
+  "facing=south,part=2,stage=idle": {
+   "model": "avp_predator:block/arena/altar_left_unlit",
+   "y": 180
+  },
+  "facing=south,part=2,stage=selecting": {
+   "model": "avp_predator:block/arena/altar_left_unlit",
+   "y": 180
+  },
+  "facing=south,part=2,stage=complete": {
+   "model": "avp_predator:block/arena/altar_left_green",
+   "y": 180
+  },
+  "facing=west,part=0,stage=idle": {
+   "model": "avp_predator:block/arena/altar_right_unlit",
+   "y": 270
+  },
+  "facing=west,part=0,stage=selecting": {
+   "model": "avp_predator:block/arena/altar_right_orange",
+   "y": 270
+  },
+  "facing=west,part=0,stage=complete": {
+   "model": "avp_predator:block/arena/altar_right_green",
+   "y": 270
+  },
+  "facing=west,part=1,stage=idle": {
+   "model": "avp_predator:block/arena/altar_center",
+   "y": 270
+  },
+  "facing=west,part=1,stage=selecting": {
+   "model": "avp_predator:block/arena/altar_center",
+   "y": 270
+  },
+  "facing=west,part=1,stage=complete": {
+   "model": "avp_predator:block/arena/altar_center",
+   "y": 270
+  },
+  "facing=west,part=2,stage=idle": {
+   "model": "avp_predator:block/arena/altar_left_unlit",
+   "y": 270
+  },
+  "facing=west,part=2,stage=selecting": {
+   "model": "avp_predator:block/arena/altar_left_unlit",
+   "y": 270
+  },
+  "facing=west,part=2,stage=complete": {
+   "model": "avp_predator:block/arena/altar_left_green",
+   "y": 270
+  }
+ }
+}

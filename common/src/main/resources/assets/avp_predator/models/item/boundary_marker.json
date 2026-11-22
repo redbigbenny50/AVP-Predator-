@@ -1,0 +1,22 @@
+{
+ "parent": "avp_predator:block/wright/stone/boundary_marker_000",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    -1.698,
+    0
+   ],
+   "scale": [
+    0.5565,
+    0.5565,
+    0.5565
+   ]
+  }
+ }
+}

@@ -107,6 +107,147 @@ public class PredatorMenuTypes {
         return gauntlet.get();
     }
 
+    /** Nov 7 - the Gatherer Station. Registered by the loader, same as the others. */
+    private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.gatherer.GathererStationMenu>> gathererStation;
+
+    public static void registerGathererStation(Supplier<MenuType<com.predator.common.gameplay.gatherer.GathererStationMenu>> factory) {
+        gathererStation = REGISTRY.createHolder("gatherer_station", factory);
+    }
+
+    /** {@return the Gatherer Station menu type} */
+    public static MenuType<com.predator.common.gameplay.gatherer.GathererStationMenu> gathererStation() {
+        if (gathererStation == null) {
+            throw new IllegalStateException(
+                "Gatherer Station menu type was never registered - the loader entrypoint must call "
+                    + "PredatorMenuTypes.registerGathererStation before Predator.initialize()"
+            );
+        }
+
+        return gathererStation.get();
+    }
+
+    /** Nov 7 - the Wright Table. Registered by the loader, same as the others. */
+    private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.wright.WrightTableMenu>> wrightTable;
+
+    public static void registerWrightTable(Supplier<MenuType<com.predator.common.gameplay.wright.WrightTableMenu>> factory) {
+        wrightTable = REGISTRY.createHolder("wright_table", factory);
+    }
+
+    /** {@return the Wright Table menu type} */
+    public static MenuType<com.predator.common.gameplay.wright.WrightTableMenu> wrightTable() {
+        if (wrightTable == null) {
+            throw new IllegalStateException(
+                "Wright Table menu type was never registered - the loader entrypoint must call "
+                    + "PredatorMenuTypes.registerWrightTable before Predator.initialize()"
+            );
+        }
+
+        return wrightTable.get();
+    }
+
+    // ---------------------------------------------------------------- Nov 8 - the worshipper workstations
+    // One call from each loader entrypoint registers all of them (⚠ BEFORE Predator.initialize(), like the others):
+    // vanilla's MenuType constructor is private in the :common compile, so the loader hands over how to build one.
+
+    /** Builds a MenuType the loader's way. An interface (not a lambda type) because the method is generic. */
+    public interface MenuMaker {
+
+        <T extends net.minecraft.world.inventory.AbstractContainerMenu> MenuType<T> make(MenuType.MenuSupplier<T> supplier);
+    }
+
+    private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.wright.WrightTableMenu>> armorerTable;
+
+    private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.wright.WrightTableMenu>> masonTable;
+
+    private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.workstation.MetalsmithMenu>> metalsmithTable;
+
+    private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.workstation.ButcherMenu>> butcherBlock;
+
+    private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.workstation.SpiritTotemMenu>> spiritTotem;
+
+    private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.workstation.TrackerMenu>> trackerTable;
+
+    private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.arena.menu.ArenaAltarMenu>> arenaAltar;
+
+    private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.arena.menu.ArenaLoadoutMenu>> arenaLoadout;
+
+    private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.arena.menu.ArenaRewardsMenu>> arenaRewards;
+
+    public static void registerWorkstations(MenuMaker maker) {
+        // Nov 8 - the arena's three screens.
+        arenaAltar = REGISTRY.createHolder("arena_altar", () -> maker.make(com.predator.common.gameplay.arena.menu.ArenaAltarMenu::new));
+        arenaLoadout = REGISTRY.createHolder(
+            "arena_loadout",
+            () -> maker.make(com.predator.common.gameplay.arena.menu.ArenaLoadoutMenu::new)
+        );
+        arenaRewards = REGISTRY.createHolder(
+            "arena_rewards",
+            () -> maker.make(com.predator.common.gameplay.arena.menu.ArenaRewardsMenu::new)
+        );
+        armorerTable = REGISTRY.createHolder(
+            "armorer_table",
+            () -> maker.make(com.predator.common.gameplay.wright.WrightTableMenu::armorer)
+        );
+        masonTable = REGISTRY.createHolder("mason_table", () -> maker.make(com.predator.common.gameplay.wright.WrightTableMenu::mason));
+        metalsmithTable = REGISTRY.createHolder(
+            "metalsmith_table",
+            () -> maker.make(com.predator.common.gameplay.workstation.MetalsmithMenu::new)
+        );
+        butcherBlock = REGISTRY.createHolder("butcher_block", () -> maker.make(com.predator.common.gameplay.workstation.ButcherMenu::new));
+        spiritTotem = REGISTRY.createHolder(
+            "spirit_totem",
+            () -> maker.make(com.predator.common.gameplay.workstation.SpiritTotemMenu::new)
+        );
+        trackerTable = REGISTRY.createHolder("tracker_table", () -> maker.make(com.predator.common.gameplay.workstation.TrackerMenu::new));
+    }
+
+    private static <T> T workstation(@Nullable BLibHolder<T> holder, String name) {
+        if (holder == null) {
+            throw new IllegalStateException(
+                name + " menu type was never registered - the loader entrypoint must call "
+                    + "PredatorMenuTypes.registerWorkstations before Predator.initialize()"
+            );
+        }
+
+        return holder.get();
+    }
+
+    public static MenuType<com.predator.common.gameplay.arena.menu.ArenaAltarMenu> arenaAltar() {
+        return workstation(arenaAltar, "Arena Altar");
+    }
+
+    public static MenuType<com.predator.common.gameplay.arena.menu.ArenaLoadoutMenu> arenaLoadout() {
+        return workstation(arenaLoadout, "Arena Loadout");
+    }
+
+    public static MenuType<com.predator.common.gameplay.arena.menu.ArenaRewardsMenu> arenaRewards() {
+        return workstation(arenaRewards, "Arena Rewards");
+    }
+
+    public static MenuType<com.predator.common.gameplay.wright.WrightTableMenu> armorerTable() {
+        return workstation(armorerTable, "Armorer Table");
+    }
+
+    public static MenuType<com.predator.common.gameplay.wright.WrightTableMenu> masonTable() {
+        return workstation(masonTable, "Mason Table");
+    }
+
+    public static MenuType<com.predator.common.gameplay.workstation.MetalsmithMenu> metalsmithTable() {
+        return workstation(metalsmithTable, "Metalsmith Table");
+    }
+
+    public static MenuType<com.predator.common.gameplay.workstation.ButcherMenu> butcherBlock() {
+        return workstation(butcherBlock, "Butcher Block");
+    }
+
+    public static MenuType<com.predator.common.gameplay.workstation.SpiritTotemMenu> spiritTotem() {
+        return workstation(spiritTotem, "Spirit Totem");
+    }
+
+    public static MenuType<com.predator.common.gameplay.workstation.TrackerMenu> trackerTable() {
+        return workstation(trackerTable, "Tracker Table");
+    }
+
     public static void initialize() {
         REGISTRY.registerAll();
     }

@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "#avp_human:ammo_items",
+      "required": false
+    },
+    {
+      "id": "#c:ammo",
+      "required": false
+    }
+  ]
+}

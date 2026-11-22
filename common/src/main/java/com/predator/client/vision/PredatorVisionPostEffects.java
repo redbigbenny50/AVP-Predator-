@@ -130,6 +130,14 @@ public final class PredatorVisionPostEffects {
         return level == null ? 0.0F : level.getRainLevel(1.0F);
     }
 
+    /**
+     * {@return whether the vision is colouring the view this frame} Nov 18 - for things that must keep their own colour
+     * in every mode and so draw after it (the shoulder caster's lasers).
+     */
+    public static boolean isRunning() {
+        return shouldRun();
+    }
+
     private static boolean shouldRun() {
         if (PredatorClientCompatibility.areVisionsDisabledBySodium()) {
             return false;

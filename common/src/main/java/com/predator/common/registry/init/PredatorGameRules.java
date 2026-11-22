@@ -95,6 +95,21 @@ public final class PredatorGameRules {
     public static final GameRules.Key<GameRules.BooleanValue> GUN_BALANCING = sharedBoolean("gunBalancing", GameRules.Category.MOBS, true);
 
     /**
+     * Nov 21 - {@code predMaskHud}: [stated] "add a game rule predmaskhud on/off on by default" - whether the predator
+     * mask's HUD frame is drawn for players wearing the mask (MaskHud). For the whole world; F1 still hides it for one
+     * player, as it hides the rest of the HUD.
+     * <p>
+     * ⚠ A game rule is NOT sent to clients on its own (the class notes above say otherwise; vanilla only sends the few
+     * it needs itself), and the HUD is drawn on the client - so MaskHudSync sends it to each player.
+     */
+    public static final GameRules.Key<GameRules.BooleanValue> PRED_MASK_HUD = MixinGameRulesAccessor
+        .blib$register(
+            "predMaskHud",
+            GameRules.Category.PLAYER,
+            MixinGameRulesBooleanValueAccessor.blib$create(true)
+        );
+
+    /**
      * {@return the boolean rule {@code id}} — the one already registered by a sibling mod if there is one, otherwise a
      * new one registered here.
      * <p>
@@ -159,4 +174,15 @@ public final class PredatorGameRules {
     private PredatorGameRules() {
         throw new UnsupportedOperationException();
     }
+
+    /**
+     * {@code arenaBosses}: whether bosses can be picked as arena opponents. [stated] "Bosses aren't selectable
+     * normally" and "a game rule lets server owners allow them". Default off.
+     */
+    public static final GameRules.Key<GameRules.BooleanValue> ARENA_BOSSES = MixinGameRulesAccessor
+        .blib$register(
+            "arenaBosses",
+            GameRules.Category.MOBS,
+            MixinGameRulesBooleanValueAccessor.blib$create(false)
+        );
 }

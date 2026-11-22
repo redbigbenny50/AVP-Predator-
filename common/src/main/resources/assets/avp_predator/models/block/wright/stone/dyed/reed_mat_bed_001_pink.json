@@ -1,0 +1,7 @@
+{
+ "parent": "avp_predator:block/wright/stone/reed_mat_bed_001",
+ "textures": {
+  "0": "avp_predator:block/wright/stone_pink",
+  "particle": "avp_predator:block/wright/stone_pink"
+ }
+}

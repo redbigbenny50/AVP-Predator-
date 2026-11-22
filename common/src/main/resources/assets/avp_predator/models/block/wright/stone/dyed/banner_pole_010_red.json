@@ -1,0 +1,7 @@
+{
+ "parent": "avp_predator:block/wright/stone/banner_pole_010",
+ "textures": {
+  "0": "avp_predator:block/wright/stone_red",
+  "particle": "avp_predator:block/wright/stone_red"
+ }
+}

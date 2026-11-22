@@ -17,6 +17,68 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
 
     @Override
     protected void addTags(HolderLookup.Provider wrapperLookup) {
+        // Nov 8 - the arena: extra opponents (the worshippers are not monsters), bosses (only with the arenaBosses
+        // rule),
+        // and mobs never offered (eggs, parasites and their cocoons would carry the fight out of the arena).
+        getOrCreateTagBuilder(com.predator.common.gameplay.arena.ArenaOpponents.EXTRA)
+            .add(com.predator.common.registry.init.PredatorEntityTypes.WORSHIPPER.get())
+            .add(com.predator.common.registry.init.PredatorEntityTypes.WORSHIPPER_WARRIOR.get());
+        getOrCreateTagBuilder(com.predator.common.gameplay.arena.ArenaOpponents.BOSSES)
+            .add(
+                net.minecraft.world.entity.EntityType.ENDER_DRAGON,
+                net.minecraft.world.entity.EntityType.WITHER,
+                net.minecraft.world.entity.EntityType.ELDER_GUARDIAN,
+                net.minecraft.world.entity.EntityType.WARDEN
+            )
+            .addOptionalTag(net.minecraft.resources.ResourceLocation.parse("c:bosses"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:queen"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:aberrant_queen"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:irradiated_queen"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:nether_queen"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:empress"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:aberrant_empress"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:irradiated_empress"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:nether_empress"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:harbinger"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:aberrant_harbinger"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:irradiated_harbinger"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:nether_harbinger"));
+        getOrCreateTagBuilder(com.predator.common.gameplay.arena.ArenaOpponents.NEVER)
+            .add(net.minecraft.world.entity.EntityType.GIANT)
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:facehugger"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:aberrant_facehugger"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:irradiated_facehugger"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:nether_facehugger"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:royal_facehugger"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:royal_aberrant_facehugger"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:royal_nether_facehugger"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:ovomorph"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:aberrant_ovomorph"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:irradiated_ovomorph"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:nether_ovomorph"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:royal_ovomorph"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:royal_aberrant_ovomorph"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:royal_nether_ovomorph"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:chestburster"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:aberrant_chestburster"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:nether_chestburster"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:predalien_chestburster"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:aberrant_predalien_chestburster"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:nether_predalien_chestburster"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:royal_chestburster"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:royal_aberrant_chestburster"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:royal_nether_chestburster"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:royal_cocoon"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:aberrant_royal_cocoon"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:irradiated_royal_cocoon"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:nether_royal_cocoon"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:ovipositor"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:empress_ovipositor"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:carrier"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:aberrant_carrier"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:irradiated_carrier"))
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:nether_carrier"));
+
         // ⚠ ESCAPE TIERS. Vanilla mobs placed by hand; avp_alien's castes come from ITS side, where the strain tags
         // live. Anything untagged falls back to its bounding box (see NetEscape), so a modded mob is never treated as
         // queen-sized by default.
@@ -75,6 +137,11 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
         addHatedEnemies();
         addSpaceHazardImmunities();
         addGigeresqueHosts();
+        addShoulderCasterTargeting();
+        // Nov 8 - the worshipper types.
+        getOrCreateTagBuilder(PredatorEntityTypeTags.WORSHIPPERS)
+            .add(com.predator.common.registry.init.PredatorEntityTypes.WORSHIPPER.get())
+            .add(com.predator.common.registry.init.PredatorEntityTypes.WORSHIPPER_WARRIOR.get());
 
         // Cross-mod tag contributions. NOT GATED ON isLoaded() ANY MORE - THAT GATE WAS THE BUG. The siblings are
         // blibModCompileOnly in fabric/build.gradle, so at datagen time they are on the compile classpath and NOT the
@@ -402,6 +469,31 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
      * in self-defence, so a modded hostile the yautja should HUNT has to be named here. Ad Astra's hostile fauna, Sep
      * 22 - the same set the marines hate, minus the glacian ram, which is an animal.
      */
+    /**
+     * Nov 21 - the shoulder caster's auto lock blacklist and its opt-in list (see PredatorEntityTypeTags). Animals with
+     * no attack (cows, sheep) are left alone by the targeting itself. The blacklist holds the ones that DO have an
+     * attack but never turn it on a player - measured from vanilla's attributes: allay, axolotl, cat, fox, frog,
+     * ocelot, parrot and rabbit carry attack damage only for hunting or show - plus the snow golem, and the player's
+     * own people: villagers, traders, avp_human's colonists and the worshippers. The opt-in list ships empty.
+     */
+    private void addShoulderCasterTargeting() {
+        getOrCreateTagBuilder(PredatorEntityTypeTags.SHOULDER_CASTER_IGNORED)
+            .add(EntityType.VILLAGER)
+            .add(EntityType.WANDERING_TRADER)
+            .add(EntityType.ALLAY)
+            .add(EntityType.AXOLOTL)
+            .add(EntityType.CAT)
+            .add(EntityType.FOX)
+            .add(EntityType.FROG)
+            .add(EntityType.OCELOT)
+            .add(EntityType.PARROT)
+            .add(EntityType.RABBIT)
+            .add(EntityType.SNOW_GOLEM)
+            .addTag(PredatorEntityTypeTags.WORSHIPPERS)
+            .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_human:colonist"));
+        getOrCreateTagBuilder(PredatorEntityTypeTags.SHOULDER_CASTER_TARGETS);
+    }
+
     private void addHatedEnemies() {
         getOrCreateTagBuilder(PredatorEntityTypeTags.HATED_ENEMIES)
             // Ad Astra. Mirrors the community avp_ad_astra datapack's marine list.
@@ -464,7 +556,7 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
                     net.minecraft.core.registries.Registries.ENTITY_TYPE,
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("gigeresque", path)
                 )
-            ).addTag(PredatorEntityTypeTags.PREDATORS);
+            ).addTag(PredatorEntityTypeTags.PREDATORS).addTag(PredatorEntityTypeTags.WORSHIPPERS);
         }
     }
 
@@ -480,6 +572,8 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
 
     private void addHosts() {
         getOrCreateTagBuilder(siblingEntityTagKey("avp_alien", "hosts"))
-            .addTag(PredatorEntityTypeTags.PREDATORS);
+            .addTag(PredatorEntityTypeTags.PREDATORS)
+            // Nov 8 - [stated] the worshippers join the host lists.
+            .addTag(PredatorEntityTypeTags.WORSHIPPERS);
     }
 }

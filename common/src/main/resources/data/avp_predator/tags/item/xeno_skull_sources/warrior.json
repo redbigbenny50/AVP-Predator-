@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "avp_alien:warrior_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_warrior_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_warrior_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_warrior_head",
+      "required": false
+    }
+  ]
+}

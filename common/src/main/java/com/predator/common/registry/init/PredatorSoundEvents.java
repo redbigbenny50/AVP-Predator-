@@ -205,6 +205,40 @@ public class PredatorSoundEvents {
     public static final BLibHolder<SoundEvent> CASTER_RETRACT = create("caster.caster_retract");
 
     /**
+     * Nov 18 - the shoulder caster swinging up when it is selected. Nov 21 - [stated] "some sounds for the castor
+     * rising and falling when equipped just a basic servo noise should work": a short servo whir that ends on a soft
+     * stop (caster/servo_raise, about the length of the swing-up clip). Swapping the recording is a sounds.json change
+     * only.
+     */
+    public static final BLibHolder<SoundEvent> SHOULDER_CASTER_EQUIP = create("shoulder_caster.equip");
+
+    /**
+     * Nov 21 - the shoulder caster folding back down when deselected: the servo running the other way
+     * (caster/servo_lower).
+     */
+    public static final BLibHolder<SoundEvent> SHOULDER_CASTER_STOW = create("shoulder_caster.stow");
+
+    /**
+     * Nov 18 - the shoulder caster's lock closing on a target, heard by the shooter. Nov 21 - [stated] "Lock on is when
+     * its successful": his LOCKON recording (caster/lock_on).
+     */
+    public static final BLibHolder<SoundEvent> SHOULDER_CASTER_LOCK = create("shoulder_caster.lock");
+
+    /**
+     * Nov 21 - [stated] "locking on is when the triangle is coming together": his lockon_1 recording
+     * (caster/locking_on, about the second the triangle takes to close), heard by the shooter and stopped if the target
+     * is lost first.
+     */
+    public static final BLibHolder<SoundEvent> SHOULDER_CASTER_LOCKING = create("shoulder_caster.locking");
+
+    /**
+     * Nov 21 - [stated] "The initiate plays when you have the pred mask on and you select the castor in the gauntlet.
+     * It plays at the same time as rise.": his PREDATOR_LASER_INITIATION recording (caster/laser_initiation). Also
+     * plays when targeting comes on with the caster already up (the mask put on, or auto-targeting switched back on).
+     */
+    public static final BLibHolder<SoundEvent> SHOULDER_CASTER_INITIATE = create("shoulder_caster.initiate");
+
+    /**
      * The caster holding its charge: his composite of PREDATOR_LASER_LOOP_2 (reversed), the static discharge and the
      * squeaky electric bursts, seamless at 4.2 s. CASTER_CHARGE is this same loop's first 2 s faded in. The hand caster
      * plays it client side (CasterChargeLoopSounds), faded in, for as long as the button is held.

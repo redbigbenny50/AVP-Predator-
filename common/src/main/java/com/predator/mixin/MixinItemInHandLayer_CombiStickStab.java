@@ -160,6 +160,49 @@ public abstract class MixinItemInHandLayer_CombiStickStab {
     }
 
     /**
+     * Nov 8 - the spear points FORWARD while a throw is charged ([stated] "xeno spear is thrown backwards").
+     * <p>
+     * Charging cocks the arm up and back past vertical (MixinHumanoidModel_CombiStickPose), and the item is drawn along
+     * the arm, so its blade swung back over the shoulder with it. The double-ended combi stick looks the same either
+     * way, which is why this never showed until the single-bladed spears. So while the throw is charged the held item
+     * is turned 180 degrees about its own grip, blade toward the aim.
+     * <p>
+     * Injected right before vanilla draws the item, INSIDE vanilla's own push/pop (renderArmWithItem pushes, translates
+     * to the hand, draws, pops), so the turn cannot leak to the other hand. The pivot is the grip: the display
+     * translation (0, 0.75, 1) px plus AzureLib's half-block drop to the model origin. Local player only, exactly like
+     * the arm pose it matches - another player's arm is not cocked back, so their spear must not turn either.
+     */
+    @Inject(
+        method = "renderArmWithItem",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"
+        )
+    )
+    private void avp_predator$pointChargedThrowForward(
+        LivingEntity entity,
+        ItemStack stack,
+        ItemDisplayContext displayContext,
+        HumanoidArm arm,
+        PoseStack poseStack,
+        MultiBufferSource buffer,
+        int packedLight,
+        CallbackInfo callback
+    ) {
+        var local = net.minecraft.client.Minecraft.getInstance().player;
+
+        if (entity != local || local == null || !(stack.getItem() instanceof CombiStickItem) || stack != local.getUseItem()) {
+            return;
+        }
+
+        if (!com.predator.client.input.CombiStickCharge.charging(local)) {
+            return;
+        }
+
+        poseStack.rotateAround(Axis.XP.rotationDegrees(180.0F), 0.0F, 0.75F / 16.0F - 0.5F, 1.0F / 16.0F);
+    }
+
+    /**
      * Pops the matrix pushed in the HEAD inject.
      * <p>
      * ⚠⚠ WITHOUT THIS THE TRANSFORM LEAKS. {@code ItemInHandLayer.render} calls {@code renderArmWithItem} ONCE PER
@@ -194,7 +237,10 @@ public abstract class MixinItemInHandLayer_CombiStickStab {
      * drift impossible.
      */
     private static boolean avp_predator$shouldStab(LivingEntity entity, ItemStack stack) {
-        if (!stack.is(com.predator.common.registry.init.item.PredatorItems.COMBI_STICK.get())) {
+        // Nov 11 fix - the spears share the combi stick's stab, and the arm pose (MixinHumanoidModel_CombiStickPose)
+        // already played it for them; only this, the item's half of the motion, admitted the combi stick ITEM alone,
+        // so a spear's arm thrust while the spear stayed in its carry pose.
+        if (!(stack.getItem() instanceof CombiStickItem)) {
             return false;
         }
 

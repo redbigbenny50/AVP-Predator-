@@ -87,6 +87,11 @@ public class EnUsSoundEventProvider {
         addSound(builder, PredatorSoundEvents.HAND_CASTER_FIRE, "Hand caster fires");
 
         addSound(builder, PredatorSoundEvents.HAND_CASTER_RELOAD, "Hand caster reloads");
+        addSound(builder, PredatorSoundEvents.SHOULDER_CASTER_EQUIP, "Shoulder caster mounts");
+        addSound(builder, PredatorSoundEvents.SHOULDER_CASTER_LOCK, "Shoulder caster locks on");
+        addSound(builder, PredatorSoundEvents.SHOULDER_CASTER_STOW, "Shoulder caster stows");
+        addSound(builder, PredatorSoundEvents.SHOULDER_CASTER_LOCKING, "Shoulder caster locking on");
+        addSound(builder, PredatorSoundEvents.SHOULDER_CASTER_INITIATE, "Shoulder caster targeting initiates");
         addSound(builder, PredatorSoundEvents.STAND_IN_FREEZE_SOLID, "Something freezes solid");
         addSound(builder, PredatorSoundEvents.STAND_IN_FROZEN_BREAK, "Ice shatters");
     };

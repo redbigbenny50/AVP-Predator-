@@ -1,0 +1,21 @@
+{
+  "values": [
+    "#minecraft:swords",
+    "#minecraft:axes",
+    "minecraft:trident",
+    "minecraft:bow",
+    "minecraft:crossbow",
+    "avp_predator:combi_stick",
+    "avp_predator:battleaxe",
+    "avp_predator:plasma_sword",
+    "avp_predator:veritanium_bow",
+    "avp_predator:plasma_bow",
+    "avp_predator:whip",
+    {
+      "id": "avp_predator:smart_disc",
+      "required": false
+    },
+    "avp_predator:veritanium_spear",
+    "avp_predator:xeno_spear"
+  ]
+}

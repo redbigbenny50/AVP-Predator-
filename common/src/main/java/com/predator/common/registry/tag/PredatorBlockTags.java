@@ -27,6 +27,15 @@ public final class PredatorBlockTags {
         Predator.MOD.resources().createLocation("yautja_unbreakable")
     );
 
+    /**
+     * Nov 8 - [stated] "any beds count as beds for the tribe members": every Wright bed (the Stone Bed Platform, and
+     * any bed added later) is listed here, and the worshipper entity finds its bed through this tag.
+     */
+    public static final TagKey<Block> WORSHIPPER_BEDS = TagKey.create(
+        Registries.BLOCK,
+        Predator.MOD.resources().createLocation("worshipper_beds")
+    );
+
     public static final TagKey<Block> XENOMORPH_THREAT_BLOCKS = TagKey.create(
         Registries.BLOCK,
         Predator.MOD.resources().createLocation("xenomorph_threat_blocks")

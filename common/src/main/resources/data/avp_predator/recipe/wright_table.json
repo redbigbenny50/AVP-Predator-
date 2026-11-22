@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "minecraft:jungle_planks"
+    },
+    "C": {
+      "item": "minecraft:crafting_table"
+    },
+    "L": {
+      "item": "minecraft:stripped_jungle_log"
+    },
+    "S": {
+      "item": "avp_predator:village_stone"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "LSL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "avp_predator:wright_table"
+  }
+}

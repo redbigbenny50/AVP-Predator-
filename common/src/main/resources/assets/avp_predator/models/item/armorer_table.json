@@ -1,0 +1,22 @@
+{
+ "parent": "avp_predator:block/worshipper/armorer_table",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -0.01,
+    -0.3,
+    0
+   ],
+   "scale": [
+    0.5737,
+    0.5737,
+    0.5737
+   ]
+  }
+ }
+}

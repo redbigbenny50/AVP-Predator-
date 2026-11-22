@@ -1,0 +1,530 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "0": "avp_predator:block/wright/stone",
+  "particle": "avp_predator:block/wright/stone"
+ },
+ "elements": [
+  {
+   "from": [
+    4.0,
+    6.0,
+    0.0
+   ],
+   "to": [
+    12.0,
+    7.5,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4.0,
+      2.0,
+      5.0,
+      2.1875
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      4.0,
+      2.0,
+      5.0,
+      2.1875
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      4.0,
+      2.0,
+      5.0,
+      2.1875
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      4.0,
+      2.0,
+      5.0,
+      3.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      4.0,
+      2.0,
+      5.0,
+      3.0
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    7.5,
+    0.5
+   ],
+   "to": [
+    11.5,
+    9.0,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8.0,
+      3.0,
+      8.875,
+      3.1875
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      8.0625,
+      3.0,
+      9.0,
+      3.1875
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      8.0,
+      3.0,
+      8.9375,
+      3.1875
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      8.0,
+      3.0,
+      8.875,
+      3.9375
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      8.0,
+      3.0625,
+      8.875,
+      4.0
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    9.0,
+    1.0
+   ],
+   "to": [
+    11.5,
+    9.5,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.0,
+      5.0,
+      6.875,
+      5.0625
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      6.125,
+      5.0,
+      7.0,
+      5.0625
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      6.0,
+      5.0,
+      6.875,
+      5.0625
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      6.0,
+      5.0,
+      6.875,
+      5.875
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      6.0,
+      5.125,
+      6.875,
+      6.0
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    4.0,
+    6.0,
+    8.0
+   ],
+   "to": [
+    12.0,
+    7.5,
+    16.0
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      4.0,
+      2.0,
+      5.0,
+      2.1875
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      4.0,
+      2.0,
+      5.0,
+      2.1875
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      4.0,
+      2.0,
+      5.0,
+      2.1875
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      4.0,
+      2.0,
+      5.0,
+      3.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      4.0,
+      2.0,
+      5.0,
+      3.0
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    7.5,
+    8.0
+   ],
+   "to": [
+    11.5,
+    9.0,
+    15.5
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      8.0,
+      3.0,
+      8.875,
+      3.1875
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      8.0,
+      3.0,
+      8.9375,
+      3.1875
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      8.0625,
+      3.0,
+      9.0,
+      3.1875
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      8.0,
+      3.0625,
+      8.875,
+      4.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      8.0,
+      3.0,
+      8.875,
+      3.9375
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    9.0,
+    8.0
+   ],
+   "to": [
+    11.5,
+    9.5,
+    10.0
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      6.0,
+      5.0,
+      6.875,
+      5.0625
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      6.0,
+      5.0,
+      6.25,
+      5.0625
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      6.75,
+      5.0,
+      7.0,
+      5.0625
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      6.0,
+      5.75,
+      6.875,
+      6.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      6.0,
+      5.0,
+      6.875,
+      5.25
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    5.0,
+    9.0,
+    12.0
+   ],
+   "to": [
+    11.0,
+    10.0,
+    14.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5.0,
+      5.0,
+      5.75,
+      5.125
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      5.0,
+      5.0,
+      5.75,
+      5.125
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      5.0,
+      5.0,
+      5.25,
+      5.125
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      5.0,
+      5.0,
+      5.25,
+      5.125
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      5.0,
+      5.0,
+      5.75,
+      5.25
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      5.0,
+      5.0,
+      5.75,
+      5.25
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ],
+ "overrides": [
+  {
+   "predicate": {
+    "avp_predator:dye": 0.0625
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_white"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.125
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_orange"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.1875
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_magenta"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.25
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_light_blue"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.3125
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_yellow"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.375
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_lime"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.4375
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_pink"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.5
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_gray"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.5625
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_light_gray"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.625
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_cyan"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.6875
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_purple"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.75
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_blue"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.8125
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_brown"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.875
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_green"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.9375
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_red"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 1.0
+   },
+   "model": "avp_predator:item/dyed/reed_mat_bed_black"
+  }
+ ]
+}

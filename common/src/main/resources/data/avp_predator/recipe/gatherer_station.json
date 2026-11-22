@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "minecraft:jungle_planks"
+    },
+    "F": {
+      "tag": "minecraft:small_flowers"
+    },
+    "B": {
+      "item": "minecraft:bowl"
+    },
+    "L": {
+      "item": "minecraft:stripped_jungle_log"
+    },
+    "S": {
+      "item": "avp_predator:village_stone"
+    }
+  },
+  "pattern": [
+    "FBF",
+    "PPP",
+    "LSL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "avp_predator:gatherer_station"
+  }
+}

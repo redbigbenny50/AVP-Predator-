@@ -1,0 +1,20 @@
+{
+  "values": [
+    "minecraft:villager",
+    "minecraft:wandering_trader",
+    "minecraft:allay",
+    "minecraft:axolotl",
+    "minecraft:cat",
+    "minecraft:fox",
+    "minecraft:frog",
+    "minecraft:ocelot",
+    "minecraft:parrot",
+    "minecraft:rabbit",
+    "minecraft:snow_golem",
+    "#avp_predator:worshippers",
+    {
+      "id": "avp_human:colonist",
+      "required": false
+    }
+  ]
+}

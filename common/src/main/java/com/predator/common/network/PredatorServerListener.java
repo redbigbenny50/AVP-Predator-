@@ -67,6 +67,28 @@ public class PredatorServerListener {
         }
     }
 
+    /** Nov 18 - the shoulder caster's trigger and target. Everything is decided server-side - see ShoulderCaster. */
+    public static void handleShoulderCasterPayload(com.predator.common.network.packet.C2SShoulderCasterPayload payload, Player player) {
+        switch (payload.action()) {
+            case com.predator.common.network.packet.C2SShoulderCasterPayload.PRESS ->
+                com.predator.common.gameplay.item.gauntlet.ShoulderCaster
+                    .press(player);
+            case com.predator.common.network.packet.C2SShoulderCasterPayload.RELEASE ->
+                com.predator.common.gameplay.item.gauntlet.ShoulderCaster
+                    .release(player);
+            case com.predator.common.network.packet.C2SShoulderCasterPayload.TARGET ->
+                com.predator.common.gameplay.item.gauntlet.ShoulderCaster
+                    .target(player, payload.targetId(), payload.locked());
+            case com.predator.common.network.packet.C2SShoulderCasterPayload.TOGGLE_TARGETING ->
+                com.predator.common.gameplay.item.gauntlet.ShoulderCaster
+                    .toggleTargeting(player);
+            case com.predator.common.network.packet.C2SShoulderCasterPayload.STAND_DOWN ->
+                com.predator.common.gameplay.item.gauntlet.ShoulderCaster
+                    .standDown(player);
+            default -> com.predator.common.gameplay.item.gauntlet.ShoulderCaster.cancel(player);
+        }
+    }
+
     public static void handleArmGauntletPayload(C2SArmGauntletPayload payload, Player player) {
         var gauntlet = GauntletItem.equipped(player);
 

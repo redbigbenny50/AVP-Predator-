@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "avp_alien:carrier_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_carrier_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_carrier_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_carrier_head",
+      "required": false
+    }
+  ]
+}

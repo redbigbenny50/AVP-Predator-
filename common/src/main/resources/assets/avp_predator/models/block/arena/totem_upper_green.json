@@ -1,0 +1,372 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "sk_left": "avp_predator:block/arena/skull_left",
+  "sk_front": "avp_predator:block/arena/skull_front",
+  "eyes": "avp_predator:block/arena/skull_eyes_green",
+  "gfire": "avp_predator:block/arena/green_fire",
+  "sk_top": "avp_predator:block/arena/skull_top",
+  "crest": "avp_predator:block/arena/feather_crest",
+  "sk_back": "avp_predator:block/arena/skull_back",
+  "sk_right": "avp_predator:block/arena/skull_right",
+  "sk_bottom": "avp_predator:block/arena/skull_bottom",
+  "particle": "avp_predator:block/village_red_bricks"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    0,
+    4
+   ],
+   "to": [
+    12,
+    8,
+    12
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      8,
+      8
+     ],
+     "texture": "#sk_front"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      8,
+      8
+     ],
+     "texture": "#sk_back"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      8,
+      8
+     ],
+     "texture": "#sk_right"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      8,
+      8
+     ],
+     "texture": "#sk_left"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      8,
+      8
+     ],
+     "texture": "#sk_top"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      8,
+      8
+     ],
+     "texture": "#sk_bottom"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    8,
+    8.0
+   ],
+   "to": [
+    9,
+    16,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      2,
+      8
+     ],
+     "texture": "#crest"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      2,
+      8
+     ],
+     "texture": "#crest"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    8,
+    8.003
+   ],
+   "to": [
+    9,
+    16,
+    8.003
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3,
+      0,
+      5,
+      8
+     ],
+     "texture": "#crest"
+    },
+    "south": {
+     "uv": [
+      3,
+      0,
+      5,
+      8
+     ],
+     "texture": "#crest"
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "z",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   }
+  },
+  {
+   "from": [
+    7,
+    8,
+    7.997
+   ],
+   "to": [
+    9,
+    16,
+    7.997
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3,
+      0,
+      5,
+      8
+     ],
+     "texture": "#crest"
+    },
+    "south": {
+     "uv": [
+      3,
+      0,
+      5,
+      8
+     ],
+     "texture": "#crest"
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "z",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   }
+  },
+  {
+   "from": [
+    7,
+    8,
+    8.006
+   ],
+   "to": [
+    9,
+    16,
+    8.006
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6,
+      0,
+      8,
+      8
+     ],
+     "texture": "#crest"
+    },
+    "south": {
+     "uv": [
+      6,
+      0,
+      8,
+      8
+     ],
+     "texture": "#crest"
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "z",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   }
+  },
+  {
+   "from": [
+    7,
+    8,
+    7.994
+   ],
+   "to": [
+    9,
+    16,
+    7.994
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6,
+      0,
+      8,
+      8
+     ],
+     "texture": "#crest"
+    },
+    "south": {
+     "uv": [
+      6,
+      0,
+      8,
+      8
+     ],
+     "texture": "#crest"
+    }
+   },
+   "rotation": {
+    "angle": -45,
+    "axis": "z",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   }
+  },
+  {
+   "from": [
+    6,
+    14,
+    7.991
+   ],
+   "to": [
+    10,
+    16,
+    7.991
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      3,
+      16,
+      5
+     ],
+     "texture": "#gfire"
+    },
+    "south": {
+     "uv": [
+      0,
+      3,
+      16,
+      5
+     ],
+     "texture": "#gfire"
+    }
+   }
+  },
+  {
+   "from": [
+    8.0,
+    14,
+    6
+   ],
+   "to": [
+    8.0,
+    16,
+    10
+   ],
+   "shade": false,
+   "faces": {
+    "east": {
+     "uv": [
+      0,
+      3,
+      16,
+      5
+     ],
+     "texture": "#gfire"
+    },
+    "west": {
+     "uv": [
+      0,
+      3,
+      16,
+      5
+     ],
+     "texture": "#gfire"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    0,
+    3.997
+   ],
+   "to": [
+    12,
+    8,
+    3.997
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      8,
+      8
+     ],
+     "texture": "#eyes"
+    }
+   }
+  }
+ ]
+}

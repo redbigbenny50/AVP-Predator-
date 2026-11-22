@@ -41,6 +41,8 @@ public final class HonorLedger extends SavedData {
 
     private static final String NBT_WORTHY = "worthy";
 
+    private static final String NBT_TRADES = "trades";
+
     private final Map<UUID, Entry> entries = new HashMap<>();
 
     /** One player's standing. */
@@ -49,6 +51,9 @@ public final class HonorLedger extends SavedData {
         private int honor;
 
         private boolean worthy;
+
+        /** Nov 8 - worshipper trades not yet paid out as honor (one honor per {@code trades_per_honor}). */
+        private int trades;
 
         private final Set<String> credited = new HashSet<>();
 
@@ -101,6 +106,32 @@ public final class HonorLedger extends SavedData {
     }
 
     /** Debug: sets a player's honor outright. {@return true if that made them worthy} */
+    /** Nov 8 - honor earned by playing, not by an advancement (worshipper level-ups). {@return true if now worthy} */
+    public boolean add(UUID player, int honor, int threshold) {
+        var entry = entry(player);
+        entry.honor += honor;
+        setDirty();
+        return latchWorthy(entry, threshold);
+    }
+
+    /**
+     * Nov 8 - counts one worshipper trade and pays one honor every {@code every} trades.
+     *
+     * @return true if this trade paid honor
+     */
+    public boolean countTrade(UUID player, int every, int threshold) {
+        var entry = entry(player);
+        entry.trades++;
+        setDirty();
+        if (entry.trades < every) {
+            return false;
+        }
+        entry.trades = 0;
+        entry.honor++;
+        latchWorthy(entry, threshold);
+        return true;
+    }
+
     public boolean setHonor(UUID player, int honor, int threshold) {
         var entry = entry(player);
         entry.honor = honor;
@@ -140,6 +171,7 @@ public final class HonorLedger extends SavedData {
             var entry = ledger.entry(compound.getUUID(NBT_ID));
             entry.honor = compound.getInt(NBT_HONOR);
             entry.worthy = compound.getBoolean(NBT_WORTHY);
+            entry.trades = compound.getInt(NBT_TRADES);
 
             var credited = compound.getList(NBT_CREDITED, Tag.TAG_STRING);
 
@@ -160,6 +192,7 @@ public final class HonorLedger extends SavedData {
             compound.putUUID(NBT_ID, id);
             compound.putInt(NBT_HONOR, entry.honor);
             compound.putBoolean(NBT_WORTHY, entry.worthy);
+            compound.putInt(NBT_TRADES, entry.trades);
 
             var credited = new ListTag();
             entry.credited.stream().sorted().forEach(advancement -> credited.add(StringTag.valueOf(advancement)));

@@ -164,10 +164,70 @@ public class PredatorEntityTypes {
             .sized(0.5F, 0.5F)
     );
 
+    /** Nov 8 - the thrown worshipper spears: the combi stick's flight, each drawn with its own model. */
+    public static final BLibHolder<EntityType<com.predator.common.gameplay.entity.projectile.SpearProjectile>> VERITANIUM_SPEAR = create(
+        "veritanium_spear",
+        EntityType.Builder.<com.predator.common.gameplay.entity.projectile.SpearProjectile>of(
+            com.predator.common.gameplay.entity.projectile.SpearProjectile::new,
+            MobCategory.MISC
+        )
+            .sized(0.5F, 0.5F)
+    );
+
+    public static final BLibHolder<EntityType<com.predator.common.gameplay.entity.projectile.SpearProjectile>> XENO_SPEAR = create(
+        "xeno_spear",
+        EntityType.Builder.<com.predator.common.gameplay.entity.projectile.SpearProjectile>of(
+            com.predator.common.gameplay.entity.projectile.SpearProjectile::new,
+            MobCategory.MISC
+        )
+            .sized(0.5F, 0.5F)
+    );
+
+    /**
+     * Nov 8 - the worshippers. Two types of one class: [stated] the Worshipper egg (occasionally a Chosen) and the
+     * Warrior egg - warriors are their own job, with their own egg. Villager-sized.
+     */
+    public static final BLibHolder<EntityType<com.predator.common.gameplay.entity.living.worshipper.WorshipperEntity>> WORSHIPPER = create(
+        "worshipper",
+        EntityType.Builder.<com.predator.common.gameplay.entity.living.worshipper.WorshipperEntity>of(
+            com.predator.common.gameplay.entity.living.worshipper.WorshipperEntity::new,
+            MobCategory.CREATURE
+        )
+            .sized(0.6F, 1.95F)
+            .clientTrackingRange(10)
+    );
+
+    public static final BLibHolder<EntityType<com.predator.common.gameplay.entity.living.worshipper.WorshipperEntity>> WORSHIPPER_WARRIOR =
+        create(
+            "worshipper_warrior",
+            EntityType.Builder.<com.predator.common.gameplay.entity.living.worshipper.WorshipperEntity>of(
+                com.predator.common.gameplay.entity.living.worshipper.WorshipperEntity::new,
+                MobCategory.CREATURE
+            )
+                .sized(0.6F, 1.95F)
+                .clientTrackingRange(10)
+        );
+
     public static final BLibHolder<EntityType<Yautja>> YAUTJA = create(
         "yautja_jungle",
         EntityType.Builder.of(Yautja::new, MobCategory.MONSTER)
             .sized(0.7f, 2.48f)
+    );
+
+    /**
+     * Nov 8 - the invisible seat a player rides on a Wright bench, throne or cushion. Never saved - it removes itself
+     * the moment nobody sits on it, so none can pile up.
+     */
+    public static final BLibHolder<EntityType<com.predator.common.gameplay.wright.piece.WrightSeatEntity>> WRIGHT_SEAT = create(
+        "wright_seat",
+        EntityType.Builder.<com.predator.common.gameplay.wright.piece.WrightSeatEntity>of(
+            com.predator.common.gameplay.wright.piece.WrightSeatEntity::new,
+            MobCategory.MISC
+        )
+            .sized(0.001F, 0.001F)
+            .noSave()
+            .noSummon()
+            .clientTrackingRange(10)
     );
 
     public static <T extends Entity> BLibHolder<EntityType<T>> create(String id, EntityType.Builder<T> builder) {
@@ -177,5 +237,10 @@ public class PredatorEntityTypes {
     public static void initialize() {
         TYPE_REGISTRY.registerAll();
         ATTRIBUTE_REGISTRY.register(YAUTJA, Yautja::createYautjaAttributes);
+        ATTRIBUTE_REGISTRY.register(WORSHIPPER, com.predator.common.gameplay.entity.living.worshipper.WorshipperEntity::createAttributes);
+        ATTRIBUTE_REGISTRY.register(
+            WORSHIPPER_WARRIOR,
+            com.predator.common.gameplay.entity.living.worshipper.WorshipperEntity::createWarriorAttributes
+        );
     }
 }

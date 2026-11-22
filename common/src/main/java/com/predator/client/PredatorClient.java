@@ -68,6 +68,10 @@ public class PredatorClient {
     }
 
     private static void runInitialization() {
+        // Nov 18 - the worn gauntlet's right-click arms the shoulder caster's trigger (ShoulderCaster.clientUse).
+        com.predator.common.gameplay.item.gauntlet.ShoulderCaster.clientUse =
+            player -> com.predator.client.shouldercaster.ShoulderCasterClient.onUse(player);
+
         registerArmorRenderers();
         registerBlockEntityRenderers();
         registerEntityRenderers();
@@ -89,6 +93,37 @@ public class PredatorClient {
             .registerBlockRenderLayer(
                 com.predator.common.registry.init.PredatorBlocks.YAUTJA_BLOOD,
                 net.minecraft.client.renderer.RenderType.cutout()
+            );
+
+        // Nov 8 - the stone pieces draw cut-out: campfire flames, bead strands and the sun discs have see-through
+        // pixels. (NeoForge also reads render_type from the models; Fabric needs this.)
+        com.predator.common.gameplay.wright.piece.StonePieces.ALL.forEach(
+            block -> MOD.registries().registerBlockRenderLayer(block, net.minecraft.client.renderer.RenderType.cutout())
+        );
+        // Nov 9 - the water pieces' water is vanilla's water texture, which is semi-transparent: translucent, after the
+        // cut-out line above so it replaces it for them. Their items tint the grey water texture vanilla's water blue;
+        // the block colour (biome water) is registered per loader, BLib having no block-colour hook.
+        for (var id : com.predator.client.render.block.WaterPieceColors.IDS) {
+            MOD.registries()
+                .registerBlockRenderLayer(
+                    () -> com.predator.common.gameplay.wright.piece.StonePieces.byId(id),
+                    net.minecraft.client.renderer.RenderType.translucent()
+                );
+        }
+        // Nov 14 - the crystal skull is clear crystal: translucent, after the cut-out line above so it replaces it.
+        MOD.registries()
+            .registerBlockRenderLayer(
+                () -> com.predator.common.gameplay.wright.piece.StonePieces.byId("crystal_skull"),
+                net.minecraft.client.renderer.RenderType.translucent()
+            );
+        MOD.registries()
+            .registerItemColor(
+                (itemStack, layer) -> layer == 0 ? com.predator.client.render.block.WaterPieceColors.DEFAULT_WATER : -1,
+                com.predator.client.render.block.WaterPieceColors.IDS
+                    .stream().<java.util.function.Supplier<? extends net.minecraft.world.item.Item>>map(
+                        id -> () -> com.predator.common.gameplay.wright.piece.StonePieces.byId(id).asItem()
+                    )
+                    .toList()
             );
         registerItemRenderers();
 
@@ -176,6 +211,55 @@ public class PredatorClient {
                 PredatorBlockEntityTypes.SKINNED_CORPSE,
                 (BlockEntityRendererProvider.Context rendererDispatcherIn) -> new com.predator.client.render.block.SkinnedCorpseRenderer()
             );
+        // Nov 7 - the items on the Honour set's holders and relics.
+        MOD.registries()
+            .registerBlockEntityRenderer(
+                PredatorBlockEntityTypes.DISPLAY,
+                (BlockEntityRendererProvider.Context rendererDispatcherIn) -> new com.predator.client.render.block.DisplayRenderer()
+            );
+        // Nov 8 - the shelves: an item where one was put, else that spot's default group.
+        MOD.registries()
+            .registerBlockEntityRenderer(
+                PredatorBlockEntityTypes.WRIGHT_SHELF,
+                (BlockEntityRendererProvider.Context rendererDispatcherIn) -> new com.predator.client.render.block.WrightShelfRenderer()
+            );
+        // Nov 8 - food roasting on the hearths.
+        MOD.registries()
+            .registerBlockEntityRenderer(
+                PredatorBlockEntityTypes.HEARTH,
+                (BlockEntityRendererProvider.Context rendererDispatcherIn) -> new com.predator.client.render.block.HearthRenderer()
+            );
+        // Nov 8 - the Mason's statues, drawn from their origin part.
+        MOD.registries()
+            .registerBlockEntityRenderer(
+                PredatorBlockEntityTypes.STATUE,
+                (BlockEntityRendererProvider.Context rendererDispatcherIn) -> new com.predator.client.render.block.StatueRenderer()
+            );
+        // Nov 10 - the sarcophagus's sliding lid (the other storage pieces share the block entity and draw nothing).
+        MOD.registries()
+            .registerBlockEntityRenderer(
+                PredatorBlockEntityTypes.WRIGHT_STORAGE,
+                (BlockEntityRendererProvider.Context rendererDispatcherIn) -> new com.predator.client.render.block.SarcophagusLidRenderer()
+            );
+        // Nov 10 - the ovomorph pedestal: its lid and lift, and the egg inside.
+        MOD.registries()
+            .registerBlockEntityRenderer(
+                PredatorBlockEntityTypes.OVOMORPH_PEDESTAL,
+                (
+                    BlockEntityRendererProvider.Context rendererDispatcherIn
+                ) -> new com.predator.client.render.block.OvomorphPedestalRenderer()
+            );
+        // Nov 7 - placed xeno skulls, and the skull mounted on a stand.
+        MOD.registries()
+            .registerBlockEntityRenderer(
+                PredatorBlockEntityTypes.XENO_SKULL,
+                (BlockEntityRendererProvider.Context rendererDispatcherIn) -> new com.predator.client.render.block.XenoSkullRenderer()
+            );
+        MOD.registries()
+            .registerBlockEntityRenderer(
+                PredatorBlockEntityTypes.TROPHY_STAND,
+                (BlockEntityRendererProvider.Context rendererDispatcherIn) -> new com.predator.client.render.block.TrophyStandRenderer()
+            );
     }
 
     private static void registerEntityHeadData() {
@@ -188,8 +272,81 @@ public class PredatorClient {
      */
     private static final float GRENADE_RENDER_SCALE = 0.5F;
 
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    private static net.minecraft.client.renderer.entity.EntityRendererProvider<com.predator.common.gameplay.entity.projectile.SpearProjectile> spearRenderer(
+        com.predator.common.gameplay.item.combistick.SpearItem.Kind kind
+    ) {
+        return (net.minecraft.client.renderer.entity.EntityRendererProvider) context -> new com.predator.client.render.entity.SpearRenderer(
+            context,
+            kind
+        );
+    }
+
+    /** Nov 8 - shields still waiting for their {@code blocking} property (their item was not registered yet). */
+    private static final java.util.List<com.blib.api.common.registry.v1.BLibHolder<? extends net.minecraft.world.item.Item>> PENDING_BLOCKING_SHIELDS =
+        new java.util.ArrayList<>();
+
+    /**
+     * Gives each queued shield vanilla's {@code blocking} property once its item is registered: 1 while that exact
+     * stack is being used, which switches the item model to its {@code _blocking} model through the model's overrides.
+     * Tried at the end of client init and again on world join; both on the render thread.
+     */
+    public static void registerShieldBlockingProperties() {
+        registerDyeProperties();
+
+        if (PENDING_BLOCKING_SHIELDS.isEmpty()) {
+            return;
+        }
+        var iterator = PENDING_BLOCKING_SHIELDS.iterator();
+        while (iterator.hasNext()) {
+            var holder = iterator.next();
+            if (holder.isBound()) {
+                com.predator.mixin.ItemPropertiesInvoker_Blocking.avp_predator$register(
+                    holder.get(),
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("blocking"),
+                    (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
+                );
+                iterator.remove();
+            }
+        }
+    }
+
+    private static boolean dyePropertiesRegistered;
+
+    /**
+     * Nov 8 - the dyeable furniture items show their colour: {@code avp_predator:dye} is the colour's index / 16 (0
+     * when natural), which the item model's overrides turn into that colour's model. Runs with the shield properties -
+     * at client init and again on world join - and only once every piece's item exists.
+     */
+    private static void registerDyeProperties() {
+        if (dyePropertiesRegistered) {
+            return;
+        }
+
+        for (var holder : com.predator.common.gameplay.wright.piece.StonePieces.ALL) {
+            if (!holder.isBound()) {
+                return;
+            }
+        }
+
+        dyePropertiesRegistered = true;
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.predator.Predator.MOD_ID, "dye");
+
+        for (var holder : com.predator.common.gameplay.wright.piece.StonePieces.ALL) {
+            if (holder.get() instanceof com.predator.common.gameplay.wright.piece.DyeablePieceBlock piece) {
+                com.predator.mixin.ItemPropertiesInvoker_Blocking.avp_predator$register(
+                    piece.asItem(),
+                    id,
+                    (stack, level, entity, seed) -> com.predator.common.gameplay.wright.piece.DyeablePieces.colorOf(stack).ordinal() / 16.0F
+                );
+            }
+        }
+    }
+
     private static void registerEntityRenderers() {
         MOD.registries().registerEntityRenderer(PredatorEntityTypes.PLASMA_BOLT, PlasmaBoltRenderer::new);
+        // Nov 8 - the Wright seat is invisible.
+        MOD.registries().registerEntityRenderer(PredatorEntityTypes.WRIGHT_SEAT, net.minecraft.client.renderer.entity.NoopRenderer::new);
         MOD.registries().registerEntityRenderer(PredatorEntityTypes.VERITANIUM_DART, VeritaniumDartRenderer::new);
         MOD.registries().registerEntityRenderer(PredatorEntityTypes.FIRE_PELLET, FirePelletRenderer::new);
         // [stated] the thrown grenade drew far too big at full item size — "about 60% ... maybe even 50%". Vanilla's
@@ -228,6 +385,26 @@ public class PredatorClient {
         // the air, and neither needs its own model in flight.
         MOD.registries().registerEntityRenderer(PredatorEntityTypes.NET, SpinningItemRenderer::new);
         MOD.registries().registerEntityRenderer(PredatorEntityTypes.COMBI_STICK, CombiStickRenderer::new);
+        // Nov 8 - the worshippers (both types draw the same way; the job decides the outfit).
+        MOD.registries()
+            .registerEntityRenderer(PredatorEntityTypes.WORSHIPPER, com.predator.client.render.entity.worshipper.WorshipperRenderer::new);
+        MOD.registries()
+            .registerEntityRenderer(
+                PredatorEntityTypes.WORSHIPPER_WARRIOR,
+                com.predator.client.render.entity.worshipper.WorshipperRenderer::new
+            );
+        // Nov 8 - the thrown worshipper spears. ⚠ The cast only widens the generic: SpearRenderer draws a
+        // CombiStickProjectile, and every SpearProjectile is one.
+        MOD.registries()
+            .registerEntityRenderer(
+                PredatorEntityTypes.VERITANIUM_SPEAR,
+                spearRenderer(com.predator.common.gameplay.item.combistick.SpearItem.Kind.VERITANIUM)
+            );
+        MOD.registries()
+            .registerEntityRenderer(
+                PredatorEntityTypes.XENO_SPEAR,
+                spearRenderer(com.predator.common.gameplay.item.combistick.SpearItem.Kind.XENO)
+            );
         MOD.registries().registerEntityRenderer(PredatorEntityTypes.YAUTJA, YautjaRenderer::new);
     }
 
@@ -237,10 +414,63 @@ public class PredatorClient {
 
     private static void registerItemRenderers() {
         MOD.registries().registerItemRenderer(PredatorBlockItems.TRIP_MINE_BLOCK, name -> TripMineItemRenderer::new);
+        // Nov 8 - every Mason statue item shows its statue.
+        PredatorBlockItems.STATUE_ITEMS.forEach(
+            item -> MOD.registries().registerItemRenderer(item, name -> com.predator.client.render.item.StatueItemRenderer::new)
+        );
+        // Nov 10 - the ovomorph pedestal shows its model too.
+        MOD.registries()
+            .registerItemRenderer(
+                PredatorBlockItems.OVOMORPH_PEDESTAL,
+                name -> com.predator.client.render.item.OvomorphPedestalItemRenderer::new
+            );
+        // Nov 8 - skin displays draw their skin in the inventory and hand too, not just the empty frame.
+        for (var skin : com.predator.common.gameplay.wright.display.Skin.values()) {
+            var holder = com.predator.common.gameplay.wright.display.DisplayBlocks.skin(skin);
+            MOD.registries()
+                .registerItemRenderer(() -> holder.get().asItem(), name -> com.predator.client.render.item.SkinDisplayItemRenderer::new);
+        }
         MOD.registries().registerItemRenderer(PredatorItems.COMBI_STICK, name -> CombiStickItemRenderer::new);
+        // Nov 8 - the worshipper spears in hand.
+        MOD.registries()
+            .registerItemRenderer(
+                PredatorItems.VERITANIUM_SPEAR,
+                name -> () -> new com.predator.client.render.item.SpearItemRenderer(
+                    com.predator.common.gameplay.item.combistick.SpearItem.Kind.VERITANIUM
+                )
+            );
+        MOD.registries()
+            .registerItemRenderer(
+                PredatorItems.XENO_SPEAR,
+                name -> () -> new com.predator.client.render.item.SpearItemRenderer(
+                    com.predator.common.gameplay.item.combistick.SpearItem.Kind.XENO
+                )
+            );
+        // Nov 8 - the worshipper shields, with vanilla's held/blocking model switch.
+        MOD.registries()
+            .registerItemRenderer(
+                PredatorItems.WORSHIPPER_SHIELD,
+                name -> () -> new com.predator.client.render.item.WorshipperShieldItemRenderer("worshipper_shield")
+            );
+        MOD.registries()
+            .registerItemRenderer(
+                PredatorItems.WAR_PAINTED_DRONE_SHIELD,
+                name -> () -> new com.predator.client.render.item.WorshipperShieldItemRenderer("war_painted_drone_shield")
+            );
+        PENDING_BLOCKING_SHIELDS.add(PredatorItems.WORSHIPPER_SHIELD);
+        PENDING_BLOCKING_SHIELDS.add(PredatorItems.WAR_PAINTED_DRONE_SHIELD);
+        // Fabric: the items exist already. NeoForge: not yet - joining a world does it
+        // (MixinClientLevel_ShieldBlockingProperty).
+        registerShieldBlockingProperties();
         MOD.registries().registerItemRenderer(PredatorItems.BATTLEAXE, name -> BattleaxeItemRenderer::new);
         MOD.registries()
             .registerItemRenderer(PredatorItems.HAND_CASTER, name -> com.predator.client.render.item.HandCasterItemRenderer::new);
         MOD.registries().registerItemRenderer(PredatorItems.GAUNTLET, name -> GauntletItemRenderer::new);
+
+        // Nov 7 - the xeno skull items, one renderer each (the model and texture follow the item's caste).
+        PredatorBlockItems.XENO_SKULL_ITEMS.values()
+            .forEach(
+                item -> MOD.registries().registerItemRenderer(item, name -> com.predator.client.render.item.XenoSkullItemRenderer::new)
+            );
     }
 }

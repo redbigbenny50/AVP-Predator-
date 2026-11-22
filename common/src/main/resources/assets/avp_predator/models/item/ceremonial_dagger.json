@@ -1,0 +1,22 @@
+{
+ "parent": "avp_predator:block/wright/stone/ceremonial_dagger",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    5.214,
+    0
+   ],
+   "scale": [
+    1.3051,
+    1.3051,
+    1.3051
+   ]
+  }
+ }
+}

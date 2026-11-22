@@ -630,5 +630,35 @@
       }
     ],
     "subtitle": "subtitles.freeze.frozen_break"
+  },
+  "shoulder_caster.equip": {
+    "sounds": [
+      "avp_predator:caster/servo_raise"
+    ],
+    "subtitle": "subtitles.shoulder_caster.equip"
+  },
+  "shoulder_caster.initiate": {
+    "sounds": [
+      "avp_predator:caster/laser_initiation"
+    ],
+    "subtitle": "subtitles.shoulder_caster.initiate"
+  },
+  "shoulder_caster.locking": {
+    "sounds": [
+      "avp_predator:caster/locking_on"
+    ],
+    "subtitle": "subtitles.shoulder_caster.locking"
+  },
+  "shoulder_caster.lock": {
+    "sounds": [
+      "avp_predator:caster/lock_on"
+    ],
+    "subtitle": "subtitles.shoulder_caster.lock"
+  },
+  "shoulder_caster.stow": {
+    "sounds": [
+      "avp_predator:caster/servo_lower"
+    ],
+    "subtitle": "subtitles.shoulder_caster.stow"
   }
 }

@@ -1,0 +1,120 @@
+{
+ "parent": "avp_predator:block/wright/stone/flower_bundle",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.772,
+    0
+   ],
+   "scale": [
+    1.0549,
+    1.0549,
+    1.0549
+   ]
+  }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "avp_predator:dye": 0.0625
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_white"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.125
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_orange"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.1875
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_magenta"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.25
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_light_blue"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.3125
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_yellow"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.375
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_lime"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.4375
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_pink"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.5
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_gray"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.5625
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_light_gray"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.625
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_cyan"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.6875
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_purple"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.75
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_blue"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.8125
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_brown"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.875
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_green"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 0.9375
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_red"
+  },
+  {
+   "predicate": {
+    "avp_predator:dye": 1.0
+   },
+   "model": "avp_predator:item/dyed/flower_bundle_black"
+  }
+ ]
+}

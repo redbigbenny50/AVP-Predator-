@@ -2,6 +2,7 @@ package com.predator.client.animation.entity;
 
 import com.blib.api.client.animation.v1.pose.AzPoseModifierRegistry;
 import com.blib.api.client.animation.v1.pose.secondary.AzSpringBone;
+import com.blib.api.client.animation.v1.pose.secondary.AzSpringCollider;
 import com.predator.common.gameplay.entity.living.yautja.Yautja;
 
 /**
@@ -15,6 +16,32 @@ import com.predator.common.gameplay.entity.living.yautja.Yautja;
  * The chains were read from {@code yautja_jungle.geo.json} on Oct 31. A dreadlock renamed or removed in Blockbench is
  * simply skipped (a chain whose bones are missing does nothing), so a model change can never crash this.
  * </p>
+ * <h2>Nov 20 - they no longer swing through the model</h2> [stated] testers saw the dreadlocks "clip through the model"
+ * since the spring physics went in, and he wants them to stop passing through the rest of it. Two causes, both measured
+ * on a copy of BLib's spring solver run over the model:
+ * <ul>
+ * <li><b>Nothing to hit.</b> The chains had no colliders, so a swing went straight through the head, the neck, the
+ * shoulders, the back armour and the stowed caster. They now have {@link #COLLIDERS}: capsules inside the chest, neck,
+ * upper arms, back armour, the plates behind it and the caster, and four spheres inside the skull.</li>
+ * <li><b>Too much swing from moving.</b> With all of the yautja's movement fed in, a running yautja's dreadlocks
+ * trailed up to 9 pixels behind - longer than the dreadlocks are - and swung back through the back armour when it
+ * stopped. Movement now carries about a third of that ({@link #INERTIA}); turning, leaping and head movement still
+ * swing them fully.</li>
+ * </ul>
+ * Measured over fast turns, a sprint and a stop, backing up, strafing, a jump and snapping the head 70 degrees aside or
+ * 40 degrees down: the deepest a dreadlock went into the model fell from about 1.5 pixels to about 0.6, and the number
+ * of dreadlocks going in at all roughly halved. Standing still, the few dreadlocks the model draws sunk into the armour
+ * are lifted out onto its surface (under 2 pixels).
+ * <h2>How each collider was sized</h2> Each shape is sized to the part it sits in, then shrunk for each dreadlock if
+ * needed so it never presses on that dreadlock in the poses it is drawn in (idle, walk, run, stalk, roar, jump, land,
+ * climb, crawl and swim, caster stowed and raised): the head shapes clear the whole dreadlock, since every dreadlock
+ * grows out of the head; the body shapes clear the dreadlock's first segment, so one pinned beside the neck is never
+ * pushed from its root. {@link #RADII} holds the result, one row per chain, 0 where the shape is left out.
+ * <p>
+ * ⚠ The sizes are read off {@code yautja_jungle.geo.json} as it was on Nov 20. A remodelled head, armour or caster
+ * needs them worked out again; an out-of-date size only lets a dreadlock sink in a little or lifts it a little, and a
+ * shape on a bone the model no longer has is skipped by BLib.
+ * </p>
  */
 public final class YautjaDreadlockPhysics {
 
@@ -24,13 +51,19 @@ public final class YautjaDreadlockPhysics {
     /** How far each dreadlock's last segment reaches below its pivot, in pixels. */
     private static final float TIP_PIXELS = -2.0F;
 
-    /** Close to hanging straight, but light enough to swing. */
-    private static final float STIFFNESS = 0.20F;
+    /** Close to hanging straight, but light enough to swing. Nov 20: 0.20 to 0.25, a little less lag. */
+    private static final float STIFFNESS = 0.25F;
 
     private static final float DAMPING = 0.30F;
 
     /** A touch of weight, so a swing settles downwards rather than floating. */
     private static final float GRAVITY = 0.002F;
+
+    /** Nov 20 - how much of the yautja's movement through the world swings the dreadlocks (was all of it). */
+    private static final float INERTIA = 0.35F;
+
+    /** Nov 20 - how thick a dreadlock is for the colliders, in pixels, from its centre line. */
+    private static final float THICKNESS = 0.35F;
 
     private static final String[][] CHAINS = {
         { "gLeftDreadBase1", "gLeftDreadMiddle1", "gLeftDreadEnd1" },
@@ -87,19 +120,119 @@ public final class YautjaDreadlockPhysics {
         { "gBackDreadBase6", "gBackDreadMiddle6", "gBackDreadEnd6" },
     };
 
+    /**
+     * Nov 20 - the shapes the dreadlocks can't pass through, in pixels from each bone's pivot along its own axes (X as
+     * in the geo file, which is how BLib reads collider offsets). The radius written here is each shape's full size;
+     * the radius each chain actually uses is in {@link #RADII}.
+     */
+    private static final AzSpringCollider[] COLLIDERS = {
+        // chest
+        AzSpringCollider.capsule("gBody", -2.365F, -3.3F, 0.004F, 2.235F, -3.3F, 0.004F, 2.75F),
+        // neck
+        AzSpringCollider.capsule("gNeckLower", 0.035F, 0.1F, 0.304F, 0.035F, 1.7F, 0.424F, 2.0F),
+        // leftArm
+        AzSpringCollider.capsule("gLeftArm", 1.515F, 1.2F, 0.004F, 1.515F, -5.4F, 0.004F, 1.75F),
+        // rightArm
+        AzSpringCollider.capsule("gRightArm", -1.515F, 1.2F, 0.004F, -1.515F, -5.4F, 0.004F, 1.75F),
+        // backArmor
+        AzSpringCollider.capsule("gBackArmor", 5.9F, 23.6F, -2.196F, 5.9F, 28.2F, -2.196F, 1.7F),
+        // medPlates
+        AzSpringCollider.capsule("medplates", 0.0F, -1.367F, -0.29F, 0.0F, 3.333F, -0.29F, 1.6F),
+        // caster
+        AzSpringCollider.capsule("gCaster", 0.0F, -1.5F, 0.424F, 0.0F, 3.5F, 0.424F, 1.1F),
+        // headCore
+        AzSpringCollider.sphere("gHead", -0.065F, 2.1F, -1.876F, 3.6F),
+        // headBack
+        AzSpringCollider.sphere("gHead", -0.065F, 2.1F, 0.324F, 2.6F),
+        // headTop
+        AzSpringCollider.sphere("gHead", -0.065F, 4.7F, -1.876F, 3.0F),
+        // headLowBack
+        AzSpringCollider.sphere("gHead", -0.065F, -0.3F, -0.276F, 2.4F),
+    };
+
+    /** Nov 20 - per chain (rows, in {@link #CHAINS} order), the radius each of {@link #COLLIDERS} has; 0 = not used. */
+    private static final float[][] RADII = {
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.32F, 2.6F, 3.0F, 2.4F }, // 0 gLeftDreadBase1
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.41F, 2.6F, 2.96F, 2.4F }, // 1 gLeftDreadBase2
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 2.9F, 2.4F }, // 2 gLeftDreadBase3
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 3 gLeftDreadBase4
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.32F, 2.6F, 3.0F, 2.4F }, // 4 gRightDreadBase1
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.41F, 2.6F, 2.96F, 2.4F }, // 5 gRightDreadBase2
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 2.9F, 2.4F }, // 6 gRightDreadBase3
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 7 gRightDreadBase4
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 8 gLeftBackBigDreadBase1
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.3F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 9 gLeftBackBigDreadBase2
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 10 gLeftBackBigDreadBase3
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 11 gRightBackBigDreadBase1
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 12 gRightBackBigDreadBase2
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 13 gRightBackBigDreadBase3
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 14 gLeftBigBackDreadBase
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 15 gLeftBigBackDreadBase3
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 16 gLeftBigBackDreadBase2
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 17 gLeftBigFrontDreadBase2
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.28F, 2.6F, 3.0F, 2.4F }, // 18 gLeftLowerDreadBase1
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.08F, 3.38F, 2.6F, 3.0F, 2.4F }, // 19 gLeftLowerDreadBase2
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.3F, 2.6F, 3.0F, 2.4F }, // 20 gLeftLowerDreadBase3
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 21 gLeftLowerDreadBase4
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.63F, 1.36F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 22 gLeftLowerDreadBase5
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.28F, 2.6F, 3.0F, 2.4F }, // 23 gRightLowerDreadBase1
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.38F, 2.6F, 3.0F, 2.4F }, // 24 gRightLowerDreadBase2
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.3F, 2.6F, 3.0F, 2.4F }, // 25 gRightLowerDreadBase3
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 26 gRightLowerDreadBase4
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 27 gRightLowerDreadBase5
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.61F, 0.43F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 28 gLeftLowerBackDreadBase1
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 0.0F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 29 gLeftLowerBackDreadBase2
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 0.89F, 1.1F, 3.6F, 2.48F, 2.94F, 2.4F }, // 30 gLeftLowerBackDreadBase3
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.06F, 2.85F, 2.4F }, // 31 gLeftLowerBackDreadBase4
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 32 gRightLowerBackDreadBase1
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.6F, 3.0F, 2.4F }, // 33 gRightLowerBackDreadBase2
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.48F, 2.94F, 2.4F }, // 34 gRightLowerBackDreadBase3
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.6F, 2.06F, 2.85F, 2.4F }, // 35 gRightLowerBackDreadBase4
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.4F, 1.16F, 1.1F, 3.28F, 1.8F, 3.0F, 2.4F }, // 36 gBackDreadBase1
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.14F, 1.46F, 2.9F, 2.4F }, // 37 gBackDreadBase2
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.14F, 1.12F, 2.85F, 2.28F }, // 38 gBackDreadBase3
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.28F, 1.8F, 3.0F, 2.4F }, // 39 gBackDreadBase4
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.14F, 1.46F, 2.9F, 2.4F }, // 40 gBackDreadBase5
+        { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.14F, 1.12F, 2.85F, 2.28F }, // 41 gBackDreadBase6
+    };
+
     /** Called from {@link YautjaAnimator#registerPoseModifiers}. */
     public static void register(AzPoseModifierRegistry<Yautja> modifiers) {
         for (int i = 0; i < CHAINS.length; i++) {
-            modifiers.add(
-                ID_PREFIX + i,
-                AzSpringBone.<Yautja>chain(CHAINS[i])
-                    .tip(0, TIP_PIXELS, 0)
-                    .stiffness(STIFFNESS)
-                    .damping(DAMPING)
-                    .gravity(GRAVITY)
-                    .build()
-            );
+            var chain = AzSpringBone.<Yautja>chain(CHAINS[i])
+                .tip(0, TIP_PIXELS, 0)
+                .stiffness(STIFFNESS)
+                .damping(DAMPING)
+                .gravity(GRAVITY)
+                .inertia(INERTIA)
+                .radius(THICKNESS);
+
+            for (int k = 0; k < COLLIDERS.length; k++) {
+                if (i < RADII.length && RADII[i][k] > 0) {
+                    chain.collider(sized(COLLIDERS[k], RADII[i][k]));
+                }
+            }
+
+            modifiers.add(ID_PREFIX + i, chain.build());
         }
+    }
+
+    /** {@return the collider at the radius one chain uses} */
+    private static AzSpringCollider sized(AzSpringCollider collider, float radius) {
+        if (collider.shape() == AzSpringCollider.Shape.SPHERE) {
+            return AzSpringCollider.sphere(collider.bone(), collider.startX(), collider.startY(), collider.startZ(), radius);
+        }
+
+        return AzSpringCollider.capsule(
+            collider.bone(),
+            collider.startX(),
+            collider.startY(),
+            collider.startZ(),
+            collider.endX(),
+            collider.endY(),
+            collider.endZ(),
+            radius
+        );
     }
 
     private YautjaDreadlockPhysics() {}

@@ -75,9 +75,12 @@ public class CombiStickItem extends Item {
 
     /**
      * [stated] Oct 29: it hit far softer than a trident - raise it to at least a trident's and a bit higher. A trident
-     * is 9 total (8 + the player's base 1); the combi stick is now 10 total (9 + 1). It was 8.
+     * is 9 total (8 + the player's base 1).
+     * <p>
+     * [stated] Nov 8: "raise the combi stick to 11" - 11 total (10 + 1), above the two worshipper spears: the
+     * veritanium spear 9 and the xeno spear 10 (see {@link SpearItem}). It was 10 (9 + 1).
      */
-    private static final float ATTACK_DAMAGE = 9.0F;
+    private static final float ATTACK_DAMAGE = 10.0F;
 
     /**
      * ⚠⚠ TAKEN FROM THE REFERENCE JAR, not from the trident. Its {@code registerSpearRaw} builds the modifier as
@@ -98,6 +101,18 @@ public class CombiStickItem extends Item {
     private static final float ATTACK_SPEED = -3.0F;
 
     public CombiStickItem() {
+        this(ATTACK_DAMAGE, ATTACK_SPEED);
+    }
+
+    /**
+     * Nov 8 - for the worshipper spears ({@link SpearItem}): every combi-stick mechanic (left-click stab combo,
+     * right-click charged throw, the poses and swing timing in the mixins, which all test
+     * {@code instanceof CombiStickItem}) with their own damage and swing speed.
+     *
+     * @param attackDamage the item's damage modifier; the tooltip shows this + 1 (the player's base)
+     * @param attackSpeed  the speed modifier; attacks per second = 4 + this
+     */
+    protected CombiStickItem(float attackDamage, float attackSpeed) {
         // ⚠⚠ THE ATTACK SPEED IS WHAT MAKES THE STAB READABLE. With no attribute at all the combi stick swung at
         // the BARE-HAND rate of 4/sec, so a whole swing lasted ~5 ticks and the ported thrust — a squared ramp
         // across 5%-20% of it — was over in about ONE tick. The animation was correct; there was no time to see it.
@@ -117,7 +132,7 @@ public class CombiStickItem extends Item {
                             Attributes.ATTACK_DAMAGE,
                             new AttributeModifier(
                                 BASE_ATTACK_DAMAGE_ID,
-                                ATTACK_DAMAGE,
+                                attackDamage,
                                 AttributeModifier.Operation.ADD_VALUE
                             ),
                             EquipmentSlotGroup.MAINHAND
@@ -126,7 +141,7 @@ public class CombiStickItem extends Item {
                             Attributes.ATTACK_SPEED,
                             new AttributeModifier(
                                 BASE_ATTACK_SPEED_ID,
-                                ATTACK_SPEED,
+                                attackSpeed,
                                 AttributeModifier.Operation.ADD_VALUE
                             ),
                             EquipmentSlotGroup.MAINHAND
@@ -138,6 +153,12 @@ public class CombiStickItem extends Item {
 
     /** {@return the stick's current mechanical state, defaulting to collapsed} */
     public static CombiStickState stateOf(ItemStack stack) {
+        // Nov 8 - the worshipper spears are fixed-length: always out, never collapsed, nothing to telescope. Answered
+        // here, where every caller (mixins, yautja AI, renderers) already asks, so none of them needs to know.
+        if (stack.getItem() instanceof SpearItem) {
+            return CombiStickState.EXTENDED;
+        }
+
         return stack.getOrDefault(PredatorDataComponents.COMBI_STICK_STATE.get(), CombiStickState.COLLAPSED);
     }
 
@@ -277,7 +298,7 @@ public class CombiStickItem extends Item {
         // ⚠ ARMED HERE, on a successful throw only — a refused one (too short a hold) must not lock the weapon.
         player.getCooldowns().addCooldown(stack.getItem(), THROW_COOLDOWN_TICKS);
 
-        var spear = new CombiStickProjectile(level, player, stack.copy());
+        var spear = createProjectile(level, player, stack.copy());
 
         spear.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, power, 1.0F);
 
@@ -299,6 +320,11 @@ public class CombiStickItem extends Item {
             1.0F
         );
         player.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(this));
+    }
+
+    /** The thrown entity for this weapon; the worshipper spears return their own. */
+    protected CombiStickProjectile createProjectile(Level level, LivingEntity thrower, ItemStack stack) {
+        return new CombiStickProjectile(level, thrower, stack);
     }
 
     /**

@@ -13,8 +13,16 @@ import net.neoforged.neoforge.common.NeoForge;
 @Mod(value = Predator.MOD_ID, dist = Dist.CLIENT)
 public class PredatorNeoForgeClient {
 
-    public PredatorNeoForgeClient() {
+    public PredatorNeoForgeClient(net.neoforged.bus.api.IEventBus modBus) {
         PredatorClient.initialize();
+        // Nov 9 - biome water colour on the water pieces' water faces (BLib has no block-colour hook). NeoForge hands a
+        // @Mod constructor the mod event bus when it asks for one.
+        modBus.addListener(
+            (net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block event) -> event.register(
+                com.predator.client.render.block.WaterPieceColors::color,
+                com.predator.client.render.block.WaterPieceColors.blocks()
+            )
+        );
         // ⚠⚠ SCREEN BINDING LIVES HERE for the same reason — registerMenuScreen names
         // MenuScreens.ScreenConstructor, package-private in the vanilla :common compiles against.
         PredatorClient.MOD.registries().registerMenuScreen(PredatorMenuTypes::gauntlet, GauntletScreen::new);
@@ -25,6 +33,30 @@ public class PredatorNeoForgeClient {
             );
         PredatorClient.MOD.registries()
             .registerMenuScreen(PredatorMenuTypes::corpseScroll, com.predator.client.screen.CorpseScrollScreen::new);
+        PredatorClient.MOD.registries()
+            .registerMenuScreen(PredatorMenuTypes::wrightTable, com.predator.client.screen.WrightTableScreen::new);
+        PredatorClient.MOD.registries()
+            .registerMenuScreen(PredatorMenuTypes::gathererStation, com.predator.client.screen.GathererStationScreen::new);
+        // Nov 8 - the worshipper workstations. The Armorer Table is a catalog table: the Wright Table's own screen.
+        PredatorClient.MOD.registries()
+            .registerMenuScreen(PredatorMenuTypes::armorerTable, com.predator.client.screen.WrightTableScreen::new);
+        PredatorClient.MOD.registries()
+            .registerMenuScreen(PredatorMenuTypes::masonTable, com.predator.client.screen.WrightTableScreen::new);
+        PredatorClient.MOD.registries()
+            .registerMenuScreen(PredatorMenuTypes::metalsmithTable, com.predator.client.screen.MetalsmithScreen::new);
+        PredatorClient.MOD.registries()
+            .registerMenuScreen(PredatorMenuTypes::butcherBlock, com.predator.client.screen.ButcherScreen::new);
+        PredatorClient.MOD.registries()
+            .registerMenuScreen(PredatorMenuTypes::spiritTotem, com.predator.client.screen.SpiritTotemScreen::new);
+        PredatorClient.MOD.registries()
+            .registerMenuScreen(PredatorMenuTypes::trackerTable, com.predator.client.screen.TrackerScreen::new);
+        // Nov 8 - the arena's three screens. registerMenuScreen returns void, so each is its own call.
+        PredatorClient.MOD.registries()
+            .registerMenuScreen(PredatorMenuTypes::arenaAltar, com.predator.client.screen.arena.ArenaAltarScreen::new);
+        PredatorClient.MOD.registries()
+            .registerMenuScreen(PredatorMenuTypes::arenaLoadout, com.predator.client.screen.arena.ArenaLoadoutScreen::new);
+        PredatorClient.MOD.registries()
+            .registerMenuScreen(PredatorMenuTypes::arenaRewards, com.predator.client.screen.arena.ArenaRewardsScreen::new);
 
         NeoForge.EVENT_BUS.addListener(PredatorNeoForgeClient::onRenderGui);
 

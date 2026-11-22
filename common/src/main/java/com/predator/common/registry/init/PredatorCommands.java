@@ -36,5 +36,8 @@ public class PredatorCommands {
                         .then(com.predator.common.command.PredatorHuntCommand.createDebug())
                 )
         );
+
+        // Nov 8 - /avp arena storage: its own root with no permission, so it works with cheats off.
+        REGISTRY.register(com.predator.common.gameplay.arena.ArenaStorageCommand.create());
     }
 }

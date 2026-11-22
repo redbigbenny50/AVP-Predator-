@@ -76,6 +76,8 @@ public class Predator {
         PredatorArmorMaterials.initialize();
         PredatorBlockEntityTypes.initialize();
         PredatorBlockItems.initialize();
+        // Nov 7 - the dye liquids. ⚠ Their holders must exist before the blocks that wrap them are built.
+        com.predator.common.gameplay.dye.DyeFluids.initialize();
         PredatorBlocks.initialize();
         PredatorCommands.initialize();
         PredatorCreativeModeTabs.initialize();
@@ -84,6 +86,7 @@ public class Predator {
         PredatorEntityTypes.initialize();
         PredatorMenuTypes.initialize();
         PredatorItems.initialize();
+        com.predator.common.gameplay.dye.DyeItems.initialize();
         PredatorMobEffects.initialize();
         PredatorSoundEvents.initialize();
         PredatorSpawnEggItems.initialize();
@@ -120,11 +123,20 @@ public class Predator {
 
         // The hunt: the Hunter's Moon, phase 1, and (pass 3) the attack. Overworld only.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.hunt.HuntDirector::tickLevel);
+
+        // Nov 8 - arena fights: rounds, spawning and the border checks (only levels with a fight do any work), and a
+        // fresh server never has a fight running.
+        MOD.events().postLevelTick().register(com.predator.common.gameplay.arena.ArenaFights::tickLevel);
+        MOD.events().onServerStarted().register(com.predator.common.gameplay.arena.ArenaFights::onServerStarted);
+        MOD.events().onServerStopping().register(com.predator.common.gameplay.arena.ArenaFights::onServerStopping);
+        MOD.events().onEntityLoad().register(com.predator.common.gameplay.arena.ArenaFights::onEntityLoad);
         // Oct 16: a weapon held on a yautja for 2-3 s is felt - it turns on the shooter. See YautjaAimSense.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.entity.living.yautja.YautjaAimSense::tickLevel);
         // The freeze grenade's ice: thaws it back to what it was, and keeps whatever stands in it freezing.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.hunt.FreezePatches::tickLevel);
         MOD.events().onServerStarted().register(PredatorGameRules::applySingleplayerDefault);
+        // Nov 21 - the predMaskHud game rule, sent to each player (game rules are not sent to clients on their own).
+        MOD.events().postLevelTick().register(com.predator.common.gameplay.hud.MaskHudSync::tickLevel);
         MOD.events().onPlayerStartTrackingEntity().register(PredatorNet::onStartTracking);
 
         // Oct 14 - still hooked to the level tick (the parrot map must be filled after registries exist), but it now

@@ -1,0 +1,7 @@
+{
+ "parent": "avp_predator:block/wright/stone/hammock_010",
+ "textures": {
+  "0": "avp_predator:block/wright/stone_white",
+  "particle": "avp_predator:block/wright/stone_white"
+ }
+}

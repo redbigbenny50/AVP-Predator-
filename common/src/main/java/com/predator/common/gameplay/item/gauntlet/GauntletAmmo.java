@@ -33,7 +33,15 @@ public enum GauntletAmmo {
     CHAIN_WHIP(false, "chain_whip"),
 
     /** [stated] fired from the gauntlet; spent to fire, handed back when it returns. */
-    PLASMA_SHURIKEN(true, "plasma_shuriken");
+    PLASMA_SHURIKEN(true, "plasma_shuriken"),
+
+    /**
+     * Nov 18 - the hand caster, loaded into an ammo slot and fired from the SHOULDER. [stated] "It goes in one of the
+     * gauntlet ammo slots and is selected shift right clicking like the other ammos." Not consumed - it spends its own
+     * shots, like the hand caster in the hand - and it does not go through GauntletLauncher at all: holding right-click
+     * charges it and letting go fires (ShoulderCaster).
+     */
+    PLASMA_CASTER(false, "hand_caster");
 
     private static final GauntletAmmo[] VALUES = values();
 

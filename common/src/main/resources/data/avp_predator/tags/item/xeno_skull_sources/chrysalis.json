@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "avp_alien:chrysalis_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_chrysalis_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_chrysalis_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_chrysalis_head",
+      "required": false
+    }
+  ]
+}

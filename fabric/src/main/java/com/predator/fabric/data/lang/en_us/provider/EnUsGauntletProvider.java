@@ -20,7 +20,7 @@ public final class EnUsGauntletProvider {
         builder.add("container.avp_predator.gauntlet", "Wrist Gauntlet");
 
         builder.add("gauntlet.avp_predator.ammo.dart", "Dart");
-        builder.add("gauntlet.avp_predator.ammo.fire_pellet", "Fire Pellet");
+        builder.add("gauntlet.avp_predator.ammo.fire_pellet", "Energy Flechette");
         builder.add(
             "gauntlet.avp_predator.destruct.armed",
             "Place the gauntlet on the ground to begin self destruct, or click a number to cancel."
@@ -31,6 +31,12 @@ public final class EnUsGauntletProvider {
         builder.add("gauntlet.avp_predator.destruct.disarmed", "Self destruct disarmed.");
         builder.add("gauntlet.avp_predator.destruct.disabled", "Destruct is disabled, please enable with gamerule prednuke");
         builder.add("gamerule.prednuke", "Gauntlet self-destruct");
+        // Nov 21 - the predator mask's HUD frame.
+        builder.add("gamerule.predMaskHud", "Predator mask HUD");
+        builder.add(
+            "gamerule.predMaskHud.description",
+            "Whether players wearing the predator mask see its HUD frame: compass, pitch gauge and targeting triangle. F1 still hides it."
+        );
         // ⚠ The SAME key and text avp_alien writes for this rule — it is shared between the two mods, so whichever lang
         // file wins, the screen reads the same.
         builder.add("gamerule.gunBalancing", "Gun Mod Balancing");
@@ -52,7 +58,7 @@ public final class EnUsGauntletProvider {
         builder.add("subtitles.gauntlet.destruct_armed", "Self destruct arms");
         builder.add("subtitles.gauntlet.open", "Wrist gauntlet opens");
         builder.add("subtitles.gauntlet.dart", "Dart fires");
-        builder.add("subtitles.gauntlet.pellet", "Fire pellet fires");
+        builder.add("subtitles.gauntlet.pellet", "Energy flechette fires");
         builder.add("subtitles.gauntlet.net", "Net launches");
         builder.add("subtitles.grapple.chain_deploy", "Grapple chain fires");
         builder.add("subtitles.grapple.chain_retract", "Grapple chain winds in");
@@ -89,7 +95,7 @@ public final class EnUsGauntletProvider {
         builder.add("screen.avp_predator.yautja_debug.hotbar", "Hotbar");
         builder.add("subtitles.gauntlet.empty", "Gauntlet clicks empty");
         builder.add("subtitles.projectile.net_catch", "Net snares prey");
-        builder.add("subtitles.projectile.pellet_hit", "Fire pellet bursts");
+        builder.add("subtitles.projectile.pellet_hit", "Energy flechette bursts");
         builder.add("subtitles.gauntlet.close", "Wrist gauntlet closes");
         builder.add("subtitles.gauntlet.destruct_armed_cancel", "Self destruct stands down");
         builder.add("subtitles.gauntlet.destruct_disarm_button", "Keypad beeps");
@@ -100,11 +106,25 @@ public final class EnUsGauntletProvider {
         builder.add("gauntlet.avp_predator.ammo.net", "Net");
         builder.add("gauntlet.avp_predator.ammo.chain_whip", "Chain Whip");
         builder.add("gauntlet.avp_predator.ammo.plasma_shuriken", "Plasma Shuriken");
+        builder.add("gauntlet.avp_predator.ammo.plasma_caster", "Shoulder Caster");
         builder.add("gauntlet.avp_predator.no_ammo", "%s - no ammo");
         builder.add("gauntlet.avp_predator.not_equipped", "%s - not equipped");
+        builder.add("gauntlet.avp_predator.nothing_loaded", "Nothing loaded");
         builder.add("gauntlet.avp_predator.no_cloak", "No cloaking device fitted");
         builder.add("gauntlet.avp_predator.cloak_already_fitted", "A cloak is already fitted to your bracer - press %s to activate");
         builder.add("gauntlet.avp_predator.cloak_fitted", "Fitted to your gauntlet - press %s to activate");
+
+        // Nov 21 - the shoulder caster's targeting modes and stand down, and their HUD readout.
+        builder.add("gauntlet.avp_predator.caster.mode.auto_fire", "Auto fire");
+        builder.add("gauntlet.avp_predator.caster.mode.auto_target", "Auto target");
+        builder.add("gauntlet.avp_predator.caster.mode.off", "Targeting off");
+        builder.add("gauntlet.avp_predator.caster.stand_down", "Shoulder caster standing down");
+        builder.add("gauntlet.avp_predator.caster.raised", "Shoulder caster raised");
+        builder.add("gauntlet.avp_predator.caster.hud.auto_fire", "AUTO FIRE");
+        builder.add("gauntlet.avp_predator.caster.hud.auto_target", "AUTO TARGET");
+        builder.add("gauntlet.avp_predator.caster.hud.off", "TARGET OFF");
+        builder.add("gauntlet.avp_predator.caster.hud.ready", "CASTER READY");
+        builder.add("gauntlet.avp_predator.caster.hud.stood_down", "STOOD DOWN");
 
         // ⚠⚠ BLib builds a keybind's NAME as "key.<namespace>.<path>" and its CATEGORY as
         // "keybind.category.<namespace>.<category>". I had the names and never the category, so the whole
@@ -113,6 +133,8 @@ public final class EnUsGauntletProvider {
 
         builder.add("key.avp_predator.open_gauntlet", "Open Gauntlet");
         builder.add("key.avp_predator.toggle_gauntlet_cloak", "Toggle Cloak");
+        builder.add("key.avp_predator.caster_targeting", "Shoulder Caster Targeting Mode");
+        builder.add("key.avp_predator.caster_stand_down", "Shoulder Caster Stand Down");
 
         // ⚠ Pre-existing gap, not mine: toggle_vision has been registered since before this work and has never had
         // a name, so it shows as "key.avp_predator.toggle_vision" in Controls today.

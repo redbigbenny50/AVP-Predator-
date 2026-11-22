@@ -1,0 +1,139 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "0": "avp_predator:block/wright/stone",
+  "particle": "avp_predator:block/wright/stone"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    3.0
+   ],
+   "to": [
+    8.0,
+    8.0,
+    13.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.0,
+      3.0,
+      6.5,
+      3.5
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      6.0,
+      3.0,
+      6.5,
+      3.5
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      13.0,
+      3.0,
+      13.625,
+      3.5
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      13.0,
+      3.0,
+      13.625,
+      3.5
+     ],
+     "texture": "#0",
+     "cullface": "west"
+    },
+    "up": {
+     "uv": [
+      13.0,
+      3.0,
+      13.5,
+      3.625
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      13.0,
+      3.0,
+      13.5,
+      3.625
+     ],
+     "texture": "#0",
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    1.0,
+    8.0,
+    4.0
+   ],
+   "to": [
+    7.0,
+    16.0,
+    12.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      0.5,
+      0.375,
+      1.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      0.0,
+      0.5,
+      0.375,
+      1.0
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      0.0,
+      0.5,
+      0.5,
+      1.0
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      0.5,
+      0.5,
+      1.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      0.0,
+      0.0,
+      0.375,
+      0.5
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

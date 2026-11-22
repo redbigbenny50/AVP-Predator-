@@ -1,0 +1,22 @@
+{
+  "parent": "avp_predator:block/wright/weapon_rack",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        2.877,
+        0.195,
+        0
+      ],
+      "scale": [
+        0.4786,
+        0.4786,
+        0.4786
+      ]
+    }
+  }
+}

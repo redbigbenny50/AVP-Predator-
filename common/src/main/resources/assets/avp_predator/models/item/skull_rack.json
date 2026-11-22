@@ -1,0 +1,22 @@
+{
+  "parent": "avp_predator:block/wright/skull_rack",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        2.281,
+        -1.162,
+        0
+      ],
+      "scale": [
+        0.4033,
+        0.4033,
+        0.4033
+      ]
+    }
+  }
+}

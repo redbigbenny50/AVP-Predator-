@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "avp_alien:razor_claw_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_razor_claw_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_razor_claw_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_razor_claw_head",
+      "required": false
+    }
+  ]
+}

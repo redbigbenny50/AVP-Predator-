@@ -81,6 +81,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "avp_predator:whip",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
           "conditions": [
             {
               "condition": "minecraft:all_of",

@@ -195,8 +195,15 @@ public class HandCasterItem extends Item {
 
     // ---------------------------------------------------------------- the server's side of it
 
-    /** [stated] "it needs to run out of ammo to reload" — only ever called on an EMPTY caster. */
-    private static void reload(Player player, ItemStack stack) {
+    /**
+     * [stated] "it needs to run out of ammo to reload" — only ever called on an EMPTY caster. Nov 18 - public, and the
+     * stack is passed in, so the shoulder caster (a hand caster loaded into the gauntlet) reloads the same way.
+     *
+     * @param player the player, whose inventory supplies the plasma core
+     * @param stack  the empty caster
+     * @return whether it was reloaded
+     */
+    public static boolean reload(Player player, ItemStack stack) {
         var level = player.level();
 
         if (!player.getAbilities().instabuild) {
@@ -215,7 +222,7 @@ public class HandCasterItem extends Item {
                 level.playSound(null, player.blockPosition(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.6F, 1.4F);
                 player.displayClientMessage(Component.translatable("item.avp_predator.hand_caster.no_core"), true);
 
-                return;
+                return false;
             }
 
             inventory.getItem(core).shrink(1);
@@ -224,6 +231,8 @@ public class HandCasterItem extends Item {
         stack.set(PredatorDataComponents.HAND_CASTER_SHOTS.get(), MAX_SHOTS);
         player.getCooldowns().addCooldown(stack.getItem(), RELOAD_TICKS);
         level.playSound(null, player.blockPosition(), PredatorSoundEvents.HAND_CASTER_RELOAD.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
+
+        return true;
     }
 
     /**
@@ -275,7 +284,22 @@ public class HandCasterItem extends Item {
         float charge,
         @org.jetbrains.annotations.Nullable Vec3 tip
     ) {
-        var muzzle = tip != null ? tip : muzzlePosition(player);
+        fireBolt(level, player, stack, charge, tip != null ? tip : muzzlePosition(player), aimPoint(player));
+    }
+
+    /**
+     * Fires one bolt from a caster: the damage, enchantments, sound, flash, shot count, fire time and cooldown of a
+     * hand-caster shot. Nov 18 - split out so the shoulder caster fires exactly the same bolt from its own muzzle, at
+     * its own target. [stated] "Its bolt damage etc is all the same."
+     *
+     * @param level  the level
+     * @param player who fires
+     * @param stack  the caster - its enchantments are read and its shot count spent
+     * @param charge 0 to 1
+     * @param muzzle where the bolt starts
+     * @param aimAt  the point it flies toward
+     */
+    public static void fireBolt(ServerLevel level, Player player, ItemStack stack, float charge, Vec3 muzzle, Vec3 aimAt) {
         var bolt = new PlasmaBoltProjectile(level, player);
 
         // [stated] "same bolt" — the caster's bolt and speed. Damage scales with the charge: half at the shortest hold,
@@ -291,7 +315,7 @@ public class HandCasterItem extends Item {
         // explosion" — the hand caster's bolts only; the yautja's caster still never explodes.
         bolt.setExplosive(true);
         bolt.setPos(muzzle.x, muzzle.y, muzzle.z);
-        bolt.launch(aimPoint(player).subtract(muzzle), PlasmaCaster.BOLT_SPEED);
+        bolt.launch(aimAt.subtract(muzzle), PlasmaCaster.BOLT_SPEED);
         level.addFreshEntity(bolt);
         PlasmaCaster.spawnMuzzleFlash(level, muzzle);
         level.playSound(null, player.blockPosition(), PredatorSoundEvents.HAND_CASTER_FIRE.get(), SoundSource.PLAYERS, 1.0F, 1.1F);
@@ -313,7 +337,7 @@ public class HandCasterItem extends Item {
      * entity or block along the look, out to {@link #AIM_RANGE} — so a bolt leaving the barrel, beside the eye, still
      * lands on what the reticle covers.
      */
-    private static Vec3 aimPoint(Player player) {
+    public static Vec3 aimPoint(Player player) {
         var eye = player.getEyePosition();
         var far = eye.add(player.getLookAngle().scale(AIM_RANGE));
         var block = player.pick(AIM_RANGE, 1.0F, false);
@@ -351,7 +375,7 @@ public class HandCasterItem extends Item {
      * The plasma caster's charge sparks, sent to EVERY player EXCEPT the holder — the holder draws their own at the
      * true barrel tip (HandCasterClient), so the server's copy no longer lands in front of their face.
      */
-    private static void sendChargeSparksToOthers(ServerLevel level, Player holder, Vec3 at, float progress) {
+    public static void sendChargeSparksToOthers(ServerLevel level, Player holder, Vec3 at, float progress) {
         var spread = 0.16D - (0.16D - 0.05D) * progress;
         var count = 1 + Math.round(progress * 2.0F);
         var dust = new net.minecraft.core.particles.DustParticleOptions(CHARGE_BLUE, 0.4F + progress * 0.2F);

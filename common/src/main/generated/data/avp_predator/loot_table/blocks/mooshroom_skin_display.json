@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "avp_predator:mooshroom_skin_display",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "part_x": "0",
+                "part_y": "0"
+              }
+            }
+          ],
+          "name": "avp_predator:mooshroom_skin_display"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

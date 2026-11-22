@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "avp_alien:harbinger_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_harbinger_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_harbinger_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_harbinger_head",
+      "required": false
+    }
+  ]
+}

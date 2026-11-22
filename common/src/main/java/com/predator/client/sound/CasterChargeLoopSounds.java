@@ -36,6 +36,18 @@ public final class CasterChargeLoopSounds {
 
     /** From the charge-state packet. */
     public static void onCharge(int entityId, boolean charging) {
+        onCharge(entityId, charging, -1);
+    }
+
+    /**
+     * From a charge-state packet that knows how long this caster's charge is. Nov 18 - the shoulder caster's caster is
+     * in the gauntlet, not the hand, so the main-hand item cannot say when its charge is full.
+     *
+     * @param entityId   the shooter
+     * @param charging   whether the button is held
+     * @param delayTicks the full-charge time, or -1 to read it from the shooter's main hand
+     */
+    public static void onCharge(int entityId, boolean charging, int delayTicks) {
         var minecraft = Minecraft.getInstance();
 
         if (minecraft.level == null) {
@@ -68,9 +80,11 @@ public final class CasterChargeLoopSounds {
         // ⚠ Queued, not played: it begins once the charge sound has run its course. A released charge stops the
         // queued instance first, and canPlaySound then refuses it when its turn comes.
         // [stated] Oct 30 - Quick Charge shortens the charge, so the loop starts when THIS caster is full.
-        var delay = entity instanceof net.minecraft.world.entity.LivingEntity living
-            ? HandCasterItem.chargeTicks(living.getMainHandItem(), living)
-            : HandCasterItem.CHARGE_TICKS;
+        var delay = delayTicks >= 0
+            ? delayTicks
+            : entity instanceof net.minecraft.world.entity.LivingEntity living
+                ? HandCasterItem.chargeTicks(living.getMainHandItem(), living)
+                : HandCasterItem.CHARGE_TICKS;
         minecraft.getSoundManager().playDelayed(loop, delay);
     }
 

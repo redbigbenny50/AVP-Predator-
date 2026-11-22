@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "avp_predator",
-	"version": "${mod_version}",
+	"version": "${version_fabric}",
 	"name": "${mod_name}",
 	"description": "${mod_description}",
 	"accessWidener": "avp_predator.accesswidener",
@@ -35,10 +35,10 @@
 		"minecraft": "~${minecraft_version}",
 		"java": ">=${java_version}",
 		"fabric-api": "*",
-		"blib": "~${blib_version}"
+		"blib": ">=${blib_version_fabric}"
 	},
 	"suggests": {
-		"avp_alien": "~${avp_alien_version}",
-		"avp_human": "~${avp_human_version}"
+		"avp_alien": ">=${avp_alien_version_fabric}",
+		"avp_human": ">=${avp_human_version_fabric}"
 	}
 }

@@ -1,0 +1,22 @@
+{
+ "parent": "avp_predator:block/wright/stone/stone_planter",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.642,
+    0
+   ],
+   "scale": [
+    0.6256,
+    0.6256,
+    0.6256
+   ]
+  }
+ }
+}

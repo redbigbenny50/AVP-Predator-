@@ -1,0 +1,52 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "avp_predator:banner_pole",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "part_x": "0",
+                "part_y": "0",
+                "part_z": "0"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "block": "avp_predator:banner_pole",
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "block": "avp_predator:banner_pole",
+                    "condition": "minecraft:block_state_property",
+                    "properties": {
+                      "color": "natural"
+                    }
+                  }
+                }
+              ],
+              "function": "minecraft:copy_state",
+              "properties": [
+                "color"
+              ]
+            }
+          ],
+          "name": "avp_predator:banner_pole"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "avp_predator:block/wright/warrior_mask_wall"
+  },
+  "facing=east": {
+   "model": "avp_predator:block/wright/warrior_mask_wall",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "avp_predator:block/wright/warrior_mask_wall",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "avp_predator:block/wright/warrior_mask_wall",
+   "y": 270
+  }
+ }
+}

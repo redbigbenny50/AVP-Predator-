@@ -17,5 +17,11 @@ public class PredatorReloadListeners {
 
     public static void initialize() {
         REGISTRY.register(PlasmaConversionsReloadListener.DIRECTORY_NAME, PLASMA_CONVERSIONS_RELOAD_LISTENER, PackType.SERVER_DATA);
+        // Nov 7 - which blocks and items dye buckets, dye liquid and dye cauldrons can recolour.
+        REGISTRY.register(
+            com.predator.common.gameplay.dye.DyeablesReloadListener.DIRECTORY_NAME,
+            new com.predator.common.gameplay.dye.DyeablesReloadListener(),
+            PackType.SERVER_DATA
+        );
     }
 }

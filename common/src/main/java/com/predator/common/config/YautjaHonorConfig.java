@@ -124,6 +124,58 @@ public final class YautjaHonorConfig {
     }
 
     /** {@return the honor at which a player becomes worthy of being hunted} */
+    // ---------------------------------------------------------------- Nov 8: the worshippers
+    // [stated] "leveling up a villager profession grants honor as do trades all be it slowly".
+
+    private static final int DEFAULT_TRADES_PER_HONOR = 16;
+
+    /** Honor for reaching each level, indexed by level (2 apprentice ... 5 master); 0 and 1 unused. */
+    private static final int[] DEFAULT_LEVEL_HONOR = { 0, 0, 1, 1, 2, 3 };
+
+    private static int tradesPerHonor = DEFAULT_TRADES_PER_HONOR;
+
+    private static int[] levelHonor = DEFAULT_LEVEL_HONOR.clone();
+
+    /** One honor every this many worshipper trades; 0 turns trade honor off. */
+    public static int worshipperTradesPerHonor() {
+        return tradesPerHonor;
+    }
+
+    /** Honor paid once when a player's trading takes a worshipper to {@code level} (2-5). */
+    public static int worshipperLevelHonor(int level) {
+        return level >= 0 && level < levelHonor.length ? levelHonor[level] : 0;
+    }
+
+    private static JsonObject worshippersJson() {
+        var json = new JsonObject();
+        json.addProperty(
+            "_comment",
+            "Honor from the worshipper villagers. trades_per_honor: one honor every N trades (0 = off). "
+                + "level_up_honor: paid once when your trading levels a worshipper to apprentice, journeyman, expert, master."
+        );
+        json.addProperty("trades_per_honor", DEFAULT_TRADES_PER_HONOR);
+        var levels = new com.google.gson.JsonArray();
+        for (var i = 2; i <= 5; i++) {
+            levels.add(DEFAULT_LEVEL_HONOR[i]);
+        }
+        json.add("level_up_honor", levels);
+        return json;
+    }
+
+    private static void readWorshippers(JsonObject json) {
+        if (json.has("trades_per_honor")) {
+            tradesPerHonor = Math.max(0, json.get("trades_per_honor").getAsInt());
+        }
+        if (json.has("level_up_honor")) {
+            var array = json.getAsJsonArray("level_up_honor");
+            var read = DEFAULT_LEVEL_HONOR.clone();
+            for (var i = 0; i < Math.min(4, array.size()); i++) {
+                read[i + 2] = Math.max(0, array.get(i).getAsInt());
+            }
+            levelHonor = read;
+        }
+    }
+
     public static int unlockThreshold() {
         return unlockThreshold;
     }
@@ -235,6 +287,23 @@ public final class YautjaHonorConfig {
                 values = read;
             }
 
+            // Nov 8 - the worshippers block, on its own like the hunters block: a bad value never resets the rest, and
+            // a
+            // file written before it existed simply gets it added.
+            try {
+                if (json.has("worshippers")) {
+                    readWorshippers(json.getAsJsonObject("worshippers"));
+                } else {
+                    json.add("worshippers", worshippersJson());
+                    Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json));
+                    Predator.LOGGER.info("Honor config: added the worshippers block to {}", FILE_NAME);
+                }
+            } catch (Exception exception) {
+                tradesPerHonor = DEFAULT_TRADES_PER_HONOR;
+                levelHonor = DEFAULT_LEVEL_HONOR.clone();
+                Predator.LOGGER.warn("{}: the worshippers block could not be read; using defaults ({})", FILE_NAME, exception.getMessage());
+            }
+
             // ⚠ The hunters block is handled on its own, so a typo in it — or a read-only file that cannot take the
             // added block — never throws the whole config back to defaults and loses a pack's advancement list.
             try {
@@ -289,6 +358,7 @@ public final class YautjaHonorConfig {
         DEFAULTS.forEach(list::addProperty);
         root.add("advancements", list);
         root.add("hunters", huntersJson());
+        root.add("worshippers", worshippersJson());
 
         Files.createDirectories(path.getParent());
         Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(root));

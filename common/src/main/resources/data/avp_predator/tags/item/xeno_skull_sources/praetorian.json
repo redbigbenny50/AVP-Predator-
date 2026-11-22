@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "avp_alien:praetorian_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_praetorian_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_praetorian_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_praetorian_head",
+      "required": false
+    }
+  ]
+}

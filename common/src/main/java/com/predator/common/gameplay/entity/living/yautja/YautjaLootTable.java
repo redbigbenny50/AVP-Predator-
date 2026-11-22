@@ -68,6 +68,9 @@ public class YautjaLootTable {
 
     private static final int CHAIN_WHIP_WEIGHT = 3;
 
+    /** [stated] Nov 1 - the Veritanium Whip is a predator drop "like the other weapons". */
+    private static final int WHIP_WEIGHT = 3;
+
     /** [stated] Oct 24 - "the caster is a very rare drop from them". */
     private static final int HAND_CASTER_WEIGHT = 1;
 
@@ -108,6 +111,7 @@ public class YautjaLootTable {
                 .add(LootItem.lootTableItem(PredatorItems.PLASMA_SWORD.get()).setWeight(PLASMA_SWORD_WEIGHT))
                 .add(LootItem.lootTableItem(PredatorItems.PLASMA_BOW.get()).setWeight(PLASMA_BOW_WEIGHT))
                 .add(LootItem.lootTableItem(PredatorItems.CHAIN_WHIP.get()).setWeight(CHAIN_WHIP_WEIGHT))
+                .add(LootItem.lootTableItem(PredatorItems.WHIP.get()).setWeight(WHIP_WEIGHT))
                 .add(
                     LootItem.lootTableItem(PredatorItems.HAND_CASTER.get())
                         .setWeight(HAND_CASTER_WEIGHT)

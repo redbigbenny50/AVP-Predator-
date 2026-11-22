@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "avp_predator:warden_statue",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "part_x": "0",
+                "part_y": "0",
+                "part_z": "0"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "avp_predator:statue_replica"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "avp_predator:warden_statue"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

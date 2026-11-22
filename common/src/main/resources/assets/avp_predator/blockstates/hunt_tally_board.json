@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "avp_predator:block/wright/hunt_tally_board"
+  },
+  "facing=east": {
+   "model": "avp_predator:block/wright/hunt_tally_board",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "avp_predator:block/wright/hunt_tally_board",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "avp_predator:block/wright/hunt_tally_board",
+   "y": 270
+  }
+ }
+}

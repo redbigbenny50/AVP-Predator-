@@ -1,0 +1,922 @@
+{
+ "variants": {
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=natural": {
+   "model": "avp_predator:block/wright/stone/flower_bundle"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=white": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_white"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=orange": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_orange"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=magenta": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_magenta"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_blue"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=yellow": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_yellow"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=lime": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_lime"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=pink": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_pink"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_gray"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_gray"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=cyan": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_cyan"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=purple": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_purple"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_blue"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=brown": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_brown"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=green": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_green"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=red": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_red"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=black": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_black"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=natural": {
+   "model": "avp_predator:block/wright/stone/flower_bundle"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=white": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_white"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=orange": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_orange"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=magenta": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_magenta"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_blue"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=yellow": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_yellow"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=lime": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_lime"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=pink": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_pink"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_gray"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_gray"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=cyan": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_cyan"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=purple": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_purple"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_blue"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=brown": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_brown"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=green": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_green"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=red": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_red"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=black": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_black"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=0,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=0,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=1,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=1,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=1,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=1,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=2,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=2,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=2,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=2,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=2,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=2,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=2,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=2,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=2,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=2,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=false,part_x=2,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=north,mirrored=true,part_x=2,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=natural": {
+   "model": "avp_predator:block/wright/stone/flower_bundle",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=white": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_white",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=orange": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_orange",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=magenta": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_magenta",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_blue",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=yellow": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_yellow",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=lime": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_lime",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=pink": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_pink",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_gray",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_gray",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=cyan": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_cyan",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=purple": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_purple",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_blue",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=brown": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_brown",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=green": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_green",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=red": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_red",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=black": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_black",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=natural": {
+   "model": "avp_predator:block/wright/stone/flower_bundle",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=white": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_white",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=orange": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_orange",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=magenta": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_magenta",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_blue",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=yellow": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_yellow",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=lime": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_lime",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=pink": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_pink",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_gray",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_gray",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=cyan": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_cyan",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=purple": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_purple",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_blue",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=brown": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_brown",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=green": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_green",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=red": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_red",
+   "y": 90
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=black": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_black",
+   "y": 90
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=0,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=0,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=1,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=1,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=1,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=1,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=2,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=2,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=2,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=2,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=2,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=2,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=2,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=2,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=2,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=2,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=false,part_x=2,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=east,mirrored=true,part_x=2,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=natural": {
+   "model": "avp_predator:block/wright/stone/flower_bundle",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=white": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_white",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=orange": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_orange",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=magenta": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_magenta",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_blue",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=yellow": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_yellow",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=lime": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_lime",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=pink": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_pink",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_gray",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_gray",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=cyan": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_cyan",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=purple": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_purple",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_blue",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=brown": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_brown",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=green": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_green",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=red": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_red",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=black": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_black",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=natural": {
+   "model": "avp_predator:block/wright/stone/flower_bundle",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=white": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_white",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=orange": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_orange",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=magenta": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_magenta",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_blue",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=yellow": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_yellow",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=lime": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_lime",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=pink": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_pink",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_gray",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_gray",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=cyan": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_cyan",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=purple": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_purple",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_blue",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=brown": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_brown",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=green": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_green",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=red": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_red",
+   "y": 180
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=black": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_black",
+   "y": 180
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=0,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=0,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=1,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=1,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=1,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=1,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=2,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=2,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=2,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=2,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=2,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=2,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=2,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=2,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=2,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=2,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=false,part_x=2,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=south,mirrored=true,part_x=2,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=natural": {
+   "model": "avp_predator:block/wright/stone/flower_bundle",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=white": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_white",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=orange": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_orange",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=magenta": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_magenta",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_blue",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=yellow": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_yellow",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=lime": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_lime",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=pink": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_pink",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_gray",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_gray",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=cyan": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_cyan",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=purple": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_purple",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_blue",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=brown": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_brown",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=green": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_green",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=red": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_red",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=black": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_black",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=natural": {
+   "model": "avp_predator:block/wright/stone/flower_bundle",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=white": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_white",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=orange": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_orange",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=magenta": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_magenta",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_blue",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=yellow": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_yellow",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=lime": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_lime",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=pink": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_pink",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_gray",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_gray": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_light_gray",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=cyan": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_cyan",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=purple": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_purple",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=blue": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_blue",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=brown": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_brown",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=green": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_green",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=red": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_red",
+   "y": 270
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=black": {
+   "model": "avp_predator:block/wright/stone/dyed/flower_bundle_black",
+   "y": 270
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=0,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=0,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=1,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=1,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=1,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=1,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=2,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=2,part_y=0,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=2,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=2,part_y=0,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=2,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=2,part_y=1,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=2,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=2,part_y=1,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=2,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=2,part_y=2,part_z=0": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=false,part_x=2,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  },
+  "facing=west,mirrored=true,part_x=2,part_y=2,part_z=1": {
+   "model": "avp_predator:block/wright/part_empty"
+  }
+ }
+}

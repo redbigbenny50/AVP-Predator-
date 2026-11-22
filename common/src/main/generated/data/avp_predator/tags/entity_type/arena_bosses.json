@@ -1,0 +1,60 @@
+{
+  "values": [
+    "minecraft:ender_dragon",
+    "minecraft:wither",
+    "minecraft:elder_guardian",
+    "minecraft:warden",
+    {
+      "id": "#c:bosses",
+      "required": false
+    },
+    {
+      "id": "avp_alien:queen",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_queen",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_queen",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_queen",
+      "required": false
+    },
+    {
+      "id": "avp_alien:empress",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_empress",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_empress",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_empress",
+      "required": false
+    },
+    {
+      "id": "avp_alien:harbinger",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_harbinger",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_harbinger",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_harbinger",
+      "required": false
+    }
+  ]
+}

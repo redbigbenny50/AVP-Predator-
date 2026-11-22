@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "avp_alien:crusher_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_crusher_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_crusher_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_crusher_head",
+      "required": false
+    }
+  ]
+}

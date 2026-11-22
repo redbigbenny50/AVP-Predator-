@@ -1,0 +1,433 @@
+{
+    "format_version": "1.12.0",
+    "minecraft:geometry": [
+        {
+            "description": {
+                "identifier": "geometry.avp_predator.parrot_statue",
+                "texture_width": 64,
+                "texture_height": 48,
+                "visible_bounds_width": 4,
+                "visible_bounds_height": 5,
+                "visible_bounds_offset": [
+                    0,
+                    1.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "root",
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                {
+                    "name": "gScale1",
+                    "parent": "root",
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                {
+                    "name": "gStone",
+                    "parent": "gScale1",
+                    "pivot": [
+                        -0.0,
+                        16.0,
+                        -3.95
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -1.5,
+                                10.0,
+                                -5.45
+                            ],
+                            "size": [
+                                3,
+                                6,
+                                3
+                            ],
+                            "uv": [
+                                8.0,
+                                19.0
+                            ],
+                            "inflate": -0.003
+                        }
+                    ],
+                    "rotation": [
+                        28.2869,
+                        0.0,
+                        0.0
+                    ]
+                },
+                {
+                    "name": "gStone2",
+                    "parent": "gScale1",
+                    "pivot": [
+                        -0.0,
+                        11.43,
+                        0.21
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -1.5,
+                                8.43,
+                                -0.79
+                            ],
+                            "size": [
+                                3,
+                                4,
+                                1
+                            ],
+                            "uv": [
+                                32.0,
+                                35.0
+                            ],
+                            "inflate": -0.0046
+                        }
+                    ],
+                    "rotation": [
+                        58.1552,
+                        0.0,
+                        0.0
+                    ]
+                },
+                {
+                    "name": "gStone3",
+                    "parent": "gScale1",
+                    "pivot": [
+                        -1.5,
+                        15.56,
+                        -3.71
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -2.0,
+                                10.56,
+                                -5.21
+                            ],
+                            "size": [
+                                1,
+                                5,
+                                3
+                            ],
+                            "uv": [
+                                28.0,
+                                19.0
+                            ],
+                            "inflate": -0.003
+                        }
+                    ],
+                    "rotation": [
+                        140.0018,
+                        -0.0004,
+                        180.0
+                    ]
+                },
+                {
+                    "name": "gStone4",
+                    "parent": "gScale1",
+                    "pivot": [
+                        1.5,
+                        15.56,
+                        -3.71
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                1.0,
+                                10.56,
+                                -5.21
+                            ],
+                            "size": [
+                                1,
+                                5,
+                                3
+                            ],
+                            "uv": [
+                                36.0,
+                                19.0
+                            ],
+                            "inflate": -0.003
+                        }
+                    ],
+                    "rotation": [
+                        140.0018,
+                        -0.0004,
+                        180.0
+                    ]
+                },
+                {
+                    "name": "gStone5",
+                    "parent": "gScale1",
+                    "pivot": [
+                        -0.0,
+                        16.81,
+                        -3.71
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -1.0,
+                                15.31,
+                                -4.71
+                            ],
+                            "size": [
+                                2,
+                                3,
+                                2
+                            ],
+                            "uv": [
+                                40.0,
+                                35.0
+                            ],
+                            "inflate": -0.003
+                        }
+                    ]
+                },
+                {
+                    "name": "gStone6",
+                    "parent": "gScale1",
+                    "pivot": [
+                        -0.0,
+                        18.81,
+                        -4.71
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -1.0,
+                                18.31,
+                                -6.71
+                            ],
+                            "size": [
+                                2,
+                                1,
+                                4
+                            ],
+                            "uv": [
+                                48.0,
+                                35.0
+                            ],
+                            "inflate": -0.003
+                        }
+                    ]
+                },
+                {
+                    "name": "gStone7",
+                    "parent": "gScale1",
+                    "pivot": [
+                        -0.0,
+                        17.31,
+                        -5.21
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -0.5,
+                                16.31,
+                                -5.71
+                            ],
+                            "size": [
+                                1,
+                                2,
+                                1
+                            ],
+                            "uv": [
+                                60.0,
+                                35.0
+                            ],
+                            "inflate": -0.006
+                        }
+                    ]
+                },
+                {
+                    "name": "gStone8",
+                    "parent": "gScale1",
+                    "pivot": [
+                        -0.0,
+                        18.56,
+                        -6.16
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -0.5,
+                                16.56,
+                                -6.66
+                            ],
+                            "size": [
+                                1,
+                                2,
+                                1
+                            ],
+                            "uv": [
+                                0.0,
+                                42.0
+                            ],
+                            "inflate": -0.003
+                        }
+                    ]
+                },
+                {
+                    "name": "gStone9",
+                    "parent": "gScale1",
+                    "pivot": [
+                        -0.0,
+                        18.96,
+                        -3.56
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -0.025,
+                                17.96,
+                                -5.56
+                            ],
+                            "size": [
+                                0,
+                                5,
+                                4
+                            ],
+                            "uv": [
+                                20.0,
+                                19.0
+                            ],
+                            "inflate": -0.003
+                        }
+                    ],
+                    "rotation": [
+                        -12.6853,
+                        0.0,
+                        0.0
+                    ]
+                },
+                {
+                    "name": "gStone10",
+                    "parent": "gScale1",
+                    "pivot": [
+                        -1.5,
+                        10.5,
+                        -2.0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -2.0,
+                                8.5,
+                                -2.5
+                            ],
+                            "size": [
+                                1,
+                                2,
+                                1
+                            ],
+                            "uv": [
+                                4.0,
+                                42.0
+                            ],
+                            "inflate": -0.003
+                        }
+                    ]
+                },
+                {
+                    "name": "gStone11",
+                    "parent": "gScale1",
+                    "pivot": [
+                        1.5,
+                        10.5,
+                        -2.0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                1.0,
+                                8.5,
+                                -2.5
+                            ],
+                            "size": [
+                                1,
+                                2,
+                                1
+                            ],
+                            "uv": [
+                                8.0,
+                                42.0
+                            ],
+                            "inflate": -0.003
+                        }
+                    ]
+                },
+                {
+                    "name": "gStone12",
+                    "parent": "root",
+                    "pivot": [
+                        -0.0,
+                        0.0,
+                        -1.0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -1.0,
+                                3.0,
+                                -1.0
+                            ],
+                            "size": [
+                                2,
+                                14,
+                                2
+                            ],
+                            "uv": [
+                                0.0,
+                                19.0
+                            ],
+                            "inflate": -0.006
+                        },
+                        {
+                            "origin": [
+                                -5.0,
+                                16.0,
+                                -3.0
+                            ],
+                            "size": [
+                                10,
+                                1,
+                                6
+                            ],
+                            "uv": [
+                                0.0,
+                                35.0
+                            ],
+                            "inflate": -0.003
+                        },
+                        {
+                            "origin": [
+                                -8.0,
+                                0.0,
+                                -8.0
+                            ],
+                            "size": [
+                                16,
+                                3,
+                                16
+                            ],
+                            "uv": [
+                                0.0,
+                                0.0
+                            ],
+                            "inflate": -0.003
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

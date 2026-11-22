@@ -184,6 +184,27 @@ public class PredatorDataComponents {
     );
 
     /**
+     * Nov 21 - the shoulder caster's targeting mode on this gauntlet (CasterTargetingMode: auto fire, auto target,
+     * off). Absent = auto target, so every existing gauntlet keeps what it did. Stored as a STRING like the ammo
+     * selection, and synced, so other players' clients draw the lasers (or not) from it too.
+     */
+    public static final BLibHolder<DataComponentType<String>> CASTER_TARGETING_MODE = create(
+        "caster_targeting_mode",
+        builder -> builder.persistent(com.mojang.serialization.Codec.STRING)
+            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8)
+    );
+
+    /**
+     * Nov 21 - the shoulder caster stood down on this gauntlet: folded down while still selected ([stated] "so can
+     * stand down"). Absent = up. Selecting the caster again clears it. Synced, so everyone sees it fold.
+     */
+    public static final BLibHolder<DataComponentType<Boolean>> CASTER_STOOD_DOWN = create(
+        "caster_stood_down",
+        builder -> builder.persistent(com.mojang.serialization.Codec.BOOL)
+            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL)
+    );
+
+    /**
      * Game time at which the overload cooldown expires.
      * <p>
      * ⚠ Stored as LEVEL GAME TIME, not a server tick count. The server's tick counter restarts from zero every launch,
@@ -194,6 +215,59 @@ public class PredatorDataComponents {
         "cloak_cooldown_until",
         builder -> builder.persistent(com.mojang.serialization.Codec.LONG)
             .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG)
+    );
+
+    // ---------------------------------------------------------------- Nov 8 - worshipper workstations
+
+    /** The Metalsmith's edge: extra damage for a number of hits. Synced, for the tooltip. */
+    public static final BLibHolder<DataComponentType<com.predator.common.gameplay.workstation.sharpen.SharpEdge>> SHARP_EDGE = create(
+        "sharp_edge",
+        builder -> builder.persistent(com.predator.common.gameplay.workstation.sharpen.SharpEdge.CODEC)
+            .networkSynchronized(com.predator.common.gameplay.workstation.sharpen.SharpEdge.STREAM_CODEC)
+    );
+
+    /**
+     * A pet's spirit: the dead pet as saved data (its type, name, owner, collar, armour, saddle and chest), which the
+     * Shaman's Spirit Totem brings back. Synced, so the tooltip and the totem screen can name it.
+     */
+    public static final BLibHolder<DataComponentType<net.minecraft.nbt.CompoundTag>> PET_SPIRIT = create(
+        "pet_spirit",
+        builder -> builder.persistent(net.minecraft.nbt.CompoundTag.CODEC)
+            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.COMPOUND_TAG)
+    );
+
+    /** The cooked meats a Hunter's Feast was made from; each gives its own buff. */
+    public static final BLibHolder<DataComponentType<java.util.List<net.minecraft.world.item.Item>>> FEAST_MEATS = create(
+        "feast_meats",
+        builder -> builder.persistent(BuiltInRegistries.ITEM.byNameCodec().listOf())
+            .networkSynchronized(
+                net.minecraft.network.codec.ByteBufCodecs.registry(net.minecraft.core.registries.Registries.ITEM)
+                    .apply(net.minecraft.network.codec.ByteBufCodecs.list())
+            )
+    );
+
+    /** What a Mason statue's weapon is carved as: stone, iron or gold. */
+    public static final BLibHolder<DataComponentType<String>> STATUE_REPLICA = create(
+        "statue_replica",
+        builder -> builder.persistent(com.mojang.serialization.Codec.STRING)
+            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8)
+    );
+
+    /**
+     * Nov 8 - an arena-only item: a loadout copy or a round reward. It exists only for the fight and vanishes when it
+     * leaves its fighter or the fight ends.
+     */
+    public static final BLibHolder<DataComponentType<net.minecraft.util.Unit>> ARENA_ITEM = create(
+        "arena_item",
+        builder -> builder.persistent(net.minecraft.util.Unit.CODEC)
+            .networkSynchronized(net.minecraft.network.codec.StreamCodec.unit(net.minecraft.util.Unit.INSTANCE))
+    );
+
+    /** A Tracker bounty on its Bounty Map. */
+    public static final BLibHolder<DataComponentType<com.predator.common.gameplay.workstation.bounty.Bounty>> BOUNTY = create(
+        "bounty",
+        builder -> builder.persistent(com.predator.common.gameplay.workstation.bounty.Bounty.CODEC)
+            .networkSynchronized(com.predator.common.gameplay.workstation.bounty.Bounty.STREAM_CODEC)
     );
 
     private static <T> BLibHolder<DataComponentType<T>> create(

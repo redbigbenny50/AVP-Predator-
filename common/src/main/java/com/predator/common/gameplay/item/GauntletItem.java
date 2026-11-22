@@ -145,6 +145,9 @@ public class GauntletItem extends Item {
             return;
         }
 
+        // Nov 18 - the shoulder caster's charge, sparks and target are kept honest from the worn gauntlet's tick.
+        com.predator.common.gameplay.item.gauntlet.ShoulderCaster.tick(player, stack);
+
         syncClip(player, "ready", AzPlayBehaviors.LOOP);
     }
 
@@ -261,13 +264,29 @@ public class GauntletItem extends Item {
             return InteractionResultHolder.consume(stack);
         }
 
-        if (player.getCooldowns().isOnCooldown(this)) {
-            return InteractionResultHolder.fail(stack);
-        }
-
         // ⚠ The main hand owns this click — see PredatorItemTags.BLOCKS_GAUNTLET_FIRE.
         if (player.getMainHandItem().is(PredatorItemTags.BLOCKS_GAUNTLET_FIRE)) {
             return InteractionResultHolder.pass(stack);
+        }
+
+        // Nov 18 - THE SHOULDER CASTER DOES NOT FIRE ON THE CLICK. [stated] hold right-click to charge, let go to
+        // fire. Reaching here means the main hand passed on this click, which is what lets the client arm its
+        // trigger; the charge itself is held and released through ShoulderCaster. CONSUME, so no arm swing.
+        if (selected(stack) == GauntletAmmo.PLASMA_CASTER) {
+            // Nov 21 - stood down it does nothing; PASS (not CONSUME) so a held button does not keep dipping the arm.
+            if (com.predator.common.gameplay.item.gauntlet.ShoulderCaster.isStoodDown(stack)) {
+                return InteractionResultHolder.pass(stack);
+            }
+
+            if (level.isClientSide) {
+                com.predator.common.gameplay.item.gauntlet.ShoulderCaster.clientUse.accept(player);
+            }
+
+            return InteractionResultHolder.consume(stack);
+        }
+
+        if (player.getCooldowns().isOnCooldown(this)) {
+            return InteractionResultHolder.fail(stack);
         }
 
         var fired = GauntletLauncher.fire(level, player, stack);
@@ -287,23 +306,39 @@ public class GauntletItem extends Item {
     }
 
     /**
-     * Steps to the next ammunition type and reports the result above the hotbar.
+     * Steps to the next ammunition type that is actually LOADED and reports it above the hotbar.
      * <p>
-     * ⚠ It selects even when the round is missing. Refusing to move past an empty type would trap a player on a slot
-     * they cannot use — the message tells them it is empty, and another click moves on.
+     * [stated] Nov 1: "can we have it only change modes for whats actually loaded so it skips over options you have no
+     * ammo for." It walks on from the current type, wrapping round, and stops at the first one the gauntlet holds - the
+     * same check firing uses ({@link GauntletContents#countOf}), so the chain whip counts while it is fitted. With only
+     * one type loaded the selection stays on it; with NOTHING loaded it does not move and says so, with the empty
+     * sound. This replaces "select even when the round is missing": skipping the empties means no one can be stuck on a
+     * slot they cannot use.
+     * </p>
      */
     private void cycle(Player player, ItemStack stack) {
-        var next = selected(stack).next();
-
-        select(stack, next);
-
         var contents = new GauntletContents(stack);
-        var available = next.itemPath() != null && contents.countOf(next) > 0;
+        var current = selected(stack);
+        GauntletAmmo next = null;
+        var candidate = current;
+        for (var step = 0; step < GauntletAmmo.values().length; step++) {
+            candidate = candidate.next();
+            if (candidate.itemPath() != null && contents.countOf(candidate) > 0) {
+                next = candidate;
+                break;
+            }
+        }
+
+        if (next != null) {
+            select(stack, next);
+            // Nov 18 - swinging the shoulder caster up or stowing it: its sound, and any charge dropped.
+            com.predator.common.gameplay.item.gauntlet.ShoulderCaster.onSelectionChanged(player, stack, current, next);
+        }
 
         player.displayClientMessage(
-            available
+            next != null
                 ? Component.translatable(next.nameKey())
-                : Component.translatable(next.missingKey(), Component.translatable(next.nameKey())),
+                : Component.translatable("gauntlet.avp_predator.nothing_loaded"),
             true
         );
 
@@ -313,12 +348,10 @@ public class GauntletItem extends Item {
                 player.getX(),
                 player.getY(),
                 player.getZ(),
-                // ⚠ The SECOND empty click — cycling TO an ammo type you have none of. The launcher's trigger-pull
-                // click was swapped in fix 19 and this one was missed; both are the gauntlet's own empty sound now.
-                available ? SoundEvents.UI_BUTTON_CLICK.value() : PredatorSoundEvents.GAUNTLET_EMPTY.get(),
+                next != null ? SoundEvents.UI_BUTTON_CLICK.value() : PredatorSoundEvents.GAUNTLET_EMPTY.get(),
                 SoundSource.PLAYERS,
-                available ? 0.5F : 1.0F,
-                available ? 1.6F : 1.0F
+                next != null ? 0.5F : 1.0F,
+                next != null ? 1.6F : 1.0F
             );
     }
 

@@ -19,6 +19,262 @@ public class EnUsBlockProvider {
         addBlock(builder, PredatorBlocks.SKINNED_CORPSE, "Skinned Corpse");
         addBlock(builder, PredatorBlocks.YAUTJA_BLOOD, "Yautja Blood");
 
+        // Nov 7 - the Wright Table and its furniture.
+        addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.WRIGHT_TABLE, "Wright Table");
+        addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.MASON_TABLE, "Mason Table");
+        addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.METALSMITH_TABLE, "Metalsmith Table");
+        addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.ARMORER_TABLE, "Armorer Table");
+        addBlock(builder, com.predator.common.gameplay.gatherer.GathererBlocks.GATHERER_STATION, "Gatherer Station");
+        // Nov 10 - the ovomorph pedestal.
+        addBlock(builder, com.predator.common.gameplay.pedestal.PedestalBlocks.OVOMORPH_PEDESTAL, "Ovomorph Pedestal");
+        // Nov 8 - the Mason's 40 statues.
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.GUARDIAN_STATUE),
+            "Guardian Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.ROARING_STATUE),
+            "Roaring Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.KNEELING_STATUE),
+            "Kneeling Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.BATTLEAXE_HUNTER_STATUE),
+            "Battleaxe Hunter Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.ARCHER_STATUE),
+            "Archer Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.SENTINEL_STATUE),
+            "Sentinel Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.TROPHY_BEARER_STATUE),
+            "Trophy Bearer Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.SPEAR_THROWER_STATUE),
+            "Spear Thrower Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.ELDER_STATUE),
+            "Elder Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.CASTER_HUNTER_STATUE),
+            "Caster Hunter Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.BIOMASK_BUST),
+            "Biomask Bust"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.UNMASKED_BUST),
+            "Unmasked Bust"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.ELDER_BUST),
+            "Elder Bust"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.CHAMPION_BUST),
+            "Champion Bust"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.CHOSEN_STATUE),
+            "The Chosen Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.SHAMAN_STATUE),
+            "Shaman Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.WORSHIPPER_WARRIOR_STATUE),
+            "Worshipper Warrior Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.XENO_WARRIOR_STATUE),
+            "Xeno Warrior Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.XENO_DRONE_STATUE),
+            "Xeno Drone Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.QUEEN_BUST),
+            "Xeno Queen Bust"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.FACEHUGGER_IDOL),
+            "Facehugger Idol"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.CREEPER_STATUE),
+            "Creeper Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.ZOMBIE_STATUE),
+            "Zombie Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.SKELETON_STATUE),
+            "Skeleton Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.SPIDER_STATUE),
+            "Spider Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.ENDERMAN_STATUE),
+            "Enderman Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.PILLAGER_STATUE),
+            "Pillager Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.VINDICATOR_STATUE),
+            "Vindicator Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.RAVAGER_STATUE),
+            "Ravager Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.PIGLIN_BRUTE_STATUE),
+            "Piglin Brute Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.IRON_GOLEM_STATUE),
+            "Iron Golem Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.WARDEN_STATUE),
+            "Warden Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.WITHER_BUST),
+            "Wither Bust"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.ELDER_GUARDIAN_STATUE),
+            "Elder Guardian Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.POLAR_BEAR_STATUE),
+            "Polar Bear Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.OCELOT_STATUE),
+            "Ocelot Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.PARROT_STATUE),
+            "Parrot Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.PANDA_STATUE),
+            "Panda Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.WOLF_STATUE),
+            "Wolf Statue"
+        );
+        addBlock(
+            builder,
+            com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.VILLAGER_STATUE),
+            "Villager Statue"
+        );
+        // Nov 8 - the arena.
+        addBlock(builder, com.predator.common.gameplay.arena.ArenaBlocks.ARENA_ALTAR, "Arena Altar");
+        addBlock(builder, com.predator.common.gameplay.arena.ArenaBlocks.ARENA_TOTEM, "Arena Totem");
+        // Nov 8 - the Butcher's feast platter.
+        addBlock(builder, com.predator.common.gameplay.workstation.WorkstationBlocks.HUNTERS_FEAST, "Hunter's Feast");
+        addBlock(builder, com.predator.common.gameplay.wright.display.DisplayBlocks.SKULL_RACK, "Head Rack");
+        addBlock(builder, com.predator.common.gameplay.wright.display.DisplayBlocks.BIOMASK_STAND, "Biomask Stand");
+        addBlock(builder, com.predator.common.gameplay.wright.display.DisplayBlocks.WEAPON_RACK, "Yautja Weapon Rack");
+        addBlock(builder, com.predator.common.gameplay.wright.display.DisplayBlocks.CROSSED_COMBISTICKS, "Crossed Combisticks");
+        addBlock(builder, com.predator.common.gameplay.wright.display.DisplayBlocks.GAUNTLET_RELIC, "Gauntlet Relic");
+        addBlock(builder, com.predator.common.gameplay.wright.display.DisplayBlocks.BATTLEAXE_STAND, "Battleaxe Stand");
+        addBlock(builder, com.predator.common.gameplay.wright.display.DisplayBlocks.HAND_CASTER_SHRINE, "Hand Caster Shrine");
+        for (var skin : com.predator.common.gameplay.wright.display.Skin.values()) {
+            addBlock(builder, com.predator.common.gameplay.wright.display.DisplayBlocks.skin(skin), skin.displayName());
+        }
+
+        // Nov 7 - the dye liquids and dye cauldrons.
+        for (var color : net.minecraft.world.item.DyeColor.values()) {
+            var name = java.util.Arrays.stream(color.getName().split("_"))
+                .map(word -> word.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + word.substring(1))
+                .collect(java.util.stream.Collectors.joining(" "));
+            addBlock(builder, com.predator.common.gameplay.dye.DyeBlocks.liquid(color), name + " Dye");
+            addBlock(builder, com.predator.common.gameplay.dye.DyeBlocks.cauldron(color), name + " Dye Cauldron");
+        }
+
+        // Nov 7 - xeno skull trophies (the wall skull shares the floor skull's name) and their stands.
+        for (var caste : com.predator.common.gameplay.wright.skull.XenoSkullCaste.values()) {
+            addBlock(builder, com.predator.common.gameplay.wright.skull.XenoSkulls.floor(caste), caste.displayName() + " Skull");
+            addBlock(builder, com.predator.common.gameplay.wright.skull.XenoSkulls.wall(caste), caste.displayName() + " Skull");
+        }
+
+        for (var size : com.predator.common.gameplay.wright.skull.TrophyStandSize.values()) {
+            var name = size.id().substring(0, 1).toUpperCase(java.util.Locale.ROOT) + size.id().substring(1);
+            addBlock(builder, com.predator.common.gameplay.wright.skull.XenoSkulls.stand(size), name + " Skull Stand");
+        }
+        for (var holder : com.predator.common.gameplay.wright.piece.StonePieces.ALL) {
+            addBlock(builder, holder, com.predator.common.gameplay.wright.piece.StonePieces.NAMES.get(holder.getPath()));
+        }
+        addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.SPINE_TROPHY, "Spine Trophy");
+        addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.WARRIOR_MASK_WALL, "Warrior Mask Wall");
+        addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.BLOODING_STONE, "Blooding Stone");
+        addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.HUNT_TALLY_BOARD, "Hunt Tally Board");
+        addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.PELT_HANGING, "Pelt Hanging");
+        addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.HONOUR_BANNER, "Honour Banner");
+        addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.CHAMPIONS_PEDESTAL, "Champion's Pedestal");
+        addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.NECKLACE_STAND, "Necklace Stand");
+
         // Oct 11 - the village stone set.
         addFamily(builder, PredatorBlocks.RED_VILLAGE_STONE, "Red Village Stone", "Red Village Stone");
         addFamily(builder, PredatorBlocks.RED_VILLAGE_BRICKS, "Red Village Bricks", "Red Village Brick");

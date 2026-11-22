@@ -1,0 +1,22 @@
+{
+ "parent": "avp_predator:block/wright/stone/herb_table",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -0.202,
+    0
+   ],
+   "scale": [
+    0.5815,
+    0.5815,
+    0.5815
+   ]
+  }
+ }
+}

@@ -24,6 +24,11 @@ public class PredatorSpawnEggItems {
     public static final BLibHolder<SpawnEggItem> YAUTJA_SPAWN_EGG =
         create("yautja_jungle", PredatorEntityTypes.YAUTJA);
 
+    /** Nov 8 - [stated] spawn eggs drawn as faces: the bare worshipper face, and the masked warrior. */
+    public static final BLibHolder<SpawnEggItem> WORSHIPPER_SPAWN_EGG = create("worshipper", PredatorEntityTypes.WORSHIPPER);
+
+    public static final BLibHolder<SpawnEggItem> WARRIOR_SPAWN_EGG = create("worshipper_warrior", PredatorEntityTypes.WORSHIPPER_WARRIOR);
+
     private static <E extends Mob> BLibHolder<SpawnEggItem> create(String path, BLibHolder<EntityType<E>> holder) {
         return REGISTRY.createHolder(
             path + "_spawn_egg",

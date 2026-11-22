@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "avp_alien:spitter_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_spitter_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_spitter_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_spitter_head",
+      "required": false
+    }
+  ]
+}

@@ -22,6 +22,20 @@ public class PredatorPacketDirectionRegistry {
     private static final BLibNetworkRegistry REGISTRY = Predator.MOD.registries().createNetworkRegistry();
 
     public static void initialize() {
+        // Nov 8 - the arena screens: their lists out, the loadout name back.
+        REGISTRY.registerPacketDirection(
+            new PacketDirection.S2C<>(
+                com.predator.common.network.packet.S2CArenaMenuPayload.TYPE,
+                com.predator.common.network.packet.S2CArenaMenuPayload.CODEC
+            )
+        );
+        REGISTRY.registerPacketDirection(
+            new PacketDirection.C2S<>(
+                com.predator.common.network.packet.C2SArenaLoadoutNamePayload.TYPE,
+                com.predator.common.network.packet.C2SArenaLoadoutNamePayload.CODEC
+            )
+        );
+
         REGISTRY.registerPacketDirection(
             new PacketDirection.C2S<>(C2SCyclePredatorVisionPayload.TYPE, C2SCyclePredatorVisionPayload.CODEC)
         );
@@ -98,6 +112,33 @@ public class PredatorPacketDirectionRegistry {
             new PacketDirection.C2S<>(
                 com.predator.common.network.packet.C2SHandCasterPayload.TYPE,
                 com.predator.common.network.packet.C2SHandCasterPayload.CODEC
+            )
+        );
+        // Nov 18 - the shoulder caster: trigger and target up, charge and target down to everyone watching.
+        REGISTRY.registerPacketDirection(
+            new PacketDirection.C2S<>(
+                com.predator.common.network.packet.C2SShoulderCasterPayload.TYPE,
+                com.predator.common.network.packet.C2SShoulderCasterPayload.CODEC
+            )
+        );
+        REGISTRY.registerPacketDirection(
+            new PacketDirection.S2C<>(
+                com.predator.common.network.packet.S2CShoulderCasterPayload.TYPE,
+                com.predator.common.network.packet.S2CShoulderCasterPayload.CODEC
+            )
+        );
+        // Nov 21 - who is attacking the shooter, to the shooter: the auto lock's priority and auto fire's only targets.
+        REGISTRY.registerPacketDirection(
+            new PacketDirection.S2C<>(
+                com.predator.common.network.packet.S2CShoulderCasterThreatsPayload.TYPE,
+                com.predator.common.network.packet.S2CShoulderCasterThreatsPayload.CODEC
+            )
+        );
+        // Nov 21 - the predMaskHud game rule, to each player.
+        REGISTRY.registerPacketDirection(
+            new PacketDirection.S2C<>(
+                com.predator.common.network.packet.S2CMaskHudPayload.TYPE,
+                com.predator.common.network.packet.S2CMaskHudPayload.CODEC
             )
         );
     }

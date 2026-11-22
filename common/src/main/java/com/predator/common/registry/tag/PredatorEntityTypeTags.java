@@ -12,6 +12,25 @@ public class PredatorEntityTypeTags {
 
     public static final TagKey<EntityType<?>> PREDATORS = create("predators");
 
+    /** Nov 8 - every worshipper type (the base and the warrior). Facehugger hosts in avp_alien and Gigeresque. */
+    public static final TagKey<EntityType<?>> WORSHIPPERS = create("worshippers");
+
+    /**
+     * Nov 21 - [stated] "there should be a blacklist to add custom mobs": entity types the shoulder caster's auto lock
+     * never picks up as a potential threat - for mobs that have an attack but never use it on a player (cats, foxes,
+     * axolotls) and for the player's own people (villagers, colonists, worshippers). A mob on it that IS attacking the
+     * player is still treated as an attacker - [stated] "you dont kill things not fighting you", and that one is. The
+     * player can always charge and fire at them by hand. Add any mob here with a data pack.
+     */
+    public static final TagKey<EntityType<?>> SHOULDER_CASTER_IGNORED = create("shoulder_caster_ignored");
+
+    /**
+     * Nov 21 - the other way round: entity types the shoulder caster's auto lock always counts as a potential threat -
+     * for a modded mob that can fight but does not look like it (no monster type, no attack). Ships empty. Being on it
+     * never makes auto fire shoot: that is only ever for a mob actually attacking the player.
+     */
+    public static final TagKey<EntityType<?>> SHOULDER_CASTER_TARGETS = create("shoulder_caster_targets");
+
     /**
      * ⚠ Aug 28 — the hated-enemy roster beyond the built-in xenomorph rule. Xenomorphs are hated by NAMESPACE (every
      * living avp_alien entity, present and future — see YautjaPredicates), so this tag exists for EXTENSIONS: add any

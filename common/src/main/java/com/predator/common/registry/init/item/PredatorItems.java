@@ -131,6 +131,36 @@ public class PredatorItems {
     /** The collapsible spear. ⚠ Single stack with durability — it is a weapon, not ammunition. */
     public static final BLibHolder<CombiStickItem> COMBI_STICK = create("combi_stick", CombiStickItem::new);
 
+    /**
+     * Nov 8 - the worshipper warriors' spears (warrior drops only, no recipe): the jagged veritanium scrap on a jungle
+     * plank pole (9), and the xenomorph-tail spear (10). Combi-stick mechanics, faster, less damage.
+     */
+    public static final BLibHolder<com.predator.common.gameplay.item.combistick.SpearItem> VERITANIUM_SPEAR = create(
+        "veritanium_spear",
+        () -> new com.predator.common.gameplay.item.combistick.SpearItem(
+            com.predator.common.gameplay.item.combistick.SpearItem.Kind.VERITANIUM
+        )
+    );
+
+    public static final BLibHolder<com.predator.common.gameplay.item.combistick.SpearItem> XENO_SPEAR = create(
+        "xeno_spear",
+        () -> new com.predator.common.gameplay.item.combistick.SpearItem(com.predator.common.gameplay.item.combistick.SpearItem.Kind.XENO)
+    );
+
+    /**
+     * Nov 8 - the worshipper warriors' shields (warrior drops only): the narrow oval of stretched leather (vanilla
+     * shield durability), and the war-painted drone head (avp_predator's own copy - needs nothing from avp_alien).
+     */
+    public static final BLibHolder<com.predator.common.gameplay.item.worshipper.WorshipperShieldItem> WORSHIPPER_SHIELD = create(
+        "worshipper_shield",
+        () -> new com.predator.common.gameplay.item.worshipper.WorshipperShieldItem(new Item.Properties().durability(336))
+    );
+
+    public static final BLibHolder<com.predator.common.gameplay.item.worshipper.WorshipperShieldItem> WAR_PAINTED_DRONE_SHIELD = create(
+        "war_painted_drone_shield",
+        () -> new com.predator.common.gameplay.item.worshipper.WorshipperShieldItem(new Item.Properties().durability(400))
+    );
+
     /** The player's wrist gauntlet — five ammunition slots and a cloak housing, opened by right-clicking. */
     public static final BLibHolder<GauntletItem> GAUNTLET = create("gauntlet", GauntletItem::new);
 
@@ -200,6 +230,35 @@ public class PredatorItems {
         "yautja_blood_bottle",
         new Item.Properties().stacksTo(16).craftRemainder(net.minecraft.world.item.Items.GLASS_BOTTLE)
     );
+
+    /** Nov 8 - a fallen pet's spirit (the Shaman's Spirit Totem calls it back). */
+    public static final BLibHolder<com.predator.common.gameplay.workstation.spirit.PetTotemItem> PET_TOTEM = create(
+        "pet_totem",
+        () -> new com.predator.common.gameplay.workstation.spirit.PetTotemItem(new Item.Properties().stacksTo(1).fireResistant())
+    );
+
+    /** Nov 8 - a Tracker bounty. */
+    public static final BLibHolder<com.predator.common.gameplay.workstation.bounty.BountyMapItem> BOUNTY_MAP = create(
+        "bounty_map",
+        () -> new com.predator.common.gameplay.workstation.bounty.BountyMapItem(new Item.Properties().stacksTo(1))
+    );
+
+    /** Nov 8 - the Armorer Table's mount armour, one per {@link com.predator.common.gameplay.item.mount.MountArmor}. */
+    public static final java.util.Map<com.predator.common.gameplay.item.mount.MountArmor, BLibHolder<com.predator.common.gameplay.item.mount.MountArmorItem>> MOUNT_ARMOR =
+        mountArmor();
+
+    private static java.util.Map<com.predator.common.gameplay.item.mount.MountArmor, BLibHolder<com.predator.common.gameplay.item.mount.MountArmorItem>> mountArmor() {
+        var map =
+            new java.util.EnumMap<com.predator.common.gameplay.item.mount.MountArmor, BLibHolder<com.predator.common.gameplay.item.mount.MountArmorItem>>(
+                com.predator.common.gameplay.item.mount.MountArmor.class
+            );
+
+        for (var kind : com.predator.common.gameplay.item.mount.MountArmor.values()) {
+            map.put(kind, create(kind.id(), () -> new com.predator.common.gameplay.item.mount.MountArmorItem(kind)));
+        }
+
+        return java.util.Collections.unmodifiableMap(map);
+    }
 
     private static BLibHolder<Item> create(String name, Item.Properties properties) {
         return create(name, () -> new Item(properties));

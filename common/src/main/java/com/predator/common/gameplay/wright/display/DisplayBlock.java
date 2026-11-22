@@ -1,0 +1,316 @@
+package com.predator.common.gameplay.wright.display;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * A Wright Table display piece: a holder players put real items on (skull rack, biomask stand, weapon rack) or a relic
+ * that always shows its own (crossed combisticks, gauntlet relic, battleaxe stand, hand caster shrine).
+ * <p>
+ * Pieces bigger than one block are built from parts, like a bed: {@link #PART_X} counts blocks to the piece's right (as
+ * you face its front) and {@link #PART_Y} blocks up. Part 0,0 - the ORIGIN - draws the whole model, holds the block
+ * entity and is the only part that drops the item; the others are invisible fillers that pass clicks to the origin.
+ * Breaking any part breaks the whole piece, and it drops exactly once.
+ */
+public class DisplayBlock extends BaseEntityBlock {
+
+    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+
+    public static final IntegerProperty PART_X = IntegerProperty.create("part_x", 0, 1);
+
+    public static final IntegerProperty PART_Y = IntegerProperty.create("part_y", 0, 1);
+
+    private final DisplayLayout layout;
+
+    private final VoxelShape shape;
+
+    public DisplayBlock(DisplayLayout layout, VoxelShape shape, Properties properties) {
+        super(properties);
+        this.layout = layout;
+        this.shape = shape;
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(PART_X, 0).setValue(PART_Y, 0));
+    }
+
+    public DisplayLayout layout() {
+        return layout;
+    }
+
+    @Override
+    protected @NotNull MapCodec<? extends BaseEntityBlock> codec() {
+        return simpleCodec(properties -> new DisplayBlock(layout, shape, properties));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, PART_X, PART_Y);
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Parts
+    // ---------------------------------------------------------------------------------------------------------------
+
+    /** The direction "to the right" of the piece as you face its front - where part_x grows. */
+    public static Direction rightOf(Direction facing) {
+        // The model's +x side: east for a north-facing piece, west for a south-facing one.
+        return facing.getClockWise();
+    }
+
+    public static boolean isOrigin(BlockState state) {
+        return state.getValue(PART_X) == 0 && state.getValue(PART_Y) == 0;
+    }
+
+    public static BlockPos originOf(BlockPos pos, BlockState state) {
+        return pos.relative(rightOf(state.getValue(FACING)), -state.getValue(PART_X)).below(state.getValue(PART_Y));
+    }
+
+    private BlockPos partPos(BlockPos origin, Direction facing, int x, int y) {
+        return origin.relative(rightOf(facing), x).above(y);
+    }
+
+    /** Which way a piece placed by this click faces. Floor pieces face the player; wall pieces override this. */
+    protected Direction placementFacing(BlockPlaceContext context) {
+        return context.getHorizontalDirection().getOpposite();
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        var facing = placementFacing(context);
+        var origin = context.getClickedPos();
+        var level = context.getLevel();
+        var player = context.getPlayer();
+        // Every extra part gets the checks vanilla's BlockItem runs on the clicked block: in the world, replaceable,
+        // and not inside a player or mob.
+        var collision = player == null ? CollisionContext.empty() : CollisionContext.of(player);
+
+        for (int x = 0; x < layout.width(); x++) {
+            for (int y = 0; y < layout.height(); y++) {
+                if (x == 0 && y == 0) {
+                    continue;
+                }
+
+                var pos = partPos(origin, facing, x, y);
+                var partState = defaultBlockState().setValue(FACING, facing).setValue(PART_X, x).setValue(PART_Y, y);
+
+                if (
+                    level.isOutsideBuildHeight(pos)
+                        || !level.getWorldBorder().isWithinBounds(pos)
+                        || !level.getBlockState(pos).canBeReplaced(context)
+                        || !level.isUnobstructed(partState, pos, collision)
+                ) {
+                    return null;
+                }
+            }
+        }
+
+        return defaultBlockState().setValue(FACING, facing);
+    }
+
+    @Override
+    public void setPlacedBy(
+        @NotNull Level level,
+        @NotNull BlockPos pos,
+        @NotNull BlockState state,
+        @Nullable LivingEntity placer,
+        @NotNull ItemStack stack
+    ) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+
+        if (level.isClientSide) {
+            return;
+        }
+
+        var facing = state.getValue(FACING);
+
+        for (int x = 0; x < layout.width(); x++) {
+            for (int y = 0; y < layout.height(); y++) {
+                if (x != 0 || y != 0) {
+                    level.setBlock(partPos(pos, facing, x, y), state.setValue(PART_X, x).setValue(PART_Y, y), Block.UPDATE_ALL);
+                }
+            }
+        }
+    }
+
+    @Override
+    public @NotNull BlockState playerWillDestroy(
+        @NotNull Level level,
+        @NotNull BlockPos pos,
+        @NotNull BlockState state,
+        @NotNull Player player
+    ) {
+        // A non-origin part broken by hand: the ORIGIN's drop is what the player should get, so drop it here (not in
+        // creative), then the origin goes without dropping again.
+        if (!level.isClientSide && !isOrigin(state)) {
+            var origin = originOf(pos, state);
+            var originState = level.getBlockState(origin);
+
+            if (originState.is(this)) {
+                if (!player.isCreative()) {
+                    Block.dropResources(originState, level, origin, level.getBlockEntity(origin), player, player.getMainHandItem());
+                }
+
+                level.setBlock(
+                    origin,
+                    net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+                    Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS
+                );
+            }
+        }
+
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    protected void onRemove(
+        @NotNull BlockState state,
+        @NotNull Level level,
+        @NotNull BlockPos pos,
+        @NotNull BlockState newState,
+        boolean movedByPiston
+    ) {
+        if (!state.is(newState.getBlock())) {
+            var origin = originOf(pos, state);
+
+            if (isOrigin(state) && level.getBlockEntity(pos) instanceof DisplayBlockEntity display) {
+                // The items players put on it come off with it.
+                display.items().forEach(stack -> Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack));
+            }
+
+            // Whichever part went first, the rest go with it, silently (the piece drops once, from its origin).
+            var facing = state.getValue(FACING);
+
+            for (int x = 0; x < layout.width(); x++) {
+                for (int y = 0; y < layout.height(); y++) {
+                    var other = partPos(origin, facing, x, y);
+
+                    if (!other.equals(pos) && level.getBlockState(other).is(this)) {
+                        level.setBlock(
+                            other,
+                            net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+                            Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS
+                        );
+                    }
+                }
+            }
+        }
+
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
+    protected boolean canSurvive(@NotNull BlockState state, @NotNull LevelReader level, @NotNull BlockPos pos) {
+        return true;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Using it: put an accepted item on, take the last one back with an empty hand
+    // ---------------------------------------------------------------------------------------------------------------
+
+    @Override
+    protected @NotNull ItemInteractionResult useItemOn(
+        @NotNull ItemStack stack,
+        @NotNull BlockState state,
+        @NotNull Level level,
+        @NotNull BlockPos pos,
+        @NotNull Player player,
+        @NotNull InteractionHand hand,
+        @NotNull BlockHitResult hit
+    ) {
+        if (layout.isRelic() || layout.accepts() == null || !stack.is(layout.accepts())) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+
+        if (!(level.getBlockEntity(originOf(pos, state)) instanceof DisplayBlockEntity display) || !display.hasRoom()) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+
+        if (!level.isClientSide) {
+            display.add(stack.copyWithCount(1));
+            stack.consume(1, player);
+            level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected @NotNull InteractionResult useWithoutItem(
+        @NotNull BlockState state,
+        @NotNull Level level,
+        @NotNull BlockPos pos,
+        @NotNull Player player,
+        @NotNull BlockHitResult hit
+    ) {
+        // ⚠ Empty hand only - vanilla falls through to here with the item still held after a PASS above.
+        if (layout.isRelic() || !player.getMainHandItem().isEmpty()) {
+            return InteractionResult.PASS;
+        }
+
+        if (!(level.getBlockEntity(originOf(pos, state)) instanceof DisplayBlockEntity display) || display.isEmpty()) {
+            return InteractionResult.PASS;
+        }
+
+        if (!level.isClientSide) {
+            var taken = display.takeLast();
+
+            if (!player.getInventory().add(taken)) {
+                player.drop(taken, false);
+            }
+
+            level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+
+    @Override
+    protected @NotNull VoxelShape getShape(
+        @NotNull BlockState state,
+        @NotNull BlockGetter level,
+        @NotNull BlockPos pos,
+        @NotNull CollisionContext context
+    ) {
+        return shape;
+    }
+
+    @Override
+    protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
+        // The origin draws the whole multi-block model; the other parts draw nothing (their blockstate points at an
+        // empty model too).
+        return isOrigin(state) ? RenderShape.MODEL : RenderShape.INVISIBLE;
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
+        return isOrigin(state) ? new DisplayBlockEntity(pos, state) : null;
+    }
+}

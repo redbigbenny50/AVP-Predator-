@@ -1,0 +1,7 @@
+{
+ "parent": "avp_predator:block/wright/stone/floor_cushions",
+ "textures": {
+  "0": "avp_predator:block/wright/stone_green",
+  "particle": "avp_predator:block/wright/stone_green"
+ }
+}

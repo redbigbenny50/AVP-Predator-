@@ -48,6 +48,20 @@ public class PredatorItemTags {
      */
     public static final TagKey<Item> YAUTJA_HEALING_ITEMS = create("yautja_healing_items");
 
+    /** Nov 8 - never allowed in an arena loadout or reward set: diamonds, emeralds, gold, iron, netherite and kin. */
+    public static final TagKey<Item> ARENA_VALUABLES = create("arena_valuables");
+
+    /** Nov 8 - never in an arena loadout or reward set besides blocks and valuables (things that outlive the fight). */
+    public static final TagKey<Item> ARENA_REFUSED = create("arena_refused");
+
+    /** Nov 8 - ammunition INFINITE AMMO keeps topped up besides arrows (packs add other mods' ammo). */
+    public static final TagKey<Item> ARENA_AMMO = create("arena_ammo");
+
+    /**
+     * Nov 8 - extra items a pack allows as arena round rewards (weapons, ammo, food, potions and healing always are).
+     */
+    public static final TagKey<Item> ARENA_REWARDS_ALLOWED = create("arena_rewards_allowed");
+
     /**
      * Armour a yautja may WEAR — the only items its armour slots accept in the yautja screen. [stated] "only predator
      * armor is valid in the slot". A tag rather than a hard-coded check, so predator sets added for tribes are one

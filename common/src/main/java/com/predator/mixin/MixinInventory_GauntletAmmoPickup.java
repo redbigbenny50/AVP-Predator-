@@ -43,6 +43,12 @@ public abstract class MixinInventory_GauntletAmmoPickup {
             return;
         }
 
+        // Nov 18 - a hand caster loads into the gauntlet (the shoulder caster), but one picked up goes to the
+        // inventory: it is a weapon in its own right, and a player who picks one up may want it in the hand.
+        if (stack.getItem() instanceof com.predator.common.gameplay.item.HandCasterItem) {
+            return;
+        }
+
         var gauntlet = GauntletItem.equipped(player);
 
         if (gauntlet.isEmpty()) {

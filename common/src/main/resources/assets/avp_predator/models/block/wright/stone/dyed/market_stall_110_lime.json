@@ -1,0 +1,7 @@
+{
+ "parent": "avp_predator:block/wright/stone/market_stall_110",
+ "textures": {
+  "0": "avp_predator:block/wright/stone_lime",
+  "particle": "avp_predator:block/wright/stone_lime"
+ }
+}

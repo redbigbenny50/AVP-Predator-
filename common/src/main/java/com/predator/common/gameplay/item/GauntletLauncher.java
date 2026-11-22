@@ -68,6 +68,12 @@ public final class GauntletLauncher {
         }
 
         var ammo = GauntletItem.selected(gauntlet);
+
+        // Nov 18 - the shoulder caster charges and fires through ShoulderCaster, never through here.
+        if (ammo == GauntletAmmo.PLASMA_CASTER) {
+            return false;
+        }
+
         var contents = new GauntletContents(gauntlet);
 
         // ⚠ Anything with no item (a future device entry) fails here rather than firing nothing silently.
@@ -249,6 +255,9 @@ public final class GauntletLauncher {
 
                 yield true;
             }
+            // Nov 20 - the shoulder caster never launches from here: fire() hands it back before reaching this switch
+            // (it charges and fires through ShoulderCaster). Listed so the switch covers every ammo type.
+            case PLASMA_CASTER -> false;
         };
     }
 

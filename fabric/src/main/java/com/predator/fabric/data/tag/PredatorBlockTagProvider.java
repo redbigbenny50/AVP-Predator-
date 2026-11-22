@@ -44,6 +44,40 @@ public class PredatorBlockTagProvider extends FabricTagProvider.BlockTagProvider
         var pickaxe = getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_PICKAXE);
         PredatorBlocks.VILLAGE_BLOCKS.forEach(block -> pickaxe.add(block.get()));
 
+        // Nov 7 - the Wright Table and its stone furniture take a pickaxe; its wooden furniture an axe.
+        pickaxe.add(com.predator.common.gameplay.wright.WrightBlocks.WRIGHT_TABLE.get());
+        pickaxe.add(com.predator.common.gameplay.gatherer.GathererBlocks.GATHERER_STATION.get());
+        // Nov 8 - the arena altar and totems.
+        pickaxe.add(com.predator.common.gameplay.arena.ArenaBlocks.ARENA_ALTAR.get());
+        pickaxe.add(com.predator.common.gameplay.arena.ArenaBlocks.ARENA_TOTEM.get());
+        // Nov 8 - the Mason's statues (they need a pickaxe to drop, like stone bricks).
+        com.predator.common.gameplay.statue.StatueBlocks.ALL.forEach(block -> pickaxe.add(block.get()));
+        // Nov 10 - the ovomorph pedestal.
+        pickaxe.add(com.predator.common.gameplay.pedestal.PedestalBlocks.OVOMORPH_PEDESTAL.get());
+        pickaxe.add(com.predator.common.gameplay.wright.display.DisplayBlocks.BIOMASK_STAND.get());
+        pickaxe.add(com.predator.common.gameplay.wright.display.DisplayBlocks.CROSSED_COMBISTICKS.get());
+        pickaxe.add(com.predator.common.gameplay.wright.display.DisplayBlocks.GAUNTLET_RELIC.get());
+        pickaxe.add(com.predator.common.gameplay.wright.display.DisplayBlocks.BATTLEAXE_STAND.get());
+        pickaxe.add(com.predator.common.gameplay.wright.display.DisplayBlocks.HAND_CASTER_SHRINE.get());
+        var axeTool = getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_AXE);
+        axeTool.add(com.predator.common.gameplay.wright.display.DisplayBlocks.SKULL_RACK.get());
+        axeTool.add(com.predator.common.gameplay.wright.display.DisplayBlocks.WEAPON_RACK.get());
+        for (var skin : com.predator.common.gameplay.wright.display.Skin.values()) {
+            axeTool.add(com.predator.common.gameplay.wright.display.DisplayBlocks.skin(skin).get());
+        }
+        com.predator.common.gameplay.wright.WrightBlocks.MINEABLE_PICKAXE.forEach(block -> pickaxe.add(block.get()));
+        com.predator.common.gameplay.wright.piece.StonePieces.MINEABLE_PICKAXE.forEach(block -> pickaxe.add(block.get()));
+
+        // Nov 8 - every Wright bed counts as a bed for the tribe.
+        var worshipperBeds = getOrCreateTagBuilder(com.predator.common.registry.tag.PredatorBlockTags.WORSHIPPER_BEDS);
+        com.predator.common.gameplay.wright.piece.StonePieces.BEDS.forEach(block -> worshipperBeds.add(block.get()));
+        for (var size : com.predator.common.gameplay.wright.skull.TrophyStandSize.values()) {
+            pickaxe.add(com.predator.common.gameplay.wright.skull.XenoSkulls.stand(size).get());
+        }
+        var axe = getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_AXE);
+        com.predator.common.gameplay.wright.WrightBlocks.MINEABLE_AXE.forEach(block -> axe.add(block.get()));
+        com.predator.common.gameplay.wright.piece.StonePieces.MINEABLE_AXE.forEach(block -> axe.add(block.get()));
+
         // Oct 14 - [stated] "as hard as steel ... high acid resist": iron pickaxe like steel, and acid takes three
         // times
         // longer, the same as avp_human's composite. Both acid tags are named by string so neither sibling mod is

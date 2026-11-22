@@ -32,10 +32,66 @@ public final class PredatorViewers {
 
     public static void register() {
         BLibViewers.registerLootDrops(Predator.MOD_ID, Predator.class);
+        // Nov 2 - the approved information pages (where each item comes from, how each mechanic works).
+        PredatorInfoPages.register();
+        // Nov 7 - the Wright Table tab: every catalog design, its materials and the piece it makes.
+        WrightViewerPages.register();
 
         BLibViewers.worldInteractions();
         BLibViewers.registerPages(PredatorViewers::worldInteractions);
 
+        // Nov 8 - [stated] the worshipper spears are warrior drops only.
+        info(
+            "worshipper_spears",
+            List.of("veritanium_spear", "xeno_spear", "worshipper_shield", "war_painted_drone_shield"),
+            "Carried by worshipper warriors and dropped when one dies - there is no recipe. Fights like the combi stick (swipe, swipe, stab; hold right click to throw) but is always out. Veritanium spear 9 damage, fastest; xeno spear 10. The shields block like a vanilla shield."
+        );
+        // Nov 8 - the worshippers: who they are, and every trade, on the workstation that gives the job.
+        info(
+            "worshippers",
+            List.of("worshipper_spawn_egg", "worshipper_warrior_spawn_egg"),
+            "Worshippers take a job from a nearby workstation (the Chosen never do). Warriors defend the village. Strike a worshipper and the village turns on you until it cools down. A masked worshipper is spared one facehugger - the mask breaks and grows back in a day. Trading with them, and levelling them up, earns yautja honor."
+        );
+        info(
+            "worshipper_trades_wright",
+            List.of("wright_table"),
+            "Wright worshippers take this workstation. They trade in gold - Novice: 16 Jungle Planks for 3 Gold Nuggets; 4 Gold Nuggets for 1 Reed Mat Bed | Apprentice: 6 Red Dyes for 4 Gold Nuggets; 6 Gold Nuggets for 1 Woven Rug | Journeyman: 12 Stripped Jungle Logs for 1 Gold Ingot; 1 Gold Ingot for 1 Woven Basket | Expert: 16 Strings for 4 Gold Nuggets; 1 Gold Ingot for 4 Clay Candles | Master: 2 Gold Ingots for 1 Hanging Clay Lantern; 4 Gold Ingots for 1 Feathered Headdress"
+        );
+        info(
+            "worshipper_trades_mason",
+            List.of("mason_table"),
+            "Mason worshippers take this workstation. They trade in gold - Novice: 10 Clay Balls for 3 Gold Nuggets; 4 Gold Nuggets for 8 Grey Village Bricks | Apprentice: 20 Cobblestones for 3 Gold Nuggets; 5 Gold Nuggets for 8 Red Village Bricks | Journeyman: 16 Stones for 4 Gold Nuggets; 1 Gold Ingot for 4 Red Village Glyph Stone 1s | Expert: 12 Terracottas for 1 Gold Ingot; 1 Gold Ingot for 1 Stepped Planter | Master: 3 Gold Ingots for 1 Calendar Stone; 4 Gold Ingots for 1 Sun Disc"
+        );
+        info(
+            "worshipper_trades_metalsmith",
+            List.of("metalsmith_table"),
+            "Metalsmith worshippers take this workstation. They trade in gold - Novice: 15 Coal for 3 Gold Nuggets; 1 Gold Ingot for 1 Iron Sword | Apprentice: 4 Iron Ingots for 5 Gold Nuggets; 1 Gold Ingot for 1 Iron Axe | Journeyman: 2 Lava Buckets for 1 Gold Ingot; 6 Gold Nuggets for 4 Chains | Expert: 3 Gold Ingots for 1 Enchanted Iron Sword | Master: 8 Gold Ingots for 1 Veritanium Shard (2 per restock)"
+        );
+        info(
+            "worshipper_trades_armorer",
+            List.of("armorer_table"),
+            "Armorer worshippers take this workstation. They trade in gold - Novice: 6 Leather for 4 Gold Nuggets; 5 Gold Nuggets for 1 Leather Tunic | Apprentice: 5 Rabbit Hide for 3 Gold Nuggets; 4 Gold Nuggets for 1 Leather Pants | Journeyman: 4 Iron Ingots for 5 Gold Nuggets; 2 Gold Ingots for 1 Iron Helmet | Expert: 10 String for 3 Gold Nuggets; 3 Gold Ingots for 1 Iron Chestplate | Master: 3 Gold Ingots for 1 Enchanted Leather Armor piece"
+        );
+        info(
+            "worshipper_trades_shaman",
+            List.of("spirit_totem"),
+            "Shaman worshippers take this workstation. They trade in gold - Novice: 16 Bones for 3 Gold Nuggets; 4 Gold Nuggets for 2 Lapis Lazuli | Apprentice: 2 Spider Eyes for 3 Gold Nuggets; 5 Gold Nuggets for 4 Glowstone Dust | Journeyman: 9 Glass Bottles for 3 Gold Nuggets; 1 Gold Ingot for 1 Potion of Healing | Expert: 4 Rabbit Feet for 1 Gold Ingot; 1 Gold Ingot for 3 Bottles o\u0027 Enchanting | Master: 2 Gold Ingots for 1 Ender Pearl; 2 Gold Ingots for 1 Potion of Regeneration"
+        );
+        info(
+            "worshipper_trades_butcher",
+            List.of("butcher_block"),
+            "Butcher worshippers take this workstation. They trade in gold - Novice: 14 Chickens for 3 Gold Nuggets; 4 Gold Nuggets for 6 Cooked Porkchops | Apprentice: 7 Porkchops for 3 Gold Nuggets; 3 Gold Nuggets for 1 Rabbit Stew | Journeyman: 7 Muttons for 3 Gold Nuggets; 6 Gold Nuggets for 5 Leathers | Expert: 12 Bones for 3 Gold Nuggets; 3 Gold Nuggets for 16 Bone Meals | Master: 1 Gold Ingot for 8 Cooked Beefs"
+        );
+        info(
+            "worshipper_trades_gatherer",
+            List.of("gatherer_station"),
+            "Gatherer worshippers take this workstation. They trade in gold - Novice: 22 Cocoa Beans for 3 Gold Nuggets; 3 Gold Nuggets for 4 Red Dyes | Apprentice: 4 Melons for 3 Gold Nuggets; 4 Gold Nuggets for 6 Glow Berries | Journeyman: 16 Sweet Berries for 3 Gold Nuggets; 5 Gold Nuggets for 3 Honey Bottles | Expert: 12 Poppys for 4 Gold Nuggets; 1 Gold Ingot for 1 Red Dye Bucket | Master: 1 Gold Ingot for 4 Glistering Melon Slices; 2 Gold Ingots for 2 Blue Dye Buckets"
+        );
+        info(
+            "worshipper_trades_tracker",
+            List.of("tracker_table"),
+            "Tracker worshippers take this workstation. They trade in gold - Novice: 24 Paper for 3 Gold Nuggets; 3 Gold Nuggets for 1 Map | Apprentice: 15 String for 3 Gold Nuggets; 4 Gold Nuggets for 1 Lead | Journeyman: 2 Compasses for 1 Gold Ingot; 2 Gold Ingots for 1 Jungle Temple Map | Expert: 8 Feathers for 3 Gold Nuggets; 1 Gold Ingot for 1 Spyglass"
+        );
         info(
             "hunter_armour",
             List.of("jungle_predator_helmet", "jungle_predator_chestplate", "jungle_predator_leggings", "jungle_predator_boots"),

@@ -1,0 +1,359 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "plate": "minecraft:block/stripped_jungle_log_top",
+    "rim": "minecraft:block/stripped_jungle_log",
+    "roast": "avp_predator:block/feast/roast",
+    "fish": "avp_predator:block/feast/fish",
+    "bone": "minecraft:block/bone_block_side",
+    "leaf": "minecraft:block/moss_block",
+    "particle": "minecraft:block/stripped_jungle_log"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        1,
+        4
+      ],
+      "to": [
+        10,
+        4,
+        10
+      ],
+      "name": "roast",
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            12,
+            13,
+            15
+          ],
+          "texture": "#roast"
+        },
+        "south": {
+          "uv": [
+            3,
+            12,
+            10,
+            15
+          ],
+          "texture": "#roast"
+        },
+        "west": {
+          "uv": [
+            4,
+            12,
+            10,
+            15
+          ],
+          "texture": "#roast"
+        },
+        "east": {
+          "uv": [
+            6,
+            12,
+            12,
+            15
+          ],
+          "texture": "#roast"
+        },
+        "up": {
+          "uv": [
+            3,
+            4,
+            10,
+            10
+          ],
+          "texture": "#roast"
+        },
+        "down": {
+          "uv": [
+            3,
+            6,
+            10,
+            12
+          ],
+          "texture": "#roast"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        5
+      ],
+      "to": [
+        9,
+        5,
+        9
+      ],
+      "name": "roast_top",
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            11,
+            12,
+            12
+          ],
+          "texture": "#roast"
+        },
+        "south": {
+          "uv": [
+            4,
+            11,
+            9,
+            12
+          ],
+          "texture": "#roast"
+        },
+        "west": {
+          "uv": [
+            5,
+            11,
+            9,
+            12
+          ],
+          "texture": "#roast"
+        },
+        "east": {
+          "uv": [
+            7,
+            11,
+            11,
+            12
+          ],
+          "texture": "#roast"
+        },
+        "up": {
+          "uv": [
+            4,
+            5,
+            9,
+            9
+          ],
+          "texture": "#roast"
+        },
+        "down": {
+          "uv": [
+            4,
+            7,
+            9,
+            11
+          ],
+          "texture": "#roast"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        1,
+        9
+      ],
+      "to": [
+        13,
+        3,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            13,
+            6,
+            15
+          ],
+          "texture": "#roast"
+        },
+        "south": {
+          "uv": [
+            10,
+            13,
+            13,
+            15
+          ],
+          "texture": "#roast"
+        },
+        "west": {
+          "uv": [
+            9,
+            13,
+            12,
+            15
+          ],
+          "texture": "#roast"
+        },
+        "east": {
+          "uv": [
+            4,
+            13,
+            7,
+            15
+          ],
+          "texture": "#roast"
+        },
+        "up": {
+          "uv": [
+            10,
+            9,
+            13,
+            12
+          ],
+          "texture": "#roast"
+        },
+        "down": {
+          "uv": [
+            10,
+            4,
+            13,
+            7
+          ],
+          "texture": "#roast"
+        }
+      },
+      "name": "drumstick"
+    },
+    {
+      "from": [
+        13,
+        1,
+        10
+      ],
+      "to": [
+        14,
+        2,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            14,
+            3,
+            15
+          ],
+          "texture": "#bone"
+        },
+        "south": {
+          "uv": [
+            13,
+            14,
+            14,
+            15
+          ],
+          "texture": "#bone"
+        },
+        "west": {
+          "uv": [
+            10,
+            14,
+            11,
+            15
+          ],
+          "texture": "#bone"
+        },
+        "east": {
+          "uv": [
+            5,
+            14,
+            6,
+            15
+          ],
+          "texture": "#bone"
+        },
+        "up": {
+          "uv": [
+            13,
+            10,
+            14,
+            11
+          ],
+          "texture": "#bone"
+        },
+        "down": {
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ],
+          "texture": "#bone"
+        }
+      },
+      "name": "bone"
+    },
+    {
+      "from": [
+        3,
+        1,
+        11
+      ],
+      "to": [
+        9,
+        2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            14,
+            13,
+            15
+          ],
+          "texture": "#fish"
+        },
+        "south": {
+          "uv": [
+            3,
+            14,
+            9,
+            15
+          ],
+          "texture": "#fish"
+        },
+        "west": {
+          "uv": [
+            11,
+            14,
+            13,
+            15
+          ],
+          "texture": "#fish"
+        },
+        "east": {
+          "uv": [
+            3,
+            14,
+            5,
+            15
+          ],
+          "texture": "#fish"
+        },
+        "up": {
+          "uv": [
+            3,
+            11,
+            9,
+            13
+          ],
+          "texture": "#fish"
+        },
+        "down": {
+          "uv": [
+            3,
+            3,
+            9,
+            5
+          ],
+          "texture": "#fish"
+        }
+      },
+      "name": "fish"
+    }
+  ]
+}

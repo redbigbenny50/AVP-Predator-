@@ -1,0 +1,22 @@
+{
+ "parent": "avp_predator:block/wright/stone/smoke_bowl",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.155,
+    0
+   ],
+   "scale": [
+    0.8892,
+    0.8892,
+    0.8892
+   ]
+  }
+ }
+}

@@ -39,6 +39,11 @@ public class PredatorDamageTypeTagProvider extends FabricTagProvider<DamageType>
         getOrCreateTagBuilder(DamageTypeTags.BYPASSES_EFFECTS).addOptional(plasma);
         getOrCreateTagBuilder(DamageTypeTags.IS_EXPLOSION).addOptional(plasma);
 
+        // Nov 8 - xenomorph acid, which veritanium horse and dog armour keep off the animal. Optional: avp_alien's.
+        getOrCreateTagBuilder(net.minecraft.tags.TagKey.create(Registries.DAMAGE_TYPE, com.predator.PredatorResources.location("acid")))
+            .addOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("avp_alien", "acid"))
+            .addOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("avp_alien", "acid_spit"));
+
         getOrCreateTagBuilder(PredatorDamageTypeTags.CLOAK_IGNORES)
             .add(DamageTypes.STARVE)
             .add(DamageTypes.MAGIC)

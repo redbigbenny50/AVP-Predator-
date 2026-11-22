@@ -20,6 +20,15 @@ public class PredatorClientPacketHandlerRegistry {
     private static final BLibNetworkRegistry REGISTRY = Predator.MOD.registries().createNetworkRegistry();
 
     public static void initialize() {
+        // Nov 8 - an arena screen's lists.
+        REGISTRY.registerPacketHandler(
+            new NetworkHandler.FromServer<>(
+                com.predator.common.network.packet.S2CArenaMenuPayload.TYPE,
+                com.predator.common.network.packet.S2CArenaMenuPayload.CODEC,
+                (payload, player) -> com.predator.client.screen.arena.ArenaClientData.accept(payload)
+            )
+        );
+
         REGISTRY.registerPacketHandler(
             new NetworkHandler.FromServer<>(
                 com.predator.common.network.packet.S2CDestructLaughPayload.TYPE,
@@ -56,6 +65,28 @@ public class PredatorClientPacketHandlerRegistry {
                 S2CNetStatePayload.TYPE,
                 S2CNetStatePayload.CODEC,
                 (payload, player) -> ClientNetState.set(payload.entityId(), payload.netted())
+            )
+        );
+
+        REGISTRY.registerPacketHandler(
+            new NetworkHandler.FromServer<>(
+                com.predator.common.network.packet.S2CShoulderCasterPayload.TYPE,
+                com.predator.common.network.packet.S2CShoulderCasterPayload.CODEC,
+                (payload, player) -> com.predator.client.shouldercaster.ShoulderCasterState.onPayload(payload)
+            )
+        );
+        REGISTRY.registerPacketHandler(
+            new NetworkHandler.FromServer<>(
+                com.predator.common.network.packet.S2CShoulderCasterThreatsPayload.TYPE,
+                com.predator.common.network.packet.S2CShoulderCasterThreatsPayload.CODEC,
+                (payload, player) -> com.predator.client.shouldercaster.ShoulderCasterClient.onThreats(payload.entityIds())
+            )
+        );
+        REGISTRY.registerPacketHandler(
+            new NetworkHandler.FromServer<>(
+                com.predator.common.network.packet.S2CMaskHudPayload.TYPE,
+                com.predator.common.network.packet.S2CMaskHudPayload.CODEC,
+                (payload, player) -> com.predator.client.hud.MaskHud.setEnabled(payload.enabled())
             )
         );
 

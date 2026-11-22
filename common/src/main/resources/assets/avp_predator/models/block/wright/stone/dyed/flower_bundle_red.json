@@ -1,0 +1,7 @@
+{
+ "parent": "avp_predator:block/wright/stone/flower_bundle",
+ "textures": {
+  "0": "avp_predator:block/wright/flower_bundle_red",
+  "particle": "avp_predator:block/wright/flower_bundle_red"
+ }
+}

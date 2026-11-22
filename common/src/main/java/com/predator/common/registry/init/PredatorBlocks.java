@@ -300,6 +300,18 @@ public class PredatorBlocks {
     }
 
     public static void initialize() {
+        // Nov 7 - the Wright Table and its furniture register through this same registry; loading the class queues
+        // their holders before the flush below.
+        com.predator.common.gameplay.wright.WrightBlocks.bootstrap();
+        com.predator.common.gameplay.wright.skull.XenoSkulls.bootstrap();
+        com.predator.common.gameplay.dye.DyeBlocks.bootstrap();
+        com.predator.common.gameplay.gatherer.GathererBlocks.bootstrap();
+        com.predator.common.gameplay.wright.display.DisplayBlocks.bootstrap();
+        com.predator.common.gameplay.wright.piece.StonePieces.bootstrap();
+        com.predator.common.gameplay.workstation.WorkstationBlocks.bootstrap();
+        com.predator.common.gameplay.statue.StatueBlocks.bootstrap();
+        com.predator.common.gameplay.arena.ArenaBlocks.bootstrap();
+        com.predator.common.gameplay.pedestal.PedestalBlocks.bootstrap();
         REGISTRY.registerAll();
     }
 }

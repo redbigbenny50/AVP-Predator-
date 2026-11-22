@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "avp_predator:ovomorph_pedestal",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "part_x": "1",
+                "part_z": "1"
+              }
+            }
+          ],
+          "name": "avp_predator:ovomorph_pedestal"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

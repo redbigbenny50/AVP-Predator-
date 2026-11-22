@@ -45,6 +45,18 @@ public class CombiStickProjectile extends AbstractArrow {
         super(entityType, level);
     }
 
+    /** Nov 8 - a thrown worshipper spear: its own entity type and thrown damage, the combi stick's flight and hit. */
+    protected CombiStickProjectile(
+        EntityType<? extends AbstractArrow> entityType,
+        Level level,
+        LivingEntity thrower,
+        ItemStack stack,
+        float damage
+    ) {
+        super(entityType, thrower, level, stack, null);
+        setBaseDamage(YautjaTier.scaleThrown(thrower, damage));
+    }
+
     public CombiStickProjectile(Level level, LivingEntity thrower, ItemStack stack) {
         super(PredatorEntityTypes.COMBI_STICK.get(), thrower, level, stack, null);
 
@@ -99,6 +111,17 @@ public class CombiStickProjectile extends AbstractArrow {
      * up. This now does exactly what ThrownTrident.onHitEntity does (read from the 1.21.1 source), with the spear's own
      * flat damage, still scaled by a yautja thrower's tier.
      */
+    /**
+     * Nov 8 - the thrown stick (or spear) IS the weapon, exactly as vanilla's ThrownTrident.getWeaponItem. Every
+     * constructor passes null as AbstractArrow's "fired from" weapon, and onHitEntity hands this straight to
+     * EnchantmentHelper.modifyDamage, which crashed the server on a null stack the moment a thrown spear hit anything.
+     * The pickup stack is saved with the projectile, so ones loaded from a world have it too.
+     */
+    @Override
+    public @NotNull ItemStack getWeaponItem() {
+        return getPickupItemStackOrigin();
+    }
+
     @Override
     protected void onHitEntity(@NotNull EntityHitResult result) {
         var entity = result.getEntity();

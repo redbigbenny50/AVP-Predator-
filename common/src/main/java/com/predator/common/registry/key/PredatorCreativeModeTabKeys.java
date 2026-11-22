@@ -9,6 +9,12 @@ public class PredatorCreativeModeTabKeys {
 
     public static final ResourceKey<CreativeModeTab> BLOCKS_KEY = create("predator_blocks");
 
+    /** Nov 9 - the worshipper village's furniture, decor, displays and trophies, out of the blocks tab. */
+    public static final ResourceKey<CreativeModeTab> FURNITURE_KEY = create("predator_furniture");
+
+    /** Nov 9 - the Mason's statues, out of the blocks tab. */
+    public static final ResourceKey<CreativeModeTab> STATUES_KEY = create("predator_statues");
+
     public static final ResourceKey<CreativeModeTab> COMBAT_KEY = create("predator_combat");
 
     public static final ResourceKey<CreativeModeTab> INGREDIENTS_KEY = create("predator_ingredients");

@@ -1,0 +1,137 @@
+{
+  "values": [
+    "minecraft:giant",
+    {
+      "id": "avp_alien:facehugger",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_facehugger",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_facehugger",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_facehugger",
+      "required": false
+    },
+    {
+      "id": "avp_alien:royal_facehugger",
+      "required": false
+    },
+    {
+      "id": "avp_alien:royal_aberrant_facehugger",
+      "required": false
+    },
+    {
+      "id": "avp_alien:royal_nether_facehugger",
+      "required": false
+    },
+    {
+      "id": "avp_alien:ovomorph",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_ovomorph",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_ovomorph",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_ovomorph",
+      "required": false
+    },
+    {
+      "id": "avp_alien:royal_ovomorph",
+      "required": false
+    },
+    {
+      "id": "avp_alien:royal_aberrant_ovomorph",
+      "required": false
+    },
+    {
+      "id": "avp_alien:royal_nether_ovomorph",
+      "required": false
+    },
+    {
+      "id": "avp_alien:chestburster",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_chestburster",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_chestburster",
+      "required": false
+    },
+    {
+      "id": "avp_alien:predalien_chestburster",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_predalien_chestburster",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_predalien_chestburster",
+      "required": false
+    },
+    {
+      "id": "avp_alien:royal_chestburster",
+      "required": false
+    },
+    {
+      "id": "avp_alien:royal_aberrant_chestburster",
+      "required": false
+    },
+    {
+      "id": "avp_alien:royal_nether_chestburster",
+      "required": false
+    },
+    {
+      "id": "avp_alien:royal_cocoon",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_royal_cocoon",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_royal_cocoon",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_royal_cocoon",
+      "required": false
+    },
+    {
+      "id": "avp_alien:ovipositor",
+      "required": false
+    },
+    {
+      "id": "avp_alien:empress_ovipositor",
+      "required": false
+    },
+    {
+      "id": "avp_alien:carrier",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_carrier",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_carrier",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_carrier",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "values": [
+    {
+      "id": "avp_alien:drone_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_drone_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_drone_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_drone_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:boiler_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_boiler_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_boiler_head",
+      "required": false
+    }
+  ]
+}

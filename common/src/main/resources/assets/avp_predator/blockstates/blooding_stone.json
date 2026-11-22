@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "avp_predator:block/wright/blooding_stone"
+  },
+  "facing=east": {
+   "model": "avp_predator:block/wright/blooding_stone",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "avp_predator:block/wright/blooding_stone",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "avp_predator:block/wright/blooding_stone",
+   "y": 270
+  }
+ }
+}

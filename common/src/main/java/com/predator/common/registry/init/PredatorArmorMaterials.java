@@ -41,6 +41,89 @@ public class PredatorArmorMaterials {
         false
     );
 
+    // ---------------------------------------------------------------- Nov 8 - the Armorer Table's mount armour
+    // [stated] "better dog or horse armor using materials like iron gold diamond and netherite or veritanium shards".
+    // Body-slot defence only; each is its own material because a horse's and a dog's armour differ in protection.
+    // [stated] Nov 8 "Veritanium should have more durability than netherite" - the yautja alloy outranks netherite
+    // here as in the mod's own armour (one point above netherite): more protection and more durability.
+    // ⚠ A dog's armour soaks up ALL damage until it breaks (vanilla Wolf.actuallyHurt), so for dogs the durability on
+    // each item (MountArmor) matters far more than these numbers, which only show on the horse.
+
+    public static final BLibHolder<ArmorMaterial> MOUNT_NETHERITE_HORSE = mount(
+        "mount_netherite_horse",
+        15,
+        3.0F,
+        0.1F,
+        ArmorMaterials.NETHERITE,
+        () -> Ingredient.of(net.minecraft.world.item.Items.NETHERITE_INGOT)
+    );
+
+    public static final BLibHolder<ArmorMaterial> MOUNT_VERITANIUM_HORSE = mount(
+        "mount_veritanium_horse",
+        16,
+        3.0F,
+        0.0F,
+        ArmorMaterials.NETHERITE,
+        () -> Ingredient.of(PredatorItems.VERITANIUM_SHARD.get())
+    );
+
+    public static final BLibHolder<ArmorMaterial> MOUNT_IRON_DOG = mount(
+        "mount_iron_dog",
+        5,
+        0.0F,
+        0.0F,
+        ArmorMaterials.IRON,
+        () -> Ingredient.of(net.minecraft.world.item.Items.IRON_INGOT)
+    );
+
+    public static final BLibHolder<ArmorMaterial> MOUNT_GOLD_DOG = mount(
+        "mount_gold_dog",
+        4,
+        0.0F,
+        0.0F,
+        ArmorMaterials.GOLD,
+        () -> Ingredient.of(net.minecraft.world.item.Items.GOLD_INGOT)
+    );
+
+    public static final BLibHolder<ArmorMaterial> MOUNT_DIAMOND_DOG = mount(
+        "mount_diamond_dog",
+        8,
+        2.0F,
+        0.0F,
+        ArmorMaterials.DIAMOND,
+        () -> Ingredient.of(net.minecraft.world.item.Items.DIAMOND)
+    );
+
+    public static final BLibHolder<ArmorMaterial> MOUNT_NETHERITE_DOG = mount(
+        "mount_netherite_dog",
+        10,
+        3.0F,
+        0.1F,
+        ArmorMaterials.NETHERITE,
+        () -> Ingredient.of(net.minecraft.world.item.Items.NETHERITE_INGOT)
+    );
+
+    public static final BLibHolder<ArmorMaterial> MOUNT_VERITANIUM_DOG = mount(
+        "mount_veritanium_dog",
+        11,
+        3.0F,
+        0.0F,
+        ArmorMaterials.NETHERITE,
+        () -> Ingredient.of(PredatorItems.VERITANIUM_SHARD.get())
+    );
+
+    private static BLibHolder<ArmorMaterial> mount(
+        String path,
+        int body,
+        float toughness,
+        float knockback,
+        Holder<ArmorMaterial> sound,
+        Supplier<Ingredient> repair
+    ) {
+        // The equip sound is borrowed from the vanilla material it is made of.
+        return create(path, Map.of(ArmorItem.Type.BODY, body), 10, () -> sound.value().equipSound(), repair, toughness, knockback, false);
+    }
+
     public static BLibHolder<ArmorMaterial> create(
         String path,
         Map<ArmorItem.Type, Integer> defensePoints,

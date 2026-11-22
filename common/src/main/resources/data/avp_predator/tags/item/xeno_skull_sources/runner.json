@@ -1,0 +1,36 @@
+{
+  "values": [
+    {
+      "id": "avp_alien:runner_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_runner_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_runner_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_runner_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:burster_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_burster_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_burster_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_burster_head",
+      "required": false
+    }
+  ]
+}

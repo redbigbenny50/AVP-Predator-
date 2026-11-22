@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "avp_alien:prowler_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:aberrant_prowler_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:irradiated_prowler_head",
+      "required": false
+    },
+    {
+      "id": "avp_alien:nether_prowler_head",
+      "required": false
+    }
+  ]
+}

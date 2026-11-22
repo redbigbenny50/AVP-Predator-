@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "avp_predator:block/worshipper/metalsmith_table"
+  },
+  "facing=east": {
+   "model": "avp_predator:block/worshipper/metalsmith_table",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "avp_predator:block/worshipper/metalsmith_table",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "avp_predator:block/worshipper/metalsmith_table",
+   "y": 270
+  }
+ }
+}

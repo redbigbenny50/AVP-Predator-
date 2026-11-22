@@ -1,6 +1,15 @@
 {
   "values": [
     "avp_predator:combi_stick",
+    "avp_predator:veritanium_spear",
+    "avp_predator:xeno_spear",
+    "avp_predator:worshipper_shield",
+    "avp_predator:war_painted_drone_shield",
+    "avp_predator:iron_dog_armor",
+    "avp_predator:gold_dog_armor",
+    "avp_predator:diamond_dog_armor",
+    "avp_predator:netherite_dog_armor",
+    "avp_predator:veritanium_dog_armor",
     "avp_predator:veritanium_bow",
     "avp_predator:whip"
   ]

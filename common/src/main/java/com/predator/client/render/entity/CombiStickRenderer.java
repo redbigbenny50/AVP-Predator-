@@ -51,10 +51,15 @@ public class CombiStickRenderer extends AzEntityRenderer<CombiStickProjectile> {
     private static final float STUCK_PULL_OUT = 0.6F;
 
     public CombiStickRenderer(EntityRendererProvider.Context context) {
+        this(context, MODEL, TEXTURE, SCALE);
+    }
+
+    /** Nov 8 - a thrown worshipper spear: its own model, texture and scale, the combi stick's flight transform. */
+    protected CombiStickRenderer(EntityRendererProvider.Context context, ResourceLocation model, ResourceLocation texture, float scale) {
         super(
-            AzEntityRendererConfig.<CombiStickProjectile>builder(MODEL, TEXTURE)
+            AzEntityRendererConfig.<CombiStickProjectile>builder(model, texture)
                 .setShadowRadius(0.0F)
-                .setScale(SCALE)
+                .setScale(scale)
                 .build(),
             context
         );

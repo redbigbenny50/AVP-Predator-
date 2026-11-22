@@ -1,6 +1,7 @@
 package com.predator.mixin;
 
 import com.predator.client.render.layer.GauntletArmLayer;
+import com.predator.client.shouldercaster.ShoulderCasterLayer;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -12,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Adds {@link GauntletArmLayer} to every player renderer.
+ * Adds {@link GauntletArmLayer} to every player renderer - and, Nov 18, {@link ShoulderCasterLayer}, the shoulder
+ * caster on the back.
  * <h2>⚠⚠ EXTENDS, DOES NOT SHADOW</h2> {@code addLayer} is declared on {@code LivingEntityRenderer}, not on
  * {@code PlayerRenderer}, and {@code @Shadow} resolves against the target class ITSELF — shadowing an inherited method
  * fails at load with {@code InvalidMixinException}. Extending the parent makes the method inherited instead. The
@@ -36,5 +38,6 @@ public abstract class MixinPlayerRenderer_GauntletArmLayer extends LivingEntityR
         CallbackInfo callback
     ) {
         this.addLayer(new GauntletArmLayer(this));
+        this.addLayer(new ShoulderCasterLayer(this));
     }
 }

@@ -186,7 +186,23 @@ public final class HandCasterClient {
     private static void spawnChargeSparks(Minecraft minecraft, float progress) {
         var tip = freshTip(minecraft);
 
-        if (tip == null || minecraft.level == null) {
+        if (tip == null) {
+            return;
+        }
+
+        spawnSparksAt(minecraft, tip, progress);
+    }
+
+    /**
+     * The plasma caster's charge sparks at a point. Nov 18 - shared with the shoulder caster, whose muzzle is on the
+     * back rather than in the hand.
+     *
+     * @param minecraft the client
+     * @param tip       the barrel tip
+     * @param progress  the charge, 0 to 1
+     */
+    public static void spawnSparksAt(Minecraft minecraft, Vec3 tip, float progress) {
+        if (minecraft.level == null) {
             return;
         }
 

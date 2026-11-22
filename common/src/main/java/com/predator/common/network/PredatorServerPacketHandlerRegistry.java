@@ -16,11 +16,32 @@ public class PredatorServerPacketHandlerRegistry {
     private static final BLibNetworkRegistry REGISTRY = Predator.MOD.registries().createNetworkRegistry();
 
     public static void initialize() {
+        // Nov 8 - the arena loadout editor's NAME field.
+        REGISTRY.registerPacketHandler(
+            new NetworkHandler.FromClient<>(
+                com.predator.common.network.packet.C2SArenaLoadoutNamePayload.TYPE,
+                com.predator.common.network.packet.C2SArenaLoadoutNamePayload.CODEC,
+                (payload, player) -> {
+                    if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+                        com.predator.common.gameplay.arena.menu.ArenaMenuSync.onName(server, payload.containerId(), payload.name());
+                    }
+                }
+            )
+        );
+
         REGISTRY.registerPacketHandler(
             new NetworkHandler.FromClient<>(
                 com.predator.common.network.packet.C2SHandCasterPayload.TYPE,
                 com.predator.common.network.packet.C2SHandCasterPayload.CODEC,
                 PredatorServerListener::handleHandCasterPayload
+            )
+        );
+
+        REGISTRY.registerPacketHandler(
+            new NetworkHandler.FromClient<>(
+                com.predator.common.network.packet.C2SShoulderCasterPayload.TYPE,
+                com.predator.common.network.packet.C2SShoulderCasterPayload.CODEC,
+                PredatorServerListener::handleShoulderCasterPayload
             )
         );
 

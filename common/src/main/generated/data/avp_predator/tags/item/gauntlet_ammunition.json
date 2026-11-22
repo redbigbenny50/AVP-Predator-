@@ -4,6 +4,7 @@
     "avp_predator:fire_pellet",
     "avp_predator:net",
     "avp_predator:chain_whip",
-    "avp_predator:plasma_shuriken"
+    "avp_predator:plasma_shuriken",
+    "avp_predator:hand_caster"
   ]
 }
