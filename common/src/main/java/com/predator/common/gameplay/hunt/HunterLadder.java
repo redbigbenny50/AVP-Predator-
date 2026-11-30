@@ -1,25 +1,16 @@
 package com.predator.common.gameplay.hunt;
 
-import com.predator.common.config.YautjaHonorConfig;
 import com.predator.common.gameplay.entity.living.yautja.YautjaTier;
 import net.minecraft.util.RandomSource;
 
 /**
- * Which tier of Hunter comes for a player — his Oct 4 ruling.
- * <ul>
- * <li>The first hunt is always a Youngblood.</li>
- * <li>Honor unlocks the higher tiers ({@code tier_unlock_honor}). A tier joins the roll at {@code ladder_step} percent,
- * taken from the tier just below it.</li>
- * <li>Every hunt WON moves {@code ladder_step} percent up every rung, top rung first, so each tier hands some of its
- * share to the one above. [stated] "eventually the young bloods will stop spawning and it will be only blooded and up
- * then eventualy elite and up etc."</li>
- * <li>Losing moves nothing.</li>
- * </ul>
- * The chances live on the player's {@link HuntLedger.Entry} and always sum to 100.
+ * Which tier of Hunter comes for a player. Nov 29 - [stated] "since we have a rep system i say that will control what
+ * hunts you": the old honor ladder (Oct 4) is gone, and the tier follows the player's Jungle Clan rank
+ * ({@link #rollByRank}). The rungs are still used to price challenges and to pay kill honor and rep by tier.
  */
 public final class HunterLadder {
 
-    /** Ladder rung to tier. Unblooded is never a Hunter. */
+    /** Rung to tier. Unblooded is never a Hunter. */
     private static final YautjaTier[] RUNGS = {
         YautjaTier.YOUNGBLOOD,
         YautjaTier.BLOODED,
@@ -30,7 +21,7 @@ public final class HunterLadder {
 
     private HunterLadder() {}
 
-    /** {@return the ladder rung of a tier, or 0 for anything not on it} */
+    /** {@return the rung of a tier, or 0 for anything not on it} */
     public static int rungOf(YautjaTier tier) {
         for (var rung = 0; rung < RUNGS.length; rung++) {
             if (RUNGS[rung] == tier) {
@@ -41,77 +32,33 @@ public final class HunterLadder {
         return 0;
     }
 
-    /** Adds every tier the player's honor has reached to the roll. */
-    static void unlock(HuntLedger.Entry entry, int honor) {
-        while (entry.unlockedRungs < RUNGS.length && honor >= YautjaHonorConfig.tierUnlock(entry.unlockedRungs)) {
-            var newRung = entry.unlockedRungs;
-            var moved = Math.min(YautjaHonorConfig.ladderStep(), entry.ladder[newRung - 1]);
-
-            entry.ladder[newRung - 1] -= moved;
-            entry.ladder[newRung] += moved;
-            entry.unlockedRungs++;
-        }
-    }
-
     /**
-     * A hunt was won: each unlocked rung hands {@code ladder_step} to the one above. Worked top-down, so a middle tier
-     * gives and receives in the same win — it holds steady while the shares climb past it, as in the table he approved.
+     * Nov 29 - [stated] the Hunter's tier follows the player's Jungle Clan rank: Dishonored and Prey a Youngblood;
+     * Marked half Youngblood, half Blooded; Worthy Blooded; Honored half Blooded, half Elite; Proven Elite; Hunt Kin
+     * half Elite, half Elder; Blood Kin half Elder, half Clan Leader. A Blood Feud sends a Blooded (with a second as
+     * its squad), a War Enemy an Elder (with two Blooded).
      */
-    static void climb(HuntLedger.Entry entry) {
-        var step = YautjaHonorConfig.ladderStep();
+    static YautjaTier rollByRank(com.predator.common.gameplay.clan.ClanRank rank, RandomSource random) {
+        var coin = random.nextBoolean();
 
-        for (var rung = entry.unlockedRungs - 1; rung >= 1; rung--) {
-            var moved = Math.min(step, entry.ladder[rung - 1]);
-
-            entry.ladder[rung - 1] -= moved;
-            entry.ladder[rung] += moved;
-        }
+        return switch (rank) {
+            case WAR_ENEMY -> YautjaTier.ELDER;
+            case BLOOD_FEUD, WORTHY -> YautjaTier.BLOODED;
+            case DISHONORED, PREY -> YautjaTier.YOUNGBLOOD;
+            case MARKED -> coin ? YautjaTier.YOUNGBLOOD : YautjaTier.BLOODED;
+            case HONORED -> coin ? YautjaTier.BLOODED : YautjaTier.ELITE;
+            case PROVEN -> YautjaTier.ELITE;
+            case HUNT_KIN -> coin ? YautjaTier.ELITE : YautjaTier.ELDER;
+            case BLOOD_KIN -> coin ? YautjaTier.ELDER : YautjaTier.CLAN_LEADER;
+        };
     }
 
-    /** {@return the tier for this hunt} — Youngblood on the first, otherwise a roll on the ladder. */
-    static YautjaTier roll(HuntLedger.Entry entry, int honor, RandomSource random) {
-        unlock(entry, honor);
-
-        if (entry.huntsFaced == 0) {
-            return YautjaTier.YOUNGBLOOD;
-        }
-
-        var total = 0;
-
-        for (var share : entry.ladder) {
-            total += share;
-        }
-
-        if (total <= 0) {
-            return YautjaTier.YOUNGBLOOD;
-        }
-
-        var pick = random.nextInt(total);
-
-        for (var rung = 0; rung < RUNGS.length; rung++) {
-            pick -= entry.ladder[rung];
-
-            if (pick < 0) {
-                return RUNGS[rung];
-            }
-        }
-
-        return RUNGS[entry.unlockedRungs - 1];
-    }
-
-    /** {@return the ladder as "YB 70% / BL 20% / EL 10%", unlocked rungs only} — for the status command. */
-    public static String describe(HuntLedger.Entry entry) {
-        var names = new String[] { "Youngblood", "Blooded", "Elite", "Elder", "Clan Leader" };
-        var text = new StringBuilder();
-
-        for (var rung = 0; rung < entry.unlockedRungs; rung++) {
-            if (rung > 0) {
-                text.append(" / ");
-            }
-
-            text.append(names[rung]).append(' ').append(entry.ladder[rung]).append('%');
-        }
-
-        return text.toString();
+    /** {@return how many yautja come with the Hunter} — [stated] a Blood Feud is two yautja, a War Enemy three. */
+    static int squadSize(com.predator.common.gameplay.clan.ClanRank rank) {
+        return switch (rank) {
+            case WAR_ENEMY -> 2;
+            case BLOOD_FEUD -> 1;
+            default -> 0;
+        };
     }
 }

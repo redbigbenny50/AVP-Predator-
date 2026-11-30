@@ -15,6 +15,7 @@ public class EnUsBlockProvider {
 
     public static final Consumer<FabricLanguageProvider.TranslationBuilder> CONSUMER = builder -> {
         addBlock(builder, PredatorBlocks.TRIP_MINE_BLOCK, "Trip Mine");
+        addBlock(builder, PredatorBlocks.VERITANIUM_BLOCK, "Veritanium Block");
         addBlock(builder, PredatorBlocks.GAUNTLET_BLOCK, "Wrist Gauntlet");
         addBlock(builder, PredatorBlocks.SKINNED_CORPSE, "Skinned Corpse");
         addBlock(builder, PredatorBlocks.YAUTJA_BLOOD, "Yautja Blood");
@@ -255,8 +256,8 @@ public class EnUsBlockProvider {
 
         // Nov 7 - xeno skull trophies (the wall skull shares the floor skull's name) and their stands.
         for (var caste : com.predator.common.gameplay.wright.skull.XenoSkullCaste.values()) {
-            addBlock(builder, com.predator.common.gameplay.wright.skull.XenoSkulls.floor(caste), caste.displayName() + " Skull");
-            addBlock(builder, com.predator.common.gameplay.wright.skull.XenoSkulls.wall(caste), caste.displayName() + " Skull");
+            addBlock(builder, com.predator.common.gameplay.wright.skull.XenoSkulls.floor(caste), caste.fullName());
+            addBlock(builder, com.predator.common.gameplay.wright.skull.XenoSkulls.wall(caste), caste.fullName());
         }
 
         for (var size : com.predator.common.gameplay.wright.skull.TrophyStandSize.values()) {

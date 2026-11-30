@@ -275,14 +275,50 @@ public class CombiStickItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
+        // Nov 27 - Riptide. Vanilla's TridentItem.use (read from its bytecode) refuses to start the hold when the
+        // trident has a spin-attack strength and the player is not in water or rain; a Riptide spear does the same.
+        if (
+            net.minecraft.world.item.enchantment.EnchantmentHelper.getTridentSpinAttackStrength(stack, player) > 0.0F &&
+                !player.isInWaterOrRain()
+        ) {
+            return InteractionResultHolder.fail(stack);
+        }
+
         player.startUsingItem(hand);
 
         return InteractionResultHolder.consume(stack);
     }
 
+    /**
+     * Nov 27 - [stated] the combi stick and the other spears "should be" enchantable. They already sat in the trident
+     * and durability enchantable tags, so books on an anvil worked, but the ENCHANTING TABLE offered nothing: checked
+     * in vanilla's bytecode, {@code EnchantmentHelper.getEnchantmentCost} and {@code selectEnchantment} both return
+     * nothing when this is 0, and {@code Item} returns 0 unless overridden (a trident overrides it to 1). 11 is the
+     * veritanium tier's own value in PredatorTiers. SpearItem extends this class, so all three spears share it.
+     */
+    @Override
+    public int getEnchantmentValue() {
+        return 11;
+    }
+
     @Override
     public void releaseUsing(@NotNull ItemStack stack, @NotNull Level level, @NotNull LivingEntity entity, int remaining) {
-        if (level.isClientSide || !(entity instanceof Player player)) {
+        if (!(entity instanceof Player player)) {
+            return;
+        }
+
+        // Nov 27 - [stated] "add a spin attack so riptide can work". This runs BEFORE the client-side return below
+        // and on BOTH sides, exactly as TridentItem.releaseUsing does: the launch is a push on the player, and player
+        // movement is decided by the client, so a server-only launch would not move anyone.
+        var spin = net.minecraft.world.item.enchantment.EnchantmentHelper.getTridentSpinAttackStrength(stack, player);
+
+        if (spin > 0.0F) {
+            riptide(stack, level, player, spin, getUseDuration(stack, entity) - remaining);
+
+            return;
+        }
+
+        if (level.isClientSide) {
             return;
         }
 
@@ -320,6 +356,59 @@ public class CombiStickItem extends Item {
             1.0F
         );
         player.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(this));
+    }
+
+    /**
+     * The Riptide launch, copied step for step from vanilla {@code TridentItem.releaseUsing} (read from its bytecode):
+     * the same 10-tick hold, the same water-or-rain rule, 1 durability, the same push along the look direction scaled
+     * by the enchantment's strength, a 20-tick spin, the 1.2 hop off the ground, and the enchantment's own sound.
+     * <p>
+     * ⚠ A Riptide spear does not throw, as a Riptide trident does not.
+     * <p>
+     * ⚠ SPIN DAMAGE. Vanilla passes a fixed 8 - the trident's 9 melee less the player's 1 - and {@code Player.attack}
+     * uses that number in place of the attack-damage attribute while spinning. Passing 8 here would make every spear
+     * hit like a trident, so this passes the holder's own attack damage less 1, which keeps the 9 / 10 / 11 ladder.
+     * <p>
+     * ⚠ The spin's hit goes through {@code Player.attack}, which CombiStickDelayedStrike would hold back 5 ticks; that
+     * class now lets a spinning player's hit straight through.
+     */
+    private void riptide(ItemStack stack, Level level, Player player, float spin, int heldTicks) {
+        if (heldTicks < THROW_WINDUP_TICKS || !player.isInWaterOrRain()) {
+            return;
+        }
+
+        var sound = net.minecraft.world.item.enchantment.EnchantmentHelper.pickHighestLevel(
+            stack,
+            net.minecraft.world.item.enchantment.EnchantmentEffectComponents.TRIDENT_SOUND
+        ).orElse(SoundEvents.TRIDENT_THROW);
+
+        if (!level.isClientSide) {
+            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(player.getUsedItemHand()));
+        }
+
+        player.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(this));
+
+        var yaw = player.getYRot();
+        var pitch = player.getXRot();
+        var x = -Mth.sin(yaw * Mth.DEG_TO_RAD) * Mth.cos(pitch * Mth.DEG_TO_RAD);
+        var y = -Mth.sin(pitch * Mth.DEG_TO_RAD);
+        var z = Mth.cos(yaw * Mth.DEG_TO_RAD) * Mth.cos(pitch * Mth.DEG_TO_RAD);
+        var length = Mth.sqrt(x * x + y * y + z * z);
+
+        x *= spin / length;
+        y *= spin / length;
+        z *= spin / length;
+
+        var spinDamage = Math.max(1.0F, (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) - 1.0F);
+
+        player.push(x, y, z);
+        player.startAutoSpinAttack(20, spinDamage, stack);
+
+        if (player.onGround()) {
+            player.move(net.minecraft.world.entity.MoverType.SELF, new net.minecraft.world.phys.Vec3(0.0D, 1.1999999F, 0.0D));
+        }
+
+        level.playSound(null, player, sound.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
     /** The thrown entity for this weapon; the worshipper spears return their own. */

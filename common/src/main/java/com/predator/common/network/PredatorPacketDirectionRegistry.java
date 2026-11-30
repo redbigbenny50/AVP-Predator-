@@ -63,6 +63,46 @@ public class PredatorPacketDirectionRegistry {
             new PacketDirection.S2C<>(S2CNetStatePayload.TYPE, S2CNetStatePayload.CODEC)
         );
 
+        // Nov 29 - the faction hub's clans page: ask for, and send, honor and hunts won.
+        REGISTRY.registerPacketDirection(
+            new PacketDirection.C2S<>(
+                com.predator.common.network.packet.C2SClanHubRequestPayload.TYPE,
+                com.predator.common.network.packet.C2SClanHubRequestPayload.CODEC
+            )
+        );
+        REGISTRY.registerPacketDirection(
+            new PacketDirection.C2S<>(
+                com.predator.common.network.packet.C2SShopBuyPayload.TYPE,
+                com.predator.common.network.packet.C2SShopBuyPayload.CODEC
+            )
+        );
+        REGISTRY.registerPacketDirection(
+            new PacketDirection.C2S<>(
+                com.predator.common.network.packet.C2SShopSellPayload.TYPE,
+                com.predator.common.network.packet.C2SShopSellPayload.CODEC
+            )
+        );
+        REGISTRY.registerPacketDirection(
+            new PacketDirection.C2S<>(
+                com.predator.common.network.packet.C2SHuntChoicePayload.TYPE,
+                com.predator.common.network.packet.C2SHuntChoicePayload.CODEC
+            )
+        );
+        REGISTRY.registerPacketDirection(
+            new PacketDirection.S2C<>(
+                com.predator.common.network.packet.S2CClanHubDataPayload.TYPE,
+                com.predator.common.network.packet.S2CClanHubDataPayload.CODEC
+            )
+        );
+
+        // Nov 29 - Veritanium Shackles: which mobs are bound.
+        REGISTRY.registerPacketDirection(
+            new PacketDirection.S2C<>(
+                com.predator.common.network.packet.S2CShackleStatePayload.TYPE,
+                com.predator.common.network.packet.S2CShackleStatePayload.CODEC
+            )
+        );
+
         REGISTRY.registerPacketDirection(
             new PacketDirection.C2S<>(C2SNetStruggleMashPayload.TYPE, C2SNetStruggleMashPayload.CODEC)
         );

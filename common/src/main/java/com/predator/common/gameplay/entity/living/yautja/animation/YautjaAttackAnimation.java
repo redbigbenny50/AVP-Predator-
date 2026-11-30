@@ -83,7 +83,16 @@ public enum YautjaAttackAnimation {
     BATTLEAXE_RIGHT("attack.battleaxe.rightdiagonal", 1.0F),
 
     /** The ground slam. Its damage is applied by BattleaxeSlam, not by this multiplier. */
-    BATTLEAXE_SLAM("specialattack.battleaxe.downwardslam", 0.0F);
+    BATTLEAXE_SLAM("specialattack.battleaxe.downwardslam", 0.0F),
+
+    /**
+     * Nov 24 - {@code attack.swim}, the team's swimming melee: the legs keep kicking and the right arm strikes.
+     * [stated] "use the melee swim attack animation that was added". Every swimming yautja's melee, armed or not, at
+     * full weapon damage - it replaces the old swim punch.
+     * <p>
+     * ⚠ Appended LAST so no other clip's ordinal (the synced attack id) moves.
+     */
+    SWIM("attack.swim", 1.0F);
 
     /**
      * The melee combo, in order, cycling.
@@ -208,6 +217,8 @@ public enum YautjaAttackAnimation {
             case BATTLEAXE_SLAM -> 0.54F;
             case THROW_SHURIKEN -> 0.48F;
             case THROW_SMARTDISC -> 0.40F;
+            // Nov 24 - attack.swim: the right arm comes down from overhead between 0 and 0.29 s.
+            case SWIM -> 0.29F;
             default -> 0.0F;
         };
 

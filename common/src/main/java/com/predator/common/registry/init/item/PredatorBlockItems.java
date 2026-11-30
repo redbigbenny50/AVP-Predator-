@@ -17,6 +17,13 @@ public class PredatorBlockItems {
 
     public static final BLibHolder<BlockItem> TRIP_MINE_BLOCK = create("trip_mine", PredatorBlocks.TRIP_MINE_BLOCK);
 
+    /** Nov 29 - the Veritanium Block. Fire resistant like every other veritanium item. */
+    public static final BLibHolder<BlockItem> VERITANIUM_BLOCK = create(
+        "veritanium_block",
+        PredatorBlocks.VERITANIUM_BLOCK,
+        new Item.Properties().fireResistant()
+    );
+
     /** Oct 11 - one block item per village block, each named exactly as its block. */
     public static final java.util.List<BLibHolder<BlockItem>> VILLAGE_BLOCK_ITEMS = PredatorBlocks.VILLAGE_BLOCKS.stream()
         .map(block -> create(block.getPath(), block))
@@ -127,16 +134,27 @@ public class PredatorBlockItems {
         for (var caste : com.predator.common.gameplay.wright.skull.XenoSkullCaste.values()) {
             var floor = com.predator.common.gameplay.wright.skull.XenoSkulls.floor(caste);
             var wall = com.predator.common.gameplay.wright.skull.XenoSkulls.wall(caste);
+            // Nov 29 - boss heads can be worn (TrophyHeadItem); boss trophies are rare.
+            var rarity = caste.kind() == com.predator.common.gameplay.wright.skull.XenoSkullCaste.Kind.TROPHY
+                ? net.minecraft.world.item.Rarity.RARE
+                : net.minecraft.world.item.Rarity.UNCOMMON;
             map.put(
                 caste,
-                REGISTRY.createHolder(
-                    caste.id() + "_skull",
-                    () -> new com.predator.common.gameplay.wright.skull.XenoSkullItem(
-                        caste,
-                        floor.get(),
-                        wall.get(),
-                        new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON)
-                    )
+                REGISTRY.<com.predator.common.gameplay.wright.skull.XenoSkullItem>createHolder(
+                    caste.path(),
+                    () -> caste.isHead()
+                        ? new com.predator.common.gameplay.wright.skull.TrophyHeadItem(
+                            caste,
+                            floor.get(),
+                            wall.get(),
+                            new Item.Properties().rarity(rarity)
+                        )
+                        : new com.predator.common.gameplay.wright.skull.XenoSkullItem(
+                            caste,
+                            floor.get(),
+                            wall.get(),
+                            new Item.Properties().rarity(rarity)
+                        )
                 )
             );
         }

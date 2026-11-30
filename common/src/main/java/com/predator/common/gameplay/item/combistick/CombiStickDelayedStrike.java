@@ -50,6 +50,14 @@ public final class CombiStickDelayedStrike {
             return false;
         }
 
+        // Nov 27 - Riptide. A spinning player's touch hit comes through Player.attack too (vanilla
+        // Player.doAutoAttackOnTouch, read from its bytecode). It has no thrust animation to wait for, and vanilla
+        // ends the spin right after it, so holding it back 5 ticks would land it after the spin - at normal melee
+        // damage, or not at all once the player has bounced out of range. It goes straight through.
+        if (player.isAutoSpinAttack()) {
+            return false;
+        }
+
         // ⚠ Re-entrancy guard. release() calls Player.attack again, which comes straight back through here; without
         // this the strike would defer itself forever and never land.
         var pending = PENDING.get(player.getUUID());

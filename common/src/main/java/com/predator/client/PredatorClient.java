@@ -76,6 +76,9 @@ public class PredatorClient {
         registerBlockEntityRenderers();
         registerEntityRenderers();
 
+        // Nov 29 - the predator (clans) page of BLib's faction hub.
+        PredatorFactionHub.register(MOD);
+
         // ReMorphed / Walkers: animate a player morphed into a yautja. Does nothing without Walkers.
         com.predator.compatibility.walkers.client.WalkersShapeAnimations.register();
 
@@ -155,7 +158,9 @@ public class PredatorClient {
         //
         // ⚠ Registration is OPT-IN and nothing warns when it is missing. Any future item with its own animator
         // must be added here.
-        // ⚠ Client-only is correct: identity exists purely to key the client-side animator cache.
+        // 🚨 Nov 22 - client-only was WRONG. Since BLib's Oct 29 change the SERVER gives an equipped item its id, so
+        // on a dedicated server none of these animated. The registration that matters is now PredatorItems.initialize
+        // (common setup, both sides); this one is left as a harmless repeat.
         // Whatever the loader module handed us (see LOADER_CLIENT_SETUP), run inside the window BLib requires.
         MOD.events().onClientSetup().register(() -> LOADER_CLIENT_SETUP.forEach(Runnable::run));
 
@@ -170,6 +175,7 @@ public class PredatorClient {
                     PredatorItems.GAUNTLET.get(),
                     PredatorItems.COMBI_STICK.get(),
                     PredatorItems.HAND_CASTER.get(),
+                    PredatorItems.WOLF_HAND_CASTER.get(),
                     PredatorItems.BATTLEAXE.get()
                 )
             );
@@ -228,6 +234,12 @@ public class PredatorClient {
             .registerBlockEntityRenderer(
                 PredatorBlockEntityTypes.HEARTH,
                 (BlockEntityRendererProvider.Context rendererDispatcherIn) -> new com.predator.client.render.block.HearthRenderer()
+            );
+        // Nov 29 - the skull resting on an Offering Altar.
+        MOD.registries()
+            .registerBlockEntityRenderer(
+                PredatorBlockEntityTypes.OFFERING_ALTAR,
+                (BlockEntityRendererProvider.Context rendererDispatcherIn) -> new com.predator.client.render.block.OfferingAltarRenderer()
             );
         // Nov 8 - the Mason's statues, drawn from their origin part.
         MOD.registries()
@@ -465,6 +477,9 @@ public class PredatorClient {
         MOD.registries().registerItemRenderer(PredatorItems.BATTLEAXE, name -> BattleaxeItemRenderer::new);
         MOD.registries()
             .registerItemRenderer(PredatorItems.HAND_CASTER, name -> com.predator.client.render.item.HandCasterItemRenderer::new);
+        // Nov 24 - the Wolf's caster is the same model and clips.
+        MOD.registries()
+            .registerItemRenderer(PredatorItems.WOLF_HAND_CASTER, name -> com.predator.client.render.item.HandCasterItemRenderer::new);
         MOD.registries().registerItemRenderer(PredatorItems.GAUNTLET, name -> GauntletItemRenderer::new);
 
         // Nov 7 - the xeno skull items, one renderer each (the model and texture follow the item's caste).

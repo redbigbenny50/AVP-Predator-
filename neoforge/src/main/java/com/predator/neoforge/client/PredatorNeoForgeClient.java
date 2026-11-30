@@ -13,8 +13,14 @@ import net.neoforged.neoforge.common.NeoForge;
 @Mod(value = Predator.MOD_ID, dist = Dist.CLIENT)
 public class PredatorNeoForgeClient {
 
-    public PredatorNeoForgeClient(net.neoforged.bus.api.IEventBus modBus) {
+    public PredatorNeoForgeClient(net.neoforged.bus.api.IEventBus modBus, net.neoforged.fml.ModContainer container) {
         PredatorClient.initialize();
+        // Nov 30 - [stated] "have configurator and other config mods bring up this screen": the mod list's Config
+        // button (and Configured, which reads the same hook) opens the settings screen on this module's page.
+        container.registerExtensionPoint(
+            net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+            (ignoredContainer, parent) -> com.blib.api.client.settings.v1.SettingsScreen.forConfigButton("predator", parent)
+        );
         // Nov 9 - biome water colour on the water pieces' water faces (BLib has no block-colour hook). NeoForge hands a
         // @Mod constructor the mod event bus when it asks for one.
         modBus.addListener(

@@ -13,6 +13,7 @@ public class IngredientsCreativeModeTabInitializer {
 
         CreativeModeTabUtil.accept(output, PredatorItems.VERITANIUM_SHARD);
         CreativeModeTabUtil.accept(output, PredatorItems.VERITANIUM_SCRAP);
+        CreativeModeTabUtil.accept(output, PredatorItems.VERITANIUM_INGOT);
         CreativeModeTabUtil.accept(output, PredatorItems.YAUTJA_BLOOD_BOTTLE);
     };
 }

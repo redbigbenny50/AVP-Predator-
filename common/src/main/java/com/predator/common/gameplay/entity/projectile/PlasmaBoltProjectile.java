@@ -70,6 +70,48 @@ public class PlasmaBoltProjectile extends ThrowableProjectile {
         this.damageOverride = damage;
     }
 
+    /** Nov 23 - the Wolf's caster: extra multiplier against xenomorphs of every alien mod. 1 = none. Not saved. */
+    private float xenoBonus = 1.0F;
+
+    public void setXenoBonus(float bonus) {
+        this.xenoBonus = bonus;
+    }
+
+    /**
+     * Nov 23 - the creatures that count as xenomorphs for the Wolf's caster. [stated] "it also does that extra damage
+     * to other mods aliens so gigeresque and ovomorphis", then "black goo mutants i dont think get the bonus just whats
+     * considered a xenomorph i would say neomorph also would count as would the temple beasts."
+     * <p>
+     * Mod ids checked against the 0.8.16 and 1.0.0-alpha.36 jars: "gigeresque" and "ovomorphosis".
+     * <ul>
+     * <li>avp_alien and Ovomorphosis: every creature (Ovomorphosis only adds the xenomorph line).</li>
+     * <li>Gigeresque: its own gigeresquealiens tag (classic, aquatic, runner, neomorph, templebeast and the misc
+     * hellmorph/spitter/baphomorph forms) minus its gigeresquemutants tag (popper, hammerpede, stalker). Read by tag so
+     * it needs no compile dependency, and is simply empty when Gigeresque is not installed.</li>
+     * </ul>
+     */
+    private static final java.util.Set<String> XENO_MODS = java.util.Set.of("avp_alien", "ovomorphosis");
+
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> GIGERESQUE_ALIENS = net.minecraft.tags.TagKey
+        .create(
+            net.minecraft.core.registries.Registries.ENTITY_TYPE,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("gigeresque", "gigeresquealiens")
+        );
+
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> GIGERESQUE_MUTANTS = net.minecraft.tags.TagKey
+        .create(
+            net.minecraft.core.registries.Registries.ENTITY_TYPE,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("gigeresque", "gigeresquemutants")
+        );
+
+    public static boolean isAnyModXenomorph(net.minecraft.world.entity.Entity entity) {
+        net.minecraft.world.entity.EntityType<?> type = entity.getType();
+        if (XENO_MODS.contains(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace())) {
+            return true;
+        }
+        return type.is(GIGERESQUE_ALIENS) && !type.is(GIGERESQUE_MUTANTS);
+    }
+
     /** [stated] Oct 30: the hand caster can be enchanted - Punch and Flame ride the bolt. Not saved (3-second life). */
     private int punchLevel;
 
@@ -262,7 +304,7 @@ public class PlasmaBoltProjectile extends ThrowableProjectile {
         var damage = damageOverride >= 0.0F
             ? damageOverride
             : getOwner() instanceof Yautja yautja
-                ? (float) yautja.getTier().casterDamage(yautja.isHunter())
+                ? (float) (yautja.getTier().casterDamage(yautja.isHunter()) * yautja.championScale())
                 : PlasmaCaster.BOLT_DAMAGE;
 
         // [stated] Oct 30. The dragon is hit through its body parts; the rules read the dragon itself.
@@ -270,6 +312,9 @@ public class PlasmaBoltProjectile extends ThrowableProjectile {
         var target = struck instanceof net.minecraft.world.entity.boss.EnderDragonPart part ? part.parentMob : struck;
         if (isXenomorphOrBoss(target)) {
             damage *= XENO_AND_BOSS_MULTIPLIER;
+        }
+        if (xenoBonus != 1.0F && isAnyModXenomorph(target)) {
+            damage *= xenoBonus;
         }
         if (
             target instanceof LivingEntity living

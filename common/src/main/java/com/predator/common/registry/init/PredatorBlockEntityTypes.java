@@ -50,6 +50,16 @@ public class PredatorBlockEntityTypes {
         )
     );
 
+    /** Nov 29 - the Offering Altar: the skull resting on it until the next day. */
+    public static final BLibHolder<BlockEntityType<com.predator.common.gameplay.wright.piece.OfferingAltarBlockEntity>> OFFERING_ALTAR =
+        create(
+            "offering_altar",
+            () -> BlockEntityType.Builder.of(
+                com.predator.common.gameplay.wright.piece.OfferingAltarBlockEntity::new,
+                com.predator.common.gameplay.wright.piece.StonePieces.OFFERING_ALTAR.get()
+            )
+        );
+
     /** Nov 8 - a Mason statue's origin part (its replica); one type for all 40 statues. */
     public static final BLibHolder<BlockEntityType<com.predator.common.gameplay.statue.StatueBlockEntity>> STATUE = create(
         "statue",

@@ -196,10 +196,322 @@ public final class YautjaDreadlockPhysics {
         { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.14F, 1.12F, 2.85F, 2.28F }, // 41 gBackDreadBase6
     };
 
-    /** Called from {@link YautjaAnimator#registerPoseModifiers}. */
+    /**
+     * Nov 23 - [stated] "add physics to those dreads": the chains for the bodies whose dreadlocks are LONGER than the
+     * Jungle's - the Elder, Brute Leader and Ancient. Read from their geo on Nov 23 with the same rule that rebuilds
+     * the Jungle table above exactly (start at each dreadlock's base, follow its one dreadlock child to the tip), so
+     * every extra end segment those models add is simulated and collides instead of riding its parent rigidly.
+     * <p>
+     * ⚠ One row per Jungle chain, in the SAME ORDER, so each still uses its row of {@link #RADII}. Their back
+     * dreadlocks are also wired differently from the Jungle's (gBackDreadEnd4 hangs from End1, End6 from Middle4, and
+     * so on), which made the Jungle's last three back chains fail to resolve on these bodies - these rows follow the
+     * real wiring. The Brute and Wolf match the Jungle exactly and use {@link #CHAINS}.
+     */
+    private static final String[][] ELDER_CHAINS = {
+        { "gLeftDreadBase1", "gLeftDreadMiddle1", "gLeftDreadEnd1", "gLeftDreadEnd7" },
+        { "gLeftDreadBase2", "gLeftDreadMiddle2", "gLeftDreadEnd2", "gLeftDreadEnd8" },
+        { "gLeftDreadBase3", "gLeftDreadMiddle3", "gLeftDreadEnd3", "gLeftDreadEnd5" },
+        { "gLeftDreadBase4", "gLeftDreadMiddle4", "gLeftDreadEnd4", "gLeftDreadEnd6" },
+        { "gRightDreadBase1", "gRightDreadMiddle1", "gRightDreadEnd1", "gRightDreadEnd7" },
+        { "gRightDreadBase2", "gRightDreadMiddle2", "gRightDreadEnd2", "gRightDreadEnd8" },
+        { "gRightDreadBase3", "gRightDreadMiddle3", "gRightDreadEnd3", "gRightDreadEnd5" },
+        { "gRightDreadBase4", "gRightDreadMiddle4", "gRightDreadEnd4", "gRightDreadEnd6" },
+        { "gLeftBackBigDreadBase1", "gLeftBackBigDreadMiddle1", "gLeftBackBigDreadEnd1", "gLeftBackBigDreadEnd4", "gLeftBackBigDreadEnd8" },
+        { "gLeftBackBigDreadBase2", "gLeftBackBigDreadMiddle2", "gLeftBackBigDreadEnd2", "gLeftBackBigDreadEnd5" },
+        {
+            "gLeftBackBigDreadBase3",
+            "gLeftBackBigDreadMiddle3",
+            "gLeftBackBigDreadEnd3",
+            "gLeftBackBigDreadEnd6",
+            "gLeftBackBigDreadEnd7",
+            "gLeftBackBigDreadEnd9" },
+        {
+            "gRightBackBigDreadBase1",
+            "gRightBackBigDreadMiddle1",
+            "gRightBackBigDreadEnd1",
+            "gRightBackBigDreadEnd4",
+            "gRightBackBigDreadEnd8" },
+        { "gRightBackBigDreadBase2", "gRightBackBigDreadMiddle2", "gRightBackBigDreadEnd2", "gRightBackBigDreadEnd5" },
+        {
+            "gRightBackBigDreadBase3",
+            "gRightBackBigDreadMiddle3",
+            "gRightBackBigDreadEnd3",
+            "gRightBackBigDreadEnd6",
+            "gRightBackBigDreadEnd7",
+            "gRightBackBigDreadEnd9" },
+        { "gLeftBigBackDreadBase", "gLeftBigBackDreadMiddle", "gLeftBigBackDreadEnd", "gLeftBigBackDreadEnd3", "gLeftBigBackDreadEnd8" },
+        { "gLeftBigBackDreadBase3", "gLeftBigBackDreadMiddle3", "gLeftBigBackDreadEnd5", "gLeftBigBackDreadEnd6" },
+        { "gLeftBigBackDreadBase2", "gLeftBigBackDreadMiddle2", "gLeftBigBackDreadEnd2", "gLeftBigBackDreadEnd4", "gLeftBigBackDreadEnd7" },
+        {
+            "gLeftBigFrontDreadBase2",
+            "gLeftBigFrontDreadMiddle2",
+            "gLeftBigFrontDreadEnd2",
+            "gLeftBigFrontDreadEnd3",
+            "gLeftBigFrontDreadEnd4",
+            "gLeftBigFrontDreadEnd5" },
+        { "gLeftLowerDreadBase1", "gLeftLowerDreadMiddle1", "gLeftLowerDreadEnd1", "gLeftLowerDreadEnd6" },
+        { "gLeftLowerDreadBase2", "gLeftLowerDreadMiddle2", "gLeftLowerDreadEnd2" },
+        { "gLeftLowerDreadBase3", "gLeftLowerDreadMiddle3", "gLeftLowerDreadEnd3" },
+        { "gLeftLowerDreadBase4", "gLeftLowerDreadMiddle4", "gLeftLowerDreadEnd4" },
+        { "gLeftLowerDreadBase5", "gLeftLowerDreadMiddle5", "gLeftLowerDreadEnd5", "gLeftLowerDreadEnd7" },
+        { "gRightLowerDreadBase1", "gRightLowerDreadMiddle1", "gRightLowerDreadEnd1", "gRightLowerDreadEnd6" },
+        { "gRightLowerDreadBase2", "gRightLowerDreadMiddle2", "gRightLowerDreadEnd2" },
+        { "gRightLowerDreadBase3", "gRightLowerDreadMiddle3", "gRightLowerDreadEnd3" },
+        { "gRightLowerDreadBase4", "gRightLowerDreadMiddle4", "gRightLowerDreadEnd4" },
+        { "gRightLowerDreadBase5", "gRightLowerDreadMiddle5", "gRightLowerDreadEnd5", "gRightLowerDreadEnd7" },
+        { "gLeftLowerBackDreadBase1", "gLeftLowerBackDreadMiddle1", "gLeftLowerBackDreadEnd1", "gLeftLowerBackDreadEnd5" },
+        { "gLeftLowerBackDreadBase2", "gLeftLowerBackDreadMiddle2", "gLeftLowerBackDreadEnd2", "gLeftLowerBackDreadEnd6" },
+        { "gLeftLowerBackDreadBase3", "gLeftLowerBackDreadMiddle3", "gLeftLowerBackDreadEnd3" },
+        { "gLeftLowerBackDreadBase4", "gLeftLowerBackDreadMiddle4", "gLeftLowerBackDreadEnd4" },
+        { "gRightLowerBackDreadBase1", "gRightLowerBackDreadMiddle1", "gRightLowerBackDreadEnd1", "gRightLowerBackDreadEnd5" },
+        { "gRightLowerBackDreadBase2", "gRightLowerBackDreadMiddle2", "gRightLowerBackDreadEnd2", "gRightLowerBackDreadEnd6" },
+        { "gRightLowerBackDreadBase3", "gRightLowerBackDreadMiddle3", "gRightLowerBackDreadEnd3" },
+        { "gRightLowerBackDreadBase4", "gRightLowerBackDreadMiddle4", "gRightLowerBackDreadEnd4" },
+        { "gBackDreadBase1", "gBackDreadMiddle1", "gBackDreadEnd1", "gBackDreadEnd4" },
+        { "gBackDreadBase2", "gBackDreadMiddle2", "gBackDreadEnd2", "gBackDreadEnd5" },
+        { "gBackDreadBase3", "gBackDreadMiddle3", "gBackDreadEnd3" },
+        { "gBackDreadBase4", "gBackDreadMiddle4", "gBackDreadEnd6", "gBackDreadEnd7" },
+        { "gBackDreadBase5", "gBackDreadMiddle5", "gBackDreadEnd8", "gBackDreadEnd9" },
+        { "gBackDreadBase6", "gBackDreadMiddle6", "gBackDreadEnd10" },
+    };
+
+    private static final String[][] BRUTE_LEADER_CHAINS = {
+        { "gLeftDreadBase1", "gLeftDreadMiddle1", "gLeftDreadEnd1", "gLeftDreadEnd7", "gLeftDreadEnd9" },
+        { "gLeftDreadBase2", "gLeftDreadMiddle2", "gLeftDreadEnd2", "gLeftDreadEnd8", "gLeftDreadEnd10" },
+        { "gLeftDreadBase3", "gLeftDreadMiddle3", "gLeftDreadEnd3", "gLeftDreadEnd5" },
+        { "gLeftDreadBase4", "gLeftDreadMiddle4", "gLeftDreadEnd4", "gLeftDreadEnd6" },
+        { "gRightDreadBase1", "gRightDreadMiddle1", "gRightDreadEnd1", "gRightDreadEnd7", "gRightDreadEnd9" },
+        { "gRightDreadBase2", "gRightDreadMiddle2", "gRightDreadEnd2", "gRightDreadEnd8", "gRightDreadEnd10" },
+        { "gRightDreadBase3", "gRightDreadMiddle3", "gRightDreadEnd3", "gRightDreadEnd5" },
+        { "gRightDreadBase4", "gRightDreadMiddle4", "gRightDreadEnd4", "gRightDreadEnd6" },
+        { "gLeftBackBigDreadBase1", "gLeftBackBigDreadMiddle1", "gLeftBackBigDreadEnd1", "gLeftBackBigDreadEnd4", "gLeftBackBigDreadEnd8" },
+        {
+            "gLeftBackBigDreadBase2",
+            "gLeftBackBigDreadMiddle2",
+            "gLeftBackBigDreadEnd2",
+            "gLeftBackBigDreadEnd5",
+            "gLeftBackBigDreadEnd10" },
+        {
+            "gLeftBackBigDreadBase3",
+            "gLeftBackBigDreadMiddle3",
+            "gLeftBackBigDreadEnd3",
+            "gLeftBackBigDreadEnd6",
+            "gLeftBackBigDreadEnd7",
+            "gLeftBackBigDreadEnd9" },
+        {
+            "gRightBackBigDreadBase1",
+            "gRightBackBigDreadMiddle1",
+            "gRightBackBigDreadEnd1",
+            "gRightBackBigDreadEnd4",
+            "gRightBackBigDreadEnd8" },
+        {
+            "gRightBackBigDreadBase2",
+            "gRightBackBigDreadMiddle2",
+            "gRightBackBigDreadEnd2",
+            "gRightBackBigDreadEnd5",
+            "gRightBackBigDreadEnd10" },
+        {
+            "gRightBackBigDreadBase3",
+            "gRightBackBigDreadMiddle3",
+            "gRightBackBigDreadEnd3",
+            "gRightBackBigDreadEnd6",
+            "gRightBackBigDreadEnd7",
+            "gRightBackBigDreadEnd9" },
+        {
+            "gLeftBigBackDreadBase",
+            "gLeftBigBackDreadMiddle",
+            "gLeftBigBackDreadEnd",
+            "gLeftBigBackDreadEnd3",
+            "gLeftBigBackDreadEnd8",
+            "gLeftBigBackDreadEnd9" },
+        { "gLeftBigBackDreadBase3", "gLeftBigBackDreadMiddle3", "gLeftBigBackDreadEnd5", "gLeftBigBackDreadEnd6" },
+        { "gLeftBigBackDreadBase2", "gLeftBigBackDreadMiddle2", "gLeftBigBackDreadEnd2", "gLeftBigBackDreadEnd4", "gLeftBigBackDreadEnd7" },
+        {
+            "gLeftBigFrontDreadBase2",
+            "gLeftBigFrontDreadMiddle2",
+            "gLeftBigFrontDreadEnd2",
+            "gLeftBigFrontDreadEnd3",
+            "gLeftBigFrontDreadEnd4",
+            "gLeftBigFrontDreadEnd5" },
+        { "gLeftLowerDreadBase1", "gLeftLowerDreadMiddle1", "gLeftLowerDreadEnd1", "gLeftLowerDreadEnd6" },
+        { "gLeftLowerDreadBase2", "gLeftLowerDreadMiddle2", "gLeftLowerDreadEnd2" },
+        { "gLeftLowerDreadBase3", "gLeftLowerDreadMiddle3", "gLeftLowerDreadEnd3" },
+        { "gLeftLowerDreadBase4", "gLeftLowerDreadMiddle4", "gLeftLowerDreadEnd4" },
+        { "gLeftLowerDreadBase5", "gLeftLowerDreadMiddle5", "gLeftLowerDreadEnd5", "gLeftLowerDreadEnd7" },
+        { "gRightLowerDreadBase1", "gRightLowerDreadMiddle1", "gRightLowerDreadEnd1", "gRightLowerDreadEnd6" },
+        { "gRightLowerDreadBase2", "gRightLowerDreadMiddle2", "gRightLowerDreadEnd2" },
+        { "gRightLowerDreadBase3", "gRightLowerDreadMiddle3", "gRightLowerDreadEnd3" },
+        { "gRightLowerDreadBase4", "gRightLowerDreadMiddle4", "gRightLowerDreadEnd4" },
+        { "gRightLowerDreadBase5", "gRightLowerDreadMiddle5", "gRightLowerDreadEnd5", "gRightLowerDreadEnd7" },
+        { "gLeftLowerBackDreadBase1", "gLeftLowerBackDreadMiddle1", "gLeftLowerBackDreadEnd1", "gLeftLowerBackDreadEnd5" },
+        { "gLeftLowerBackDreadBase2", "gLeftLowerBackDreadMiddle2", "gLeftLowerBackDreadEnd2", "gLeftLowerBackDreadEnd6" },
+        { "gLeftLowerBackDreadBase3", "gLeftLowerBackDreadMiddle3", "gLeftLowerBackDreadEnd3" },
+        { "gLeftLowerBackDreadBase4", "gLeftLowerBackDreadMiddle4", "gLeftLowerBackDreadEnd4" },
+        { "gRightLowerBackDreadBase1", "gRightLowerBackDreadMiddle1", "gRightLowerBackDreadEnd1", "gRightLowerBackDreadEnd5" },
+        { "gRightLowerBackDreadBase2", "gRightLowerBackDreadMiddle2", "gRightLowerBackDreadEnd2", "gRightLowerBackDreadEnd6" },
+        { "gRightLowerBackDreadBase3", "gRightLowerBackDreadMiddle3", "gRightLowerBackDreadEnd3" },
+        { "gRightLowerBackDreadBase4", "gRightLowerBackDreadMiddle4", "gRightLowerBackDreadEnd4" },
+        { "gBackDreadBase1", "gBackDreadMiddle1", "gBackDreadEnd1", "gBackDreadEnd4" },
+        { "gBackDreadBase2", "gBackDreadMiddle2", "gBackDreadEnd2", "gBackDreadEnd5" },
+        { "gBackDreadBase3", "gBackDreadMiddle3", "gBackDreadEnd3" },
+        { "gBackDreadBase4", "gBackDreadMiddle4", "gBackDreadEnd6", "gBackDreadEnd7" },
+        { "gBackDreadBase5", "gBackDreadMiddle5", "gBackDreadEnd8", "gBackDreadEnd9" },
+        { "gBackDreadBase6", "gBackDreadMiddle6", "gBackDreadEnd10" },
+    };
+
+    private static final String[][] ANCIENT_CHAINS = {
+        { "gLeftDreadBase1", "gLeftDreadMiddle1", "gLeftDreadEnd1", "gLeftDreadEnd7", "gLeftDreadEnd9" },
+        { "gLeftDreadBase2", "gLeftDreadMiddle2", "gLeftDreadEnd2", "gLeftDreadEnd8", "gLeftDreadEnd10" },
+        { "gLeftDreadBase3", "gLeftDreadMiddle3", "gLeftDreadEnd3", "gLeftDreadEnd5" },
+        { "gLeftDreadBase4", "gLeftDreadMiddle4", "gLeftDreadEnd4", "gLeftDreadEnd6" },
+        { "gRightDreadBase1", "gRightDreadMiddle1", "gRightDreadEnd1", "gRightDreadEnd7", "gRightDreadEnd9" },
+        { "gRightDreadBase2", "gRightDreadMiddle2", "gRightDreadEnd2", "gRightDreadEnd8", "gRightDreadEnd10" },
+        { "gRightDreadBase3", "gRightDreadMiddle3", "gRightDreadEnd3", "gRightDreadEnd5" },
+        { "gRightDreadBase4", "gRightDreadMiddle4", "gRightDreadEnd4", "gRightDreadEnd6" },
+        { "gLeftBackBigDreadBase1", "gLeftBackBigDreadMiddle1", "gLeftBackBigDreadEnd1", "gLeftBackBigDreadEnd4", "gLeftBackBigDreadEnd8" },
+        {
+            "gLeftBackBigDreadBase2",
+            "gLeftBackBigDreadMiddle2",
+            "gLeftBackBigDreadEnd2",
+            "gLeftBackBigDreadEnd5",
+            "gLeftBackBigDreadEnd10" },
+        {
+            "gLeftBackBigDreadBase3",
+            "gLeftBackBigDreadMiddle3",
+            "gLeftBackBigDreadEnd3",
+            "gLeftBackBigDreadEnd6",
+            "gLeftBackBigDreadEnd7",
+            "gLeftBackBigDreadEnd9" },
+        {
+            "gRightBackBigDreadBase1",
+            "gRightBackBigDreadMiddle1",
+            "gRightBackBigDreadEnd1",
+            "gRightBackBigDreadEnd4",
+            "gRightBackBigDreadEnd8" },
+        {
+            "gRightBackBigDreadBase2",
+            "gRightBackBigDreadMiddle2",
+            "gRightBackBigDreadEnd2",
+            "gRightBackBigDreadEnd5",
+            "gRightBackBigDreadEnd10" },
+        {
+            "gRightBackBigDreadBase3",
+            "gRightBackBigDreadMiddle3",
+            "gRightBackBigDreadEnd3",
+            "gRightBackBigDreadEnd6",
+            "gRightBackBigDreadEnd7",
+            "gRightBackBigDreadEnd9" },
+        {
+            "gLeftBigBackDreadBase",
+            "gLeftBigBackDreadMiddle",
+            "gLeftBigBackDreadEnd",
+            "gLeftBigBackDreadEnd3",
+            "gLeftBigBackDreadEnd8",
+            "gLeftBigBackDreadEnd9" },
+        { "gLeftBigBackDreadBase3", "gLeftBigBackDreadMiddle3", "gLeftBigBackDreadEnd5", "gLeftBigBackDreadEnd6" },
+        { "gLeftBigBackDreadBase2", "gLeftBigBackDreadMiddle2", "gLeftBigBackDreadEnd2", "gLeftBigBackDreadEnd4", "gLeftBigBackDreadEnd7" },
+        {
+            "gLeftBigFrontDreadBase2",
+            "gLeftBigFrontDreadMiddle2",
+            "gLeftBigFrontDreadEnd2",
+            "gLeftBigFrontDreadEnd3",
+            "gLeftBigFrontDreadEnd4",
+            "gLeftBigFrontDreadEnd5" },
+        { "gLeftLowerDreadBase1", "gLeftLowerDreadMiddle1", "gLeftLowerDreadEnd1", "gLeftLowerDreadEnd6" },
+        { "gLeftLowerDreadBase2", "gLeftLowerDreadMiddle2", "gLeftLowerDreadEnd2" },
+        { "gLeftLowerDreadBase3", "gLeftLowerDreadMiddle3", "gLeftLowerDreadEnd3" },
+        { "gLeftLowerDreadBase4", "gLeftLowerDreadMiddle4", "gLeftLowerDreadEnd4" },
+        { "gLeftLowerDreadBase5", "gLeftLowerDreadMiddle5", "gLeftLowerDreadEnd5", "gLeftLowerDreadEnd7" },
+        { "gRightLowerDreadBase1", "gRightLowerDreadMiddle1", "gRightLowerDreadEnd1", "gRightLowerDreadEnd6" },
+        { "gRightLowerDreadBase2", "gRightLowerDreadMiddle2", "gRightLowerDreadEnd2" },
+        { "gRightLowerDreadBase3", "gRightLowerDreadMiddle3", "gRightLowerDreadEnd3" },
+        { "gRightLowerDreadBase4", "gRightLowerDreadMiddle4", "gRightLowerDreadEnd4" },
+        { "gRightLowerDreadBase5", "gRightLowerDreadMiddle5", "gRightLowerDreadEnd5", "gRightLowerDreadEnd7" },
+        { "gLeftLowerBackDreadBase1", "gLeftLowerBackDreadMiddle1", "gLeftLowerBackDreadEnd1", "gLeftLowerBackDreadEnd5" },
+        { "gLeftLowerBackDreadBase2", "gLeftLowerBackDreadMiddle2", "gLeftLowerBackDreadEnd2", "gLeftLowerBackDreadEnd6" },
+        { "gLeftLowerBackDreadBase3", "gLeftLowerBackDreadMiddle3", "gLeftLowerBackDreadEnd3" },
+        { "gLeftLowerBackDreadBase4", "gLeftLowerBackDreadMiddle4", "gLeftLowerBackDreadEnd4" },
+        { "gRightLowerBackDreadBase1", "gRightLowerBackDreadMiddle1", "gRightLowerBackDreadEnd1", "gRightLowerBackDreadEnd5" },
+        { "gRightLowerBackDreadBase2", "gRightLowerBackDreadMiddle2", "gRightLowerBackDreadEnd2", "gRightLowerBackDreadEnd6" },
+        { "gRightLowerBackDreadBase3", "gRightLowerBackDreadMiddle3", "gRightLowerBackDreadEnd3" },
+        { "gRightLowerBackDreadBase4", "gRightLowerBackDreadMiddle4", "gRightLowerBackDreadEnd4" },
+        { "gBackDreadBase1", "gBackDreadMiddle1", "gBackDreadEnd1", "gBackDreadEnd4" },
+        { "gBackDreadBase2", "gBackDreadMiddle2", "gBackDreadEnd2", "gBackDreadEnd5" },
+        { "gBackDreadBase3", "gBackDreadMiddle3", "gBackDreadEnd3" },
+        { "gBackDreadBase4", "gBackDreadMiddle4", "gBackDreadEnd6", "gBackDreadEnd7" },
+        { "gBackDreadBase5", "gBackDreadMiddle5", "gBackDreadEnd8", "gBackDreadEnd9" },
+        { "gBackDreadBase6", "gBackDreadMiddle6", "gBackDreadEnd10" },
+    };
+
+    /** {@return the chains for a body} */
+    private static String[][] chainsFor(com.predator.common.gameplay.entity.living.yautja.YautjaBody body) {
+        return switch (body) {
+            case ELDER -> ELDER_CHAINS;
+            case BRUTE_LEADER -> BRUTE_LEADER_CHAINS;
+            case ANCIENT -> ANCIENT_CHAINS;
+            default -> CHAINS;
+        };
+    }
+
+    /** Index of the back-armour capsule in {@link #COLLIDERS}. */
+    private static final int BACK_ARMOR_COLLIDER = 4;
+
+    /** Index of the caster capsule in {@link #COLLIDERS}. */
+    private static final int CASTER_COLLIDER = 6;
+
+    /**
+     * Nov 23 audit - the Brute Leader and Ancient back armour. Their gBackArmor bone has its pivot ON the armour (and a
+     * -7.5 degree turn), where the Jungle's pivot sits far below it, so the Jungle offsets put this capsule about 25
+     * pixels above the yautja's head and the back dreads could swing straight through the armour. Same capsule, same
+     * 1.2 pixel inset at each end, measured from these bodies' own pivot.
+     */
+    private static final AzSpringCollider LEADER_BACK_ARMOR =
+        AzSpringCollider.capsule("gBackArmor", 0.0F, -3.022F, -0.968F, 0.0F, 1.578F, -0.968F, 1.7F);
+
+    /**
+     * {@return the collider {@code k} for this body, or null to leave it out}
+     * <p>
+     * Nov 23 audit - ⚠ the caster capsule is left out when the yautja carries no caster (an Unblooded or a Youngblood
+     * that is not a Hunter, whose caster is hidden): otherwise its dreadlocks bend around a gun that is not there.
+     */
+    private static @org.jetbrains.annotations.Nullable AzSpringCollider colliderFor(
+        com.predator.common.gameplay.entity.living.yautja.YautjaBody body,
+        boolean carriesCaster,
+        int k
+    ) {
+        if (k == CASTER_COLLIDER && !carriesCaster) {
+            return null;
+        }
+
+        if (
+            k == BACK_ARMOR_COLLIDER
+                && (body == com.predator.common.gameplay.entity.living.yautja.YautjaBody.BRUTE_LEADER
+                    || body == com.predator.common.gameplay.entity.living.yautja.YautjaBody.ANCIENT)
+        ) {
+            return LEADER_BACK_ARMOR;
+        }
+
+        return COLLIDERS[k];
+    }
+
+    /** The Jungle chains - kept for callers that do not know the body. */
     public static void register(AzPoseModifierRegistry<Yautja> modifiers) {
-        for (int i = 0; i < CHAINS.length; i++) {
-            var chain = AzSpringBone.<Yautja>chain(CHAINS[i])
+        register(modifiers, com.predator.common.gameplay.entity.living.yautja.YautjaBody.JUNGLE, true);
+    }
+
+    /**
+     * Called from {@link YautjaAnimator#registerPoseModifiers} with the yautja's body. ⚠ Each yautja has its own
+     * animator, and BLib rebuilds it when the body (and so the model) changes, so the chains always match the model.
+     */
+    public static void register(
+        AzPoseModifierRegistry<Yautja> modifiers,
+        com.predator.common.gameplay.entity.living.yautja.YautjaBody body,
+        boolean carriesCaster
+    ) {
+        var chains = chainsFor(body);
+
+        for (int i = 0; i < chains.length; i++) {
+            var chain = AzSpringBone.<Yautja>chain(chains[i])
                 .tip(0, TIP_PIXELS, 0)
                 .stiffness(STIFFNESS)
                 .damping(DAMPING)
@@ -208,8 +520,10 @@ public final class YautjaDreadlockPhysics {
                 .radius(THICKNESS);
 
             for (int k = 0; k < COLLIDERS.length; k++) {
-                if (i < RADII.length && RADII[i][k] > 0) {
-                    chain.collider(sized(COLLIDERS[k], RADII[i][k]));
+                var collider = colliderFor(body, carriesCaster, k);
+
+                if (collider != null && i < RADII.length && RADII[i][k] > 0) {
+                    chain.collider(sized(collider, RADII[i][k]));
                 }
             }
 

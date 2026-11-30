@@ -29,6 +29,8 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
 
     private void generateSelfDrops() {
         dropSelf(PredatorBlocks.TRIP_MINE_BLOCK);
+        // Nov 29 - the Veritanium Block.
+        dropSelf(PredatorBlocks.VERITANIUM_BLOCK);
 
         // Nov 7 - the Wright Table and every piece of its furniture drop themselves.
         dropSelf(com.predator.common.gameplay.wright.WrightBlocks.WRIGHT_TABLE);
@@ -66,31 +68,33 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
         com.predator.common.gameplay.wright.WrightBlocks.DECOR.forEach(this::dropSelf);
 
         // Nov 8 - stone pieces drop once, from their origin part (part 0,0,0), mirrored or not.
+        // Nov 22 - a piece only has the part states its own footprint needs, so the origin test names only those;
+        // a single-block piece has none and simply drops itself.
         for (var holder : com.predator.common.gameplay.wright.piece.StonePieces.ALL) {
-            add(
-                holder,
-                block -> net.minecraft.world.level.storage.loot.LootTable.lootTable()
+            add(holder, block -> {
+                var entry = dyedColour(block, net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(block));
+                var origin = block instanceof com.predator.common.gameplay.wright.piece.WrightPieceBlock piece
+                    ? piece.originProperties()
+                    : null;
+
+                if (origin != null) {
+                    entry.when(
+                        net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
+                            .hasBlockStateProperties(block)
+                            .setProperties(origin)
+                    );
+                }
+
+                return net.minecraft.world.level.storage.loot.LootTable.lootTable()
                     .withPool(
                         applyExplosionCondition(
                             block,
                             net.minecraft.world.level.storage.loot.LootPool.lootPool()
                                 .setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1.0F))
-                                .add(
-                                    dyedColour(block, net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(block))
-                                        .when(
-                                            net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
-                                                .hasBlockStateProperties(block)
-                                                .setProperties(
-                                                    net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder.properties()
-                                                        .hasProperty(com.predator.common.gameplay.wright.piece.WrightPieceBlock.PART_X, 0)
-                                                        .hasProperty(com.predator.common.gameplay.wright.piece.WrightPieceBlock.PART_Y, 0)
-                                                        .hasProperty(com.predator.common.gameplay.wright.piece.WrightPieceBlock.PART_Z, 0)
-                                                )
-                                        )
-                                )
+                                .add(entry)
                         )
-                    )
-            );
+                    );
+            });
         }
 
         // (the dyed colour rides on the item - see dyedColour)

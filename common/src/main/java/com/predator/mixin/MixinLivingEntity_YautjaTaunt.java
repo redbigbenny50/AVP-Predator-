@@ -19,5 +19,7 @@ public abstract class MixinLivingEntity_YautjaTaunt {
     private void avp_predator$yautjaTaunt(ServerLevel level, DamageSource source, CallbackInfo callback) {
         YautjaTaunts.onDeath(level, (LivingEntity) (Object) this, source);
         com.predator.common.gameplay.hunt.HuntDirector.onDeath(level, (LivingEntity) (Object) this, source);
+        // Nov 23 - the Youngblood Challenge: a duel won, the last one down, or the challenger dying.
+        com.predator.common.gameplay.challenge.YoungbloodChallenge.onDeath(level, (LivingEntity) (Object) this, source);
     }
 }

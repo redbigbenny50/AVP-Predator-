@@ -128,4 +128,14 @@ public class WhipItem extends Item {
             WhipGrapple.tick(player);
         }
     }
+
+    /**
+     * Nov 27 - the same gap as the combi stick: the whip sits in the sword enchantable tags, but the enchanting table
+     * offers nothing while this is 0 (vanilla EnchantmentHelper.getEnchantmentCost and selectEnchantment both stop
+     * there, and Item returns 0 unless overridden). 11 is the veritanium tier's own value in PredatorTiers.
+     */
+    @Override
+    public int getEnchantmentValue() {
+        return 11;
+    }
 }

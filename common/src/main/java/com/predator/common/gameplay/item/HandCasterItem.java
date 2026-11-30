@@ -88,6 +88,43 @@ public class HandCasterItem extends Item {
         ItemStack caster
     ) {}
 
+    // ----------------------------------------------------------------------------- Nov 23 - the Wolf's caster
+
+    /**
+     * [stated] "instead of wolf having a 2% caster drop its a guarenteed drop and its a special named castor that does
+     * 50% more damage to xenomorphs and half charging time" - and "it also does that extra damage to other mods aliens
+     * so gigeresque and ovomorphis".
+     * <p>
+     * Nov 24 - its own item, {@code avp_predator:wolf_hand_caster} (PredatorItems.WOLF_HAND_CASTER), so the recipe
+     * viewers list it. It renders, reloads, enchants and fires exactly like the plain caster; only the charge time and
+     * the bolt's xeno damage change. ⚠ A hand caster carrying the old marker tag (from a test build) still counts.
+     */
+    public static final String CHAMPION_TAG = "AvpChampionCaster";
+
+    public static final String WOLF = "wolf";
+
+    /** [stated] "50% more damage to xenomorphs". On top of the caster's own 2x against avp_alien xenos and bosses. */
+    public static final float WOLF_XENO_MULTIPLIER = 1.5F;
+
+    /** [stated] "half charging time". */
+    public static final float WOLF_CHARGE_SCALE = 0.5F;
+
+    /** {@return true if this stack is the Wolf's caster} */
+    public static boolean isWolfCaster(ItemStack stack) {
+        if (stack.is(PredatorItems.WOLF_HAND_CASTER.get())) {
+            return true;
+        }
+
+        var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+
+        return data != null && WOLF.equals(data.copyTag().getString(CHAMPION_TAG));
+    }
+
+    /** {@return a new, fully charged Wolf caster} */
+    public static ItemStack createWolfCaster() {
+        return new ItemStack(PredatorItems.WOLF_HAND_CASTER.get());
+    }
+
     public HandCasterItem(Properties properties) {
         super(properties.stacksTo(1).fireResistant());
     }
@@ -247,6 +284,11 @@ public class HandCasterItem extends Item {
             holder,
             CHARGE_TICKS / 20.0F
         );
+        // Nov 23 - the Wolf's caster charges in half the time, Quick Charge included.
+        if (isWolfCaster(stack)) {
+            seconds *= WOLF_CHARGE_SCALE;
+        }
+
         return Math.max(MIN_CHARGE_TICKS, Math.round(seconds * 20.0F));
     }
 
@@ -314,6 +356,12 @@ public class HandCasterItem extends Item {
         // [stated] "a large explosion effect when it hits a mob and when it hits a block have it destroy 3/4 a tnt
         // explosion" — the hand caster's bolts only; the yautja's caster still never explodes.
         bolt.setExplosive(true);
+
+        // Nov 23 - the Wolf's caster: +50% against every xenomorph (avp_alien, Gigeresque, Ovomorphosis).
+        if (isWolfCaster(stack)) {
+            bolt.setXenoBonus(WOLF_XENO_MULTIPLIER);
+        }
+
         bolt.setPos(muzzle.x, muzzle.y, muzzle.z);
         bolt.launch(aimAt.subtract(muzzle), PlasmaCaster.BOLT_SPEED);
         level.addFreshEntity(bolt);
@@ -510,5 +558,10 @@ public class HandCasterItem extends Item {
         @NotNull TooltipFlag flag
     ) {
         tooltip.add(Component.translatable("item.avp_predator.hand_caster.shots", shots(stack), MAX_SHOTS).withStyle(ChatFormatting.GRAY));
+
+        if (isWolfCaster(stack)) {
+            tooltip.add(Component.translatable("item.avp_predator.hand_caster.wolf.xeno").withStyle(ChatFormatting.GOLD));
+            tooltip.add(Component.translatable("item.avp_predator.hand_caster.wolf.charge").withStyle(ChatFormatting.GOLD));
+        }
     }
 }

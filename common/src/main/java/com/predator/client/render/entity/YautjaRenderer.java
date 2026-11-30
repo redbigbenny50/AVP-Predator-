@@ -7,6 +7,7 @@ import com.predator.client.animation.entity.YautjaAnimator;
 import com.predator.client.render.layer.YautjaArmorLayer;
 import com.predator.client.render.layer.YautjaItemLayer;
 import com.predator.common.gameplay.entity.living.yautja.Yautja;
+import com.predator.common.gameplay.entity.living.yautja.YautjaBody;
 import com.predator.common.gameplay.entity.living.yautja.YautjaVariant;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -17,11 +18,18 @@ import java.util.Map;
 
 public class YautjaRenderer extends AzEntityRenderer<Yautja> {
 
-    private static final String NAME = "yautja_jungle";
+    /**
+     * Nov 23 - one geo per body (Jungle, Brute, Elder, Brute Leader, Ancient, Wolf), all driven by the one animation
+     * file. ⚠ BLib's AzProvider builds each yautja its own animator against its own model and rebuilds it if the model
+     * changes (checked Nov 23), so yautja with different bodies never share bones.
+     */
+    private static final Map<YautjaBody, ResourceLocation> MODEL_BY_BODY = new EnumMap<>(YautjaBody.class);
 
-    private static final ResourceLocation MODEL = PredatorResources.entityGeoModelLocation(NAME);
-
-    private static final ResourceLocation TEXTURE = PredatorResources.entityTextureLocation(NAME);
+    static {
+        for (var body : YautjaBody.values()) {
+            MODEL_BY_BODY.put(body, PredatorResources.entityGeoModelLocation(body.geo()));
+        }
+    }
 
     /**
      * One render type per variant, built ON FIRST USE rather than at class load.
@@ -40,7 +48,10 @@ public class YautjaRenderer extends AzEntityRenderer<Yautja> {
 
     public YautjaRenderer(EntityRendererProvider.Context context) {
         super(
-            AzEntityRendererConfig.<Yautja>builder(MODEL, TEXTURE)
+            AzEntityRendererConfig.<Yautja>builder(
+                yautja -> MODEL_BY_BODY.get(yautja.getBody()),
+                yautja -> variantTexture(yautja.getVariant())
+            )
                 .setRenderType(YautjaRenderer::getRenderType)
                 .setAnimatorProvider(YautjaAnimator::new)
                 .addRenderLayer(new YautjaArmorLayer<>())
@@ -68,7 +79,7 @@ public class YautjaRenderer extends AzEntityRenderer<Yautja> {
      * the location HERE so they can never disagree again.
      */
     public static ResourceLocation variantTexture(YautjaVariant variant) {
-        return PredatorResources.entityTextureLocation(NAME + variant.textureSuffix());
+        return PredatorResources.entityTextureLocation(variant.texture());
     }
 
     /** Resolved on first draw, then cached. RenderType itself memoizes, so this map is just to avoid re-deriving. */

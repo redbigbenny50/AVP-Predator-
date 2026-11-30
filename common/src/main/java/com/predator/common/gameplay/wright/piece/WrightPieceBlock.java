@@ -50,16 +50,70 @@ import org.jetbrains.annotations.Nullable;
  * <li>Water pieces (the Water Jar, Well, Fountain and Water Trough) fill glass bottles and buckets, and never run
  * dry.</li>
  * </ul>
+ * <h2>States sized to the piece</h2> Nov 22 - a piece carries only the states it can actually be in. Its {@code part_x}
+ * / {@code part_y} / {@code part_z} states cover only its own footprint (a single-block piece has none of them), and it
+ * has a {@code mirrored} state only when its spec can be flipped. Before, every piece carried the full 3 x 3 x 2 grid
+ * and the mirror flag, 144 states for a piece that is one block. Read them through {@link #partX(BlockState)},
+ * {@link #partY(BlockState)}, {@link #partZ(BlockState)}, {@link #mirrored(BlockState)} and
+ * {@link #withPart(BlockState, int, int, int)}, never through a property directly.
  */
 public class WrightPieceBlock extends HorizontalDirectionalBlock {
 
-    public static final IntegerProperty PART_X = IntegerProperty.create("part_x", 0, 2);
+    /** {@code part_x} for pieces 2 and 3 blocks wide: index n holds 0..n-1. Narrower pieces have no such state. */
+    private static final IntegerProperty[] PART_X_BY_SIZE = {
+        null,
+        null,
+        IntegerProperty.create("part_x", 0, 1),
+        IntegerProperty.create("part_x", 0, 2) };
 
-    public static final IntegerProperty PART_Y = IntegerProperty.create("part_y", 0, 2);
+    private static final IntegerProperty[] PART_Y_BY_SIZE = {
+        null,
+        null,
+        IntegerProperty.create("part_y", 0, 1),
+        IntegerProperty.create("part_y", 0, 2) };
 
-    public static final IntegerProperty PART_Z = IntegerProperty.create("part_z", 0, 1);
+    private static final IntegerProperty[] PART_Z_BY_SIZE = { null, null, IntegerProperty.create("part_z", 0, 1) };
 
-    public static final BooleanProperty MIRRORED = BooleanProperty.create("mirrored");
+    private static final BooleanProperty MIRRORED = BooleanProperty.create("mirrored");
+
+    /**
+     * The spec of the piece being constructed on this thread. Vanilla builds a block's state definition inside the
+     * Block constructor, before {@link #spec} is set, so the constructor hands the spec over through here first.
+     */
+    private static final ThreadLocal<WrightPieceSpec> BUILDING = new ThreadLocal<>();
+
+    private static final WrightPieceSpec EMPTY = new WrightPieceSpec(
+        "empty",
+        new int[][] { { 0, 0, 0 } },
+        new double[][][] { {} },
+        new double[][][] { {} },
+        new double[0][],
+        0,
+        false,
+        false,
+        false,
+        0,
+        null,
+        false,
+        false,
+        new double[0][]
+    );
+
+    /**
+     * This piece's own state properties; null when the piece does not have that state.
+     * <p>
+     * ⚠ These are set by {@link #createBlockStateDefinition}, which runs INSIDE the Block constructor. They must stay
+     * non-final and must NOT be given an initialiser here: an initialiser would run after the super constructor and
+     * wipe what the state definition just stored.
+     * </p>
+     */
+    private IntegerProperty partXProperty;
+
+    private IntegerProperty partYProperty;
+
+    private IntegerProperty partZProperty;
+
+    private BooleanProperty mirroredProperty;
 
     /**
      * ⚠ Only used by the block codec, which this mod never serialises; a piece is always built through its constructor
@@ -75,25 +129,9 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
     private final VoxelShape[][][] collisions;
 
     public WrightPieceBlock(Properties properties, @Nullable WrightPieceSpec spec) {
-        super(properties);
-        this.spec = spec == null
-            ? new WrightPieceSpec(
-                "empty",
-                new int[][] { { 0, 0, 0 } },
-                new double[][][] { {} },
-                new double[][][] { {} },
-                new double[0][],
-                0,
-                false,
-                false,
-                false,
-                0,
-                null,
-                false,
-                false,
-                new double[0][]
-            )
-            : spec;
+        super(building(properties, spec));
+        BUILDING.remove();
+        this.spec = spec == null ? EMPTY : spec;
         var parts = this.spec.parts().length;
         this.outlines = new VoxelShape[4][2][parts];
         this.collisions = new VoxelShape[4][2][parts];
@@ -107,14 +145,114 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
             }
         }
 
-        registerDefaultState(
-            stateDefinition.any()
-                .setValue(FACING, Direction.NORTH)
-                .setValue(PART_X, 0)
-                .setValue(PART_Y, 0)
-                .setValue(PART_Z, 0)
-                .setValue(MIRRORED, false)
-        );
+        var state = withPart(stateDefinition.any().setValue(FACING, Direction.NORTH), 0, 0, 0);
+
+        // A boolean's first value is true: set the default explicitly, or a mirrorable piece would start flipped.
+        if (mirroredProperty != null) {
+            state = state.setValue(mirroredProperty, false);
+        }
+
+        registerDefaultState(state);
+    }
+
+    /** Hands {@code spec} to the state definition, which is built before the constructor body runs. */
+    private static Properties building(Properties properties, @Nullable WrightPieceSpec spec) {
+        BUILDING.set(spec == null ? EMPTY : spec);
+        return properties;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // The part and mirror states
+    // ---------------------------------------------------------------------------------------------------------------
+
+    /** How many blocks the parts span along axis 0 (x), 1 (y) or 2 (z): one more than the largest part coordinate. */
+    private static int span(WrightPieceSpec spec, int axis) {
+        var max = 0;
+
+        for (var part : spec.parts()) {
+            max = Math.max(max, part[axis]);
+        }
+
+        return max + 1;
+    }
+
+    /** part_x of {@code state}; 0 when it is not a Wright piece or the piece is one block wide. */
+    public static int partX(BlockState state) {
+        return state.getBlock() instanceof WrightPieceBlock block && block.partXProperty != null
+            ? state.getValue(block.partXProperty)
+            : 0;
+    }
+
+    public static int partY(BlockState state) {
+        return state.getBlock() instanceof WrightPieceBlock block && block.partYProperty != null
+            ? state.getValue(block.partYProperty)
+            : 0;
+    }
+
+    public static int partZ(BlockState state) {
+        return state.getBlock() instanceof WrightPieceBlock block && block.partZProperty != null
+            ? state.getValue(block.partZProperty)
+            : 0;
+    }
+
+    /** Whether the piece in {@code state} is flipped left/right; false for pieces that cannot be flipped. */
+    public static boolean mirrored(BlockState state) {
+        return state.getBlock() instanceof WrightPieceBlock block && block.mirroredProperty != null
+            && state.getValue(block.mirroredProperty);
+    }
+
+    /**
+     * {@code state} as the part at {x, y, z}. A coordinate the piece has no state for is left alone (it can only be 0
+     * there), and one outside the piece's span is clamped into it.
+     */
+    public static BlockState withPart(BlockState state, int x, int y, int z) {
+        if (!(state.getBlock() instanceof WrightPieceBlock block)) {
+            return state;
+        }
+
+        if (block.partXProperty != null) {
+            state = state.setValue(block.partXProperty, clamp(block.partXProperty, x));
+        }
+
+        if (block.partYProperty != null) {
+            state = state.setValue(block.partYProperty, clamp(block.partYProperty, y));
+        }
+
+        if (block.partZProperty != null) {
+            state = state.setValue(block.partZProperty, clamp(block.partZProperty, z));
+        }
+
+        return state;
+    }
+
+    private static int clamp(IntegerProperty property, int value) {
+        return Math.max(0, Math.min(property.getPossibleValues().size() - 1, value));
+    }
+
+    /**
+     * The loot condition that picks this piece's origin part (0, 0, 0), or null when the piece is a single block and so
+     * has no part states to test.
+     */
+    public net.minecraft.advancements.critereon.StatePropertiesPredicate.@Nullable Builder originProperties() {
+        if (partXProperty == null && partYProperty == null && partZProperty == null) {
+            return null;
+        }
+
+        var builder = net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder.properties();
+
+        if (partXProperty != null) {
+            builder.hasProperty(partXProperty, 0);
+        }
+
+        if (partYProperty != null) {
+            builder.hasProperty(partYProperty, 0);
+        }
+
+        if (partZProperty != null) {
+            builder.hasProperty(partZProperty, 0);
+        }
+
+        return builder;
     }
 
     public WrightPieceSpec spec() {
@@ -163,7 +301,7 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
     }
 
     private int partIndex(BlockState state) {
-        return Math.max(0, spec.partIndex(state.getValue(PART_X), state.getValue(PART_Y), state.getValue(PART_Z)));
+        return Math.max(0, spec.partIndex(partX(state), partY(state), partZ(state)));
     }
 
     @Override
@@ -173,7 +311,7 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
         @NotNull BlockPos pos,
         @NotNull CollisionContext context
     ) {
-        var shape = outlines[state.getValue(FACING).get2DDataValue()][state.getValue(MIRRORED) ? 1 : 0][partIndex(state)];
+        var shape = outlines[state.getValue(FACING).get2DDataValue()][mirrored(state) ? 1 : 0][partIndex(state)];
         return shape.isEmpty() ? Shapes.block() : shape;
     }
 
@@ -184,7 +322,7 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
         @NotNull BlockPos pos,
         @NotNull CollisionContext context
     ) {
-        return collisions[state.getValue(FACING).get2DDataValue()][state.getValue(MIRRORED) ? 1 : 0][partIndex(state)];
+        return collisions[state.getValue(FACING).get2DDataValue()][mirrored(state) ? 1 : 0][partIndex(state)];
     }
 
     @Override
@@ -194,7 +332,33 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, PART_X, PART_Y, PART_Z, MIRRORED);
+        var building = BUILDING.get();
+
+        if (building == null) {
+            building = EMPTY;
+        }
+
+        builder.add(FACING);
+        partXProperty = PART_X_BY_SIZE[Math.min(span(building, 0), 3)];
+        partYProperty = PART_Y_BY_SIZE[Math.min(span(building, 1), 3)];
+        partZProperty = PART_Z_BY_SIZE[Math.min(span(building, 2), 2)];
+        mirroredProperty = building.mirror() ? MIRRORED : null;
+
+        if (partXProperty != null) {
+            builder.add(partXProperty);
+        }
+
+        if (partYProperty != null) {
+            builder.add(partYProperty);
+        }
+
+        if (partZProperty != null) {
+            builder.add(partZProperty);
+        }
+
+        if (mirroredProperty != null) {
+            builder.add(mirroredProperty);
+        }
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -207,14 +371,14 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
     }
 
     public static boolean isOrigin(BlockState state) {
-        return state.getValue(PART_X) == 0 && state.getValue(PART_Y) == 0 && state.getValue(PART_Z) == 0;
+        return partX(state) == 0 && partY(state) == 0 && partZ(state) == 0;
     }
 
     public static BlockPos originOf(BlockPos pos, BlockState state) {
         var facing = state.getValue(FACING);
-        return pos.relative(rightOf(facing), -state.getValue(PART_X))
-            .below(state.getValue(PART_Y))
-            .relative(facing.getOpposite(), -state.getValue(PART_Z));
+        return pos.relative(rightOf(facing), -partX(state))
+            .below(partY(state))
+            .relative(facing.getOpposite(), -partZ(state));
     }
 
     /** Nov 8 - every part of the piece that {@code pos} (any of its parts) belongs to. */
@@ -245,7 +409,7 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
 
         if (isOrigin(state)) {
             PieceUses.smoke(spec.id(), level, pos, random);
-            PieceSmoke.flames(spec.id(), level, pos, state.getValue(FACING), state.getValue(MIRRORED), random);
+            PieceSmoke.flames(spec.id(), level, pos, state.getValue(FACING), mirrored(state), random);
         }
     }
 
@@ -281,10 +445,7 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
             }
 
             var pos = partPos(origin, facing, part);
-            var partState = defaultBlockState().setValue(FACING, facing)
-                .setValue(PART_X, part[0])
-                .setValue(PART_Y, part[1])
-                .setValue(PART_Z, part[2]);
+            var partState = withPart(defaultBlockState().setValue(FACING, facing), part[0], part[1], part[2]);
 
             if (
                 level.isOutsideBuildHeight(pos)
@@ -319,7 +480,7 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
             if (part[0] != 0 || part[1] != 0 || part[2] != 0) {
                 level.setBlock(
                     partPos(pos, facing, part),
-                    state.setValue(PART_X, part[0]).setValue(PART_Y, part[1]).setValue(PART_Z, part[2]),
+                    withPart(state, part[0], part[1], part[2]),
                     Block.UPDATE_ALL
                 );
             }
@@ -504,7 +665,7 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
         }
 
         var facing = state.getValue(FACING);
-        var mirrored = state.getValue(MIRRORED);
+        var mirrored = mirrored(state);
         Vec3 best = null;
 
         for (var seat : spec.seats()) {
@@ -599,14 +760,18 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
     /** Flips the whole piece left/right, every part together. */
     private void flip(BlockState state, Level level, BlockPos origin) {
         var facing = state.getValue(FACING);
-        var mirrored = !state.getValue(MIRRORED);
+        if (mirroredProperty == null) {
+            return;
+        }
+
+        var mirrored = !mirrored(state);
 
         for (var part : spec.parts()) {
             var pos = partPos(origin, facing, part);
             var partState = level.getBlockState(pos);
 
             if (partState.is(this)) {
-                level.setBlock(pos, partState.setValue(MIRRORED, mirrored), Block.UPDATE_ALL);
+                level.setBlock(pos, partState.setValue(mirroredProperty, mirrored), Block.UPDATE_ALL);
             }
         }
 

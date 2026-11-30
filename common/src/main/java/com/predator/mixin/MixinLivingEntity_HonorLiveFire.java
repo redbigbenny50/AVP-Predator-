@@ -16,6 +16,8 @@ public abstract class MixinLivingEntity_HonorLiveFire {
     private void avp_predator$liveFire(DamageSource source, float amount, CallbackInfoReturnable<Boolean> callback) {
         if (callback.getReturnValue()) {
             YautjaHonor.onHurt((LivingEntity) (Object) this, source);
+            // Nov 23 - the Youngblood Challenge: who struck which of the three.
+            com.predator.common.gameplay.challenge.YoungbloodChallenge.onHurt((LivingEntity) (Object) this, source);
         }
     }
 }

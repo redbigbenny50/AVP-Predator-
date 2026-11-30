@@ -285,8 +285,11 @@ public final class YautjaCombat {
         //
         // ⚠ Does NOT call nextMeleeStep(), so the combo is not consumed. A yautja that punches its way across
         // a river and reaches the bank picks the sequence back up where it left off instead of restarting.
+        // Nov 24 - [stated] "use the melee swim attack animation that was added": the swim attack, at full damage,
+        // replaces the punch. It is a Youngblood's only answer in water (it carries no darts), so it closes in and
+        // strikes with whatever it is holding.
         if (yautja.isSwimming()) {
-            return YautjaAttackAnimation.BARE;
+            return YautjaAttackAnimation.SWIM;
         }
 
         // [stated] against an unarmed player a Hunter fights "bare handed putting away all its weapons including wrist

@@ -26,7 +26,7 @@ public class YautjaArmorLayer<T extends Yautja> implements AzRenderLayer<UUID, T
      * only ALT1 adds a suffix.
      */
     public static ResourceLocation armorTexture(YautjaArmorVariant variant) {
-        return PredatorResources.entityTextureLocation("yautja_jungle_armor" + variant.textureSuffix());
+        return PredatorResources.entityTextureLocation(variant.texture());
     }
 
     /** Resolved on first draw then cached, mirroring the body pass — RenderType memoizes, this avoids re-deriving. */

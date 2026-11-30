@@ -1,2380 +1,1024 @@
 {
- "variants": {
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_000"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_white"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_orange"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_magenta"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_blue"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_yellow"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_lime"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_pink"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_gray"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_gray"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_cyan"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_purple"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_blue"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_brown"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_green"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_red"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_black"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_000"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_white"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_orange"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_magenta"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_blue"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_yellow"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_lime"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_pink"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_gray"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_gray"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_cyan"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_purple"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_blue"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_brown"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_green"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_red"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_black"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_010"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_white"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_orange"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_magenta"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_blue"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_yellow"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_lime"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_pink"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_gray"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_gray"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_cyan"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_purple"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_blue"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_brown"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_green"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_red"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_black"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_010"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_white"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_orange"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_magenta"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_blue"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_yellow"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_lime"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_pink"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_gray"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_gray"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_cyan"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_purple"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_blue"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_brown"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_green"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_red"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_black"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=false,part_x=0,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=true,part_x=0,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_100"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_white"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_orange"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_magenta"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_blue"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_yellow"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_lime"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_pink"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_gray"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_gray"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_cyan"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_purple"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_blue"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_brown"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_green"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_red"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_black"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_100"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_white"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_orange"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_magenta"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_blue"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_yellow"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_lime"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_pink"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_gray"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_gray"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_cyan"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_purple"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_blue"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_brown"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_green"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_red"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_black"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_110"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_white"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_orange"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_magenta"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_blue"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_yellow"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_lime"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_pink"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_gray"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_gray"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_cyan"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_purple"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_blue"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_brown"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_green"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_red"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_black"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_110"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_white"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_orange"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_magenta"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_blue"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_yellow"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_lime"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_pink"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_gray"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_gray"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_cyan"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_purple"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_blue"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_brown"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_green"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_red"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_black"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=false,part_x=1,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=true,part_x=1,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=false,part_x=2,part_y=0,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=true,part_x=2,part_y=0,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=false,part_x=2,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=true,part_x=2,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=false,part_x=2,part_y=1,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=true,part_x=2,part_y=1,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=false,part_x=2,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=true,part_x=2,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=false,part_x=2,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=true,part_x=2,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=false,part_x=2,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=north,mirrored=true,part_x=2,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_000",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_white",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_orange",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_magenta",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_yellow",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_lime",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_pink",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_cyan",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_purple",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_brown",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_green",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_red",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_black",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_000",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_white",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_orange",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_magenta",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_yellow",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_lime",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_pink",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_cyan",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_purple",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_brown",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_green",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_red",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_black",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_010",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_white",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_orange",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_magenta",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_yellow",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_lime",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_pink",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_cyan",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_purple",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_brown",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_green",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_red",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_black",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_010",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_white",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_orange",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_magenta",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_yellow",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_lime",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_pink",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_cyan",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_purple",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_brown",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_green",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_red",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_black",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=false,part_x=0,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=true,part_x=0,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_100",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_white",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_orange",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_magenta",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_yellow",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_lime",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_pink",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_cyan",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_purple",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_brown",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_green",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_red",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_black",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_100",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_white",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_orange",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_magenta",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_yellow",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_lime",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_pink",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_cyan",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_purple",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_brown",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_green",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_red",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_black",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_110",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_white",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_orange",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_magenta",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_yellow",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_lime",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_pink",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_cyan",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_purple",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_brown",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_green",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_red",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_black",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_110",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_white",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_orange",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_magenta",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_yellow",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_lime",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_pink",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_gray",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_cyan",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_purple",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_blue",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_brown",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_green",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_red",
-   "y": 90
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_black",
-   "y": 90
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=false,part_x=1,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=true,part_x=1,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=false,part_x=2,part_y=0,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=true,part_x=2,part_y=0,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=false,part_x=2,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=true,part_x=2,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=false,part_x=2,part_y=1,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=true,part_x=2,part_y=1,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=false,part_x=2,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=true,part_x=2,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=false,part_x=2,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=true,part_x=2,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=false,part_x=2,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=east,mirrored=true,part_x=2,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_000",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_white",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_orange",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_magenta",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_yellow",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_lime",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_pink",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_cyan",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_purple",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_brown",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_green",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_red",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_black",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_000",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_white",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_orange",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_magenta",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_yellow",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_lime",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_pink",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_cyan",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_purple",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_brown",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_green",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_red",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_black",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_010",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_white",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_orange",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_magenta",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_yellow",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_lime",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_pink",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_cyan",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_purple",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_brown",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_green",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_red",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_black",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_010",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_white",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_orange",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_magenta",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_yellow",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_lime",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_pink",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_cyan",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_purple",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_brown",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_green",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_red",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_black",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=false,part_x=0,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=true,part_x=0,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_100",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_white",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_orange",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_magenta",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_yellow",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_lime",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_pink",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_cyan",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_purple",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_brown",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_green",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_red",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_black",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_100",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_white",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_orange",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_magenta",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_yellow",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_lime",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_pink",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_cyan",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_purple",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_brown",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_green",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_red",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_black",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_110",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_white",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_orange",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_magenta",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_yellow",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_lime",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_pink",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_cyan",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_purple",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_brown",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_green",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_red",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_black",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_110",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_white",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_orange",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_magenta",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_yellow",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_lime",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_pink",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_gray",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_cyan",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_purple",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_blue",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_brown",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_green",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_red",
-   "y": 180
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_black",
-   "y": 180
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=false,part_x=1,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=true,part_x=1,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=false,part_x=2,part_y=0,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=true,part_x=2,part_y=0,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=false,part_x=2,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=true,part_x=2,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=false,part_x=2,part_y=1,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=true,part_x=2,part_y=1,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=false,part_x=2,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=true,part_x=2,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=false,part_x=2,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=true,part_x=2,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=false,part_x=2,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=south,mirrored=true,part_x=2,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_000",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_white",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_orange",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_magenta",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_yellow",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_lime",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_pink",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_cyan",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_purple",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_brown",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_green",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_red",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_black",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_000",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_white",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_orange",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_magenta",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_yellow",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_lime",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_pink",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_cyan",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_purple",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_brown",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_green",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_red",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_000_black",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_010",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_white",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_orange",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_magenta",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_yellow",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_lime",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_pink",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_cyan",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_purple",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_brown",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_green",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_red",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_black",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_010",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_white",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_orange",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_magenta",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_yellow",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_lime",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_pink",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_cyan",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_purple",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_brown",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_green",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_red",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_010_black",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=false,part_x=0,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=true,part_x=0,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_100",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_white",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_orange",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_magenta",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_yellow",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_lime",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_pink",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_cyan",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_purple",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_brown",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_green",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_red",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_black",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_100",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_white",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_orange",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_magenta",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_yellow",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_lime",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_pink",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_cyan",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_purple",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_brown",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_green",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_red",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_100_black",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_110",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_white",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_orange",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_magenta",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_yellow",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_lime",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_pink",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_cyan",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_purple",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_brown",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_green",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_red",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_black",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=natural": {
-   "model": "avp_predator:block/wright/stone/market_stall_110",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=white": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_white",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=orange": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_orange",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=magenta": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_magenta",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=light_blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=yellow": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_yellow",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=lime": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_lime",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=pink": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_pink",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=light_gray": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_gray",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=cyan": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_cyan",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=purple": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_purple",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=blue": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_blue",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=brown": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_brown",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=green": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_green",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=red": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_red",
-   "y": 270
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=0,color=black": {
-   "model": "avp_predator:block/wright/stone/dyed/market_stall_110_black",
-   "y": 270
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=false,part_x=1,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=true,part_x=1,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=false,part_x=2,part_y=0,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=true,part_x=2,part_y=0,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=false,part_x=2,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=true,part_x=2,part_y=0,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=false,part_x=2,part_y=1,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=true,part_x=2,part_y=1,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=false,part_x=2,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=true,part_x=2,part_y=1,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=false,part_x=2,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=true,part_x=2,part_y=2,part_z=0": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=false,part_x=2,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
-  },
-  "facing=west,mirrored=true,part_x=2,part_y=2,part_z=1": {
-   "model": "avp_predator:block/wright/part_empty"
+  "variants": {
+    "facing=north,part_x=0,part_y=0,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_000"
+    },
+    "facing=north,part_x=0,part_y=0,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_white"
+    },
+    "facing=north,part_x=0,part_y=0,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_orange"
+    },
+    "facing=north,part_x=0,part_y=0,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_magenta"
+    },
+    "facing=north,part_x=0,part_y=0,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_blue"
+    },
+    "facing=north,part_x=0,part_y=0,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_yellow"
+    },
+    "facing=north,part_x=0,part_y=0,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_lime"
+    },
+    "facing=north,part_x=0,part_y=0,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_pink"
+    },
+    "facing=north,part_x=0,part_y=0,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_gray"
+    },
+    "facing=north,part_x=0,part_y=0,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_gray"
+    },
+    "facing=north,part_x=0,part_y=0,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_cyan"
+    },
+    "facing=north,part_x=0,part_y=0,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_purple"
+    },
+    "facing=north,part_x=0,part_y=0,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_blue"
+    },
+    "facing=north,part_x=0,part_y=0,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_brown"
+    },
+    "facing=north,part_x=0,part_y=0,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_green"
+    },
+    "facing=north,part_x=0,part_y=0,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_red"
+    },
+    "facing=north,part_x=0,part_y=0,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_black"
+    },
+    "facing=north,part_x=0,part_y=1,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_010"
+    },
+    "facing=north,part_x=0,part_y=1,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_white"
+    },
+    "facing=north,part_x=0,part_y=1,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_orange"
+    },
+    "facing=north,part_x=0,part_y=1,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_magenta"
+    },
+    "facing=north,part_x=0,part_y=1,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_blue"
+    },
+    "facing=north,part_x=0,part_y=1,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_yellow"
+    },
+    "facing=north,part_x=0,part_y=1,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_lime"
+    },
+    "facing=north,part_x=0,part_y=1,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_pink"
+    },
+    "facing=north,part_x=0,part_y=1,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_gray"
+    },
+    "facing=north,part_x=0,part_y=1,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_gray"
+    },
+    "facing=north,part_x=0,part_y=1,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_cyan"
+    },
+    "facing=north,part_x=0,part_y=1,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_purple"
+    },
+    "facing=north,part_x=0,part_y=1,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_blue"
+    },
+    "facing=north,part_x=0,part_y=1,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_brown"
+    },
+    "facing=north,part_x=0,part_y=1,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_green"
+    },
+    "facing=north,part_x=0,part_y=1,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_red"
+    },
+    "facing=north,part_x=0,part_y=1,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_black"
+    },
+    "facing=north,part_x=1,part_y=0,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_100"
+    },
+    "facing=north,part_x=1,part_y=0,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_white"
+    },
+    "facing=north,part_x=1,part_y=0,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_orange"
+    },
+    "facing=north,part_x=1,part_y=0,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_magenta"
+    },
+    "facing=north,part_x=1,part_y=0,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_blue"
+    },
+    "facing=north,part_x=1,part_y=0,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_yellow"
+    },
+    "facing=north,part_x=1,part_y=0,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_lime"
+    },
+    "facing=north,part_x=1,part_y=0,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_pink"
+    },
+    "facing=north,part_x=1,part_y=0,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_gray"
+    },
+    "facing=north,part_x=1,part_y=0,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_gray"
+    },
+    "facing=north,part_x=1,part_y=0,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_cyan"
+    },
+    "facing=north,part_x=1,part_y=0,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_purple"
+    },
+    "facing=north,part_x=1,part_y=0,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_blue"
+    },
+    "facing=north,part_x=1,part_y=0,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_brown"
+    },
+    "facing=north,part_x=1,part_y=0,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_green"
+    },
+    "facing=north,part_x=1,part_y=0,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_red"
+    },
+    "facing=north,part_x=1,part_y=0,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_black"
+    },
+    "facing=north,part_x=1,part_y=1,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_110"
+    },
+    "facing=north,part_x=1,part_y=1,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_white"
+    },
+    "facing=north,part_x=1,part_y=1,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_orange"
+    },
+    "facing=north,part_x=1,part_y=1,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_magenta"
+    },
+    "facing=north,part_x=1,part_y=1,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_blue"
+    },
+    "facing=north,part_x=1,part_y=1,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_yellow"
+    },
+    "facing=north,part_x=1,part_y=1,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_lime"
+    },
+    "facing=north,part_x=1,part_y=1,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_pink"
+    },
+    "facing=north,part_x=1,part_y=1,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_gray"
+    },
+    "facing=north,part_x=1,part_y=1,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_gray"
+    },
+    "facing=north,part_x=1,part_y=1,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_cyan"
+    },
+    "facing=north,part_x=1,part_y=1,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_purple"
+    },
+    "facing=north,part_x=1,part_y=1,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_blue"
+    },
+    "facing=north,part_x=1,part_y=1,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_brown"
+    },
+    "facing=north,part_x=1,part_y=1,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_green"
+    },
+    "facing=north,part_x=1,part_y=1,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_red"
+    },
+    "facing=north,part_x=1,part_y=1,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_black"
+    },
+    "facing=east,part_x=0,part_y=0,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_000",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_white",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_orange",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_magenta",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_blue",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_yellow",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_lime",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_pink",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_gray",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_gray",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_cyan",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_purple",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_blue",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_brown",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_green",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_red",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=0,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_black",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_010",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_white",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_orange",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_magenta",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_blue",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_yellow",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_lime",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_pink",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_gray",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_gray",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_cyan",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_purple",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_blue",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_brown",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_green",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_red",
+      "y": 90
+    },
+    "facing=east,part_x=0,part_y=1,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_black",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_100",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_white",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_orange",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_magenta",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_blue",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_yellow",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_lime",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_pink",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_gray",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_gray",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_cyan",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_purple",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_blue",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_brown",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_green",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_red",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=0,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_black",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_110",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_white",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_orange",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_magenta",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_blue",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_yellow",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_lime",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_pink",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_gray",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_gray",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_cyan",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_purple",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_blue",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_brown",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_green",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_red",
+      "y": 90
+    },
+    "facing=east,part_x=1,part_y=1,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_black",
+      "y": 90
+    },
+    "facing=south,part_x=0,part_y=0,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_000",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_white",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_orange",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_magenta",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_blue",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_yellow",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_lime",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_pink",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_gray",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_gray",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_cyan",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_purple",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_blue",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_brown",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_green",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_red",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=0,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_black",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_010",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_white",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_orange",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_magenta",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_blue",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_yellow",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_lime",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_pink",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_gray",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_gray",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_cyan",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_purple",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_blue",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_brown",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_green",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_red",
+      "y": 180
+    },
+    "facing=south,part_x=0,part_y=1,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_black",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_100",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_white",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_orange",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_magenta",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_blue",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_yellow",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_lime",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_pink",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_gray",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_gray",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_cyan",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_purple",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_blue",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_brown",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_green",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_red",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=0,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_black",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_110",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_white",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_orange",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_magenta",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_blue",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_yellow",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_lime",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_pink",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_gray",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_gray",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_cyan",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_purple",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_blue",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_brown",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_green",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_red",
+      "y": 180
+    },
+    "facing=south,part_x=1,part_y=1,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_black",
+      "y": 180
+    },
+    "facing=west,part_x=0,part_y=0,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_000",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_white",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_orange",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_magenta",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_blue",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_yellow",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_lime",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_pink",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_gray",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_light_gray",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_cyan",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_purple",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_blue",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_brown",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_green",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_red",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=0,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_000_black",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_010",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_white",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_orange",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_magenta",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_blue",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_yellow",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_lime",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_pink",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_gray",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_light_gray",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_cyan",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_purple",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_blue",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_brown",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_green",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_red",
+      "y": 270
+    },
+    "facing=west,part_x=0,part_y=1,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_010_black",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_100",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_white",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_orange",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_magenta",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_blue",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_yellow",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_lime",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_pink",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_gray",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_light_gray",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_cyan",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_purple",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_blue",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_brown",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_green",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_red",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=0,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_100_black",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=natural": {
+      "model": "avp_predator:block/wright/stone/market_stall_110",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=white": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_white",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=orange": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_orange",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=magenta": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_magenta",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=light_blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_blue",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=yellow": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_yellow",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=lime": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_lime",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=pink": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_pink",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_gray",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=light_gray": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_light_gray",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=cyan": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_cyan",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=purple": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_purple",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=blue": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_blue",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=brown": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_brown",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=green": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_green",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=red": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_red",
+      "y": 270
+    },
+    "facing=west,part_x=1,part_y=1,color=black": {
+      "model": "avp_predator:block/wright/stone/dyed/market_stall_110_black",
+      "y": 270
+    }
   }
- }
 }

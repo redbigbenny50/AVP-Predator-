@@ -329,7 +329,8 @@ public final class PredatorNet {
             // Only hand the AI back if the net was the thing that took it away. ⚠ The hold itself is now
             // serverAiStep cancellation, which simply stops applying — this restores the GOAP agent and clears any
             // noAi flag left by a net from before that change.
-            setGoapEnabled(mob, true);
+            // Nov 29 - unless Veritanium Shackles still hold it: they switch the same agent off.
+            setGoapEnabled(mob, !com.predator.common.gameplay.shackle.Shackles.isShackled(mob));
 
             if (!WAS_ALREADY_NO_AI.remove(mob.getUUID())) {
                 mob.setNoAi(false);

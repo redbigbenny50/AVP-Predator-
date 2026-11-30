@@ -31,6 +31,16 @@ public final class EnUsGauntletProvider {
         builder.add("gauntlet.avp_predator.destruct.disarmed", "Self destruct disarmed.");
         builder.add("gauntlet.avp_predator.destruct.disabled", "Destruct is disabled, please enable with gamerule prednuke");
         builder.add("gamerule.prednuke", "Gauntlet self-destruct");
+        // Nov 26 - game rules that had no name and showed as raw keys.
+        builder.add("gamerule.predatorCloaking", "Yautja cloaking");
+        builder.add("gamerule.predatorCloaking.description", "Whether yautja mobs cloak. Players' cloaking devices are not affected");
+        builder.add("gamerule.disableYoungbloodChallenges", "Disable Youngblood Challenges");
+        builder.add("gamerule.disableYoungbloodChallenges.description", "Stops new Youngblood Challenge events from appearing");
+        // Nov 29 - reputation messages in chat.
+        builder.add("gamerule.repnotice", "Reputation messages");
+        builder.add("gamerule.repnotice.description", "Whether reputation gains and losses are shown in chat, for every module");
+        builder.add("gamerule.arenaBosses", "Arena bosses");
+        builder.add("gamerule.arenaBosses.description", "Whether boss mobs can be picked as arena opponents");
         // Nov 21 - the predator mask's HUD frame.
         builder.add("gamerule.predMaskHud", "Predator mask HUD");
         builder.add(

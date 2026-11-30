@@ -12,5 +12,6 @@ public class EnUsItemTagProvider {
         builder.add(com.predator.common.gameplay.workstation.sharpen.Sharpening.SHARPENABLE, "Sharpenable");
         builder.add(PredatorItemTags.JUNGLE_PREDATOR_ARMOR, "Jungle Predator Armor");
         builder.add(PredatorItemTags.PREDATOR_ARMORS, "Predator Armors");
+        builder.add(PredatorItemTags.TROPHY_HUNTER_ENCHANTABLE, "Trophy Hunter Enchantable");
     };
 }

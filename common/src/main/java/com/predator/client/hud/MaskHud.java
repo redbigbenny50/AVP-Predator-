@@ -290,6 +290,7 @@ public final class MaskHud {
         var green = (rgb >> 8 & 0xFF) / 255.0F;
         var blue = (rgb & 0xFF) / 255.0F;
         graphics.setColor(red, green, blue, 1.0F);
+        frame.tint(red, green, blue);
 
         // The top: the corners, the runs in to the emblem, the emblem.
         frame.draw(graphics, TOP_LEFT, frame.left(TOP_LEFT.x()), frame.top(TOP_LEFT.y()));
@@ -503,6 +504,25 @@ public final class MaskHud {
         /** GUI px per concept px. */
         private final float k;
 
+        /**
+         * 🚨 Nov 23 BUG FIX - a player's frame was red along the top and GREY everywhere else. The colour was set once,
+         * before the first piece, and trusted to last. It does not: the honeycomb is the first thing drawn after the
+         * top, and it cuts its bands with a scissor, which FLUSHES whatever the GUI has batched. Anything batched by
+         * another HUD element that resets the shader colour as it draws leaves it white, and every piece after that
+         * came out untinted (the textures are white). So each piece now sets the colour itself, just before it draws.
+         */
+        private float red = 1.0F;
+
+        private float green = 1.0F;
+
+        private float blue = 1.0F;
+
+        void tint(float red, float green, float blue) {
+            this.red = red;
+            this.green = green;
+            this.blue = blue;
+        }
+
         private Frame(int guiWidth, int guiHeight) {
             this.width = guiWidth;
             this.height = guiHeight;
@@ -548,6 +568,8 @@ public final class MaskHud {
             graphics.pose().pushPose();
             graphics.pose().translate(gx, gy, 0.0F);
             graphics.pose().scale(k, k, 1.0F);
+            RenderSystem.enableBlend();
+            RenderSystem.setShaderColor(red, green, blue, 1.0F);
             graphics.blit(
                 piece.texture(),
                 0,
@@ -575,6 +597,8 @@ public final class MaskHud {
             graphics.pose().pushPose();
             graphics.pose().translate(gx0, gy, 0.0F);
             graphics.pose().scale(k, k, 1.0F);
+            RenderSystem.enableBlend();
+            RenderSystem.setShaderColor(red, green, blue, 1.0F);
             graphics.blit(
                 slice.texture(),
                 0,

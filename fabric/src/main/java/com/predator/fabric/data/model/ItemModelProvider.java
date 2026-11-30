@@ -30,6 +30,8 @@ public class ItemModelProvider extends FabricModelProvider {
         generateStandardItem(generators, PredatorItems.PLASMA_SHURIKEN);
         generateStandardItem(generators, PredatorItems.PLASMA_CORE);
         generateStandardItem(generators, PredatorItems.VERITANIUM_SCRAP);
+        generateStandardItem(generators, PredatorItems.VERITANIUM_INGOT);
+        generateStandardItem(generators, PredatorItems.VERITANIUM_SHACKLES);
         generateStandardItem(generators, PredatorItems.VERITANIUM_ARROW);
 
         generateStandardItem(generators, PredatorArmorItems.JUNGLE_PREDATOR_BOOTS);

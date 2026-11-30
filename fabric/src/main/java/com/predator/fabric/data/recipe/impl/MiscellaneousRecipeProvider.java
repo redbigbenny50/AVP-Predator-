@@ -70,6 +70,21 @@ public class MiscellaneousRecipeProvider {
             .requires(1, PredatorItems.VERITANIUM_SCRAP)
             .into(9, PredatorItems.VERITANIUM_SHARD);
 
+        // Nov 29 - the Veritanium Block: nine ingots, and nine back. [stated] the ingot itself has no recipe.
+        builder.shaped()
+            .withCategory(RecipeCategory.BUILDING_BLOCKS)
+            .define('V', PredatorItems.VERITANIUM_INGOT)
+            .pattern("VVV")
+            .pattern("VVV")
+            .pattern("VVV")
+            .into(1, com.predator.common.registry.init.item.PredatorBlockItems.VERITANIUM_BLOCK);
+
+        builder.shapeless()
+            .withCategory(RecipeCategory.MISC)
+            .withCustomName(name -> name + "_from_veritanium_block")
+            .requires(1, com.predator.common.registry.init.item.PredatorBlockItems.VERITANIUM_BLOCK)
+            .into(9, PredatorItems.VERITANIUM_INGOT);
+
         // [stated] "fill the top row with veritanium scrap and then two sticks in the center and bottom center (like
         // the
         // pick recipe) and you get the veritanium pick".
@@ -221,6 +236,13 @@ public class MiscellaneousRecipeProvider {
             .withCategory(RecipeCategory.MISC)
             .withCustomName(name -> name + "_from_hand_caster")
             .requires(1, PredatorItems.HAND_CASTER)
+            .into(1, PredatorItems.PLASMA_CORE);
+
+        // Nov 29 - [stated] "if you break it down you get a plasma core": the Cloaking Device, like the caster.
+        builder.shapeless()
+            .withCategory(RecipeCategory.MISC)
+            .withCustomName(name -> name + "_from_cloaking_device")
+            .requires(1, PredatorItems.CLOAKING_DEVICE)
             .into(1, PredatorItems.PLASMA_CORE);
 
         builder.shaped()

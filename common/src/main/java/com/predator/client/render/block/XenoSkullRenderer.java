@@ -39,11 +39,11 @@ public class XenoSkullRenderer extends AzBlockEntityRenderer<XenoSkullBlockEntit
     }
 
     public static ResourceLocation geo(XenoSkullCaste caste) {
-        return PredatorResources.blockGeoModelLocation("xeno_skull/" + (caste == null ? XenoSkullCaste.DRONE : caste).id());
+        return PredatorResources.blockGeoModelLocation((caste == null ? XenoSkullCaste.DRONE : caste).modelPath());
     }
 
     public static ResourceLocation texture(XenoSkullCaste caste) {
-        return PredatorResources.blockTextureLocation("xeno_skull/" + (caste == null ? XenoSkullCaste.DRONE : caste).id());
+        return PredatorResources.blockTextureLocation((caste == null ? XenoSkullCaste.DRONE : caste).modelPath());
     }
 
     @Override
@@ -69,7 +69,8 @@ public class XenoSkullRenderer extends AzBlockEntityRenderer<XenoSkullBlockEntit
             // The back of the skull to the wall: the wall is on the side opposite FACING, half a block from the centre.
             var slide = 0.5D - caste.back() / 16.0D;
             // Hung at mid-height, or from the top of the block for a skull taller than one.
-            var lift = Math.max(0.0D, (16.0D - caste.height()) / 32.0D);
+            // Nov 29 - plus the model's own lift (a boss head reaching below its base).
+            var lift = Math.max(0.0D, (16.0D - caste.height()) / 32.0D) + caste.lift() / 16.0D;
             poseStack.translate(-facing.getStepX() * slide, lift, -facing.getStepZ() * slide);
         } else if (state.getBlock() instanceof XenoSkullBlock && state.hasProperty(XenoSkullBlock.ROTATION)) {
             var yaw = RotationSegment.convertToDegrees(state.getValue(XenoSkullBlock.ROTATION));
@@ -77,6 +78,8 @@ public class XenoSkullRenderer extends AzBlockEntityRenderer<XenoSkullBlockEntit
             // The model looks NORTH; a vanilla head at this step looks along yaw (0 = SOUTH): turn by 180 - yaw.
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
             poseStack.translate(-0.5D, 0.0D, -0.5D);
+            // Nov 29 - a boss head reaching below its base is raised to sit on the block.
+            poseStack.translate(0.0D, caste.lift() / 16.0D, 0.0D);
         }
 
         scaleAboutBase(poseStack, caste);

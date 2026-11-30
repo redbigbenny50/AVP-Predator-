@@ -183,7 +183,7 @@ public class SacrificialAltarBlock extends WrightPieceBlock {
             level.isOutsideBuildHeight(part)
                 || !level.getWorldBorder().isWithinBounds(part)
                 || !level.getBlockState(part).canBeReplaced(context)
-                || !level.isUnobstructed(state.setValue(PART_X, 1), part, collision)
+                || !level.isUnobstructed(withPart(state, 1, 0, 0), part, collision)
         ) {
             return null;
         }
@@ -205,7 +205,7 @@ public class SacrificialAltarBlock extends WrightPieceBlock {
         }
 
         if (!level.isClientSide) {
-            level.setBlock(diagonalPart(pos, state.getValue(FACING)), state.setValue(PART_X, 1), Block.UPDATE_ALL);
+            level.setBlock(diagonalPart(pos, state.getValue(FACING)), withPart(state, 1, 0, 0), Block.UPDATE_ALL);
         }
     }
 
@@ -235,7 +235,7 @@ public class SacrificialAltarBlock extends WrightPieceBlock {
 
         // The parent's own part lookup is axis-aligned: show it this block as a first block so it skips it, and runs
         // only vanilla's breaking (particles, sounds, game event).
-        return super.playerWillDestroy(level, pos, state.setValue(PART_X, 0), player);
+        return super.playerWillDestroy(level, pos, withPart(state, 0, partY(state), partZ(state)), player);
     }
 
     @Override

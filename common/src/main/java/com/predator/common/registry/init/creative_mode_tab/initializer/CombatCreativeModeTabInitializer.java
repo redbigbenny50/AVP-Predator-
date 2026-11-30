@@ -16,6 +16,8 @@ public class CombatCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, PredatorItems.PLASMA_SHURIKEN);
         CreativeModeTabUtil.accept(output, PredatorItems.PLASMA_CORE);
         CreativeModeTabUtil.accept(output, PredatorItems.HAND_CASTER);
+        // Nov 23 - the Wolf's named caster, a hand caster with its marker, so it can be found and tested.
+        CreativeModeTabUtil.accept(output, PredatorItems.WOLF_HAND_CASTER);
         CreativeModeTabUtil.accept(output, PredatorItems.PLASMA_SWORD);
         CreativeModeTabUtil.accept(output, PredatorItems.VERITANIUM_ARROW);
 

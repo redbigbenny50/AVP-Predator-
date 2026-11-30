@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minecraft:chicken",
+    {
+      "id": "#avp_alien:ovomorphs",
+      "required": false
+    },
+    {
+      "id": "#avp_alien:chestbursters",
+      "required": false
+    },
+    {
+      "id": "#avp_alien:facehuggers",
+      "required": false
+    },
+    {
+      "id": "#avp_alien:adolescents",
+      "required": false
+    }
+  ]
+}

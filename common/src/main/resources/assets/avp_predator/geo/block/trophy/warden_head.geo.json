@@ -1,0 +1,110 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.trophy_warden_head",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "name": "gHead",
+          "pivot": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -8.0,
+                0.0,
+                -6.0
+              ],
+              "size": [
+                16.0,
+                16.0,
+                10.0
+              ],
+              "uv": [
+                0.0,
+                32.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gLeftTendril",
+          "pivot": [
+            8.0,
+            12.0,
+            0.0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                8.0,
+                9.0,
+                0.0
+              ],
+              "size": [
+                16.0,
+                16.0,
+                0.0
+              ],
+              "uv": [
+                58.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gRightTendril",
+          "pivot": [
+            -8.0,
+            12.0,
+            0.0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -24.0,
+                9.0,
+                0.0
+              ],
+              "size": [
+                16.0,
+                16.0,
+                0.0
+              ],
+              "uv": [
+                52.0,
+                32.0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

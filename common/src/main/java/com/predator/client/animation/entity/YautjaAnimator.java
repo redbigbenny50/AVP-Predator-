@@ -75,13 +75,24 @@ public class YautjaAnimator extends AzEntityAnimator<Yautja> {
     /** BLib pose system (Oct 31) - spring physics on all 42 dreadlocks; see {@link YautjaDreadlockPhysics}. */
     @Override
     protected void registerPoseModifiers(AzPoseModifierRegistry<Yautja> modifiers) {
-        YautjaDreadlockPhysics.register(modifiers);
+        // Nov 23 - the chains follow the body (the Elder, Brute Leader and Ancient have longer dreadlocks).
+        // Nov 23 audit - and whether it carries a caster: with none, the dreadlocks must not bend around a hidden one.
+        // ⚠ Read once, when BLib registers the pose for this animator. A Youngblood Hunter is a Hunter before it ever
+        // reaches the client (HuntDirector sets it before adding it to the world), so this is right from the start; a
+        // later change by the debug command only costs the dreadlocks one collider until the model next rebuilds.
+        var poseContext = context();
+        var yautja = poseContext != null ? poseContext.animatable() : null;
+        var body = yautja != null ? yautja.getBody() : com.predator.common.gameplay.entity.living.yautja.YautjaBody.JUNGLE;
+        var carriesCaster = yautja == null || yautja.carriesCaster();
+
+        YautjaDreadlockPhysics.register(modifiers, body, carriesCaster);
     }
 
     @Override
     public void setCustomAnimations(Yautja animatable, float partialTick) {
         showHelmet(animatable, context());
         showWristBlades(animatable, context());
+        showShoulderCaster(animatable, context());
         applySwimPitch(animatable, context());
         applyCasterAim(animatable, context());
         applyHangTilt(animatable, context());
@@ -206,6 +217,19 @@ public class YautjaAnimator extends AzEntityAnimator<Yautja> {
 
         // No base for pitch: every caster clip holds gCasterMount at x = 0.
         mount.setRotX(-pitch * Mth.DEG_TO_RAD);
+    }
+
+    /**
+     * Nov 23 - an Unblooded or Youngblood that is not a Hunter carries no shoulder caster (Yautja#carriesCaster), so
+     * the whole caster group is hidden. ⚠ Set EVERY frame, both ways: the bone cache is per yautja and a tier can
+     * change (the hunt promotes one), so a caster hidden once must come back when the yautja becomes a Hunter.
+     */
+    private static void showShoulderCaster(Yautja entity, AzAnimationContext<?> context) {
+        var mount = context.boneCache().getBakedModel().getBoneOrNull("gCasterMount");
+
+        if (mount != null) {
+            mount.setHidden(!entity.carriesCaster());
+        }
     }
 
     private static void showWristBlades(Yautja entity, AzAnimationContext<?> context) {

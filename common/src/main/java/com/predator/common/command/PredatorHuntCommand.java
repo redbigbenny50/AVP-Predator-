@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component;
  * <li>{@code stop} — ends their hunt.</li>
  * <li>{@code click} — one click, to hear it.</li>
  * <li>{@code glimpse} — one glimpse ahead of them, to see it.</li>
- * <li>{@code attack} — the Hunter arrives now (rolled on their ladder), whatever the time.</li>
+ * <li>{@code attack} — the Hunter arrives now (its tier from their Jungle Clan rank), whatever the time.</li>
  * <li>{@code return} — the phase-3 return now: same tier, +10%.</li>
  * <li>{@code warp} — the Hunter that is out warps in behind them now, skipping the 60-second wait.</li>
  * <li>{@code escape} — the phase-2 Hunter drops to 10% and flees now: smoke bomb, blood trail, the 5-minute wait.</li>
@@ -109,9 +109,13 @@ public final class PredatorHuntCommand {
                     player.getName().getString() + " — hunt stage " + entry.stage() + ", calling card "
                         + (entry.callingCardPlaced() ? "placed" : "not placed") + ", home "
                         + (home == null ? "unknown" : home.getX() + " " + home.getY() + " " + home.getZ())
-                        + ", hunts faced " + entry.huntsFaced() + ", ladder " + com.predator.common.gameplay.hunt.HunterLadder.describe(
-                            entry
-                        )
+                        + ", hunts faced " + entry.huntsFaced() + ", hunts won " + entry.huntsWon()
+                        // Nov 29 - the Hunter's tier now follows the Jungle Clan rank, not the old honor ladder.
+                        + ", clan rank " + com.predator.common.gameplay.clan.ClanReputation.rank(
+                            player,
+                            com.predator.common.gameplay.clan.YautjaClan.JUNGLE
+                        ).displayName()
+                        + ", " + com.predator.common.gameplay.hunt.HuntChallenges.statusText(player)
                 ),
                 true
             );

@@ -63,6 +63,9 @@ public class Predator {
         // Yautja honor: what each advancement is worth and the unlock threshold for being hunted.
         com.predator.common.config.YautjaHonorConfig.load();
 
+        // Nov 30 - the settings screen (/avp predator settings).
+        com.predator.common.settings.PredatorSettings.register();
+
         // ⚠ Aug 28 — the ONE cross-repo touch of the claim-HUD feature: the cloak plugs into BLib's perception
         // registry so faction awareness cannot see a concealed wearer — except observers the cloak simply does
         // not work on (xenomorphs, the warden — the cloak's own immune list), exactly his ruling: "if cloaked
@@ -124,6 +127,9 @@ public class Predator {
         // The hunt: the Hunter's Moon, phase 1, and (pass 3) the attack. Overworld only.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.hunt.HuntDirector::tickLevel);
 
+        // Nov 23 - the Youngblood Challenge event: the spawn roll (overworld) and every running challenge.
+        MOD.events().postLevelTick().register(com.predator.common.gameplay.challenge.YoungbloodChallenge::tickLevel);
+
         // Nov 8 - arena fights: rounds, spawning and the border checks (only levels with a fight do any work), and a
         // fresh server never has a fight running.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.arena.ArenaFights::tickLevel);
@@ -138,6 +144,8 @@ public class Predator {
         // Nov 21 - the predMaskHud game rule, sent to each player (game rules are not sent to clients on their own).
         MOD.events().postLevelTick().register(com.predator.common.gameplay.hud.MaskHudSync::tickLevel);
         MOD.events().onPlayerStartTrackingEntity().register(PredatorNet::onStartTracking);
+        // Nov 29 - Veritanium Shackles: a newly seen bound mob is drawn bound.
+        MOD.events().onPlayerStartTrackingEntity().register(com.predator.common.gameplay.shackle.Shackles::onStartTracking);
 
         // Oct 14 - still hooked to the level tick (the parrot map must be filled after registries exist), but it now
         // runs

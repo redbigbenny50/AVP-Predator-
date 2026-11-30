@@ -45,6 +45,15 @@ public class EnUsEntityProvider {
         addEntity(builder, PredatorEntityTypes.VERITANIUM_SPEAR, "Veritanium Spear");
         addEntity(builder, PredatorEntityTypes.XENO_SPEAR, "Xeno Spear");
         addEntity(builder, PredatorEntityTypes.YAUTJA, "Jungle Yautja");
+        // Nov 23 - a yautja is named for its class (Yautja#getTypeName). The Wolf is a Champion, named on its own.
+        builder.add("entity.avp_predator.yautja_jungle.unblooded", "Unblooded Yautja");
+        builder.add("entity.avp_predator.yautja_jungle.youngblood", "Youngblood Yautja");
+        builder.add("entity.avp_predator.yautja_jungle.blooded", "Blooded Yautja");
+        builder.add("entity.avp_predator.yautja_jungle.elite", "Elite Yautja");
+        builder.add("entity.avp_predator.yautja_jungle.elder", "Elder Yautja");
+        builder.add("entity.avp_predator.yautja_jungle.clan_leader", "Yautja Clan Leader");
+        builder.add("entity.avp_predator.yautja_jungle.ancient", "Ancient Yautja");
+        builder.add("entity.avp_predator.yautja_jungle.wolf", "Wolf");
 
         var missingEntries = PredatorEntityTypes.TYPE_REGISTRY.computeMissingEntries(TOUCHED_ENTRIES);
 

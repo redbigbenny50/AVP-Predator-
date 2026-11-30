@@ -107,6 +107,19 @@ public final class WrightViewerPages {
                 )
             )
         );
+        // Nov 29 - the offering altar takes a cleaned skull for clan reputation.
+        info(
+            "offering_altar",
+            () -> List.of(new ItemStack(com.predator.common.gameplay.wright.piece.StonePieces.OFFERING_ALTAR.get())),
+            List.of(
+                Component.literal("Offering Altar").withStyle(ChatFormatting.BOLD),
+                Component.literal(
+                    "Right-click with a cleaned skull to offer it to the Jungle Clan: 15 reputation, up to 4 offerings a day."
+                ),
+                Component.literal("The skull rests on the altar until the next day, when the clan takes it. One skull at a time."),
+                Component.literal("An offered skull belongs to the clan: breaking the altar does not give it back.")
+            )
+        );
         // Nov 10 - the sacrificial altar binds victims (moved from the sarcophagus, which is storage with a sliding
         // lid).
         info(
@@ -285,9 +298,12 @@ public final class WrightViewerPages {
                     "Put an empty map in the table to see three bounties, like an enchanting table. Click one to turn the map into its Bounty Map."
                 ),
                 Component.literal(
-                    "Your honor sets the tier: tier 1 below a third of the hunt threshold, tier 2 below two thirds, tier 3 above."
+                    "Your Jungle Clan rank sets the tier: tier 1 at Prey and Marked, tier 2 at Worthy and Honored, tier 3 at Proven and above."
                 ),
-                Component.literal("Kills count anywhere while you carry the map. The last kill pays the honor and uses the map up.")
+                Component.literal("Kills count anywhere while you carry the map. The last kill pays the honor and uses the map up."),
+                Component.literal(
+                    "Bounties pay 25 to 150 honor. You can take 5 a day; the table shows how many are left. Maps you already hold still pay."
+                )
             )
         );
 
@@ -309,6 +325,61 @@ public final class WrightViewerPages {
                         "Every strain makes its caste's skull. Boiler heads make a drone skull and burster heads a runner skull."
                     ),
                     Component.literal("Place a skull on the floor, on a wall, or on a skull stand of its size.")
+                )
+            )
+        );
+        // Nov 29 - the boss heads and trophies, and what other mob heads and skulls turn into.
+        BLibViewers.registerInfo(
+            new com.blib.api.client.viewer.v1.ViewerInfo(
+                ResourceLocation.fromNamespaceAndPath(Predator.MOD_ID, "info/boss_trophies"),
+                () -> java.util.Arrays.stream(com.predator.common.gameplay.wright.skull.XenoSkullCaste.values())
+                    .filter(caste -> caste.kind() != com.predator.common.gameplay.wright.skull.XenoSkullCaste.Kind.XENO_SKULL)
+                    .map(
+                        caste -> new ItemStack(com.predator.common.registry.init.item.PredatorBlockItems.XENO_SKULL_ITEMS.get(caste).get())
+                    )
+                    .toList(),
+                List.of(
+                    Component.literal("Boss Heads and Trophies").withStyle(ChatFormatting.BOLD),
+                    Component.literal(
+                        "Cook a Warden, Elder Guardian or Ravager Beast head in a furnace or blast furnace to clean it into its trophy. A Dragon Head cooks into the Ender Dragon Trophy. The Wither drops its trophy directly."
+                    ),
+                    Component.literal("Boss heads can be worn like a mob head. Trophies go on the floor, on a wall or on a skull stand."),
+                    Component.literal(
+                        "Zombie, creeper, piglin and player heads cook into a Skeleton Skull. A Skeleton Skull or Wither Skeleton Skull breaks down into 6 bone meal, and a Creeper Head into 6 gunpowder."
+                    ),
+                    Component.literal("Head Drops").withStyle(ChatFormatting.BOLD),
+                    Component.literal(
+                        "A mob with a head drops it 2.5% of the time when a player kills it. A melee kill with a Trophy Hunter sword or axe makes it 30%."
+                    ),
+                    Component.literal(
+                        "The Warden, Elder Guardian and Ravager always drop their head, and the Wither its trophy. The Ender Dragon always drops a Dragon Head, on the rim of the exit portal."
+                    ),
+                    Component.literal(
+                        "Players drop their own head with their skin. Xenomorphs drop theirs too, on top of explosions and a Ravager's claws. Arena mobs drop none."
+                    )
+                )
+            )
+        );
+        // Nov 29 - Veritanium Shackles.
+        BLibViewers.registerInfo(
+            new com.blib.api.client.viewer.v1.ViewerInfo(
+                ResourceLocation.fromNamespaceAndPath(Predator.MOD_ID, "info/veritanium_shackles"),
+                () -> List.of(new ItemStack(com.predator.common.registry.init.item.PredatorItems.VERITANIUM_SHACKLES.get())),
+                List.of(
+                    Component.literal("Veritanium Shackles").withStyle(ChatFormatting.BOLD),
+                    Component.literal(
+                        "Right-click a creature to bind it. A bound creature cannot attack, does not move on its own and never despawns, but it can still be hurt and killed."
+                    ),
+                    Component.literal(
+                        "Lead it with a lead, a capture cord or a capture chain. Sneak and right-click it with an empty hand to free it and get the shackles back."
+                    ),
+                    Component.literal(
+                        "Players cannot be bound, and anything praetorian size or larger (crushers too) is too large. Small creatures are too small: babies, chickens and anything their size, ovomorphs, facehuggers, chestbursters and adolescents."
+                    ),
+                    Component.literal(
+                        "A yautja must be under 10% health with its mask broken, and Hunters can never be caught."
+                    ),
+                    Component.literal("Shackles cannot be crafted. A bound creature that dies drops them.")
                 )
             )
         );

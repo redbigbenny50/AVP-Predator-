@@ -92,7 +92,22 @@ public final class PredatorGameRules {
             MixinGameRulesBooleanValueAccessor.blib$create(false)
         );
 
+    /** Nov 23 - turns the Youngblood Challenge event off (no new challenges appear). Off by default. */
+    public static final GameRules.Key<GameRules.BooleanValue> DISABLE_YOUNGBLOOD_CHALLENGES = MixinGameRulesAccessor
+        .blib$register(
+            "disableYoungbloodChallenges",
+            GameRules.Category.MOBS,
+            MixinGameRulesBooleanValueAccessor.blib$create(false)
+        );
+
     public static final GameRules.Key<GameRules.BooleanValue> GUN_BALANCING = sharedBoolean("gunBalancing", GameRules.Category.MOBS, true);
+
+    /**
+     * Nov 29 - {@code repnotice}: [stated] "make it a game rule" for the reputation messages in chat, which "turns it
+     * off for all modules" (his wording "/gamerule repnotice off"). ON by default. Shared by id, like gunBalancing, so
+     * any module that later shows reputation in chat reads the same rule.
+     */
+    public static final GameRules.Key<GameRules.BooleanValue> REP_NOTICE = sharedBoolean("repnotice", GameRules.Category.CHAT, true);
 
     /**
      * Nov 21 - {@code predMaskHud}: [stated] "add a game rule predmaskhud on/off on by default" - whether the predator
@@ -138,6 +153,10 @@ public final class PredatorGameRules {
 
             return MixinGameRulesAccessor.blib$register(id, category, MixinGameRulesBooleanValueAccessor.blib$create(defaultValue));
         }
+    }
+
+    public static boolean areYoungbloodChallengesDisabled(Level level) {
+        return level.getGameRules().getBoolean(DISABLE_YOUNGBLOOD_CHALLENGES);
     }
 
     /** {@return whether the hunts are switched off by the {@code disableYautjaHunts} game rule} */

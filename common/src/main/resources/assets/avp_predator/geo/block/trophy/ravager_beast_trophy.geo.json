@@ -1,0 +1,144 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.trophy_ravager_beast_trophy",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "gHead",
+          "pivot": [
+            -1.66667,
+            9.35032,
+            -4.33333
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -8.0,
+                1.01699,
+                -8.0
+              ],
+              "size": [
+                16.0,
+                20.0,
+                16.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gHorns",
+          "pivot": [
+            -5.0,
+            14.01699,
+            -3.0
+          ],
+          "parent": "gHead",
+          "rotation": [
+            60.0,
+            0.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -10.0,
+                14.01699,
+                -4.0
+              ],
+              "size": [
+                2.0,
+                14.0,
+                4.0
+              ],
+              "uv": [
+                74.0,
+                55.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gLeftHorn",
+          "pivot": [
+            0.0,
+            -12.98301,
+            16.0
+          ],
+          "parent": "gHorns",
+          "cubes": [
+            {
+              "origin": [
+                8.0,
+                14.01699,
+                -4.0
+              ],
+              "size": [
+                2.0,
+                14.0,
+                4.0
+              ],
+              "uv": [
+                74.0,
+                55.0
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "gJaw",
+          "pivot": [
+            0.0,
+            1.51699,
+            0.0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -8.0,
+                0.01699,
+                -8.0
+              ],
+              "size": [
+                16.0,
+                3.0,
+                16.0
+              ],
+              "uv": [
+                0.0,
+                36.0
+              ],
+              "inflate": -0.003
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

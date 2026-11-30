@@ -14,6 +14,9 @@
 	"icon": "${mod_icon}",
 	"environment": "*",
 	"entrypoints": {
+		"modmenu": [
+			"com.predator.fabric.client.PredatorModMenu"
+		],
 		"main": [
 			"com.predator.fabric.PredatorFabric"
 		],

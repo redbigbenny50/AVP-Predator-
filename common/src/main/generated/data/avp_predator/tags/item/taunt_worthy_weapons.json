@@ -16,6 +16,7 @@
     "avp_predator:combi_stick",
     "avp_predator:plasma_bow",
     "avp_predator:plasma_sword",
-    "avp_predator:hand_caster"
+    "avp_predator:hand_caster",
+    "avp_predator:wolf_hand_caster"
   ]
 }

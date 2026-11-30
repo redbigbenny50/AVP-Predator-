@@ -144,7 +144,15 @@ public final class HuntDirector {
         switch (entry.stage) {
             case NONE -> {
                 // ⚠ Not the same moon a hunt just ended under (a debug stop, or a hunt over before dawn): the next one.
-                if (worthy && isNight && level.getMoonPhase() == 0 && day != entry.moonDay) {
+                // Nov 29 - a player the Jungle Clan is at war with is hunted on the moon whether worthy or not.
+                // Read only on a full-moon night, not every tick.
+                if (
+                    isNight && level.getMoonPhase() == 0 && day != entry.moonDay && (worthy && entry.autoHunt
+                        || com.predator.common.gameplay.clan.ClanReputation.rank(
+                            player,
+                            com.predator.common.gameplay.clan.YautjaClan.JUNGLE
+                        ).hostile())
+                ) {
                     // Oct 16 - the breather after a lost hunt: this moon passes them by, and the next one is a hunt.
                     if (entry.skipNextMoon) {
                         ledger.skipMoon(entry, day);
@@ -167,7 +175,17 @@ public final class HuntDirector {
                     playClick(player, level);
                 }
 
-                if (isDaylight && day > entry.moonDay) {
+                if (
+                    isDaylight && day > entry.moonDay
+                        && com.predator.common.gameplay.clan.ClanReputation.rank(
+                            player,
+                            com.predator.common.gameplay.clan.YautjaClan.JUNGLE
+                        ).hostile()
+                ) {
+                    // Nov 29 - [stated] a death squad skips the observation: no clicks, glimpses or calling card,
+                    // it comes the next night.
+                    ledger.setStage(entry, HuntLedger.Stage.AWAITING_ATTACK);
+                } else if (isDaylight && day > entry.moonDay) {
                     ledger.setStage(entry, HuntLedger.Stage.PHASE_ONE);
                     entry.nextClickTick = gameTime + randomClickDelay(player);
                     entry.nextGlimpseTick = gameTime + FIRST_GLIMPSE_DELAY;
@@ -272,8 +290,8 @@ public final class HuntDirector {
     private static final int HUNTER_MISSING_LIMIT = 600;
 
     /**
-     * Sends the Hunter. A first attack rolls the tier on the ladder; the return (phase 3) keeps the same tier and gains
-     * the +10%. Tries again next tick if no arrival spot was found.
+     * Sends the Hunter. A first attack rolls the tier from the Jungle Clan rank; the return (phase 3) keeps the same
+     * tier and gains the +10%. Tries again next tick if no arrival spot was found.
      */
     static boolean sendHunter(
         ServerLevel level,
@@ -295,11 +313,21 @@ public final class HuntDirector {
             return false;
         }
 
-        var honor = HonorLedger.get(level.getServer()).entry(player.getUUID()).honor();
         // ⚠ A return, or a REPLACEMENT for a Hunter that went missing, keeps the tier already rolled.
-        var tier = (returning || replacement) && !entry.hunterTier.isEmpty()
+        // Nov 29 - a challenge calls the tier the player chose (set on the entry when it was issued).
+        // Nov 24 - a first arrival uses the rank its glimpses already showed, so the shimmer and the Hunter match.
+        // (Nov 30 merge: both rules kept; the glimpse's own rank is rolled by clan rep, as an arrival's is.)
+        var challenged = !entry.challengeClass.isEmpty();
+        var tier = (returning || replacement || challenged) && !entry.hunterTier.isEmpty()
             ? com.predator.common.gameplay.entity.living.yautja.YautjaTier.byName(entry.hunterTier)
-            : HunterLadder.roll(entry, honor, player.getRandom());
+            : !entry.glimpseTier.isEmpty()
+                ? com.predator.common.gameplay.entity.living.yautja.YautjaTier.byName(entry.glimpseTier)
+                : HunterLadder.rollByRank(
+                    com.predator.common.gameplay.clan.ClanReputation.rank(player, com.predator.common.gameplay.clan.YautjaClan.JUNGLE),
+                    player.getRandom()
+                );
+
+        entry.glimpseTier = "";
         var facing = (float) (Mth.atan2(player.getZ() - spot.getZ() - 0.5, player.getX() - spot.getX() - 0.5) * Mth.RAD_TO_DEG) - 90.0F;
 
         hunter.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, facing, 0.0F);
@@ -311,6 +339,17 @@ public final class HuntDirector {
         hunter.setHuntReturn(returning);
         hunter.setHunter(true);
         hunter.setTier(tier);
+
+        // Nov 29 - a champion challenge: the champion itself (Wolf), with its own look, kit and champion bonus.
+        var called = com.predator.common.gameplay.entity.living.yautja.YautjaClass.byName(entry.challengeClass);
+
+        if (challenged && called.isChampion()) {
+            hunter.setClassAndRollLook(called);
+            hunter.applyTierAttributes();
+            hunter.setHealth(hunter.getMaxHealth());
+            hunter.rollLoadout();
+        }
+
         // The Hunter's grenades: two explosives for walls and a combat kind — re-rolled now the tier is known.
         hunter.stockGrenades();
         hunter.setPersistenceRequired();
@@ -318,6 +357,19 @@ public final class HuntDirector {
 
         level.addFreshEntity(hunter);
         hunter.setTarget(player);
+
+        // Nov 29 - a Blood Feud or War Enemy: the rest of the death squad, Blooded, sent once a night.
+        if (!replacement) {
+            sendSquad(
+                level,
+                player,
+                spot,
+                facing,
+                HunterLadder.squadSize(
+                    com.predator.common.gameplay.clan.ClanReputation.rank(player, com.predator.common.gameplay.clan.YautjaClan.JUNGLE)
+                )
+            );
+        }
 
         // A replacement is the same hunt, not a new one: it does not count again.
         if (!returning && !replacement) {
@@ -332,6 +384,35 @@ public final class HuntDirector {
         );
 
         return true;
+    }
+
+    /** The entity tag a death squad yautja carries. Saved with the entity. */
+    public static final String DEATH_SQUAD_TAG = "avp_death_squad";
+
+    /**
+     * The Hunter's squad: ordinary (not Hunter) Blooded yautja beside it, set on the player. They count as a return
+     * attack (no escape), and they leave with the hunt - {@link #isCurrentHunter} keeps them only while it fights.
+     */
+    private static void sendSquad(ServerLevel level, ServerPlayer player, BlockPos spot, float facing, int count) {
+        for (var i = 0; i < count; i++) {
+            var yautja = com.predator.common.registry.init.PredatorEntityTypes.YAUTJA.get().create(level);
+
+            if (yautja == null) {
+                return;
+            }
+
+            var side = i == 0 ? 2.0 : -2.0;
+            yautja.moveTo(spot.getX() + 0.5 + side, spot.getY(), spot.getZ() + 0.5, facing, 0.0F);
+            yautja.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), net.minecraft.world.entity.MobSpawnType.EVENT, null);
+            yautja.addTag(DEATH_SQUAD_TAG);
+            yautja.setHuntedPlayer(player.getUUID());
+            yautja.setHuntReturn(true);
+            yautja.setTier(com.predator.common.gameplay.entity.living.yautja.YautjaTier.BLOODED);
+            yautja.stockGrenades();
+            yautja.setPersistenceRequired();
+            level.addFreshEntity(yautja);
+            yautja.setTarget(player);
+        }
     }
 
     /**
@@ -1035,16 +1116,22 @@ public final class HuntDirector {
         }
 
         var entry = HuntLedger.get(level.getServer()).entry(player);
-
-        return (entry.stage == HuntLedger.Stage.ATTACK
+        var fighting = entry.stage == HuntLedger.Stage.ATTACK
             || entry.stage == HuntLedger.Stage.RETURN_ATTACK
             || entry.stage == HuntLedger.Stage.WAITING
-            || entry.stage == HuntLedger.Stage.FINAL) && yautja.getUUID().equals(entry.hunterId);
+            || entry.stage == HuntLedger.Stage.FINAL;
+
+        // Nov 29 - a death squad yautja stays while its hunt fights, and leaves with it.
+        if (yautja.getTags().contains(DEATH_SQUAD_TAG)) {
+            return fighting;
+        }
+
+        return fighting && yautja.getUUID().equals(entry.hunterId);
     }
 
     /**
-     * The Hunter is dead — the hunt is won. Honor for the kill by its tier, the ladder climbs, the two post-hunt
-     * advancements, and the hunt is over until the next full moon.
+     * The Hunter is dead — the hunt is won. Honor and rep for the kill by its tier, the two post-hunt advancements, and
+     * the hunt is over until the next full moon.
      */
     public static void onHunterKilled(
         ServerLevel level,
@@ -1080,8 +1167,17 @@ public final class HuntDirector {
             if (player != null) {
                 YautjaHonor.awardWorthyIfDue(player);
             }
-            HunterLadder.unlock(entry, honor);
-            HunterLadder.climb(entry);
+            // Nov 29 - counted for the faction hub.
+            ledger.countWin(entry);
+
+            // Nov 29 - and clan reputation by the Hunter's tier; a challenge pays its stake back and its own rep.
+            if (player != null) {
+                if (entry.challengeStake > 0) {
+                    HuntChallenges.onWon(player, entry);
+                } else {
+                    com.predator.common.gameplay.clan.ClanRepEvents.onHuntWon(player, HunterLadder.rungOf(hunter.getTier()));
+                }
+            }
         }
 
         ledger.endHunt(entry);
@@ -1096,9 +1192,8 @@ public final class HuntDirector {
     }
 
     /**
-     * Any death. If the Hunter has killed its prey, the hunt is over — it leaves, and the ladder does not move. (Pass
-     * 3c leaves the skinned corpse in place of the player's drops.) A player who dies to anything else is simply
-     * paused, as always: the Hunter waits.
+     * Any death. If the Hunter has killed its prey, the hunt is over — it leaves. (Pass 3c leaves the skinned corpse in
+     * place of the player's drops.) A player who dies to anything else is simply paused, as always: the Hunter waits.
      */
     public static void onDeath(
         ServerLevel level,
@@ -1120,11 +1215,18 @@ public final class HuntDirector {
             return;
         }
 
+        // Nov 29 - a lost challenge: the stake was the price, so no further honor is taken.
+        if (entry.challengeStake > 0) {
+            HuntChallenges.onLost(player, entry);
+            ledger.markLost(entry);
+            withdraw(level, ledger, entry, HuntLedger.Stage.NONE);
+            return;
+        }
+
         // Oct 16 - killed by their own Hunter is the one way a hunt is LOST, so it earns the breather.
         ledger.markLost(entry);
 
         // Oct 16 - and costs honor ([stated] 50), floored at the unlock threshold so they always stay huntable.
-        // ⚠ The Hunter ladder is NOT re-locked: tiers a player has unlocked stay unlocked.
         var honorLedger = HonorLedger.get(level.getServer());
         var before = honorLedger.entry(player.getUUID()).honor();
         var after = com.predator.common.config.YautjaHonorConfig.honorAfterLoss(before);
@@ -1142,6 +1244,8 @@ public final class HuntDirector {
             : "Your Hunter has claimed you, but your honor holds at " + after + ".";
 
         player.sendSystemMessage(Component.literal(message).withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
+        // Nov 29 - [stated] "losing a hunt should lower your rep some".
+        com.predator.common.gameplay.clan.ClanRepEvents.onHuntLost(player);
         withdraw(level, ledger, entry, HuntLedger.Stage.NONE);
     }
 
@@ -1290,6 +1394,20 @@ public final class HuntDirector {
     private static void showGlimpse(ServerLevel level, ServerPlayer player) {
         var random = player.getRandom();
 
+        // Nov 24 - the rank the glimpse shows: the Hunter already out (a return), else the one rolled for this hunt at
+        // its first glimpse, kept until the Hunter arrives (spawnHunter uses it). The client dresses the glimpse as a
+        // yautja of that rank - a Youngblood glimpse is a Brute in Youngblood skin, not the classic Blooded.
+        var entry = HuntLedger.get(level.getServer()).entry(player.getUUID());
+
+        if (entry.hunterTier.isEmpty() && entry.glimpseTier.isEmpty()) {
+            entry.glimpseTier = HunterLadder.rollByRank(
+                com.predator.common.gameplay.clan.ClanReputation.rank(player, com.predator.common.gameplay.clan.YautjaClan.JUNGLE),
+                random
+            ).serializedName();
+        }
+
+        var glimpseTier = entry.hunterTier.isEmpty() ? entry.glimpseTier : entry.hunterTier;
+
         for (var attempt = 0; attempt < 10; attempt++) {
             var yaw = player.getYRot() + (random.nextFloat() * 2.0F - 1.0F) * GLIMPSE_HALF_ANGLE;
             var distance = GLIMPSE_MIN_DISTANCE + random.nextDouble() * (GLIMPSE_MAX_DISTANCE - GLIMPSE_MIN_DISTANCE);
@@ -1331,7 +1449,8 @@ public final class HuntDirector {
                         feet.getX() + 0.5,
                         feet.getY(),
                         feet.getZ() + 0.5,
-                        facing
+                        facing,
+                        glimpseTier
                     )
                 );
             return;

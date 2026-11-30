@@ -35,6 +35,16 @@ public final class YautjaTierConfig {
 
     private static final Map<YautjaTier, TierStats> OVERRIDES = new EnumMap<>(YautjaTier.class);
 
+    /** Nov 23 - [stated] "champions have a 15% bonus to their tier". */
+    public static final double DEFAULT_CHAMPION_BONUS = 0.15;
+
+    private static double championBonus = DEFAULT_CHAMPION_BONUS;
+
+    /** {@return the extra a Champion (the Wolf, and later ones) gets on top of its tier, as a fraction} */
+    public static double championBonus() {
+        return championBonus;
+    }
+
     private YautjaTierConfig() {
         throw new UnsupportedOperationException();
     }
@@ -78,11 +88,17 @@ public final class YautjaTierConfig {
 
             var json = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
 
+            // Nov 23 - absent from a file written before Champions existed; the default stands until it is added.
+            championBonus = number(json, "champion_bonus", DEFAULT_CHAMPION_BONUS);
+
             for (var tier : YautjaTier.values()) {
                 if (json.has(tier.serializedName())) {
                     OVERRIDES.put(tier, read(json.getAsJsonObject(tier.serializedName()), tier.defaults()));
                 }
             }
+
+            // Nov 30 - [stated] keep the player's values and add every option an older file is missing.
+            com.blib.api.common.settings.v1.JsonFileSettings.fillMissing(path, defaultsJson());
         } catch (Exception exception) {
             // ⚠ Swallowed on purpose. A typo in a config file must not stop the game booting — every tier falls back
             // to its coded defaults, which are the balanced ones.
@@ -123,13 +139,29 @@ public final class YautjaTierConfig {
     }
 
     private static void save(Path path) throws IOException {
+        var root = defaultsJson();
+
+        Files.createDirectories(path.getParent());
+        Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(root));
+    }
+
+    /** {@return the config file} - Nov 30, for the settings screen. */
+    public static Path configPath() {
+        return path();
+    }
+
+    /** The whole file as first written, every value at its default. */
+    private static JsonObject defaultsJson() {
         var root = new JsonObject();
 
         root.addProperty(
             "_comment",
             "Yautja class ranks. deflect_chance is 0..1; hunter_* are the extra a HUNTER gets on top, as a fraction."
-                + " What actually spawns is blooded (tier 2). Delete this file to restore defaults."
+                + " What actually spawns is blooded (tier 2). champion_bonus is the extra a Champion (the Wolf) gets on"
+                + " top of its tier, as a fraction. Delete this file to restore defaults."
         );
+
+        root.addProperty("champion_bonus", DEFAULT_CHAMPION_BONUS);
 
         for (var tier : YautjaTier.values()) {
             var stats = tier.defaults();
@@ -150,8 +182,7 @@ public final class YautjaTierConfig {
             root.add(tier.serializedName(), entry);
         }
 
-        Files.createDirectories(path.getParent());
-        Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(root));
+        return root;
     }
 
     /**

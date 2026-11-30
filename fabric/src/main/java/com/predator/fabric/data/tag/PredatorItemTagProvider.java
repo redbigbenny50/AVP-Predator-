@@ -83,7 +83,9 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
             // ⚠ In the tag or it cycles in the gauntlet but cannot be PLACED in its slot — the chain whip lesson.
             .add(PredatorItems.PLASMA_SHURIKEN.get())
             // Nov 18 - [stated] the hand caster goes into a gauntlet ammo slot as the shoulder caster; same lesson.
-            .add(PredatorItems.HAND_CASTER.get());
+            .add(PredatorItems.HAND_CASTER.get())
+            // Nov 24 - the Wolf's caster is a hand caster in every tag.
+            .add(PredatorItems.WOLF_HAND_CASTER.get());
 
         // [stated] "it needs a whitelist and to have only the weapons for the yautja minus the handcaster" — the only
         // items
@@ -119,7 +121,9 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
         // [stated] "dont let it accept this weapon" — what the yautja's screen refuses: player-only weapons.
         getOrCreateTagBuilder(PredatorItemTags.YAUTJA_FORBIDDEN)
-            .add(PredatorItems.HAND_CASTER.get());
+            .add(PredatorItems.HAND_CASTER.get())
+            // Nov 24 - the Wolf's caster is a hand caster in every tag.
+            .add(PredatorItems.WOLF_HAND_CASTER.get());
 
         // Every bow draws from minecraft:arrows — this is what lets vanilla and veritanium bows fire it.
         getOrCreateTagBuilder(net.minecraft.tags.ItemTags.ARROWS)
@@ -203,6 +207,11 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
         // so data packs can still add items.
         getOrCreateTagBuilder(PredatorItemTags.YAUTJA_HEALING_ITEMS);
 
+        // Nov 29 - Trophy Hunter: [stated] "for axes and swords only".
+        getOrCreateTagBuilder(PredatorItemTags.TROPHY_HUNTER_ENCHANTABLE)
+            .addTag(net.minecraft.tags.ItemTags.SWORDS)
+            .addTag(net.minecraft.tags.ItemTags.AXES);
+
         // [stated] "only predator armor is valid in the slot" — what the yautja screen's armour slots accept.
         getOrCreateTagBuilder(PredatorItemTags.YAUTJA_ARMOR)
             .add(com.predator.common.registry.init.item.PredatorArmorItems.JUNGLE_PREDATOR_HELMET.get())
@@ -239,7 +248,9 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .add(PredatorItems.VERITANIUM_BOW.get())
             .add(PredatorItems.PLASMA_BOW.get())
             // [stated] Oct 30: the hand caster takes bow enchantments (Infinity refused separately).
-            .add(PredatorItems.HAND_CASTER.get());
+            .add(PredatorItems.HAND_CASTER.get())
+            // Nov 24 - the Wolf's caster is a hand caster in every tag.
+            .add(PredatorItems.WOLF_HAND_CASTER.get());
 
         getOrCreateTagBuilder(ItemTags.DURABILITY_ENCHANTABLE).add(PredatorItems.VERITANIUM_BOW.get());
 
@@ -286,7 +297,9 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .add(PredatorItems.COMBI_STICK.get())
             .add(PredatorItems.PLASMA_BOW.get())
             .add(PredatorItems.PLASMA_SWORD.get())
-            .add(PredatorItems.HAND_CASTER.get());
+            .add(PredatorItems.HAND_CASTER.get())
+            // Nov 24 - the Wolf's caster is a hand caster in every tag.
+            .add(PredatorItems.WOLF_HAND_CASTER.get());
     }
 
     private void addCasterWorthyWeapons() {

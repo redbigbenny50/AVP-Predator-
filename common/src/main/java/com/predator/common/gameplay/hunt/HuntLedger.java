@@ -95,6 +95,13 @@ public final class HuntLedger extends SavedData {
 
         final Map<Long, int[]> visits = new HashMap<>();
 
+        /**
+         * Nov 24 - the rank of the Hunter this player has been GLIMPSING (phase 1), rolled at the first glimpse so the
+         * shimmer shows the same kind of yautja that later arrives. Not saved: after a restart the next glimpse or the
+         * arrival simply rolls again.
+         */
+        String glimpseTier = "";
+
         /** The Hunter currently out for this player, or null. */
         @Nullable
         UUID hunterId;
@@ -106,13 +113,29 @@ public final class HuntLedger extends SavedData {
         int huntsFaced;
 
         /**
-         * The tier ladder: percent chance of each tier, Youngblood..Clan Leader, always summing to 100. See
-         * {@link HunterLadder}.
+         * Nov 29 - hunts this player has WON: their own Hunter killed by their own hand. [stated] "winning a hunt =
+         * defeating the hunter sent after you"; shown in the faction hub, and half of what choosing your own hunts
+         * needs ("won 5 hunts").
          */
-        final int[] ladder = { 100, 0, 0, 0, 0 };
+        int huntsWon;
 
-        /** How many rungs have joined the roll (1 = Youngblood only). */
-        int unlockedRungs = 1;
+        /** Nov 29 - [stated] the full-moon hunts are a toggle; a player can turn them off once challenges unlock. */
+        boolean autoHunt = true;
+
+        /** Nov 29 - set for good the first time the player has 2,500 honor and 5 hunts won. */
+        boolean challengesUnlocked;
+
+        /** Nov 29 - the challenge under way: the yautja class called ("" for an ordinary hunt) and the honor staked. */
+        String challengeClass = "";
+
+        int challengeStake;
+
+        boolean challengeChampion;
+
+        /** Nov 29 - the days the last tier and champion challenges were issued (for the 3 and 8 day waits). */
+        long lastTierChallengeDay = -1000L;
+
+        long lastChampionChallengeDay = -1000L;
 
         /** Not saved: ticks the expected Hunter has been missing from the loaded world. */
         int hunterMissingTicks;
@@ -150,6 +173,10 @@ public final class HuntLedger extends SavedData {
 
         public int huntsFaced() {
             return huntsFaced;
+        }
+
+        public int huntsWon() {
+            return huntsWon;
         }
 
         public boolean callingCardPlaced() {
@@ -279,13 +306,24 @@ public final class HuntLedger extends SavedData {
         entry.stage = Stage.NONE;
         entry.hunterId = null;
         entry.hunterTier = "";
+        entry.glimpseTier = "";
         entry.callingCardPlaced = false;
+        // Nov 29 - a challenge ends with its hunt.
+        entry.challengeClass = "";
+        entry.challengeStake = 0;
+        entry.challengeChampion = false;
         setDirty();
     }
 
     void markHunterGone(Entry entry, Stage stage) {
         entry.hunterId = null;
         entry.stage = stage;
+        setDirty();
+    }
+
+    /** Nov 29 - one more hunt won by this player. */
+    public void countWin(Entry entry) {
+        entry.huntsWon++;
         setDirty();
     }
 
@@ -356,17 +394,20 @@ public final class HuntLedger extends SavedData {
             entry.hunterId = compound.hasUUID("hunter_id") ? compound.getUUID("hunter_id") : null;
             entry.hunterTier = compound.getString("hunter_tier");
             entry.huntsFaced = compound.getInt("hunts_faced");
+            entry.huntsWon = compound.getInt("hunts_won");
             entry.waitUntil = compound.getLong("wait_until");
+            // Nov 29 - absent in older worlds: hunts stay automatic.
+            entry.autoHunt = !compound.contains("auto_hunt") || compound.getBoolean("auto_hunt");
+            entry.challengesUnlocked = compound.getBoolean("challenges_unlocked");
+            entry.challengeClass = compound.getString("challenge_class");
+            entry.challengeStake = compound.getInt("challenge_stake");
+            entry.challengeChampion = compound.getBoolean("challenge_champion");
+            entry.lastTierChallengeDay = compound.contains("last_tier_challenge") ? compound.getLong("last_tier_challenge") : -1000L;
+            entry.lastChampionChallengeDay = compound.contains("last_champion_challenge")
+                ? compound.getLong("last_champion_challenge")
+                : -1000L;
 
-            if (compound.contains("ladder")) {
-                var ladder = compound.getIntArray("ladder");
-
-                if (ladder.length == entry.ladder.length) {
-                    System.arraycopy(ladder, 0, entry.ladder, 0, ladder.length);
-                }
-
-                entry.unlockedRungs = Math.max(1, Math.min(entry.ladder.length, compound.getInt("unlocked_rungs")));
-            }
+            // Nov 29 - "ladder" and "unlocked_rungs" in older saves are the removed honor ladder; they are ignored.
 
             var visits = compound.getList("visits", Tag.TAG_COMPOUND);
 
@@ -399,9 +440,15 @@ public final class HuntLedger extends SavedData {
 
             compound.putString("hunter_tier", entry.hunterTier);
             compound.putInt("hunts_faced", entry.huntsFaced);
+            compound.putInt("hunts_won", entry.huntsWon);
             compound.putLong("wait_until", entry.waitUntil);
-            compound.putIntArray("ladder", entry.ladder);
-            compound.putInt("unlocked_rungs", entry.unlockedRungs);
+            compound.putBoolean("auto_hunt", entry.autoHunt);
+            compound.putBoolean("challenges_unlocked", entry.challengesUnlocked);
+            compound.putString("challenge_class", entry.challengeClass);
+            compound.putInt("challenge_stake", entry.challengeStake);
+            compound.putBoolean("challenge_champion", entry.challengeChampion);
+            compound.putLong("last_tier_challenge", entry.lastTierChallengeDay);
+            compound.putLong("last_champion_challenge", entry.lastChampionChallengeDay);
 
             var visits = new ListTag();
 

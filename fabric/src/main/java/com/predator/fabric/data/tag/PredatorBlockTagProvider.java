@@ -36,6 +36,22 @@ public class PredatorBlockTagProvider extends FabricTagProvider.BlockTagProvider
         // the place for anything else inside the hardness window a yautja should leave alone: one .add(...) each.
         var unbreakable = getOrCreateTagBuilder(PredatorBlockTags.YAUTJA_UNBREAKABLE);
 
+        // Nov 29 - the Veritanium Block. [stated] yautja cannot break it; it is acid proof against every strain; no
+        // alien can break it (the dig blacklist, plus the harbinger kick / queen ram blacklist); it needs a diamond
+        // pickaxe or better to drop; and it "blocks sound like wool does" - wool's two vibration tags. The avp_alien
+        // tags are named by string, so avp_alien is not needed: without it nothing reads them.
+        var veritaniumBlock = PredatorBlocks.VERITANIUM_BLOCK.get();
+        unbreakable.add(veritaniumBlock);
+        getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_PICKAXE).add(veritaniumBlock);
+        getOrCreateTagBuilder(BlockTags.NEEDS_DIAMOND_TOOL).add(veritaniumBlock);
+        getOrCreateTagBuilder(BlockTags.OCCLUDES_VIBRATION_SIGNALS).add(veritaniumBlock);
+        getOrCreateTagBuilder(BlockTags.DAMPENS_VIBRATIONS).add(veritaniumBlock);
+        getOrCreateTagBuilder(foreignBlockTag("avp_alien", "acid_immune")).add(veritaniumBlock);
+        getOrCreateTagBuilder(foreignBlockTag("avp_alien", "irradiated_acid_immune")).add(veritaniumBlock);
+        getOrCreateTagBuilder(foreignBlockTag("avp_alien", "nether_acid_immune")).add(veritaniumBlock);
+        getOrCreateTagBuilder(foreignBlockTag("avp_alien", "xenomorph_immune")).add(veritaniumBlock);
+        getOrCreateTagBuilder(foreignBlockTag("avp_alien", "harbinger_unbreakable")).add(veritaniumBlock);
+
         // Oct 11 - [stated] the village blocks are protected: no yautja digs through its own village.
         PredatorBlocks.VILLAGE_BLOCKS.forEach(block -> unbreakable.add(block.get()));
 

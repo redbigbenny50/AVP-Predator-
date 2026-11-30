@@ -261,7 +261,7 @@ public final class PredatorCloakRendering {
             var packTexture = textureFor(entity);
 
             if (packTexture == null) {
-                return renderType -> NoOpVertexConsumer.INSTANCE;
+                return renderType -> new NoOpVertexConsumer();
             }
 
             return new PackGhostBufferSource(original, packTexture);
@@ -444,7 +444,7 @@ public final class PredatorCloakRendering {
 
         // Same shader-pack rule as the body: concealed armour draws nothing rather than a black shell.
         if (com.blib.internal.client.posteffect.BLibIrisCompat.isShaderPackActive()) {
-            return renderType -> NoOpVertexConsumer.INSTANCE;
+            return renderType -> new NoOpVertexConsumer();
         }
 
         if (PredatorCloakClientState.seesThrough(living)) {
@@ -558,7 +558,7 @@ public final class PredatorCloakRendering {
      * layer skip a whole re-render whose output the cloak would throw away (see {@code YautjaArmorLayer}).
      */
     public static boolean isDiscarded(VertexConsumer consumer) {
-        return consumer == NoOpVertexConsumer.INSTANCE;
+        return consumer instanceof NoOpVertexConsumer;
     }
 
     /**
@@ -1086,7 +1086,7 @@ public final class PredatorCloakRendering {
             // A concealed hunter casts no shadow. Without this the cloak leaves a full-opacity silhouette on the
             // ground in daylight — the single loudest tell the feature had.
             if (renderType == SHADOW_RENDER_TYPE) {
-                return NoOpVertexConsumer.INSTANCE;
+                return new NoOpVertexConsumer();
             }
 
             if (!isEntityModelPass(renderType)) {
@@ -1098,7 +1098,7 @@ public final class PredatorCloakRendering {
             // opacity on an otherwise invisible wearer. Their textures cannot be swapped either — atlas UVs, the
             // magenta-block problem — so the only correct answer is not to draw them.
             if (!isOwnBodyPass(renderType, bodyTexture)) {
-                return NoOpVertexConsumer.INSTANCE;
+                return new NoOpVertexConsumer();
             }
 
             // ⚠ ONE buffer at a time outside the world render. In the level pass the buffer source is batched and
@@ -1172,7 +1172,7 @@ public final class PredatorCloakRendering {
         @Override
         public VertexConsumer getBuffer(RenderType renderType) {
             if (renderType == SHADOW_RENDER_TYPE) {
-                return NoOpVertexConsumer.INSTANCE;
+                return new NoOpVertexConsumer();
             }
 
             if (!isEntityModelPass(renderType)) {
@@ -1186,7 +1186,7 @@ public final class PredatorCloakRendering {
             // decomposition from the original design: refractive interior, faint edge.
             // Same rule as the silhouette path: capes and head items are dropped outright.
             if (!isOwnBodyPass(renderType, bodyTexture)) {
-                return NoOpVertexConsumer.INSTANCE;
+                return new NoOpVertexConsumer();
             }
 
             // ⚠ ONE buffer at a time outside the world render, exactly as ConcealedBufferSource and the armour path
@@ -1532,7 +1532,7 @@ public final class PredatorCloakRendering {
         @Override
         public VertexConsumer getBuffer(RenderType renderType) {
             if (renderType == SHADOW_RENDER_TYPE) {
-                return NoOpVertexConsumer.INSTANCE;
+                return new NoOpVertexConsumer();
             }
 
             if (!isEntityModelPass(renderType)) {
@@ -1540,7 +1540,7 @@ public final class PredatorCloakRendering {
             }
 
             if (!isOwnBodyPass(renderType, bodyTexture)) {
-                return NoOpVertexConsumer.INSTANCE;
+                return new NoOpVertexConsumer();
             }
 
             // A single FIXED vanilla type — its builder is always available, so this is safe in the level pass
@@ -1624,9 +1624,21 @@ public final class PredatorCloakRendering {
         }
     }
 
+    /**
+     * The cloak's discard sink: everything written to it is dropped.
+     * <p>
+     * Nov 27 - NEVER SHARE ONE OF THESE. It used to be a single shared {@code INSTANCE}, handed out for every render
+     * type a hidden pass asked for. Anything with an enchantment glint asks its buffer source for TWO render types (the
+     * glint and the model) and joins them in a {@code VertexMultiConsumer}, which throws
+     * {@code IllegalArgumentException: Duplicate delegates} when both are the same object. [tester crash] cloaking in
+     * an enchanted mask with a shader pack on, where concealed armour draws nothing: BLib's armour model asked for the
+     * glint and the mask, got the one shared sink twice, and the game crashed. Vanilla does the same pairing for
+     * enchanted held items, tridents and elytra, so every hidden pass had the same hazard.
+     * <p>
+     * Each request now gets its own sink. It holds no state, so a fresh one costs nothing worth measuring. Use
+     * {@link #isDiscarded} to recognise one; do not compare by identity.
+     */
     private static final class NoOpVertexConsumer implements VertexConsumer {
-
-        private static final NoOpVertexConsumer INSTANCE = new NoOpVertexConsumer();
 
         @Override
         public VertexConsumer addVertex(float x, float y, float z) {

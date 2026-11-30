@@ -70,6 +70,12 @@ public class PredatorItemTags {
     public static final TagKey<Item> YAUTJA_ARMOR = create("yautja_armor");
 
     /**
+     * Nov 29 - what Trophy Hunter goes on: [stated] "for axes and swords only". Not in any enchanting-table, loot or
+     * trade tag, so the book only comes from the honor shop (and creative) for now.
+     */
+    public static final TagKey<Item> TROPHY_HUNTER_ENCHANTABLE = create("enchantable/trophy_hunter");
+
+    /**
      * Items a yautja must NEVER be given — its screen's rack and hand refuse them. [stated] "you can give the yautja
      * the hand caster manually. dont let it accept this weapon." — the hand caster is a player's weapon only. A tag, so
      * any later player-only item is one datagen line.

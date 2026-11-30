@@ -37,7 +37,9 @@ public class TrophyStandRenderer extends AzBlockEntityRenderer<TrophyStandBlockE
         }
 
         poseStack.pushPose();
-        poseStack.translate(0.0D, stand.size().seat() / 16.0D, 0.0D);
+        var caste = entity.caste();
+        // Nov 29 - plus the model's own lift, so nothing below a trophy's base sinks into the stand.
+        poseStack.translate(0.0D, (stand.size().seat() + (caste == null ? 0.0F : caste.lift())) / 16.0D, 0.0D);
         XenoSkullRenderer.scaleAboutBase(poseStack, entity.caste());
         super.render(entity, partialTick, poseStack, source, packedLight, packedOverlay);
         poseStack.popPose();

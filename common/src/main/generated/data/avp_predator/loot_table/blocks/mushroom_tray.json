@@ -11,17 +11,6 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "conditions": [
-            {
-              "block": "avp_predator:mushroom_tray",
-              "condition": "minecraft:block_state_property",
-              "properties": {
-                "part_x": "0",
-                "part_y": "0",
-                "part_z": "0"
-              }
-            }
-          ],
           "name": "avp_predator:mushroom_tray"
         }
       ],

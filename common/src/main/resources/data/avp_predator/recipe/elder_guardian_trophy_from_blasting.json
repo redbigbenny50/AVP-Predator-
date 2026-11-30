@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "avp_predator:elder_guardian_head"
+  },
+  "result": {
+    "count": 1,
+    "id": "avp_predator:elder_guardian_trophy"
+  }
+}

@@ -24,8 +24,24 @@ public class EnUsItemProvider {
         addItem(builder, PredatorItems.PLASMA_CORE, "Plasma Core");
         addItem(builder, PredatorItems.HAND_CASTER, "Hand Caster");
         addItem(builder, PredatorItems.VERITANIUM_SCRAP, "Veritanium Scrap");
+        addItem(builder, PredatorItems.VERITANIUM_INGOT, "Veritanium Ingot");
+        // Nov 29 - the enchantment's name.
+        builder.add("enchantment.avp_predator.trophy_hunter", "Trophy Hunter");
+        // Nov 29 - Veritanium Shackles.
+        addItem(builder, PredatorItems.VERITANIUM_SHACKLES, "Veritanium Shackles");
+        builder.add("item.avp_predator.veritanium_shackles.bind", "Right-click a creature to bind it");
+        builder.add("item.avp_predator.veritanium_shackles.free", "Sneak and right-click with an empty hand to free");
+        builder.add("message.avp_predator.shackles.too_large", "This creature is too large to bind.");
+        builder.add("message.avp_predator.shackles.too_small", "This beast is too small.");
+        builder.add("message.avp_predator.shackles.event", "This creature cannot be bound right now.");
+        builder.add("message.avp_predator.shackles.yautja_hunter", "This yautja cannot be caught");
+        builder.add("message.avp_predator.shackles.yautja_weak", "This yautja hasn't been weakened");
         builder.add("item.avp_predator.hand_caster.shots", "Shots: %s / %s");
         builder.add("item.avp_predator.hand_caster.no_core", "No plasma core to reload");
+        // Nov 24 - the Wolf's caster, its own item now (PredatorItems.WOLF_HAND_CASTER).
+        addItem(builder, PredatorItems.WOLF_HAND_CASTER, "Wolf's Plasma Caster");
+        builder.add("item.avp_predator.hand_caster.wolf.xeno", "+50% damage to xenomorphs");
+        builder.add("item.avp_predator.hand_caster.wolf.charge", "Charges in half the time");
         addItem(builder, PredatorItems.PLASMA_SWORD, "Plasma Sword");
         addItem(builder, PredatorItems.VERITANIUM_ARROW, "Veritanium Arrow");
 
@@ -170,7 +186,15 @@ public class EnUsItemProvider {
         }
 
         // Spawn Egg Items
-        addItem(builder, PredatorSpawnEggItems.YAUTJA_SPAWN_EGG, "Jungle Yautja Spawn Egg");
+        // Nov 23 - the classic egg spawns a Blooded yautja, so it is named for that now; the id is unchanged.
+        addItem(builder, PredatorSpawnEggItems.YAUTJA_SPAWN_EGG, "Blooded Yautja Spawn Egg");
+        addItem(builder, PredatorSpawnEggItems.YAUTJA_UNBLOODED_SPAWN_EGG, "Unblooded Yautja Spawn Egg");
+        addItem(builder, PredatorSpawnEggItems.YAUTJA_YOUNGBLOOD_SPAWN_EGG, "Youngblood Yautja Spawn Egg");
+        addItem(builder, PredatorSpawnEggItems.YAUTJA_ELITE_SPAWN_EGG, "Elite Yautja Spawn Egg");
+        addItem(builder, PredatorSpawnEggItems.YAUTJA_ELDER_SPAWN_EGG, "Elder Yautja Spawn Egg");
+        addItem(builder, PredatorSpawnEggItems.YAUTJA_CLAN_LEADER_SPAWN_EGG, "Yautja Clan Leader Spawn Egg");
+        addItem(builder, PredatorSpawnEggItems.YAUTJA_ANCIENT_SPAWN_EGG, "Ancient Yautja Spawn Egg");
+        addItem(builder, PredatorSpawnEggItems.YAUTJA_WOLF_SPAWN_EGG, "Wolf Spawn Egg");
         addItem(builder, PredatorSpawnEggItems.WORSHIPPER_SPAWN_EGG, "Worshipper Spawn Egg");
         addItem(builder, PredatorSpawnEggItems.WARRIOR_SPAWN_EGG, "Worshipper Warrior Spawn Egg");
 

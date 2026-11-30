@@ -28,13 +28,21 @@ import org.jetbrains.annotations.Nullable;
  * into that Bounty Map - in the slot if the map was the only one, otherwise into the player's inventory.</li>
  * <li>RANK shows the hunter's tier, which decides the bounties.</li>
  * </ul>
- * The offers are computed on the server and synced as data slots (quarry, count per row, then the tier).
+ * The offers are computed on the server and synced as data slots (quarry, count, honor per row, then the tier, then how
+ * many bounties are left today).
+ * <p>
+ * Nov 29 - the honor is synced because the honor config can change it and a client's own config may differ; the daily
+ * limit ([stated] 5 per in-game day) is checked here on the server and shown from the LEFT slot (-1 = no limit).
  */
 public class TrackerMenu extends StationMenu {
 
     public static final int MAP = 0;
 
-    private static final int DATA_TIER = Bounties.OFFERS * 2;
+    private static final int ROW_DATA = 3;
+
+    private static final int DATA_TIER = Bounties.OFFERS * ROW_DATA;
+
+    private static final int DATA_LEFT = DATA_TIER + 1;
 
     private final ContainerData data;
 
@@ -52,11 +60,13 @@ public class TrackerMenu extends StationMenu {
             }
         });
         addInventory(inventory);
-        data = new SimpleContainerData(DATA_TIER + 1);
+        data = new SimpleContainerData(DATA_LEFT + 1);
 
         for (int row = 0; row < Bounties.OFFERS; row++) {
-            data.set(row * 2, -1);
+            data.set(row * ROW_DATA, -1);
         }
+
+        data.set(DATA_LEFT, -1);
 
         if (inventory.player instanceof ServerPlayer serverPlayer) {
             refresh(serverPlayer);
@@ -66,26 +76,54 @@ public class TrackerMenu extends StationMenu {
     }
 
     private void refresh(ServerPlayer player) {
-        var offers = Bounties.get(player.server).offers(player.server, player.getUUID());
+        var bounties = Bounties.get(player.server);
+        var offers = bounties.offers(player.server, player.getUUID());
 
         for (int row = 0; row < Bounties.OFFERS; row++) {
             var offer = row < offers.size() ? offers.get(row) : null;
-            data.set(row * 2, offer == null ? -1 : offer.quarry().ordinal());
-            data.set(row * 2 + 1, offer == null ? 0 : offer.need());
+            data.set(row * ROW_DATA, offer == null ? -1 : offer.quarry().ordinal());
+            data.set(row * ROW_DATA + 1, offer == null ? 0 : offer.need());
+            data.set(row * ROW_DATA + 2, offer == null ? 0 : offer.quarry().honor());
         }
 
         data.set(DATA_TIER, Bounties.tier(player.server, player.getUUID()));
+        data.set(DATA_LEFT, bounties.leftToday(player.server, player.getUUID()));
+    }
+
+    /** Keeps LEFT right while the table is open, so a new day shows without reopening it. */
+    @Override
+    public void broadcastChanges() {
+        if (player instanceof ServerPlayer serverPlayer) {
+            data.set(DATA_LEFT, Bounties.get(serverPlayer.server).leftToday(serverPlayer.server, serverPlayer.getUUID()));
+        }
+
+        super.broadcastChanges();
     }
 
     /** {@return the quarry offered in {@code row}, or null} */
     public @Nullable BountyQuarry quarry(int row) {
-        var index = data.get(row * 2);
+        var index = data.get(row * ROW_DATA);
         var all = BountyQuarry.values();
         return index >= 0 && index < all.length ? all[index] : null;
     }
 
     public int need(int row) {
-        return data.get(row * 2 + 1);
+        return data.get(row * ROW_DATA + 1);
+    }
+
+    /** {@return the honor the bounty in {@code row} pays} */
+    public int honor(int row) {
+        return data.get(row * ROW_DATA + 2);
+    }
+
+    /** {@return how many more bounties can be taken today, or -1 when there is no limit} */
+    public int left() {
+        return data.get(DATA_LEFT);
+    }
+
+    /** {@return whether a bounty can be taken right now: a map in the slot and the daily limit not reached} */
+    public boolean canTake() {
+        return hasMap() && left() != 0;
     }
 
     public int tier() {
@@ -103,6 +141,12 @@ public class TrackerMenu extends StationMenu {
         }
 
         var bounties = Bounties.get(serverPlayer.server);
+
+        // Nov 29 - the daily limit, checked on the server whatever the client shows.
+        if (bounties.leftToday(serverPlayer.server, serverPlayer.getUUID()) == 0) {
+            return false;
+        }
+
         var offers = bounties.offers(serverPlayer.server, serverPlayer.getUUID());
 
         if (row >= offers.size()) {
@@ -119,7 +163,7 @@ public class TrackerMenu extends StationMenu {
             serverPlayer.drop(map, false);
         }
 
-        bounties.took(serverPlayer.getUUID());
+        bounties.took(serverPlayer.server, serverPlayer.getUUID());
         refresh(serverPlayer);
         access.execute(
             (level, pos) -> level.playSound(null, pos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F)

@@ -1,0 +1,144 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.trophy_ender_dragon_trophy",
+        "texture_width": 256,
+        "texture_height": 256,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0.0,
+            6.0,
+            -2.0
+          ]
+        },
+        {
+          "name": "gJaw",
+          "pivot": [
+            0.0,
+            4.0,
+            -6.0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -6.0,
+                0.0,
+                -22.0
+              ],
+              "size": [
+                12.0,
+                4.0,
+                16.0
+              ],
+              "uv": [
+                176.0,
+                65.0
+              ],
+              "inflate": -0.003
+            }
+          ]
+        },
+        {
+          "name": "gHead",
+          "pivot": [
+            0.0,
+            8.0,
+            2.0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -6.0,
+                3.0,
+                -22.0
+              ],
+              "size": [
+                12.0,
+                6.0,
+                16.0
+              ],
+              "uv": [
+                176.0,
+                43.0
+              ]
+            },
+            {
+              "origin": [
+                -8.0,
+                0.0,
+                -8.0
+              ],
+              "size": [
+                16.0,
+                16.0,
+                16.0
+              ],
+              "uv": [
+                112.0,
+                30.0
+              ]
+            },
+            {
+              "origin": [
+                3.0,
+                16.0,
+                -2.0
+              ],
+              "size": [
+                2.0,
+                4.0,
+                6.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gMirrored",
+          "pivot": [
+            0.0,
+            2.0,
+            26.0
+          ],
+          "parent": "gHead",
+          "cubes": [
+            {
+              "origin": [
+                -5.0,
+                16.0,
+                -2.0
+              ],
+              "size": [
+                2.0,
+                4.0,
+                6.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ],
+              "mirror": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

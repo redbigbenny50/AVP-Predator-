@@ -180,6 +180,11 @@ public final class WorshipperGoals {
 
         private int repath;
 
+        /** Tries in a row that did not bring the worshipper at least a block closer to its bed (unreachable bed). */
+        private int stalled;
+
+        private double lastRepathDistanceSqr;
+
         public Sleep(WorshipperEntity worshipper) {
             this.worshipper = worshipper;
             setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
@@ -199,6 +204,8 @@ public final class WorshipperGoals {
         @Override
         public void start() {
             repath = 0;
+            stalled = 0;
+            lastRepathDistanceSqr = Double.MAX_VALUE;
         }
 
         @Override
@@ -228,8 +235,12 @@ public final class WorshipperGoals {
                 worshipper.lieDown(bed);
                 return;
             }
-            if (--repath <= 0 || worshipper.getNavigation().isDone()) {
-                repath = 40;
+            // Nov 28 - on the timer ONLY. Re-pathing whenever the navigation was idle meant a bed that cannot be
+            // reached cost a path search every tick; no progress since the last try stretches the wait (2 s ... 10 s).
+            if (--repath <= 0) {
+                stalled = d < lastRepathDistanceSqr - 1.0D ? 0 : Math.min(stalled + 1, 4);
+                lastRepathDistanceSqr = d;
+                repath = 40 * (1 + stalled);
                 worshipper.getNavigation().moveTo(bed.getX() + 0.5D, bed.getY(), bed.getZ() + 0.5D, 0.6D);
             }
         }

@@ -19,7 +19,8 @@ import java.util.Map;
  * The xeno skull trophies and their stands, registered through {@link PredatorBlocks#REGISTRY}.
  * <p>
  * Per caste: {@code <caste>_skull} (floor) and {@code <caste>_wall_skull} (wall), one item {@code <caste>_skull} that
- * places either. Stands: {@code small_skull_stand}, {@code medium_skull_stand}, {@code large_skull_stand}.
+ * places either. Nov 29 - the boss heads and trophies use their own names ({@link XenoSkullCaste#path()}). Stands:
+ * {@code small_skull_stand}, {@code medium_skull_stand}, {@code large_skull_stand}.
  */
 public final class XenoSkulls {
 
@@ -34,11 +35,11 @@ public final class XenoSkulls {
     static {
         for (var caste : XenoSkullCaste.values()) {
             BLibHolder<XenoSkullBlock> floor = PredatorBlocks.REGISTRY.createHolder(
-                caste.id() + "_skull",
+                caste.path(),
                 () -> new XenoSkullBlock(caste, skull())
             );
             BLibHolder<XenoWallSkullBlock> wall = PredatorBlocks.REGISTRY.createHolder(
-                caste.id() + "_wall_skull",
+                caste.wallPath(),
                 () -> new XenoWallSkullBlock(caste, skull())
             );
             FLOOR_MAP.put(caste, floor);

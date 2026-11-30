@@ -147,6 +147,12 @@ public class YautjaGrenadeGoal extends Goal {
             return;
         }
 
+        // Nov 23 - [stated] Youngbloods "still have grenades when they need to blast something but dont use it in
+        // combat directly as a sole attack": the siege throw above is all an Unblooded or Youngblood ever does.
+        if (yautja.getTier().ordinal() <= com.predator.common.gameplay.entity.living.yautja.YautjaTier.YOUNGBLOOD.ordinal()) {
+            return;
+        }
+
         var distance = yautja.distanceTo(target);
 
         if (distance < MIN_RANGE || distance > MAX_RANGE || !yautja.hasLineOfSight(target)) {

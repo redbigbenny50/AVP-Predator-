@@ -50,6 +50,19 @@ public class PlasmaBoltArrowProjectile extends AbstractArrow {
 
     private static final Vector3f BURST_COLOUR = new Vector3f(0.94F, 0.16F, 0.16F);
 
+    /**
+     * A bolt that has met nothing by now bursts on its own: 5 seconds, 320 blocks at launch speed.
+     * <p>
+     * Nov 28 - a bolt has no gravity, so nothing ever brought a missed one down, and WATER slows an arrow to a stop
+     * within a few blocks: a server perf report showed 53 of them hanging motionless in the sea more than an hour after
+     * they were fired, each still ticking. Two exits close that: this lifetime, and {@link #STALLED_SPEED_SQR}.
+     * </p>
+     */
+    private static final int MAX_FLIGHT_TICKS = 100;
+
+    /** Slower than half a block a tick (launch is 3.2): the bolt has been stopped, by water or anything else. */
+    private static final double STALLED_SPEED_SQR = 0.25D;
+
     public PlasmaBoltArrowProjectile(EntityType<? extends PlasmaBoltArrowProjectile> entityType, Level level) {
         super(entityType, level);
         configure(null);
@@ -180,7 +193,11 @@ public class PlasmaBoltArrowProjectile extends AbstractArrow {
     public void tick() {
         super.tick();
 
-        if (!level().isClientSide && inGround) {
+        if (level().isClientSide || isRemoved()) {
+            return;
+        }
+
+        if (inGround || tickCount > MAX_FLIGHT_TICKS || getDeltaMovement().lengthSqr() < STALLED_SPEED_SQR) {
             burst();
         }
     }

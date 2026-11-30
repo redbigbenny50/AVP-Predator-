@@ -168,7 +168,7 @@ public enum YautjaTier {
      */
     public static float scaleThrown(@org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity thrower, float base) {
         if (thrower instanceof Yautja yautja) {
-            return (float) (base * yautja.getTier().thrownDamage(yautja.isHunter()));
+            return (float) (base * yautja.getTier().thrownDamage(yautja.isHunter()) * yautja.championScale());
         }
 
         return base;
@@ -182,7 +182,7 @@ public enum YautjaTier {
     /** {@return {@code base} scaled by the wielder's TECH tier, or unchanged if the wielder is not a yautja} */
     public static float scaleTech(@org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity wielder, float base) {
         if (wielder instanceof Yautja yautja) {
-            return (float) (base * yautja.getTier().techDamage(yautja.isHunter()));
+            return (float) (base * yautja.getTier().techDamage(yautja.isHunter()) * yautja.championScale());
         }
 
         return base;

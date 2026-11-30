@@ -16,9 +16,7 @@
               "block": "avp_predator:glyph_template",
               "condition": "minecraft:block_state_property",
               "properties": {
-                "part_x": "0",
-                "part_y": "0",
-                "part_z": "0"
+                "part_y": "0"
               }
             }
           ],

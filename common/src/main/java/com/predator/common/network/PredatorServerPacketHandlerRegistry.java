@@ -83,6 +83,36 @@ public class PredatorServerPacketHandlerRegistry {
             )
         );
 
+        // Nov 29 - the faction hub's clans page.
+        REGISTRY.registerPacketHandler(
+            new NetworkHandler.FromClient<>(
+                com.predator.common.network.packet.C2SClanHubRequestPayload.TYPE,
+                com.predator.common.network.packet.C2SClanHubRequestPayload.CODEC,
+                PredatorServerListener::handleClanHubRequestPayload
+            )
+        );
+        REGISTRY.registerPacketHandler(
+            new NetworkHandler.FromClient<>(
+                com.predator.common.network.packet.C2SShopBuyPayload.TYPE,
+                com.predator.common.network.packet.C2SShopBuyPayload.CODEC,
+                PredatorServerListener::handleShopBuyPayload
+            )
+        );
+        REGISTRY.registerPacketHandler(
+            new NetworkHandler.FromClient<>(
+                com.predator.common.network.packet.C2SHuntChoicePayload.TYPE,
+                com.predator.common.network.packet.C2SHuntChoicePayload.CODEC,
+                PredatorServerListener::handleHuntChoicePayload
+            )
+        );
+        REGISTRY.registerPacketHandler(
+            new NetworkHandler.FromClient<>(
+                com.predator.common.network.packet.C2SShopSellPayload.TYPE,
+                com.predator.common.network.packet.C2SShopSellPayload.CODEC,
+                PredatorServerListener::handleShopSellPayload
+            )
+        );
+
         REGISTRY.registerPacketHandler(
             new NetworkHandler.FromClient<>(
                 C2SCyclePredatorVisionPayload.TYPE,

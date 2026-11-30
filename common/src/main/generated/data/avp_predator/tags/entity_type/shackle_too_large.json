@@ -1,0 +1,26 @@
+{
+  "values": [
+    "minecraft:ravager",
+    "minecraft:giant",
+    {
+      "id": "#avp_alien:praetorians",
+      "required": false
+    },
+    {
+      "id": "#avp_alien:predaliens",
+      "required": false
+    },
+    {
+      "id": "#avp_alien:crushers",
+      "required": false
+    },
+    {
+      "id": "#avp_alien:queens",
+      "required": false
+    },
+    {
+      "id": "#avp_alien:harbingers",
+      "required": false
+    }
+  ]
+}

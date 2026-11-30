@@ -40,6 +40,10 @@ public abstract class MixinMob_NettedHold implements NettedMob {
     @Unique
     private long avp_predator$nextRollTime;
 
+    /** Not saved: whether the GOAP agent has been switched off since this mob was loaded. */
+    @Unique
+    private boolean avp_predator$agentHeld;
+
     @Override
     public boolean avp_predator$isNetted() {
         return avp_predator$netted;
@@ -108,6 +112,13 @@ public abstract class MixinMob_NettedHold implements NettedMob {
             return;
         }
 
+        // Nov 29 - ⚠⚠ found checking the shackles, which share this hold: BLib does not save the agent's off switch,
+        // so a netted xeno loaded from disk had its mind back and fought from inside the net; a creeper netted
+        // mid-swell still went off. Held again at once after a load, then once a second.
+        if (!avp_predator$agentHeld || self.tickCount % 20 == 0) {
+            avp_predator$agentHeld = com.predator.common.gameplay.shackle.Shackles.holdAgent(self);
+        }
+
         var now = serverLevel.getGameTime();
 
         if (now < avp_predator$nextRollTime) {
@@ -139,6 +150,7 @@ public abstract class MixinMob_NettedHold implements NettedMob {
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void avp_predator$loadNet(CompoundTag tag, CallbackInfo callback) {
         avp_predator$netted = tag.getBoolean("AvpNetted");
+        avp_predator$agentHeld = false;
         avp_predator$captured = tag.getBoolean("AvpNetCaptured");
         avp_predator$failedRolls = tag.getInt("AvpNetFailedRolls");
         avp_predator$nextRollTime = tag.getLong("AvpNetNextRoll");

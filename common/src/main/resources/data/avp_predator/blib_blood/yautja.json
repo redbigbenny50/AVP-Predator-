@@ -1,0 +1,9 @@
+{
+  "color": "#3CD62E",
+  "dried": "#1C6A16",
+  "amount": 1.2,
+  "glow": true,
+  "entities": [
+    "avp_predator:yautja_jungle"
+  ]
+}

@@ -16,8 +16,6 @@
               "block": "avp_predator:reed_mat_bed",
               "condition": "minecraft:block_state_property",
               "properties": {
-                "part_x": "0",
-                "part_y": "0",
                 "part_z": "0"
               }
             }

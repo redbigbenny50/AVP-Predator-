@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.35,
+  "ingredient": [
+    {
+      "item": "minecraft:zombie_head"
+    },
+    {
+      "item": "minecraft:creeper_head"
+    },
+    {
+      "item": "minecraft:piglin_head"
+    },
+    {
+      "item": "minecraft:player_head"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:skeleton_skull"
+  }
+}

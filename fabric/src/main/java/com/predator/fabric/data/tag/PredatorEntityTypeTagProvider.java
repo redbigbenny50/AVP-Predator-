@@ -127,6 +127,7 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
         addPredators();
         addCloakImmune();
         addNetImmune();
+        addShackleTags();
         addSkinnable();
         addTauntWorthyKills();
         addThermalVisible();
@@ -221,6 +222,65 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
             .addOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("slimpatch", "pillager"))
             .addOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("slimpatch", "vindicator"))
             .addOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("slimpatch", "evoker"));
+    }
+
+    /**
+     * Nov 29 - Veritanium Shackles. Too large: [stated] "anything praetorian size is too large" - the size rule covers
+     * praetorian height and royal width; these are the rest (the vanilla Ravager, the Giant) and avp_alien's large
+     * castes (the crusher too: "a quad prae"), optional so this needs no avp_alien. The band layouts: [stated] "for
+     * quadrapeds have it wrap around each leg and the torso", the runner and prowler like other four-legged mobs, and
+     * every leg plus the torso for mobs with more legs. Anything not listed is bound round the arms and chest.
+     */
+    private void addShackleTags() {
+        var tooLarge = getOrCreateTagBuilder(PredatorEntityTypeTags.SHACKLE_TOO_LARGE).add(EntityType.RAVAGER, EntityType.GIANT);
+
+        // [stated] "Crushers are a quad prae so they also should not be shackled."
+        for (var caste : new String[] { "praetorians", "predaliens", "crushers", "queens", "harbingers" }) {
+            tooLarge.addOptionalTag(siblingEntityTag("avp_alien", caste));
+        }
+
+        // Nov 29 - [stated] too small: "ovomorphs chestbursters face huggers chickens adolescents" (babies and anything
+        // under the size rule are refused in code). The xeno stages are optional, so this needs no avp_alien.
+        var tooSmall = getOrCreateTagBuilder(PredatorEntityTypeTags.SHACKLE_TOO_SMALL).add(EntityType.CHICKEN);
+
+        for (var stage : new String[] { "ovomorphs", "chestbursters", "facehuggers", "adolescents" }) {
+            tooSmall.addOptionalTag(siblingEntityTag("avp_alien", stage));
+        }
+
+        getOrCreateTagBuilder(PredatorEntityTypeTags.SHACKLE_QUADRUPED)
+            .add(
+                EntityType.COW,
+                EntityType.MOOSHROOM,
+                EntityType.PIG,
+                EntityType.SHEEP,
+                EntityType.GOAT,
+                EntityType.HORSE,
+                EntityType.DONKEY,
+                EntityType.MULE,
+                EntityType.SKELETON_HORSE,
+                EntityType.ZOMBIE_HORSE,
+                EntityType.LLAMA,
+                EntityType.TRADER_LLAMA,
+                EntityType.CAMEL,
+                EntityType.WOLF,
+                EntityType.CAT,
+                EntityType.OCELOT,
+                EntityType.FOX,
+                EntityType.POLAR_BEAR,
+                EntityType.PANDA,
+                EntityType.HOGLIN,
+                EntityType.ZOGLIN,
+                EntityType.SNIFFER,
+                EntityType.ARMADILLO,
+                EntityType.TURTLE,
+                EntityType.AXOLOTL
+            )
+            .addOptionalTag(siblingEntityTag("avp_alien", "runners"))
+            .addOptionalTag(siblingEntityTag("avp_alien", "prowlers"))
+            .addOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("avp_human", "marine_dog"));
+        getOrCreateTagBuilder(PredatorEntityTypeTags.SHACKLE_UPRIGHT_FOUR_LEGS).add(EntityType.CREEPER);
+        getOrCreateTagBuilder(PredatorEntityTypeTags.SHACKLE_TWO_LEGS).add(EntityType.CHICKEN, EntityType.PARROT, EntityType.STRIDER);
+        getOrCreateTagBuilder(PredatorEntityTypeTags.SHACKLE_EIGHT_LEGS).add(EntityType.SPIDER, EntityType.CAVE_SPIDER);
     }
 
     private void addNetImmune() {
@@ -414,7 +474,11 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
         // A yautja runs hot: they come from a hot world and the mesh is built for cold ones. Cloaking hides them, not
         // their body temperature — which makes mud a real counter to another hunter's thermal.
         getOrCreateTagBuilder(PredatorEntityTypeTags.HEAT_WARM_BLOODED_LARGE)
-            .add(PredatorEntityTypes.YAUTJA.get());
+            .add(PredatorEntityTypes.YAUTJA.get())
+            // Nov 22 - the worshippers are people (ancestors of villagers and pillagers), so they read as warm as
+            // one. Both types were missing from every heat tier, which left them at ambient on thermal.
+            .add(PredatorEntityTypes.WORSHIPPER.get())
+            .add(PredatorEntityTypes.WORSHIPPER_WARRIOR.get());
     }
 
     private void addEmVisible() {

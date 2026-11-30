@@ -5,6 +5,7 @@
     "avp_predator:net",
     "avp_predator:chain_whip",
     "avp_predator:plasma_shuriken",
-    "avp_predator:hand_caster"
+    "avp_predator:hand_caster",
+    "avp_predator:wolf_hand_caster"
   ]
 }

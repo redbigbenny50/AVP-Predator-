@@ -54,6 +54,29 @@ public class PredatorEntityTypeTags {
     public static final TagKey<EntityType<?>> CLOAK_IMMUNE = create("cloak_immune");
 
     /**
+     * Nov 29 - Veritanium Shackles refuse these as too large, beside the size rule (praetorian height, royal width).
+     */
+    public static final TagKey<EntityType<?>> SHACKLE_TOO_LARGE = create("shackle_too_large");
+
+    /**
+     * Nov 29 - [stated] small mobs "should not be bound with shackles": "ovomorphs chestbursters face huggers chickens
+     * adolescents and I guess most baby mobs". These, beside the size rule (Shackles.TOO_SHORT) and every baby.
+     */
+    public static final TagKey<EntityType<?>> SHACKLE_TOO_SMALL = create("shackle_too_small");
+
+    /** Nov 29 - shackle bands: a horizontal body and four legs (a band round the body and each leg). */
+    public static final TagKey<EntityType<?>> SHACKLE_QUADRUPED = create("shackle_quadruped");
+
+    /** Nov 29 - shackle bands: an upright body on four legs and no arms (the creeper). */
+    public static final TagKey<EntityType<?>> SHACKLE_UPRIGHT_FOUR_LEGS = create("shackle_upright_four_legs");
+
+    /** Nov 29 - shackle bands: two legs and no arms (birds, the strider). */
+    public static final TagKey<EntityType<?>> SHACKLE_TWO_LEGS = create("shackle_two_legs");
+
+    /** Nov 29 - shackle bands: eight legs (spiders). */
+    public static final TagKey<EntityType<?>> SHACKLE_EIGHT_LEGS = create("shackle_eight_legs");
+
+    /**
      * Humanoids a yautja skins when it kills one unwatched, leaving a skinned corpse that holds the victim's drops.
      * [stated] "a marine colonist other human like creatures". Vanilla villagers, traders and illagers, avp_human's
      * marine and colonist, and Villagers Reborn's human variants (the last two optional, so the tag loads without those

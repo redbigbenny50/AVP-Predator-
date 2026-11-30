@@ -1,0 +1,660 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.trophy_elder_guardian_head",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0.0,
+            24.0,
+            0.0
+          ]
+        },
+        {
+          "name": "gBody",
+          "pivot": [
+            0.0,
+            24.0,
+            0.0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -6.0,
+                2.0,
+                -8.0
+              ],
+              "size": [
+                12.0,
+                12.0,
+                16.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "origin": [
+                -6.0,
+                14.0,
+                -6.0
+              ],
+              "size": [
+                12.0,
+                2.0,
+                12.0
+              ],
+              "uv": [
+                16.0,
+                40.0
+              ]
+            },
+            {
+              "origin": [
+                -6.0,
+                0.0,
+                -6.0
+              ],
+              "size": [
+                12.0,
+                2.0,
+                12.0
+              ],
+              "uv": [
+                16.0,
+                40.0
+              ]
+            },
+            {
+              "origin": [
+                -8.0,
+                2.0,
+                -6.0
+              ],
+              "size": [
+                2.0,
+                12.0,
+                12.0
+              ],
+              "uv": [
+                0.0,
+                28.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gBodyFlipped",
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "parent": "gBody"
+        },
+        {
+          "name": "gBodySub1",
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "parent": "gBodyFlipped",
+          "cubes": [
+            {
+              "origin": [
+                6.0,
+                2.0,
+                -6.0
+              ],
+              "size": [
+                2.0,
+                12.0,
+                12.0
+              ],
+              "uv": [
+                0.0,
+                28.0
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "gEye",
+          "pivot": [
+            0.0,
+            23.5,
+            -8.25
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -1.0,
+                6.5,
+                -8.25
+              ],
+              "size": [
+                2.0,
+                2.0,
+                1.0
+              ],
+              "uv": [
+                8.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gSpine1",
+          "pivot": [
+            0.0,
+            12.5,
+            7.0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "gSpine1Rotation",
+          "pivot": [
+            0.0,
+            15.0,
+            7.0
+          ],
+          "parent": "gSpine1",
+          "rotation": [
+            -45.0,
+            0.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.0,
+                8.0,
+                6.0
+              ],
+              "size": [
+                2.0,
+                9.0,
+                2.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gSpine2",
+          "pivot": [
+            0.0,
+            12.5,
+            -7.0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "gSpine2Rotation",
+          "pivot": [
+            0.0,
+            15.0,
+            -7.0
+          ],
+          "parent": "gSpine2",
+          "rotation": [
+            45.0,
+            0.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.0,
+                8.0,
+                -8.0
+              ],
+              "size": [
+                2.0,
+                9.0,
+                2.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gSpine3",
+          "pivot": [
+            7.0,
+            12.5,
+            0.0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "gSpine3Rotation",
+          "pivot": [
+            7.0,
+            15.0,
+            0.0
+          ],
+          "parent": "gSpine3",
+          "rotation": [
+            0.0,
+            0.0,
+            45.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.0,
+                8.0,
+                -1.0
+              ],
+              "size": [
+                2.0,
+                9.0,
+                2.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gSpine4",
+          "pivot": [
+            -7.0,
+            12.5,
+            0.0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "gSpine4Rotation",
+          "pivot": [
+            -7.0,
+            15.0,
+            0.0
+          ],
+          "parent": "gSpine4",
+          "rotation": [
+            0.0,
+            0.0,
+            -45.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8.0,
+                8.0,
+                -1.0
+              ],
+              "size": [
+                2.0,
+                9.0,
+                2.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gSpine5",
+          "pivot": [
+            -7.0,
+            5.5,
+            -7.0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "gSpine5Rotation",
+          "pivot": [
+            -7.0,
+            8.0,
+            -7.0
+          ],
+          "parent": "gSpine5",
+          "rotation": [
+            90.0,
+            45.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8.0,
+                1.0,
+                -8.0
+              ],
+              "size": [
+                2.0,
+                9.0,
+                2.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gSpine6",
+          "pivot": [
+            7.0,
+            5.5,
+            -7.0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "gSpine6Rotation",
+          "pivot": [
+            7.0,
+            8.0,
+            -7.0
+          ],
+          "parent": "gSpine6",
+          "rotation": [
+            90.0,
+            -45.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.0,
+                1.0,
+                -8.0
+              ],
+              "size": [
+                2.0,
+                9.0,
+                2.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gSpine7",
+          "pivot": [
+            7.0,
+            5.5,
+            7.0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "gSpine7Rotation",
+          "pivot": [
+            7.0,
+            8.0,
+            7.0
+          ],
+          "parent": "gSpine7",
+          "rotation": [
+            -90.0,
+            45.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.0,
+                1.0,
+                6.0
+              ],
+              "size": [
+                2.0,
+                9.0,
+                2.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gSpine8",
+          "pivot": [
+            -7.0,
+            5.5,
+            7.0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "gSpine8Rotation",
+          "pivot": [
+            -7.0,
+            8.0,
+            7.0
+          ],
+          "parent": "gSpine8",
+          "rotation": [
+            -90.0,
+            -45.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8.0,
+                1.0,
+                6.0
+              ],
+              "size": [
+                2.0,
+                9.0,
+                2.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gSpine9",
+          "pivot": [
+            0.0,
+            -1.5,
+            7.0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "gSpine9Rotation",
+          "pivot": [
+            0.0,
+            1.0,
+            7.0
+          ],
+          "parent": "gSpine9",
+          "rotation": [
+            -135.0,
+            0.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.0,
+                -6.0,
+                6.0
+              ],
+              "size": [
+                2.0,
+                9.0,
+                2.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gSpine10",
+          "pivot": [
+            0.0,
+            -1.5,
+            -7.0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "gSpine10Rotation",
+          "pivot": [
+            0.0,
+            1.0,
+            -7.0
+          ],
+          "parent": "gSpine10",
+          "rotation": [
+            135.0,
+            0.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.0,
+                -6.0,
+                -8.0
+              ],
+              "size": [
+                2.0,
+                9.0,
+                2.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gSpine11",
+          "pivot": [
+            7.0,
+            -1.5,
+            0.0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "gSpine11Rotation",
+          "pivot": [
+            7.0,
+            1.0,
+            0.0
+          ],
+          "parent": "gSpine11",
+          "rotation": [
+            0.0,
+            0.0,
+            135.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6.0,
+                -6.0,
+                -1.0
+              ],
+              "size": [
+                2.0,
+                9.0,
+                2.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gSpine12",
+          "pivot": [
+            -7.0,
+            -1.5,
+            0.0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "gSpine12Rotation",
+          "pivot": [
+            -7.0,
+            1.0,
+            0.0
+          ],
+          "parent": "gSpine12",
+          "rotation": [
+            0.0,
+            0.0,
+            -135.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8.0,
+                -6.0,
+                -1.0
+              ],
+              "size": [
+                2.0,
+                9.0,
+                2.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

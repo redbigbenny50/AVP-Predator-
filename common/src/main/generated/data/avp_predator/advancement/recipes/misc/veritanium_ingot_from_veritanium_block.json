@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "avp_predator:veritanium_ingot_from_veritanium_block"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_veritanium_block": {
+      "conditions": {
+        "items": [
+          {
+            "items": "avp_predator:veritanium_block"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_veritanium_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "avp_predator:veritanium_ingot_from_veritanium_block"
+    ]
+  }
+}

@@ -16,6 +16,8 @@ public final class WorshipperHonor {
 
     /** One honor every {@code trades_per_honor} trades with any worshipper (default 16). */
     public static void onTrade(ServerPlayer player) {
+        // Nov 29 - clan reputation for the trade, whatever the honor setting.
+        com.predator.common.gameplay.clan.ClanRepEvents.onTrade(player);
         var every = YautjaHonorConfig.worshipperTradesPerHonor();
         if (every <= 0) {
             return;

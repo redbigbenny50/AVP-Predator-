@@ -17,6 +17,14 @@ public class YautjaPredicates {
     }
 
     public static boolean isValidTarget(@NotNull Yautja yautja, @NotNull LivingEntity potentialTarget) {
+        // Nov 23 - a Youngblood Challenge yautja fights only its challenger (and whatever attacks it) while the
+        // honorable fight runs.
+        var challengeRule = com.predator.common.gameplay.challenge.YoungbloodChallenge.targetRule(yautja, potentialTarget);
+
+        if (challengeRule != null) {
+            return challengeRule;
+        }
+
         // Oct 5 - the alien truce comes first: while it holds no marine is a target, armed or not, Hunter or not.
         if (YautjaAlienTruce.spares(yautja, potentialTarget)) {
             return false;

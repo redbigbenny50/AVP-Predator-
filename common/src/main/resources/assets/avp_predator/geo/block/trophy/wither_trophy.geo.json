@@ -1,0 +1,137 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.trophy_wither_trophy",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0.5,
+            4.9,
+            0.0
+          ]
+        },
+        {
+          "name": "gHead1",
+          "pivot": [
+            0.0,
+            6.9,
+            0.0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -4.0,
+                2.9,
+                -4.0
+              ],
+              "size": [
+                8.0,
+                8.0,
+                8.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gHead2",
+          "pivot": [
+            -8.0,
+            2.9,
+            0.0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -12.0,
+                0.9,
+                -4.0
+              ],
+              "size": [
+                6.0,
+                6.0,
+                6.0
+              ],
+              "uv": [
+                32.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gHead3",
+          "pivot": [
+            10.0,
+            2.9,
+            0.0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                6.0,
+                0.9,
+                -4.0
+              ],
+              "size": [
+                6.0,
+                6.0,
+                6.0
+              ],
+              "uv": [
+                32.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gBody1",
+          "pivot": [
+            0.0,
+            6.9,
+            0.0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -10.0,
+                0.0,
+                -0.5
+              ],
+              "size": [
+                20.0,
+                3.0,
+                3.0
+              ],
+              "uv": [
+                0.0,
+                16.0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -52,6 +52,8 @@
       "id": "slimpatch:wandering_trader",
       "required": false
     },
-    "avp_predator:yautja_jungle"
+    "avp_predator:yautja_jungle",
+    "avp_predator:worshipper",
+    "avp_predator:worshipper_warrior"
   ]
 }

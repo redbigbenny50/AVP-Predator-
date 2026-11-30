@@ -10,6 +10,10 @@ import net.minecraft.world.entity.player.Inventory;
  * Nov 8 - the Tracker Table, to the approved mock: MAP with RANK / TIER beneath it, and the three bounty rows like an
  * enchanting table's (quarry icon, "3 RUNNERS", "+3 HONOR"). A row lights gold under the mouse; with no empty map in
  * the slot the rows show but cannot be taken. Every row label fits its 97px in the vanilla font (measured).
+ * <p>
+ * Nov 29 - the daily limit: "5 LEFT TODAY" sits right-aligned on the title line (the title ends at x 87, this starts at
+ * x 96 or later, so they never touch). At 0 it turns to the warning colour and the rows grey out like they do with no
+ * map.
  */
 public class TrackerScreen extends StationScreen<TrackerMenu> {
 
@@ -40,11 +44,24 @@ public class TrackerScreen extends StationScreen<TrackerMenu> {
         text(g, "RANK", 13, 57, MUTED);
         text(g, "TIER " + menu.tier(), 11, 68, CREAM);
         var hover = rowAt(mouseX + leftPos, mouseY + topPos);
+        var left = menu.left();
+
+        if (left >= 0) {
+            var label = left + " LEFT TODAY";
+            g.drawString(
+                font,
+                label,
+                leftPos + 168 - font.width(label),
+                topPos + 6,
+                left == 0 ? WARN : WorkstationGuiTextures.FRAME_LABEL,
+                true
+            );
+        }
 
         for (int row = 0; row < Bounties.OFFERS; row++) {
             var quarry = menu.quarry(row);
             int y0 = rowTop(row);
-            var lit = quarry != null && menu.hasMap() && row == hover;
+            var lit = quarry != null && menu.canTake() && row == hover;
             frame(g, 46, y0, 166, y0 + 20, lit ? GOLD : MUTED, lit ? DIM : WELL);
 
             if (quarry == null) {
@@ -52,9 +69,9 @@ public class TrackerScreen extends StationScreen<TrackerMenu> {
             }
 
             g.renderItem(quarry.icon(), leftPos + 48, topPos + y0 + 2);
-            var usable = menu.hasMap();
+            var usable = menu.canTake();
             text(g, quarry.label(menu.need(row)), 67, y0 + 2, !usable ? MUTED : lit ? GOLD : CREAM);
-            text(g, "+" + quarry.honor() + " HONOR", 67, y0 + 11, usable ? JADE : MUTED);
+            text(g, "+" + menu.honor(row) + " HONOR", 67, y0 + 11, usable ? JADE : MUTED);
         }
     }
 
@@ -62,7 +79,7 @@ public class TrackerScreen extends StationScreen<TrackerMenu> {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         var row = rowAt(mouseX, mouseY);
 
-        if (button == 0 && row >= 0 && menu.hasMap() && menu.quarry(row) != null) {
+        if (button == 0 && row >= 0 && menu.canTake() && menu.quarry(row) != null) {
             press(row);
             return true;
         }

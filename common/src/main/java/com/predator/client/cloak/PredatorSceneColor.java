@@ -131,6 +131,7 @@ public final class PredatorSceneColor extends AbstractTexture {
             // ⚠ Entity ids are per-session and get REUSED, so a stale netted set would put a net on whatever
             // unlucky mob inherited the number in the next world.
             com.predator.client.net.ClientNetState.clear();
+            com.predator.common.gameplay.shackle.Shackles.clearClient();
 
             // ⚠ And the measured texture sizes go with it: a resource pack can swap a mob's texture for one of a
             // different resolution, which would leave the net scaled for the old sheet.

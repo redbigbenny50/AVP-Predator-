@@ -51,9 +51,6 @@ repositories {
         }
     }
 
-    maven { url = 'https://maven.bvanseghi.dev/avp_alien' }
-    maven { url = 'https://maven.bvanseghi.dev/avp_human' }
-    maven { url = 'https://maven.bvanseghi.dev/blib_engine' }
 
     mavenCentral()
 
@@ -87,7 +84,6 @@ repositories {
     }
 
     // The plugin's BASE_MAVEN_URLS, in its order.
-    maven { url = 'https://maven.bvanseghi.dev/blib' }
     maven { url = 'https://maven.azuredoom.com/mods' }
     maven { url = 'https://maven.terraformersmc.com/releases' }
     maven { url = 'https://maven.parchmentmc.org' }

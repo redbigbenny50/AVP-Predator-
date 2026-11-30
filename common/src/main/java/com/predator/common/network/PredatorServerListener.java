@@ -187,6 +187,69 @@ public class PredatorServerListener {
         }
     }
 
+    /** Nov 29 - the faction hub's clans page: this player's own honor and hunts won, nobody else's. */
+    public static void handleClanHubRequestPayload(
+        com.predator.common.network.packet.C2SClanHubRequestPayload payload,
+        Player player
+    ) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            var server = serverPlayer.getServer();
+            var honor = com.predator.common.gameplay.hunt.HonorLedger.get(server).entry(serverPlayer.getUUID()).honor();
+            var won = com.predator.common.gameplay.hunt.HuntLedger.get(server).entry(serverPlayer.getUUID()).huntsWon();
+            var rep = com.predator.common.gameplay.clan.ClanReputation.points(
+                serverPlayer,
+                com.predator.common.gameplay.clan.YautjaClan.JUNGLE
+            );
+            var sold = com.predator.common.gameplay.clan.ClanReputation.usedToday(serverPlayer, "trophy_honor");
+            var hunts = com.predator.common.gameplay.hunt.HuntChallenges.hubState(serverPlayer);
+            com.predator.Predator.MOD.networking()
+                .sendToClient(
+                    serverPlayer,
+                    new com.predator.common.network.packet.S2CClanHubDataPayload(
+                        honor,
+                        won,
+                        rep,
+                        sold,
+                        hunts.autoHunt(),
+                        hunts.unlocked(),
+                        hunts.busy(),
+                        hunts.challenge(),
+                        hunts.tierWait(),
+                        hunts.championWait()
+                    )
+                );
+        }
+    }
+
+    /** Nov 29 - the hunt box: turn the full-moon hunts off or on, or issue a challenge. */
+    public static void handleHuntChoicePayload(com.predator.common.network.packet.C2SHuntChoicePayload payload, Player player) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            if (payload.action() == com.predator.common.network.packet.C2SHuntChoicePayload.TOGGLE_AUTO) {
+                com.predator.common.gameplay.hunt.HuntChallenges.toggleAuto(serverPlayer);
+            } else if (payload.action() == com.predator.common.network.packet.C2SHuntChoicePayload.CHALLENGE) {
+                com.predator.common.gameplay.hunt.HuntChallenges.issue(serverPlayer, payload.choice());
+            }
+
+            handleClanHubRequestPayload(com.predator.common.network.packet.C2SClanHubRequestPayload.INSTANCE, player);
+        }
+    }
+
+    /** Nov 29 - a purchase from the honor exchange; the fresh numbers go straight back. */
+    public static void handleShopBuyPayload(com.predator.common.network.packet.C2SShopBuyPayload payload, Player player) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            com.predator.common.gameplay.clan.HonorShop.buy(serverPlayer, payload.offer());
+            handleClanHubRequestPayload(com.predator.common.network.packet.C2SClanHubRequestPayload.INSTANCE, player);
+        }
+    }
+
+    /** Nov 29 - a trophy sold to the honor exchange. */
+    public static void handleShopSellPayload(com.predator.common.network.packet.C2SShopSellPayload payload, Player player) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            com.predator.common.gameplay.clan.HonorShop.sell(serverPlayer, payload.item());
+            handleClanHubRequestPayload(com.predator.common.network.packet.C2SClanHubRequestPayload.INSTANCE, player);
+        }
+    }
+
     public static void handleNetStruggleMashPayload(C2SNetStruggleMashPayload payload, Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
             NetStruggle.onMash(serverPlayer);

@@ -2,6 +2,7 @@ package com.predator.common.registry.init.item;
 
 import com.blib.api.common.registry.v1.BLibHolder;
 import com.blib.api.common.registry.v1.BLibRegistry;
+import com.blib.api.common.registry.v1.impl.BLibAzureLibIdentityRegistry;
 import com.predator.Predator;
 import com.predator.common.gameplay.item.CloakingDeviceItem;
 import com.predator.common.gameplay.item.GauntletItem;
@@ -30,6 +31,8 @@ import java.util.function.Supplier;
 public class PredatorItems {
 
     public static final BLibRegistry<Item> REGISTRY = Predator.MOD.registries().create(BuiltInRegistries.ITEM);
+
+    private static final BLibAzureLibIdentityRegistry IDENTITY_REGISTRY = Predator.MOD.registries().createAzureLibIdentityRegistry();
 
     public static final BLibHolder<Item> PREDATOR_MUSIC_DISC_1 = create(
         "predator_music_disc_1",
@@ -75,6 +78,17 @@ public class PredatorItems {
     public static final BLibHolder<Item> HAND_CASTER = create(
         "hand_caster",
         () -> new com.predator.common.gameplay.item.HandCasterItem(new Item.Properties())
+    );
+
+    /**
+     * Nov 24 - the Wolf's Plasma Caster, the first Champion's guaranteed drop: +50% damage to xenomorphs and half the
+     * charge time (HandCasterItem#isWolfCaster). ⚠ Its OWN item, not a marked hand caster, so JEI, EMI and REI list it
+     * and EMI Loot shows it in the Wolf's drops. It is a HandCasterItem, so every hand caster rule (the gauntlet slot,
+     * enchanting, reloading, the renderer) applies to it unchanged.
+     */
+    public static final BLibHolder<Item> WOLF_HAND_CASTER = create(
+        "wolf_hand_caster",
+        () -> new com.predator.common.gameplay.item.HandCasterItem(new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC))
     );
 
     /** [stated] "These arrows bypass armor defense." */
@@ -124,6 +138,19 @@ public class PredatorItems {
      * so its a compression item however its also used to craft veritanium tools." — the pickaxe, shovel and hoe.
      */
     public static final BLibHolder<Item> VERITANIUM_SCRAP = create("veritanium_scrap", new Item.Properties().fireResistant());
+
+    /**
+     * Nov 29 - [stated] "sell a veritanium ingot from the clan leader too at the moment its not craftable until we make
+     * the lava forge. it has no use at the moment". Nine make a Veritanium Block, and a block gives nine back; the
+     * ingot itself has no recipe and cannot be broken down ([stated] so the shop price holds).
+     */
+    public static final BLibHolder<Item> VERITANIUM_INGOT = create("veritanium_ingot", new Item.Properties().fireResistant());
+
+    /** Nov 29 - binds a creature; shop only ([stated] "shackles are uncraftable"). See Shackles. */
+    public static final BLibHolder<Item> VERITANIUM_SHACKLES = create(
+        "veritanium_shackles",
+        () -> new com.predator.common.gameplay.item.VeritaniumShacklesItem(new Item.Properties().stacksTo(16).fireResistant())
+    );
 
     /** Gauntlet ammunition. ⚠ Stacks to 16 like the shuriken — a hunter carries a few, not a bandolier. */
     public static final BLibHolder<Item> NET = create("net", new Item.Properties().stacksTo(16).fireResistant());
@@ -270,5 +297,20 @@ public class PredatorItems {
 
     public static void initialize() {
         REGISTRY.registerAll();
+
+        // 🚨 Nov 22 BUG FIX - on a DEDICATED SERVER the worn gauntlet drew flat in the middle of the screen with no
+        // arm,
+        // and floated off the arm in third person. These four were only ever registered from the CLIENT setup
+        // (PredatorClient). Since BLib's Oct 29 change it is the SERVER that hands an equipped identity item its
+        // animation id (AzItemIdentity.tick, once a tick per living entity), and a dedicated server never runs client
+        // setup - so its registry had no predator items, no id was ever given, and no clip could play. Singleplayer
+        // hid it: the built-in server shares the client's registry. Registered here, in common setup, the way
+        // avp_human registers its guns.
+        // ⚠ Any future predator item with its own animator must be added HERE, not in PredatorClient.
+        IDENTITY_REGISTRY.register(GAUNTLET);
+        IDENTITY_REGISTRY.register(COMBI_STICK);
+        IDENTITY_REGISTRY.register(HAND_CASTER);
+        IDENTITY_REGISTRY.register(WOLF_HAND_CASTER);
+        IDENTITY_REGISTRY.register(BATTLEAXE);
     }
 }

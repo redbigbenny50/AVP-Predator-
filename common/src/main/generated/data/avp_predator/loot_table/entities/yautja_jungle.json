@@ -109,11 +109,40 @@
                       "nbt": "{Tier:\"youngblood\"}"
                     }
                   }
+                },
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:entity_properties",
+                    "entity": "this",
+                    "predicate": {
+                      "nbt": "{Class:\"wolf\"}"
+                    }
+                  }
                 }
               ]
             }
           ],
           "name": "avp_predator:hand_caster"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "nbt": "{Class:\"wolf\"}"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "avp_predator:wolf_hand_caster"
         }
       ],
       "rolls": 1.0
@@ -200,6 +229,29 @@
         {
           "type": "minecraft:empty",
           "weight": 3
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "nbt": "{Tier:\"elite\"}"
+          }
+        },
+        {
+          "chance": 0.05,
+          "condition": "minecraft:random_chance"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "avp_predator:cloaking_device"
         }
       ],
       "rolls": 1.0

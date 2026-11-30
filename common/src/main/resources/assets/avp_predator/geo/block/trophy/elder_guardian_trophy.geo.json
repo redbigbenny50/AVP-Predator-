@@ -1,0 +1,141 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.trophy_elder_guardian_trophy",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "gBody",
+          "pivot": [
+            0.0,
+            24.0,
+            0.0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -6.0,
+                2.0,
+                -8.0
+              ],
+              "size": [
+                12.0,
+                12.0,
+                16.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "origin": [
+                -6.0,
+                14.0,
+                -6.0
+              ],
+              "size": [
+                12.0,
+                2.0,
+                12.0
+              ],
+              "uv": [
+                16.0,
+                40.0
+              ]
+            },
+            {
+              "origin": [
+                -6.0,
+                0.0,
+                -6.0
+              ],
+              "size": [
+                12.0,
+                2.0,
+                12.0
+              ],
+              "uv": [
+                16.0,
+                40.0
+              ]
+            },
+            {
+              "origin": [
+                -8.0,
+                2.0,
+                -6.0
+              ],
+              "size": [
+                2.0,
+                12.0,
+                12.0
+              ],
+              "uv": [
+                0.0,
+                28.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gBodyFlipped",
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "parent": "gBody"
+        },
+        {
+          "name": "gBodySub1",
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "parent": "gBodyFlipped",
+          "cubes": [
+            {
+              "origin": [
+                6.0,
+                2.0,
+                -6.0
+              ],
+              "size": [
+                2.0,
+                12.0,
+                12.0
+              ],
+              "uv": [
+                0.0,
+                28.0
+              ],
+              "mirror": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

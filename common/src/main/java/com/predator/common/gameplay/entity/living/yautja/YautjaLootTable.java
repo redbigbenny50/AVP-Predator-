@@ -41,6 +41,11 @@ import java.util.function.Function;
  * Hunters: one random piece each (Yautja.dropHunterArmourPiece), and vanilla's worn-armour drop is off too.</li>
  * </ul>
  * The combi stick drops plain — his members did not want the free Loyalty III it once carried.
+ * <p>
+ * Nov 29 - [stated] "allow the elite predator to drop it low chance": an Elite yautja has a small chance to drop the
+ * Cloaking Device. It is its own pool, so it never takes the place of the one weapon. Until now the device could only
+ * be crafted (two nether stars and a conduit).
+ * </p>
  */
 public class YautjaLootTable {
 
@@ -89,6 +94,9 @@ public class YautjaLootTable {
     /** Kept at a third of the roll, as before: ammo about two kills in three. */
     private static final int NO_AMMO_WEIGHT = 3;
 
+    /** [stated] Nov 29 - "low chance". My number: 1 kill in 20 of an Elite. */
+    private static final float CLOAKING_DEVICE_CHANCE = 0.05F;
+
     public static final Function<HolderLookup.Provider, LootTable.Builder> LOOT_TABLE = provider -> LootTable.lootTable()
         .withPool(
             LootPool.lootPool()
@@ -115,8 +123,18 @@ public class YautjaLootTable {
                 .add(
                     LootItem.lootTableItem(PredatorItems.HAND_CASTER.get())
                         .setWeight(HAND_CASTER_WEIGHT)
-                        .when(notTier("unblooded").and(notTier("youngblood")))
+                        // Nov 23 - and never the plain caster from the Wolf: it drops its own (the pool below).
+                        .when(notTier("unblooded").and(notTier("youngblood")).and(notClass("wolf")))
                 )
+        )
+        // Nov 23 - [stated] the Wolf's caster is a GUARANTEED drop, a named caster with +50% damage to xenomorphs and
+        // half the charge time. ⚠ In the loot table rather than dropped from code, so EMI Loot / JEI show it.
+        .withPool(
+            LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1))
+                .when(isClass("wolf"))
+                // Nov 24 - its own item now (PredatorItems.WOLF_HAND_CASTER), so EMI Loot and the viewers show it.
+                .add(LootItem.lootTableItem(PredatorItems.WOLF_HAND_CASTER.get()))
         )
         .withPool(
             LootPool.lootPool()
@@ -147,6 +165,17 @@ public class YautjaLootTable {
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))
                 )
                 .add(EmptyLootItem.emptyItem().setWeight(NO_AMMO_WEIGHT))
+        )
+        // Nov 29 - the Elite's Cloaking Device, a rare extra on top of the weapon. In the loot table so EMI Loot / JEI
+        // show it.
+        .withPool(
+            LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1))
+                .when(isTier("elite"))
+                .when(
+                    net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(CLOAKING_DEVICE_CHANCE)
+                )
+                .add(LootItem.lootTableItem(PredatorItems.CLOAKING_DEVICE.get()))
         );
 
     /** "This yautja's saved Tier is not {@code tier}" - read from its own data, as the loot table runs at its death. */
@@ -160,6 +189,32 @@ public class YautjaLootTable {
                     .nbt(new net.minecraft.advancements.critereon.NbtPredicate(tag))
             )
         );
+    }
+
+    /** Nov 29 - "This yautja's saved Tier is {@code tier}" (YautjaTier.serializedName, lower case). */
+    private static net.minecraft.world.level.storage.loot.predicates.LootItemCondition.Builder isTier(String tier) {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("Tier", tier);
+        return net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition.hasProperties(
+            net.minecraft.world.level.storage.loot.LootContext.EntityTarget.THIS,
+            net.minecraft.advancements.critereon.EntityPredicate.Builder.entity()
+                .nbt(new net.minecraft.advancements.critereon.NbtPredicate(tag))
+        );
+    }
+
+    /** Nov 23 - "This yautja's saved Class is {@code yautjaClass}". */
+    private static net.minecraft.world.level.storage.loot.predicates.LootItemCondition.Builder isClass(String yautjaClass) {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("Class", yautjaClass);
+        return net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition.hasProperties(
+            net.minecraft.world.level.storage.loot.LootContext.EntityTarget.THIS,
+            net.minecraft.advancements.critereon.EntityPredicate.Builder.entity()
+                .nbt(new net.minecraft.advancements.critereon.NbtPredicate(tag))
+        );
+    }
+
+    private static net.minecraft.world.level.storage.loot.predicates.LootItemCondition.Builder notClass(String yautjaClass) {
+        return net.minecraft.world.level.storage.loot.predicates.InvertedLootItemCondition.invert(isClass(yautjaClass));
     }
 
     private YautjaLootTable() {

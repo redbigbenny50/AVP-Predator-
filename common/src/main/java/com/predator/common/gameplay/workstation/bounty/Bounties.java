@@ -43,6 +43,11 @@ public final class Bounties extends SavedData {
 
     private final Map<UUID, Integer> taken = new HashMap<>();
 
+    /** Nov 29 - the in-game day each player last took a bounty on, and how many they took that day. */
+    private final Map<UUID, Long> takenDay = new HashMap<>();
+
+    private final Map<UUID, Integer> takenToday = new HashMap<>();
+
     public record Offer(
         BountyQuarry quarry,
         int need
@@ -68,14 +73,18 @@ public final class Bounties extends SavedData {
 
     /** {@return 1, 2 or 3 from the player's honor} */
     public static int tier(MinecraftServer server, UUID player) {
-        var honor = HonorLedger.get(server).entry(player).honor();
-        var threshold = Math.max(3, YautjaHonorConfig.unlockThreshold());
+        // Nov 29 - [stated] bounties follow the Jungle Clan rank of the clan the Tracker's worshippers belong to (only
+        // the Jungle Clan for now): Prey and Marked tier 1, Worthy and Honored tier 2, Proven and above tier 3. Read
+        // from the saved rep, so it works for a player who is offline too. The old honor rule is gone.
+        var rank = com.predator.common.gameplay.clan.ClanRank.of(
+            com.predator.common.gameplay.clan.ClanReputation.get(server)
+                .entry(player)
+                .points(com.predator.common.gameplay.clan.YautjaClan.JUNGLE)
+        );
 
-        if (honor < threshold / 3) {
-            return 1;
-        }
-
-        return honor < threshold * 2 / 3 ? 2 : 3;
+        return rank.ordinal() >= com.predator.common.gameplay.clan.ClanRank.PROVEN.ordinal()
+            ? 3
+            : rank.ordinal() >= com.predator.common.gameplay.clan.ClanRank.WORTHY.ordinal() ? 2 : 1;
     }
 
     /** The three bounties this player is offered right now. */
@@ -111,10 +120,53 @@ public final class Bounties extends SavedData {
         return offers;
     }
 
-    /** One was taken: the next offers are a fresh roll. */
-    public void took(UUID player) {
-        taken.merge(player, 1, Integer::sum);
+    /** Nov 29 - admin: today's bounty count starts again. */
+    public void resetToday(UUID player) {
+        takenToday.remove(player);
+        takenDay.remove(player);
         setDirty();
+    }
+
+    /** One was taken: the next offers are a fresh roll, and it counts toward today's limit. */
+    public void took(MinecraftServer server, UUID player) {
+        taken.merge(player, 1, Integer::sum);
+        var today = day(server);
+        var last = takenDay.get(player);
+
+        if (last == null || last != today) {
+            takenDay.put(player, today);
+            takenToday.put(player, 1);
+        } else {
+            takenToday.merge(player, 1, Integer::sum);
+        }
+
+        setDirty();
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Nov 29 - the daily limit. [stated] "there should be a daily limit to bounties ... id say 5 one game day"
+    // ------------------------------------------------------------------------------------------------------------
+
+    /** The overworld's day number, the same clock the Youngblood Challenge uses. */
+    private static long day(MinecraftServer server) {
+        return server.overworld().getDayTime() / 24000L;
+    }
+
+    /**
+     * {@return how many more bounties this player may take today, or -1 when the limit is off} Bounties are paid on the
+     * last kill, so the limit is on TAKING them: maps already held always pay. A different day number - a new day, or
+     * the clock set backwards - starts the count again.
+     */
+    public int leftToday(MinecraftServer server, UUID player) {
+        var limit = YautjaHonorConfig.bountyDailyLimit();
+
+        if (limit <= 0) {
+            return -1;
+        }
+
+        var last = takenDay.get(player);
+        var used = last != null && last == day(server) ? takenToday.getOrDefault(player, 0) : 0;
+        return Math.max(0, limit - used);
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -194,6 +246,19 @@ public final class Bounties extends SavedData {
             }
         }
 
+        var today = tag.getCompound("today");
+
+        for (var key : today.getAllKeys()) {
+            try {
+                var id = UUID.fromString(key);
+                var entry = today.getCompound(key);
+                bounties.takenDay.put(id, entry.getLong("day"));
+                bounties.takenToday.put(id, entry.getInt("count"));
+            } catch (IllegalArgumentException ignored) {
+                // A malformed key from a hand-edited file: skip it rather than fail the load.
+            }
+        }
+
         return bounties;
     }
 
@@ -202,6 +267,14 @@ public final class Bounties extends SavedData {
         var counts = new CompoundTag();
         taken.forEach((player, count) -> counts.putInt(player.toString(), count));
         tag.put("taken", counts);
+        var today = new CompoundTag();
+        takenDay.forEach((player, day) -> {
+            var entry = new CompoundTag();
+            entry.putLong("day", day);
+            entry.putInt("count", takenToday.getOrDefault(player, 0));
+            today.put(player.toString(), entry);
+        });
+        tag.put("today", today);
         return tag;
     }
 }

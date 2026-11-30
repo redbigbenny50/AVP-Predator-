@@ -118,6 +118,17 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.STRING);
 
     /**
+     * Nov 23 - what KIND of yautja this is (YautjaClass: Unblooded ... Ancient, and the Champions). Synced so the
+     * client can show the right name; the tier itself stays in {@link #DATA_TIER}.
+     */
+    private static final EntityDataAccessor<String> DATA_CLASS =
+        SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.STRING);
+
+    /** Nov 23 - which body model it is drawn with (YautjaBody). Synced: the renderer picks the geo from it. */
+    private static final EntityDataAccessor<String> DATA_BODY =
+        SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.STRING);
+
+    /**
      * Where the shoulder caster is in its cycle. Synced for the same reason the variant is: the client has to know the
      * moment it changes so it can play the matching clip, and {@code caster.shoot} plays once — a state the client
      * merely guessed at would drop shots or replay them.
@@ -175,6 +186,29 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
     private static final String TIER_TAG = "Tier";
 
+    private static final String CLASS_TAG = "Class";
+
+    private static final String BODY_TAG = "Body";
+
+    /**
+     * Nov 23 - set by a spawn egg's entity data, or {@code /summon avp_predator:yautja_jungle ~ ~ ~
+     * {SpawnClass:"elder"}}.
+     * <p>
+     * ⚠⚠ A SEPARATE KEY FROM "Class", AND NEVER SAVED. Vanilla spawns an egg's mob in this order: finalizeSpawn first,
+     * THEN the egg's entity data is merged into the mob's own freshly-saved tag and loaded (checked in
+     * EntityType.create, Nov 23). That fresh tag already holds Class, Variant and Tier, so "Class" alone cannot say "an
+     * egg asked for this". SpawnClass can: it only ever comes from outside, and when it is there the class, tier, body,
+     * skin, armour and grenades are all rolled again for that class.
+     */
+    private static final String SPAWN_CLASS_TAG = "SpawnClass";
+
+    /**
+     * Nov 23 - the look was already given by saved data, so finalizeSpawn must not roll over it. ⚠ /summon loads its
+     * NBT BEFORE finalizeSpawn (the opposite order to a spawn egg), so {@code /summon ... {Variant:"tiger"}} would
+     * otherwise be re-rolled away. Not saved.
+     */
+    private boolean lookFromSave;
+
     private final YautjaAnimationDispatcher animationDispatcher;
 
     /**
@@ -215,6 +249,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         builder.define(DATA_VARIANT, YautjaVariant.NORMAL.serializedName());
         builder.define(DATA_ARMOR_VARIANT, YautjaArmorVariant.REGULAR.serializedName());
         builder.define(DATA_TIER, YautjaTier.DEFAULT.serializedName());
+        builder.define(DATA_CLASS, YautjaClass.DEFAULT.serializedName());
+        builder.define(DATA_BODY, YautjaBody.JUNGLE.serializedName());
         builder.define(DATA_CASTER_STATE, CasterState.STOWED.id());
         builder.define(DATA_CASTER_AIM_YAW, 0.0F);
         builder.define(DATA_CASTER_AIM_PITCH, 0.0F);
@@ -255,9 +291,90 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
      * indistinguishable from a bug.
      */
     public void setTier(YautjaTier tier) {
+        // Nov 23 audit - [stated] "there are no unblooded hunters". setHunter already raises an Unblooded; this covers
+        // the other order (a Hunter told to be Unblooded - an old hunt record, or the debug command).
+        if (tier == YautjaTier.UNBLOODED && isHunter()) {
+            tier = YautjaTier.YOUNGBLOOD;
+        }
+
         entityData.set(DATA_TIER, tier.serializedName());
+
+        // Nov 23 - ⚠ the look follows the rank. The hunt sets a tier (a Youngblood for a first hunt, say) and the
+        // yautja must then look like one: a Youngblood is a Brute in Youngblood skin, never a Jungle in tiger stripes.
+        // A class that already has this tier (Clan Leader or Ancient for CLAN_LEADER) is left alone.
+        if (getYautjaClass().tier() != tier) {
+            setClassAndRollLook(YautjaClass.randomForTier(tier, random));
+
+            // The kit follows the rank too (a Youngblood's limited loadout). Server only - the client never rolls.
+            if (!level().isClientSide) {
+                rollLoadout();
+            }
+        }
+
         applyTierAttributes();
         setHealth(getMaxHealth());
+    }
+
+    public YautjaClass getYautjaClass() {
+        return YautjaClass.byName(entityData.get(DATA_CLASS));
+    }
+
+    public YautjaBody getBody() {
+        return YautjaBody.byName(entityData.get(DATA_BODY));
+    }
+
+    public void setBody(YautjaBody body) {
+        entityData.set(DATA_BODY, body.serializedName());
+    }
+
+    /**
+     * Nov 23 - makes this yautja a member of {@code yautjaClass}: its tier, and a body, skin and armour set rolled from
+     * that class's lists. ⚠ Writes the tier straight to the data and does NOT heal or apply attributes - the callers do
+     * that, so setTier and this cannot call each other in a loop.
+     */
+    public void setClassAndRollLook(YautjaClass yautjaClass) {
+        entityData.set(DATA_CLASS, yautjaClass.serializedName());
+        entityData.set(DATA_TIER, yautjaClass.tier().serializedName());
+        setBody(yautjaClass.randomBody(random));
+        setVariant(yautjaClass.randomSkin(random));
+        setArmorVariant(yautjaClass.randomArmor(random));
+    }
+
+    /**
+     * Nov 23 - [stated] "champions have a 15% bonus to their tier". 1.0 for everyone else. Applied to health, armour,
+     * toughness, melee, caster, thrown and tech damage; read from avp_predator-tiers.json ({@code champion_bonus}).
+     */
+    public double championScale() {
+        return getYautjaClass().isChampion()
+            ? 1.0 + com.predator.common.config.YautjaTierConfig.championBonus()
+            : 1.0;
+    }
+
+    /**
+     * Nov 23 audit - pick-block (middle click in creative) gives the egg for THIS yautja's class. ⚠ Vanilla looks the
+     * egg up by entity type, and all eight yautja eggs share one type, so it would hand back whichever egg registered
+     * last (the Wolf's) for every yautja.
+     */
+    @Override
+    public @Nullable ItemStack getPickResult() {
+        var egg = switch (getYautjaClass()) {
+            case UNBLOODED -> com.predator.common.registry.init.item.block.PredatorSpawnEggItems.YAUTJA_UNBLOODED_SPAWN_EGG;
+            case YOUNGBLOOD -> com.predator.common.registry.init.item.block.PredatorSpawnEggItems.YAUTJA_YOUNGBLOOD_SPAWN_EGG;
+            case BLOODED -> com.predator.common.registry.init.item.block.PredatorSpawnEggItems.YAUTJA_SPAWN_EGG;
+            case ELITE -> com.predator.common.registry.init.item.block.PredatorSpawnEggItems.YAUTJA_ELITE_SPAWN_EGG;
+            case ELDER -> com.predator.common.registry.init.item.block.PredatorSpawnEggItems.YAUTJA_ELDER_SPAWN_EGG;
+            case CLAN_LEADER -> com.predator.common.registry.init.item.block.PredatorSpawnEggItems.YAUTJA_CLAN_LEADER_SPAWN_EGG;
+            case ANCIENT -> com.predator.common.registry.init.item.block.PredatorSpawnEggItems.YAUTJA_ANCIENT_SPAWN_EGG;
+            case WOLF -> com.predator.common.registry.init.item.block.PredatorSpawnEggItems.YAUTJA_WOLF_SPAWN_EGG;
+        };
+
+        return new ItemStack(egg.get());
+    }
+
+    /** Nov 23 - the name shown for it (Jade, death messages, a name tag-less mob) follows its class. */
+    @Override
+    protected net.minecraft.network.chat.@NotNull Component getTypeName() {
+        return net.minecraft.network.chat.Component.translatable(getYautjaClass().translationKey());
     }
 
     /**
@@ -271,13 +388,13 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         var tier = getTier();
         var hunter = isHunter();
 
-        var bonus = huntReturn ? HUNT_RETURN_BONUS : 1.0;
+        var bonus = (huntReturn ? HUNT_RETURN_BONUS : 1.0) * championScale();
 
         set(Attributes.MAX_HEALTH, tier.health(hunter) * bonus);
         set(Attributes.ARMOR, tier.armor(hunter) * bonus);
         set(Attributes.ARMOR_TOUGHNESS, tier.toughness(hunter) * bonus);
         set(Attributes.ATTACK_DAMAGE, tier.damage(hunter) * bonus);
-        set(Attributes.KNOCKBACK_RESISTANCE, tier.knockbackResistance());
+        set(Attributes.KNOCKBACK_RESISTANCE, Math.min(1.0, tier.knockbackResistance() * championScale()));
 
         if (huntedPlayer != null) {
             set(Attributes.FOLLOW_RANGE, HUNTER_FOLLOW_RANGE);
@@ -474,7 +591,19 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
      * piece has broken off: [stated] the chest loss "also disables the caster".
      */
     public boolean mayUseCaster() {
-        return mayUseWeapons() && !(isHunter() && !hasChestPiece());
+        return carriesCaster() && mayUseWeapons() && !(isHunter() && !hasChestPiece());
+    }
+
+    /**
+     * Nov 23 - [stated] "The youngbloods and unblooded have no castors on their models so that group should be turned
+     * off if its in the model. the youngblood hunters do have a castor." So an Unblooded or Youngblood carries no
+     * shoulder caster - it is hidden on the model (YautjaAnimator) and never deployed - unless it is a Hunter. Blooded
+     * and up always carry one.
+     * <p>
+     * ⚠ There are no Unblooded Hunters (setHunter raises one to Youngblood), so a Hunter always carries one.
+     */
+    public boolean carriesCaster() {
+        return isHunter() || getTier().ordinal() > YautjaTier.YOUNGBLOOD.ordinal();
     }
 
     // ---------------------------------------------------------------- the wounded escape (see HuntDirector.escape)
@@ -1428,7 +1557,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
         var tier = getTier();
         var hunter = isHunter();
-        var defence = huntDefenceScale();
+        var defence = huntDefenceScale() * championScale();
 
         // [stated] Oct 30: a plasma caster bolt "bypasses 80% armor and ignores toughness" - a yautja's tier armour
         // too.
@@ -1448,7 +1577,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
     @Override
     public int getArmorValue() {
-        return (int) Math.round(getTier().armor(isHunter()) * huntDefenceScale());
+        return (int) Math.round(getTier().armor(isHunter()) * huntDefenceScale() * championScale());
     }
 
     /**
@@ -1514,6 +1643,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         // yautja stays its prey for a while, not just vanilla's 5-second last-attacker memory. See YautjaProvocation.
         if (!level().isClientSide && source.getEntity() instanceof Player striker && !striker.isCreative() && !striker.isSpectator()) {
             com.predator.common.gameplay.entity.living.yautja.YautjaProvocation.struckBy(this, striker);
+            // Nov 29 - who started the fight, for running away (clan reputation).
+            com.predator.common.gameplay.clan.ClanRepFlee.struckBy(this, striker);
         }
 
         // ⚠⚠ NOTHING HERE MAY REFUSE A KILL. /kill and the void deal damage tagged bypasses_invulnerability, and
@@ -1856,6 +1987,12 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
     public void setHunter(boolean hunter) {
         entityData.set(DATA_HUNTER, hunter);
+
+        // Nov 23 - [stated] "there are no unblooded hunters remember the hunter bonus and hunting itself is only
+        // youngblood and above." A yautja made a Hunter while Unblooded is raised to Youngblood first.
+        if (hunter && getTier() == YautjaTier.UNBLOODED) {
+            setTier(YautjaTier.YOUNGBLOOD);
+        }
 
         // ⚠ The hunter bonus is baked into the ATTRIBUTES, not read at damage time, so promoting one has to rewrite
         // them — otherwise a Hunter would carry its 10% resistance while still having a plain tier's health.
@@ -2368,6 +2505,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         tag.putString(VARIANT_TAG, getVariant().serializedName());
         tag.putString(ARMOR_VARIANT_TAG, getArmorVariant().serializedName());
         tag.putString(TIER_TAG, getTier().serializedName());
+        tag.putString(CLASS_TAG, getYautjaClass().serializedName());
+        tag.putString(BODY_TAG, getBody().serializedName());
         tag.putBoolean(CLOAK_TAG, com.predator.common.gameplay.cloak.PredatorCloak.isCloaked(this));
         tag.put(NBT_INVENTORY, BLibInventory.CODEC.encode(BLibCodecs.Schema.NBT, inventory));
         // ⚠ Persisted so a test setup survives a reload — relogging mid-test would otherwise silently unlock it.
@@ -2394,6 +2533,11 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             stepHeight.setBaseValue(STEP_HEIGHT);
         }
 
+        // Nov 23 audit - ⚠ the health the save holds, kept to put back at the end. setHunter below (and the tier
+        // attributes) heal to full, so without this EVERY yautja came back from a chunk reload or a relog at full
+        // health - a wounded one could be "healed" by walking away and back.
+        var savedHealth = tag.contains("Health", net.minecraft.nbt.Tag.TAG_ANY_NUMERIC) ? getHealth() : -1.0F;
+
         // ⚠ Persisted, or a hunter would demote itself to an ordinary yautja on the first chunk reload — mid-fight,
         // silently, and with its drops changing underneath the player.
         setHunter(tag.getBoolean("Hunter"));
@@ -2418,6 +2562,18 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             // ⚠ Straight to the data accessor, NOT setTier — setTier heals to full, and a wounded yautja must
             // not come back from a chunk reload at full health. Attributes are applied by the caller instead.
             entityData.set(DATA_TIER, YautjaTier.byName(tag.getString(TIER_TAG)).serializedName());
+
+            // Nov 23 - absent on a yautja saved before classes existed. Those were all Jungle bodies, which is what
+            // the default body reads as, so they come back looking as they did; the class is taken from the saved
+            // tier, so a Hunter saved as an Elder is still named one.
+            entityData.set(
+                DATA_CLASS,
+                (tag.contains(CLASS_TAG)
+                    ? YautjaClass.byName(tag.getString(CLASS_TAG))
+                    : YautjaClass.firstForTier(YautjaTier.byName(tag.getString(TIER_TAG)))).serializedName()
+            );
+            setBody(tag.contains(BODY_TAG) ? YautjaBody.byName(tag.getString(BODY_TAG)) : YautjaBody.JUNGLE);
+            lookFromSave = true;
             applyTierAttributes();
         }
 
@@ -2443,6 +2599,27 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         // The caster is deliberately NOT saved. A yautja that quit mid-engagement has no fight to come back to, and a
         // saved DEPLOYING state would restore a hunter standing with its gun up at nothing.
         setCasterState(CasterState.STOWED);
+
+        if (savedHealth > 0.0F) {
+            setHealth(Math.min(savedHealth, getMaxHealth()));
+        }
+
+        // Nov 23 - a spawn egg (or /summon) asked for a class. ⚠ LAST, after the inventory: the grenades depend on the
+        // tier, and restocking them before the inventory was read back would have them overwritten.
+        if (tag.contains(SPAWN_CLASS_TAG) && YautjaClass.exists(tag.getString(SPAWN_CLASS_TAG)) && !level().isClientSide) {
+            setClassAndRollLook(YautjaClass.byName(tag.getString(SPAWN_CLASS_TAG)));
+            lookFromSave = true;
+            applyTierAttributes();
+            setHealth(getMaxHealth());
+
+            // Nov 23 audit - dressed only if bare: from a spawn egg or /summon the worn set is already on (and
+            // finalizeSpawn puts it on again anyway), but a monster spawner skips finalizeSpawn entirely.
+            if (getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
+                equipArmour();
+            }
+
+            rollLoadout();
+        }
     }
 
     /**
@@ -2694,6 +2871,29 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     public void tick() {
         super.tick();
 
+        // Nov 23 - a Youngblood Challenge yautja whose challenge is over (or was lost while it was unloaded) leaves,
+        // rather than standing frozen forever.
+        if (
+            tickCount % 100 == 0
+                && level() instanceof net.minecraft.server.level.ServerLevel serverLevel
+                && getTags().contains(com.predator.common.gameplay.challenge.YoungbloodChallenge.MEMBER_TAG)
+                && !com.predator.common.gameplay.challenge.YoungbloodChallenge.isMember(serverLevel, getUUID())
+        ) {
+            serverLevel.sendParticles(
+                net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE,
+                getX(),
+                getY() + 1.0,
+                getZ(),
+                30,
+                0.6,
+                0.8,
+                0.6,
+                0.02
+            );
+            discard();
+            return;
+        }
+
         // Oct 5 - profiler v3 laps (/blib perf "inside the tick"); free while no session runs.
         var perfLap = com.blib.api.common.perf.v1.BLibPerf.start();
         checkMask();
@@ -2726,7 +2926,14 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         perfLap = com.blib.api.common.perf.v1.BLibPerf.lap(this, "yautja.hunt", perfLap);
         updateAirborneTicks();
 
-        if (!level().isClientSide) {
+        // Nov 29 - a player running from this yautja loses clan reputation. Once a second.
+        if (!level().isClientSide && tickCount % 20 == 0) {
+            com.predator.common.gameplay.clan.ClanRepFlee.tick(this);
+        }
+
+        // Nov 29 - a yautja in Veritanium Shackles does none of its own reactions (dodge, climb, leap, strike); it only
+        // heals, with its own items. See Shackles.yautjaActs.
+        if (!level().isClientSide && com.predator.common.gameplay.shackle.Shackles.yautjaActs(this)) {
             // The rush is granted here so it fires whether or not the fall-back leap does — one that is outnumbered
             // but not yet in melee still gets it. Also decays the burst-damage window.
             YautjaThreatAssessment.tickRush(this);
@@ -3094,18 +3301,23 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         @NotNull MobSpawnType mobSpawnType,
         @Nullable SpawnGroupData spawnGroupData
     ) {
-        // ⚠ Rolled only when the variant is still the default. finalizeSpawn also runs for a spawn egg, and a
-        // /summon that specified {Variant:"tiger"} has already had readAdditionalSaveData applied — re-rolling here
-        // would overwrite the value the command asked for.
-        if (getVariant() == YautjaVariant.NORMAL) {
-            setVariant(YautjaVariant.random(random));
-        }
+        // Nov 23 - the look is rolled from the CLASS (Blooded for a natural spawn: Jungle or Brute body, Jungle / Brush
+        // /
+        // Tiger skin, JH87 / Scout / Heavy armour). ⚠ A /summon's NBT and a spawn egg's SpawnClass are applied AFTER
+        // this (vanilla loads the entity data after finalizeSpawn), so they override this roll rather than being
+        // overwritten by it.
+        if (!lookFromSave) {
+            // Nov 23 - [stated] "youngbloods are going to spawn where the blooded predator did and it will be a 75 to
+            // 25
+            // ration so youngbloods spawn more commonly than blooded." Natural spawns only - the classic egg, /summon
+            // and the hunt still give what they asked for.
+            var naturalSpawn = mobSpawnType == MobSpawnType.NATURAL || mobSpawnType == MobSpawnType.CHUNK_GENERATION;
 
-        // ⚠⚠ ITS OWN GUARD, NOT NESTED IN THE SKIN'S. Rolling armour inside the skin check would mean a
-        // /summon that specified {Variant:"tiger"} never rolled armour at all and was silently always REGULAR
-        // — the two are independent choices and each defends its own explicitly-set value.
-        if (getArmorVariant() == YautjaArmorVariant.REGULAR) {
-            setArmorVariant(YautjaArmorVariant.random(random));
+            if (naturalSpawn && getYautjaClass() == YautjaClass.BLOODED && random.nextFloat() < NATURAL_YOUNGBLOOD_CHANCE) {
+                entityData.set(DATA_CLASS, YautjaClass.YOUNGBLOOD.serializedName());
+            }
+
+            setClassAndRollLook(getYautjaClass());
         }
 
         // ⚠⚠ NO RANDOM ROLL. His ruling: what spawns is TIER 2, and a spawn egg or /summon produces the same. The
@@ -3113,10 +3325,62 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         applyTierAttributes();
         setHealth(getMaxHealth());
 
+        equipArmour();
+        rollLoadout();
+
+        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData);
+    }
+
+    /**
+     * The worn set every yautja spawns in. Nov 23 audit - its own method because a monster spawner holding a class egg
+     * never calls finalizeSpawn (vanilla skips it once the spawn data holds more than the entity id), so the SpawnClass
+     * path in readAdditionalSaveData has to dress the yautja itself.
+     */
+    private void equipArmour() {
         setItemSlot(EquipmentSlot.HEAD, new ItemStack(PredatorArmorItems.JUNGLE_PREDATOR_HELMET.get()));
         setItemSlot(EquipmentSlot.CHEST, new ItemStack(PredatorArmorItems.JUNGLE_PREDATOR_CHESTPLATE.get()));
         setItemSlot(EquipmentSlot.LEGS, new ItemStack(PredatorArmorItems.JUNGLE_PREDATOR_LEGGINGS.get()));
         setItemSlot(EquipmentSlot.FEET, new ItemStack(PredatorArmorItems.JUNGLE_PREDATOR_BOOTS.get()));
+    }
+
+    /** Nov 23 - [stated] natural spawns: 75% Youngblood, 25% Blooded. */
+    public static final float NATURAL_YOUNGBLOOD_CHANCE = 0.75F;
+
+    /**
+     * The weapons and kit it carries, for its tier. Called at spawn, and again when its class changes (a spawn egg's
+     * SpawnClass, or the hunt setting a tier), so a Youngblood never keeps a Blooded's bow.
+     * <p>
+     * Nov 23 - [stated] "young bloods are going to be limited to having the veritanium sword, veritanium axe, the
+     * shuriken, the net, the fire flatchete, and the combistick. now their layouts would only have 1 melee weapon so
+     * sword axe or combi stick. They still have grenades when they need to blast something but dont use it in combat
+     * directly as a sole attack." Unblooded, the rank below, carry the same limited kit. Blooded and up keep the full
+     * Sep 22 loadout ([stated] "blooded still use their current gear for now").
+     * <p>
+     * ⚠ A Youngblood carries no darts, so it has nothing to fight with while swimming (darts were the answer to that).
+     */
+    public void rollLoadout() {
+        inventory.clear();
+        setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+
+        if (getTier().ordinal() <= YautjaTier.YOUNGBLOOD.ordinal()) {
+            var melee = YOUNGBLOOD_MELEE_LOADOUT.get(random.nextInt(YOUNGBLOOD_MELEE_LOADOUT.size())).get();
+
+            setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(melee));
+            inventory.addItemStack(new ItemStack(PredatorItems.SHURIKEN.get(), 4));
+
+            for (var healing : healingLoadout()) {
+                inventory.addItemStack(healing);
+            }
+
+            inventory.addItemStack(new ItemStack(PredatorItems.NET.get()));
+            inventory.addItemStack(new ItemStack(PredatorItems.FIRE_PELLET.get(), 8));
+
+            // Grenades only for blasting a way through (a siege) - YautjaGrenadeGoal never throws one in a fight
+            // for a Youngblood.
+            stockGrenades();
+
+            return;
+        }
 
         // 🚨 HIS LOADOUT (Sep 22). Every yautja carries:
         // ONE melee weapon (in hand) and ONE ranged weapon (in the rack) — tek weapons count as melee or ranged, not
@@ -3153,9 +3417,15 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         inventory.addItemStack(new ItemStack(PredatorItems.CHAIN_WHIP.get()));
 
         stockGrenades();
-
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData);
     }
+
+    /** Nov 23 - [stated] a Youngblood's one melee weapon: "sword axe or combi stick". */
+    private static final java.util.List<java.util.function.Supplier<net.minecraft.world.item.Item>> YOUNGBLOOD_MELEE_LOADOUT =
+        java.util.List.of(
+            PredatorItems.VERITANIUM_SWORD::get,
+            PredatorItems.VERITANIUM_AXE::get,
+            PredatorItems.COMBI_STICK::get
+        );
 
     /** [stated] the melee choices. Suppliers, so nothing touches the item registry before it exists. */
     private static final java.util.List<java.util.function.Supplier<net.minecraft.world.item.Item>> MELEE_LOADOUT = java.util.List.of(

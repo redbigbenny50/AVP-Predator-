@@ -10,37 +10,40 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Nov 8 - what a Tracker bounty can ask for, by tier (set by the hunter's honor; see {@link Bounties#tier}).
+ * Nov 8 - what a Tracker bounty can ask for, by tier (Nov 29: set by the Jungle Clan rank; see {@link Bounties#tier}).
  * <p>
  * avp_alien quarries count every strain of their caste (normal, aberrant, irradiated, nether) and are only offered when
  * avp_alien is installed - checked against the entity registry, so nothing here needs avp_alien to load. Every
  * {@link #label} with its count fits the bounty row's 97px in the vanilla font.
+ * <p>
+ * Nov 29 - [stated] "we need to raise those": every bounty pays 25 times what it did (25 to 150). The number here is
+ * the default; the {@code bounties} block of the honor config can change each one, so {@link #honor} reads the config.
  */
 public enum BountyQuarry {
 
     ZOMBIES(
-        1, "ZOMBIES", "ZOMBIE", 4, 6, 1, "minecraft:zombie_spawn_egg", "minecraft:zombie", "minecraft:husk", "minecraft:drowned", "minecraft:zombie_villager"
+        1, "ZOMBIES", "ZOMBIE", 4, 6, 25, "minecraft:zombie_spawn_egg", "minecraft:zombie", "minecraft:husk", "minecraft:drowned", "minecraft:zombie_villager"
     ),
     SKELETONS(
-        1, "SKELETONS", "SKELETON", 4, 6, 1, "minecraft:skeleton_spawn_egg", "minecraft:skeleton", "minecraft:stray", "minecraft:bogged"
+        1, "SKELETONS", "SKELETON", 4, 6, 25, "minecraft:skeleton_spawn_egg", "minecraft:skeleton", "minecraft:stray", "minecraft:bogged"
     ),
-    SPIDERS(1, "SPIDERS", "SPIDER", 3, 5, 1, "minecraft:spider_spawn_egg", "minecraft:spider", "minecraft:cave_spider"),
-    CREEPERS(1, "CREEPERS", "CREEPER", 2, 4, 1, "minecraft:creeper_spawn_egg", "minecraft:creeper"),
-    WITCHES(1, "WITCHES", "WITCH", 1, 2, 1, "minecraft:witch_spawn_egg", "minecraft:witch"),
-    PILLAGERS(2, "PILLAGERS", "PILLAGER", 3, 5, 2, "minecraft:pillager_spawn_egg", "minecraft:pillager"),
-    VINDICATORS(2, "VINDICATORS", "VINDICATOR", 2, 3, 2, "minecraft:vindicator_spawn_egg", "minecraft:vindicator"),
-    BLAZES(2, "BLAZES", "BLAZE", 3, 4, 2, "minecraft:blaze_spawn_egg", "minecraft:blaze"),
-    ENDERMEN(2, "ENDERMEN", "ENDERMAN", 2, 3, 2, "minecraft:enderman_spawn_egg", "minecraft:enderman"),
-    RAVAGER(2, "RAVAGERS", "RAVAGER", 1, 1, 3, "minecraft:ravager_spawn_egg", "minecraft:ravager"),
-    RUNNERS(2, "RUNNERS", "RUNNER", 2, 3, 3, "avp_alien:runner_spawn_egg", "avp_alien:runner"),
-    DRONES(2, "DRONES", "DRONE", 2, 3, 3, "avp_alien:drone_spawn_egg", "avp_alien:drone"),
-    EVOKER(3, "EVOKERS", "EVOKER", 1, 1, 4, "minecraft:evoker_spawn_egg", "minecraft:evoker"),
-    WITHER_SKELETONS(3, "WITHER SKELS", "WITHER SKEL", 3, 4, 4, "minecraft:wither_skeleton_spawn_egg", "minecraft:wither_skeleton"),
-    BRUTES(3, "BRUTES", "BRUTE", 1, 2, 4, "minecraft:piglin_brute_spawn_egg", "minecraft:piglin_brute"),
-    ELDER_GUARDIAN(3, "ELDER GUARDIANS", "ELDER GUARDIAN", 1, 1, 6, "minecraft:elder_guardian_spawn_egg", "minecraft:elder_guardian"),
-    WARRIORS(3, "WARRIORS", "WARRIOR", 2, 2, 5, "avp_alien:warrior_spawn_egg", "avp_alien:warrior"),
-    PRAETORIAN(3, "PRAETORIANS", "PRAETORIAN", 1, 1, 6, "avp_alien:praetorian_spawn_egg", "avp_alien:praetorian"),
-    PREDALIEN(3, "PREDALIENS", "PREDALIEN", 1, 1, 6, "avp_alien:predalien_spawn_egg", "avp_alien:predalien");
+    SPIDERS(1, "SPIDERS", "SPIDER", 3, 5, 25, "minecraft:spider_spawn_egg", "minecraft:spider", "minecraft:cave_spider"),
+    CREEPERS(1, "CREEPERS", "CREEPER", 2, 4, 25, "minecraft:creeper_spawn_egg", "minecraft:creeper"),
+    WITCHES(1, "WITCHES", "WITCH", 1, 2, 25, "minecraft:witch_spawn_egg", "minecraft:witch"),
+    PILLAGERS(2, "PILLAGERS", "PILLAGER", 3, 5, 50, "minecraft:pillager_spawn_egg", "minecraft:pillager"),
+    VINDICATORS(2, "VINDICATORS", "VINDICATOR", 2, 3, 50, "minecraft:vindicator_spawn_egg", "minecraft:vindicator"),
+    BLAZES(2, "BLAZES", "BLAZE", 3, 4, 50, "minecraft:blaze_spawn_egg", "minecraft:blaze"),
+    ENDERMEN(2, "ENDERMEN", "ENDERMAN", 2, 3, 50, "minecraft:enderman_spawn_egg", "minecraft:enderman"),
+    RAVAGER(2, "RAVAGERS", "RAVAGER", 1, 1, 75, "minecraft:ravager_spawn_egg", "minecraft:ravager"),
+    RUNNERS(2, "RUNNERS", "RUNNER", 2, 3, 75, "avp_alien:runner_spawn_egg", "avp_alien:runner"),
+    DRONES(2, "DRONES", "DRONE", 2, 3, 75, "avp_alien:drone_spawn_egg", "avp_alien:drone"),
+    EVOKER(3, "EVOKERS", "EVOKER", 1, 1, 100, "minecraft:evoker_spawn_egg", "minecraft:evoker"),
+    WITHER_SKELETONS(3, "WITHER SKELS", "WITHER SKEL", 3, 4, 100, "minecraft:wither_skeleton_spawn_egg", "minecraft:wither_skeleton"),
+    BRUTES(3, "BRUTES", "BRUTE", 1, 2, 100, "minecraft:piglin_brute_spawn_egg", "minecraft:piglin_brute"),
+    ELDER_GUARDIAN(3, "ELDER GUARDIANS", "ELDER GUARDIAN", 1, 1, 150, "minecraft:elder_guardian_spawn_egg", "minecraft:elder_guardian"),
+    WARRIORS(3, "WARRIORS", "WARRIOR", 2, 2, 125, "avp_alien:warrior_spawn_egg", "avp_alien:warrior"),
+    PRAETORIAN(3, "PRAETORIANS", "PRAETORIAN", 1, 1, 150, "avp_alien:praetorian_spawn_egg", "avp_alien:praetorian"),
+    PREDALIEN(3, "PREDALIENS", "PREDALIEN", 1, 1, 150, "avp_alien:predalien_spawn_egg", "avp_alien:predalien");
 
     /** avp_alien strain prefixes: a bounty on a caste counts every strain of it. */
     private static final List<String> STRAINS = List.of("aberrant_", "irradiated_", "nether_");
@@ -84,7 +87,13 @@ public enum BountyQuarry {
         return max;
     }
 
+    /** {@return what this bounty pays right now: the honor config's value, or the built-in default} */
     public int honor() {
+        return com.predator.common.config.YautjaHonorConfig.bountyHonor(this);
+    }
+
+    /** {@return the built-in honor for this bounty, before any config change} */
+    public int defaultHonor() {
         return honor;
     }
 

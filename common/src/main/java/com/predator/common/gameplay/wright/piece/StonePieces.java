@@ -2024,22 +2024,25 @@ public final class StonePieces {
             // it was built as a plain storage piece and SarcophagusBlock never ran. Nov 10 - the sarcophagus is storage
             // with a sliding lid (SarcophagusBlock keeps the storage); the sacrificial altar binds victims and places
             // in eight directions.
-            () -> spec.id().equals("sarcophagus")
-                ? new SarcophagusBlock(properties(material, spec), spec)
-                : spec.id().equals("sacrificial_altar")
-                    ? new SacrificialAltarBlock(properties(material, spec), spec)
-                    : spec.slots().length > 0
-                        ? new WrightShelfPieceBlock(properties(material, spec), spec)
-                        : spec.storage() > 0
-                            ? new WrightStoragePieceBlock(properties(material, spec), spec)
-                            // Nov 8 - the pieces marked dyeable take a colour; the hearths cook.
-                            : DyeablePieces.IDS.contains(spec.id())
-                                ? new DyeablePieceBlock(properties(material, spec), spec)
-                                : spec.id().equals("clay_hearth")
-                                    ? new HearthPieceBlock(properties(material, spec), spec, 4)
-                                    : spec.id().equals("hearth_mantel")
-                                        ? new HearthPieceBlock(properties(material, spec), spec, 2)
-                                        : new WrightPieceBlock(properties(material, spec), spec)
+            // Nov 29 - the offering altar holds an offered skull until the next day.
+            () -> spec.id().equals("offering_altar")
+                ? new OfferingAltarBlock(properties(material, spec), spec)
+                : spec.id().equals("sarcophagus")
+                    ? new SarcophagusBlock(properties(material, spec), spec)
+                    : spec.id().equals("sacrificial_altar")
+                        ? new SacrificialAltarBlock(properties(material, spec), spec)
+                        : spec.slots().length > 0
+                            ? new WrightShelfPieceBlock(properties(material, spec), spec)
+                            : spec.storage() > 0
+                                ? new WrightStoragePieceBlock(properties(material, spec), spec)
+                                // Nov 8 - the pieces marked dyeable take a colour; the hearths cook.
+                                : DyeablePieces.IDS.contains(spec.id())
+                                    ? new DyeablePieceBlock(properties(material, spec), spec)
+                                    : spec.id().equals("clay_hearth")
+                                        ? new HearthPieceBlock(properties(material, spec), spec, 4)
+                                        : spec.id().equals("hearth_mantel")
+                                            ? new HearthPieceBlock(properties(material, spec), spec, 2)
+                                            : new WrightPieceBlock(properties(material, spec), spec)
         );
         ALL_LIST.add(holder);
         (material == Material.CLOTH ? CLOTH_LIST : material == Material.WOOD ? AXE_LIST : PICKAXE_LIST).add(holder);
@@ -2075,11 +2078,9 @@ public final class StonePieces {
 
         if (spec.light() > 0) {
             properties.lightLevel(
-                state -> spec.lights(
-                    state.getValue(WrightPieceBlock.PART_X),
-                    state.getValue(WrightPieceBlock.PART_Y),
-                    state.getValue(WrightPieceBlock.PART_Z)
-                ) ? spec.light() : 0
+                state -> spec.lights(WrightPieceBlock.partX(state), WrightPieceBlock.partY(state), WrightPieceBlock.partZ(state))
+                    ? spec.light()
+                    : 0
             );
         }
 

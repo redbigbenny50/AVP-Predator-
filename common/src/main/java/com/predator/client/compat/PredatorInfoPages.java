@@ -85,12 +85,21 @@ public final class PredatorInfoPages {
             "Gauntlet ammunition. Load it into the gauntlet and select it with shift + right-click."
         );
         page(
+            "veritanium_ingot_block_nov29",
+            new String[] { "veritanium_ingot", "veritanium_block" },
+            "Veritanium Ingot and Block",
+            "- The ingot has no recipe yet and cannot be broken down. Nine ingots make a Veritanium Block, and a block gives nine back.",
+            "- The block is acid proof and blast proof. No xenomorph and no yautja can break it. It muffles sound like wool.",
+            "- It only drops for a diamond pickaxe or better. A veritanium pickaxe is fast; diamond and netherite are very slow."
+        );
+        page(
             "cloaking_device_8",
             new String[] { "cloaking_device" },
             "Cloaking Device",
             "- Hold it and left-click to cloak; left-click again to uncloak. It must stay in your inventory - drop or store it and the cloak turns off. Fit it in a worn gauntlet to use it with the cloak key (C).",
             "- Xenomorphs, the warden and sculk sensors still detect you. Water and rain reveal you fully. EM vision sees cloaked players.",
-            "- Landing a melee hit reveals you for 2 seconds, then you re-cloak. Taking about 4 hearts of real damage at once overloads it: 60 seconds before it works again."
+            "- Landing a melee hit reveals you for 2 seconds, then you re-cloak. Taking about 4 hearts of real damage at once overloads it: 60 seconds before it works again.",
+            "- Elite yautja have a small chance to drop one. Put it in a crafting grid on its own to break it down into a Plasma Core."
         );
         page(
             "veritanium_whip_9",

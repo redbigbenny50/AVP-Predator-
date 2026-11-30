@@ -125,7 +125,23 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
 
     // ------------------------------------------------------------------------------------------------ tuning
 
-    public static final int WORKSTATION_SEARCH_RADIUS = 8;
+    /**
+     * Nov 26 - how far a jobless worshipper looks for a free workstation: 16 blocks across and 4 up or down (it was 8
+     * and 2), the same fix as the avp_human colonist. Inside the follow range, so the walk check can reach it.
+     */
+    public static final int WORKSTATION_SEARCH_RADIUS = 16;
+
+    public static final int WORKSTATION_SEARCH_HEIGHT = 4;
+
+    /** How many of the nearest free stations one scan checks a walking path to - each check is a path search. */
+    private static final int WORKSTATION_PATH_CHECKS = 4;
+
+    /**
+     * Nov 26 - who holds each workstation, per dimension: a claim stands while its holder is alive and loaded, however
+     * far it wanders. Weak references, so an unloaded worshipper is never kept in memory by its claim.
+     */
+    private static final java.util.Map<net.minecraft.resources.ResourceKey<Level>, java.util.Map<BlockPos, java.lang.ref.WeakReference<WorshipperEntity>>> CLAIMS =
+        new java.util.HashMap<>();
 
     public static final int BED_SEARCH_RADIUS = 16;
 
@@ -341,6 +357,10 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
     @Override
     public void remove(@NotNull net.minecraft.world.entity.Entity.RemovalReason reason) {
         closeTrading();
+        // Nov 26 - gone, even just unloaded: the station is free in the claim table until this worshipper loads again.
+        if (!level().isClientSide) {
+            releaseClaim();
+        }
         super.remove(reason);
     }
 
@@ -443,10 +463,13 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
                 && !isClaimedByAnother(level, workstationPos);
 
             if (stillThere) {
+                // Re-taken after every load, so the claim stands however far this worshipper then wanders.
+                claim(level, workstationPos);
                 tryRestock(level);
                 return;
             }
 
+            releaseClaim();
             workstationPos = null;
 
             // Like a villager: once traded with, the profession is kept and the worshipper looks for a new station of
@@ -468,21 +491,88 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
             var newJob = WorshipperJob.forWorkstation(level.getBlockState(found));
             if (newJob != null) {
                 workstationPos = found;
+                claim(level, found);
                 if (getJob() != newJob) {
                     setJob(newJob);
                     lastRestock = level.getGameTime();
                 }
+                celebrateStation(level, found);
             }
         }
     }
 
+    /** Nov 26 - green sparkles over the worshipper and its station and a chime, as a villager shows taking a job. */
+    private void celebrateStation(ServerLevel level, BlockPos station) {
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + getBbHeight() + 0.2D, getZ(), 8, 0.35D, 0.25D, 0.35D, 0.0D);
+        level.sendParticles(
+            ParticleTypes.HAPPY_VILLAGER,
+            station.getX() + 0.5D,
+            station.getY() + 1.1D,
+            station.getZ() + 0.5D,
+            6,
+            0.3D,
+            0.2D,
+            0.3D,
+            0.0D
+        );
+        level.playSound(null, blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), getSoundSource(), 0.6F, 1.3F);
+    }
+
+    private void claim(ServerLevel level, BlockPos station) {
+        CLAIMS.computeIfAbsent(level.dimension(), key -> new java.util.HashMap<>())
+            .put(station.immutable(), new java.lang.ref.WeakReference<>(this));
+    }
+
+    /** Drops this worshipper's claim, if it still holds one. */
+    private void releaseClaim() {
+        if (workstationPos == null) {
+            return;
+        }
+        var claims = CLAIMS.get(level().dimension());
+        if (claims == null) {
+            return;
+        }
+        var holder = claims.get(workstationPos);
+        if (holder != null && (holder.get() == null || holder.get() == this)) {
+            claims.remove(workstationPos);
+        }
+        if (claims.isEmpty()) {
+            CLAIMS.remove(level().dimension());
+        }
+    }
+
+    /** Whether another live, loaded worshipper holds this station through the claim table. */
+    private boolean heldInTable(ServerLevel level, BlockPos pos) {
+        var claims = CLAIMS.get(level.dimension());
+        if (claims == null) {
+            return false;
+        }
+        var reference = claims.get(pos);
+        var holder = reference == null ? null : reference.get();
+        if (holder == null || holder == this || holder.isRemoved() || !holder.isAlive() || !pos.equals(holder.workstationPos)) {
+            if (reference != null && holder != this) {
+                claims.remove(pos);
+            }
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Nov 26 - the NEAREST free workstation this worshipper can walk to: every free one in reach, sorted by distance,
+     * the closest few checked for a walking path (one right beside it always counts). Before, the first found in scan
+     * order was taken, even one behind a wall it could never reach.
+     */
     private @Nullable BlockPos findFreeWorkstation(ServerLevel level, @Nullable WorshipperJob only) {
         var center = blockPosition();
         var r = WORKSTATION_SEARCH_RADIUS;
+        var h = WORKSTATION_SEARCH_HEIGHT;
+        var maxDistanceSqr = (double) (r * r + h * h);
         // Nov 8 perf - the stations other worshippers hold, from ONE entity search per scan (it was one per station
         // found).
-        var claimed = claimedBy(level, new AABB(center).inflate(r + 32.0D, 10.0D, r + 32.0D), false);
+        var claimed = claimedBy(level, new AABB(center).inflate(r + 32.0D, h + 8.0D, r + 32.0D), false);
         var cursor = new BlockPos.MutableBlockPos();
+        var candidates = new java.util.LinkedHashSet<BlockPos>();
 
         for (var x = -r; x <= r; x++) {
             for (var z = -r; z <= r; z++) {
@@ -493,8 +583,13 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
                     continue;
                 }
 
-                for (var y = -2; y <= 2; y++) {
+                for (var y = -h; y <= h; y++) {
                     cursor.set(center.getX() + x, center.getY() + y, center.getZ() + z);
+
+                    if (cursor.distSqr(center) > maxDistanceSqr) {
+                        continue;
+                    }
+
                     var state = chunk.getBlockState(cursor);
                     var job = WorshipperJob.forWorkstation(state);
 
@@ -504,10 +599,36 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
 
                     var claim = WorshipperJob.claimPos(cursor, state);
 
-                    if (!claimed.contains(claim)) {
-                        return claim.immutable();
+                    if (!claimed.contains(claim) && !heldInTable(level, claim)) {
+                        candidates.add(claim.immutable());
                     }
                 }
+            }
+        }
+
+        if (candidates.isEmpty()) {
+            return null;
+        }
+
+        var sorted = new java.util.ArrayList<>(candidates);
+        sorted.sort(java.util.Comparator.comparingDouble(pos -> pos.distToCenterSqr(getX(), getY(), getZ())));
+
+        var checked = 0;
+
+        for (var pos : sorted) {
+            // Right beside it: no path needed.
+            if (pos.distToCenterSqr(getX(), getY(), getZ()) <= 6.25D) {
+                return pos;
+            }
+
+            if (checked++ >= WORKSTATION_PATH_CHECKS) {
+                break;
+            }
+
+            var path = getNavigation().createPath(pos, 1);
+
+            if (path != null && path.canReach()) {
+                return pos;
             }
         }
 
@@ -533,6 +654,11 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
     }
 
     private boolean isClaimedByAnother(ServerLevel level, BlockPos pos) {
+        if (heldInTable(level, pos)) {
+            return true;
+        }
+
+        // A worshipper nearby that holds it but has not re-taken its claim since loading.
         for (var other : level.getEntitiesOfClass(WorshipperEntity.class, new AABB(pos).inflate(32.0D, 8.0D, 32.0D))) {
             if (other != this && other.isAlive() && pos.equals(other.workstationPos)) {
                 return true;

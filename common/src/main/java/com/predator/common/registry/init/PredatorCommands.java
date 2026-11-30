@@ -16,6 +16,10 @@ public class PredatorCommands {
         REGISTRY.register(
             LiteralArgumentBuilder.<CommandSourceStack>literal(Predator.MOD.id())
                 .then(com.predator.common.command.PredatorHonorCommand.create())
+                // Nov 29 - your rank and reputation with each clan.
+                .then(com.predator.common.command.PredatorRepCommand.create())
+                // Nov 29 - ops: reputation, challenges and a one-command demo setup (see PredatorFactionCommand).
+                .then(com.predator.common.command.PredatorFactionCommand.create())
                 // Oct 16: admin control over the hunts - ops only, not a debug tool.
                 .then(
                     Commands.literal("hunt")
@@ -33,6 +37,7 @@ public class PredatorCommands {
                         .then(PredatorPathDebugCommand.createTier())
                         .then(com.predator.common.command.PredatorCorpseDebugCommand.create())
                         .then(com.predator.common.command.PredatorHonorCommand.createDebug())
+                        .then(com.predator.common.command.PredatorRepCommand.createDebug())
                         .then(com.predator.common.command.PredatorHuntCommand.createDebug())
                 )
         );

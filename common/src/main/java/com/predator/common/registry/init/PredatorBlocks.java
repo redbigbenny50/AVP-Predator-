@@ -69,6 +69,23 @@ public class PredatorBlocks {
         )
     );
 
+    /**
+     * Nov 29 - the Veritanium Block: nine Veritanium Ingots. Harder than obsidian (60 against 50) and blast proof like
+     * it (1,200). It needs a diamond pickaxe or better to drop; the mining speeds are in VeritaniumBlock, and the acid,
+     * alien, yautja and sound rules are tags.
+     */
+    public static final BLibHolder<Block> VERITANIUM_BLOCK = create(
+        "veritanium_block",
+        () -> new com.predator.common.gameplay.block.VeritaniumBlock(
+            BlockBehaviour.Properties.of()
+                .mapColor(net.minecraft.world.level.material.MapColor.COLOR_GRAY)
+                .instrument(net.minecraft.world.level.block.state.properties.NoteBlockInstrument.IRON_XYLOPHONE)
+                .requiresCorrectToolForDrops()
+                .strength(60.0F, 1200.0F)
+                .sound(net.minecraft.world.level.block.SoundType.NETHERITE_BLOCK)
+        )
+    );
+
     // ======================================================================================================== village
     // Oct 11 - the village stone set, for the yautja WORSHIPPER villages ([stated] "these are for the worshipper
     // villages

@@ -10,6 +10,9 @@ public class BlocksCreativeModeTabInitializer {
     public static final Consumer<CreativeModeTab.Output> OUTPUT_CONSUMER = output -> {
         // Nov 9 - the trip mine moved to the Combat tab with the grenades: it is yautja gear, not a building block.
 
+        // Nov 29 - the Veritanium Block.
+        CreativeModeTabUtil.accept(output, PredatorBlocks.VERITANIUM_BLOCK);
+
         // Oct 11 - the village stone set, red then grey: each family base, slab, stairs, wall, then the facing blocks.
         PredatorBlocks.VILLAGE_BLOCKS.forEach(block -> CreativeModeTabUtil.accept(output, block));
 

@@ -67,6 +67,22 @@ public class PredatorClientPacketHandlerRegistry {
                 (payload, player) -> ClientNetState.set(payload.entityId(), payload.netted())
             )
         );
+        // Nov 29 - the faction hub's clans page.
+        REGISTRY.registerPacketHandler(
+            new NetworkHandler.FromServer<>(
+                com.predator.common.network.packet.S2CClanHubDataPayload.TYPE,
+                com.predator.common.network.packet.S2CClanHubDataPayload.CODEC,
+                (payload, player) -> com.predator.client.PredatorFactionHub.receive(payload)
+            )
+        );
+        // Nov 29 - Veritanium Shackles.
+        REGISTRY.registerPacketHandler(
+            new NetworkHandler.FromServer<>(
+                com.predator.common.network.packet.S2CShackleStatePayload.TYPE,
+                com.predator.common.network.packet.S2CShackleStatePayload.CODEC,
+                (payload, player) -> com.predator.common.gameplay.shackle.Shackles.setOnClient(payload.entityId(), payload.shackled())
+            )
+        );
 
         REGISTRY.registerPacketHandler(
             new NetworkHandler.FromServer<>(

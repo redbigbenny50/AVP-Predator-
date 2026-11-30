@@ -17,7 +17,9 @@ public record S2CHunterGlimpsePayload(
     double x,
     double y,
     double z,
-    float yaw
+    float yaw,
+    // Nov 24 - the rank of the Hunter being glimpsed (a YautjaTier name), so the client can dress it as one.
+    String tier
 ) implements CustomPacketPayload {
 
     public static final ResourceLocation PAYLOAD_ID = PredatorResources.location("hunter_glimpse");
@@ -33,6 +35,8 @@ public record S2CHunterGlimpsePayload(
         S2CHunterGlimpsePayload::z,
         StreamCodecs.FLOAT,
         S2CHunterGlimpsePayload::yaw,
+        StreamCodecs.STRING_UTF8,
+        S2CHunterGlimpsePayload::tier,
         S2CHunterGlimpsePayload::new
     );
 

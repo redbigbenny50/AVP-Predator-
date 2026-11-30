@@ -84,6 +84,11 @@ public final class HunterGlimpseClient {
         yautja.setNoAi(true);
         yautja.setSilent(true);
 
+        // Nov 24 - dressed as the rank that is hunting: a Hunter (so its caster shows), then its tier, which rolls a
+        // body, skin and armour from that rank. ⚠ Client-only entity: setTier never rolls a loadout off the server.
+        yautja.setHunter(true);
+        yautja.setTier(com.predator.common.gameplay.entity.living.yautja.YautjaTier.byName(payload.tier()));
+
         level.addEntity(yautja);
 
         glimpse = yautja;
