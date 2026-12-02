@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "avp_predator:mud_bucket"
+      "item": "minecraft:mud"
     },
     {
       "item": "minecraft:bucket"

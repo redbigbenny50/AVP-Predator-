@@ -23,6 +23,16 @@ public class MudBucketItem extends SolidBucketItem {
         super(Blocks.MUD, SoundEvents.MUD_PLACE, new Item.Properties().stacksTo(1));
     }
 
+    /**
+     * ⚠⚠ Dec 2 - NOT THE MUD BLOCK'S ITEM. A bucket of a solid block is a BlockItem, and every BlockItem registers
+     * itself as "the item for" its block when the game starts. Vanilla's own mud item registers first, so this bucket
+     * then took its place: Blocks.MUD.asItem() became the MUD BUCKET. Pick-block on mud handed out a mud bucket, and
+     * the Hunter's Journal recipe (written as "mud block and a book") was generated asking for a mud bucket instead.
+     * Mud keeps its own item; the bucket only places mud.
+     */
+    @Override
+    public void registerBlocks(@NotNull java.util.Map<net.minecraft.world.level.block.Block, Item> blockToItem, @NotNull Item item) {}
+
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
         var itemStack = player.getItemInHand(hand);

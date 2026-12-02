@@ -4,7 +4,6 @@ import com.blib.fabric.data.recipe.builder.RecipeBuilder;
 import com.predator.common.registry.init.item.PredatorItems;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 
 public class MiscellaneousRecipeProvider {
 
@@ -73,7 +72,7 @@ public class MiscellaneousRecipeProvider {
         // Nov 30 - [stated] the Hunter's Journal "can be crafted with a mud block and a book".
         builder.shapeless()
             .withCategory(RecipeCategory.MISC)
-            .requires(1, Blocks.MUD)
+            .requires(1, Items.MUD)
             .requires(1, Items.BOOK)
             .into(1, PredatorItems.HUNTERS_JOURNAL);
 
@@ -304,7 +303,10 @@ public class MiscellaneousRecipeProvider {
 
         builder.shapeless()
             .withCategory(RecipeCategory.MISC)
-            .requires(1, Blocks.MUD)
+            // Dec 2 - Items.MUD, not Blocks.MUD: the block's item was the mud bucket itself (see MudBucketItem), so
+            // this
+            // recipe was generated as mud bucket + bucket -> mud bucket.
+            .requires(1, Items.MUD)
             .requires(1, Items.BUCKET)
             .into(1, PredatorItems.MUD_BUCKET);
 
