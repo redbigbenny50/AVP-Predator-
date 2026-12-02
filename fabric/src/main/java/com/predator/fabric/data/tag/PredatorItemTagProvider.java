@@ -53,13 +53,34 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
         // tree contains only the four vanilla entries, and no yautja has ever treated a marine with a pulse rifle as
         // armed. Built from strings instead: no avp_human class is referenced, so nothing needs gating, and
         // addOptionalTag means a world without avp_human simply resolves it to nothing.
+        //
+        // Dec 1 - [stated] "trident dont count? it should and any weapon tag": tridents and maces, vanilla's weapon
+        // enchantability tags (so a modded weapon that takes weapon enchantments counts), and the shared "c" weapon
+        // tags both loaders use for modded spears, melee and ranged weapons.
         getOrCreateTagBuilder(PredatorItemTags.HOSTILE_WEAPONS)
+            // ⚠ Dec 2 - the enchantability tags are OPTIONAL entries: datagen refuses a required reference to a tag no
+            // provider in this run builds (it failed on enchantable/mace and enchantable/crossbow, which only vanilla's
+            // own data defines). Optional entries still pull in every item those tags hold when the game loads.
             .addTag(ItemTags.AXES)
             .addTag(ItemTags.SWORDS)
+            .addOptionalTag(ItemTags.WEAPON_ENCHANTABLE)
+            .addOptionalTag(ItemTags.SHARP_WEAPON_ENCHANTABLE)
+            .addOptionalTag(ItemTags.TRIDENT_ENCHANTABLE)
+            .addOptionalTag(ItemTags.MACE_ENCHANTABLE)
+            .addOptionalTag(ItemTags.BOW_ENCHANTABLE)
+            .addOptionalTag(ItemTags.CROSSBOW_ENCHANTABLE)
             .add(
                 Items.BOW,
-                Items.CROSSBOW
+                Items.CROSSBOW,
+                Items.TRIDENT,
+                Items.MACE
             )
+            .addOptionalTag(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "tools/melee_weapon"))
+            .addOptionalTag(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "tools/ranged_weapon"))
+            .addOptionalTag(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "tools/spear"))
+            .addOptionalTag(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "tools/mace"))
+            .addOptionalTag(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "tools/bow"))
+            .addOptionalTag(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "tools/crossbow"))
             .addOptionalTag(siblingId("avp_human", "guns"));
 
         // ⚠⚠ THIS IS WHAT LETS A PLAYER PUT LOYALTY ON THE COMBI STICK. Loyalty's supported_items is

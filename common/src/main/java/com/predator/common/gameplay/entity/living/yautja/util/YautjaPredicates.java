@@ -25,6 +25,13 @@ public class YautjaPredicates {
             return challengeRule;
         }
 
+        // Dec 1 - mud hides a player: never picked up, and lost after ten seconds with no contact (YautjaMudSense).
+        // Before the Hunter rule below, so a Hunter loses its muddy prey as well; the hunt waits for the mud to wear
+        // off.
+        if (com.predator.common.gameplay.entity.living.yautja.YautjaMudSense.hidden(yautja, potentialTarget)) {
+            return false;
+        }
+
         // Oct 5 - the alien truce comes first: while it holds no marine is a target, armed or not, Hunter or not.
         if (YautjaAlienTruce.spares(yautja, potentialTarget)) {
             return false;

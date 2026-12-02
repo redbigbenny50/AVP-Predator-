@@ -77,7 +77,15 @@ public class YautjaNetGoal extends Goal {
         // "outnumbered" means; or
         // - when it NEEDS TO RECOVER and has something to recover WITH — netting a foe buys the time to heal, and
         // with nothing to heal with there is no time worth buying.
-        if (!YautjaThreatAssessment.isOutnumbered(yautja) && !(yautja.needsRecovery() && yautja.hasHealingItem())) {
+        //
+        // Dec 1 - a clan that closes in (the Midnight) also throws it to pin its prey while it closes the distance:
+        // [stated] "they would probably use the net so they could try to close the distance but they wouldnt use it
+        // when they are close up". MIN_RANGE below already keeps it from netting anything close up.
+        if (
+            !yautja.closesIn()
+                && !YautjaThreatAssessment.isOutnumbered(yautja)
+                && !(yautja.needsRecovery() && yautja.hasHealingItem())
+        ) {
             return;
         }
 

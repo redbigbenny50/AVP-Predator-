@@ -54,7 +54,12 @@ public final class HunterJudgement {
 
         var item = stack.getItem();
 
-        if (item instanceof ProjectileWeaponItem || item instanceof TridentItem || stack.is(PredatorItemTags.CASTER_WORTHY_WEAPONS)) {
+        // Dec 1 - the weapon tag a wild yautja reads counts here too ([stated] "any weapon tag"), so a modded weapon
+        // with no attack-damage modifier of its own is never "unarmed" to a Hunter but armed to the rest.
+        if (
+            item instanceof ProjectileWeaponItem || item instanceof TridentItem
+                || stack.is(PredatorItemTags.CASTER_WORTHY_WEAPONS) || stack.is(PredatorItemTags.HOSTILE_WEAPONS)
+        ) {
             return true;
         }
 

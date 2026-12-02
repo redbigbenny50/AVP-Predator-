@@ -153,6 +153,12 @@ public class YautjaGrenadeGoal extends Goal {
             return;
         }
 
+        // Dec 1 - the Midnight Clan fight up close ("would only use a smart disc or castor if they couldnt reach the
+        // enemy"), so a grenade is only ever for blasting a way through, like a Youngblood's.
+        if (yautja.closesIn()) {
+            return;
+        }
+
         var distance = yautja.distanceTo(target);
 
         if (distance < MIN_RANGE || distance > MAX_RANGE || !yautja.hasLineOfSight(target)) {

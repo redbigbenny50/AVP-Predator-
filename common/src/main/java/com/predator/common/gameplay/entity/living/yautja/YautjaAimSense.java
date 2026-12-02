@@ -150,6 +150,11 @@ public final class YautjaAimSense {
             return;
         }
 
+        // Dec 1 - it cannot feel a weapon held on it by a player hidden in mud (YautjaMudSense).
+        if (YautjaMudSense.hidden(yautja, player)) {
+            return;
+        }
+
         if (!yautja.getUUID().equals(aim.yautja) || now - aim.lastOnTargetTick > GRACE_TICKS) {
             aim.yautja = yautja.getUUID();
             aim.heldTicks = 0;

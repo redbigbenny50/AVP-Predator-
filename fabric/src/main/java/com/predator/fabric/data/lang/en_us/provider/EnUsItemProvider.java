@@ -36,6 +36,10 @@ public class EnUsItemProvider {
         builder.add("message.avp_predator.shackles.event", "This creature cannot be bound right now.");
         builder.add("message.avp_predator.shackles.yautja_hunter", "This yautja cannot be caught");
         builder.add("message.avp_predator.shackles.yautja_weak", "This yautja hasn't been weakened");
+        builder.add("message.avp_predator.capture.binding_too_weak", "This binding is too weak");
+        // Nov 30 - the Hunter's Journal.
+        addItem(builder, PredatorItems.HUNTERS_JOURNAL, "Hunter's Journal");
+        builder.add("screen.avp_predator.hunters_journal", "Among the Hunters");
         builder.add("item.avp_predator.hand_caster.shots", "Shots: %s / %s");
         builder.add("item.avp_predator.hand_caster.no_core", "No plasma core to reload");
         // Nov 24 - the Wolf's caster, its own item now (PredatorItems.WOLF_HAND_CASTER).

@@ -119,6 +119,20 @@ public final class HuntLedger extends SavedData {
          */
         int huntsWon;
 
+        /** Dec 1 - the Clan History page: hunts lost (killed by their own Hunter, challenges included). */
+        int huntsLost;
+
+        /** Dec 1 - challenges issued and challenges won. */
+        int challengesIssued;
+
+        int challengesWon;
+
+        /**
+         * Dec 1 - yautja this player has killed, by clan id: { clan members, Hunters, champions }. A Hunter or champion
+         * counts as a clan member too.
+         */
+        final Map<String, int[]> clanKills = new HashMap<>();
+
         /** Nov 29 - [stated] the full-moon hunts are a toggle; a player can turn them off once challenges unlock. */
         boolean autoHunt = true;
 
@@ -177,6 +191,24 @@ public final class HuntLedger extends SavedData {
 
         public int huntsWon() {
             return huntsWon;
+        }
+
+        public int huntsLost() {
+            return huntsLost;
+        }
+
+        public int challengesIssued() {
+            return challengesIssued;
+        }
+
+        public int challengesWon() {
+            return challengesWon;
+        }
+
+        /** {@return clan members, Hunters and champions of this clan the player has killed} Never null. */
+        public int[] clanKills(String clanId) {
+            var kills = clanKills.get(clanId);
+            return kills == null ? new int[3] : kills.clone();
         }
 
         public boolean callingCardPlaced() {
@@ -278,6 +310,36 @@ public final class HuntLedger extends SavedData {
     /** The player lost this hunt: the next Hunter's Moon passes them by. */
     void markLost(Entry entry) {
         entry.skipNextMoon = true;
+        // Dec 1 - counted for the Clan History page.
+        entry.huntsLost++;
+        setDirty();
+    }
+
+    /** Dec 1 - a challenge was issued. */
+    void countChallengeIssued(Entry entry) {
+        entry.challengesIssued++;
+        setDirty();
+    }
+
+    /** Dec 1 - a challenge was won. */
+    void countChallengeWon(Entry entry) {
+        entry.challengesWon++;
+        setDirty();
+    }
+
+    /** Dec 1 - the player killed a yautja of this clan; a Hunter and a champion are counted as such too. */
+    public void countClanKill(UUID player, String clanId, boolean hunter, boolean champion) {
+        var kills = entry(player).clanKills.computeIfAbsent(clanId, ignored -> new int[3]);
+        kills[0]++;
+
+        if (hunter) {
+            kills[1]++;
+        }
+
+        if (champion) {
+            kills[2]++;
+        }
+
         setDirty();
     }
 
@@ -395,6 +457,19 @@ public final class HuntLedger extends SavedData {
             entry.hunterTier = compound.getString("hunter_tier");
             entry.huntsFaced = compound.getInt("hunts_faced");
             entry.huntsWon = compound.getInt("hunts_won");
+            // Dec 1 - absent in older worlds: all zero.
+            entry.huntsLost = compound.getInt("hunts_lost");
+            entry.challengesIssued = compound.getInt("challenges_issued");
+            entry.challengesWon = compound.getInt("challenges_won");
+            var kills = compound.getCompound("clan_kills");
+
+            for (var clan : kills.getAllKeys()) {
+                var counts = kills.getIntArray(clan);
+
+                if (counts.length == 3) {
+                    entry.clanKills.put(clan, counts);
+                }
+            }
             entry.waitUntil = compound.getLong("wait_until");
             // Nov 29 - absent in older worlds: hunts stay automatic.
             entry.autoHunt = !compound.contains("auto_hunt") || compound.getBoolean("auto_hunt");
@@ -441,6 +516,12 @@ public final class HuntLedger extends SavedData {
             compound.putString("hunter_tier", entry.hunterTier);
             compound.putInt("hunts_faced", entry.huntsFaced);
             compound.putInt("hunts_won", entry.huntsWon);
+            compound.putInt("hunts_lost", entry.huntsLost);
+            compound.putInt("challenges_issued", entry.challengesIssued);
+            compound.putInt("challenges_won", entry.challengesWon);
+            var kills = new CompoundTag();
+            entry.clanKills.forEach((clan, counts) -> kills.putIntArray(clan, counts.clone()));
+            compound.put("clan_kills", kills);
             compound.putLong("wait_until", entry.waitUntil);
             compound.putBoolean("auto_hunt", entry.autoHunt);
             compound.putBoolean("challenges_unlocked", entry.challengesUnlocked);

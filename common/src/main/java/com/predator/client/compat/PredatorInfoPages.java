@@ -175,6 +175,13 @@ public final class PredatorInfoPages {
             "Trip Mine",
             "Place it on any surface. Anything that moves within 3 blocks triggers it; it explodes like TNT 3 seconds later. It never triggers on whoever placed it."
         );
+        page(
+            "hunters_journal_20",
+            new String[] { "hunters_journal" },
+            "Hunter's Journal",
+            "Dr. Asha Revna's field notes on the yautja: their ranks, the honor code, being hunted, clan standing, the worshippers, capturing a yautja, and the controls. Right-click to read.",
+            "Every player is given one the first time they join. Craft another from a mud block and a book, or find one, rarely, in village chests."
+        );
         BLibViewers.hide(() -> select(new String[] {}).stream().map(ItemStack::new).toList());
     }
 

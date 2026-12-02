@@ -513,6 +513,16 @@ public final class HuntDirector {
 
         var defence = nearestDefence(level, player, hunter);
 
+        // Dec 1 - [stated] a Hunter loses track of a player caked in mud, and the hunt waits: it is not pointed back
+        // at them, and it does not warp to them, until the mud wears off (YautjaMudSense).
+        if (defence == null && com.predator.common.gameplay.entity.living.yautja.YautjaMudSense.hidden(hunter, player)) {
+            if (hunter.getTarget() == player) {
+                hunter.setTarget(null);
+            }
+
+            return;
+        }
+
         hunter.setTarget(defence != null ? defence : player);
 
         if (defence == null) {
@@ -1040,7 +1050,10 @@ public final class HuntDirector {
         }
 
         var struck = hunter.getLastHurtByMob() == player && hunter.tickCount - hunter.getLastHurtByMobTimestamp() < 20;
-        var found = hunter.distanceToSqr(player) <= FOUND_DISTANCE * FOUND_DISTANCE && hunter.hasLineOfSight(player);
+        // Dec 1 - a player caked in mud is not found by sight (YautjaMudSense); striking it still is.
+        var found = hunter.distanceToSqr(player) <= FOUND_DISTANCE * FOUND_DISTANCE
+            && hunter.hasLineOfSight(player)
+            && !com.predator.common.gameplay.entity.living.yautja.YautjaMudSense.hidden(hunter, player);
 
         if (struck || found) {
             hunter.setNoAi(false);

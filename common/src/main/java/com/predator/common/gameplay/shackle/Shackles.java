@@ -33,9 +33,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * hurt and killed.</li>
  * <li>"anything praetorian size is too large for the shackle": "This creature is too large to bind."</li>
  * <li>"you get shackles back", freed by "shift right click with an empty hand"; "shackles are uncraftable".</li>
- * <li>Yautja: "only non-hunters and you must weaken them to under 10% ie breaking off all their armor" - "this yautja
- * cannot be caught" for a Hunter, "this yautja hasnt been weakened" otherwise. A bound yautja "can heal but it cannot
- * regain its armor". (Its rep cost comes with the rep system.)</li>
+ * <li>Yautja: "only non-hunters and you must weaken them ... ie breaking off all their armor" - "this yautja cannot be
+ * caught" for a Hunter, "this yautja hasnt been weakened" otherwise. A bound yautja "can heal but it cannot regain its
+ * armor". Nov 30 - the yautja rule now lives in BLib's capture rules (see PredatorCaptureRules): only the shackles
+ * catch a yautja, at 15% health or under (only boots left) or frozen solid at any health; never a Hunter or a Champion.
+ * A lead, cord or chain can then be put on a shackled yautja to move it.</li>
  * </ul>
  * <h2>How it holds</h2> The net's own pattern (MixinMob_NettedHold, verified there): serverAiStep is cancelled -
  * sensing, targets, goals, attacks - and BLib's GOAP agent is switched off, but the body stays in vanilla's movement,
@@ -56,9 +58,6 @@ public final class Shackles {
      * a pig (0.9) can still be bound.
      */
     public static final float TOO_SHORT = 0.75F;
-
-    /** A yautja has to be under this share of its health. */
-    public static final float YAUTJA_WEAKENED = 0.10F;
 
     /** Client side: the entity ids the server has said are bound (drawn and kept from walking). */
     private static final Set<Integer> CLIENT_SHACKLED = ConcurrentHashMap.newKeySet();
@@ -172,19 +171,8 @@ public final class Shackles {
             return "message.avp_predator.shackles.event";
         }
 
-        if (mob instanceof Yautja yautja) {
-            if (yautja.isHunter()) {
-                return "message.avp_predator.shackles.yautja_hunter";
-            }
-
-            // A yautja that is not a Hunter only ever loses its mask (at half health), so that IS all its armour
-            // broken; under a tenth of its health is the weakening.
-            if (yautja.getHealth() >= yautja.getMaxHealth() * YAUTJA_WEAKENED || yautja.hasMask()) {
-                return "message.avp_predator.shackles.yautja_weak";
-            }
-        }
-
-        return null;
+        // Nov 30 - the yautja rule (and any other mod's capture rules), shared with the chain, cord and lead.
+        return com.blib.api.common.capture.v1.CaptureRules.denial(mob, com.blib.api.common.capture.v1.CaptureRules.TOOL_SHACKLES);
     }
 
     /** Nov 29 - modded bosses, by the shared {@code c:bosses} tag (the vanilla ones are in the net-immune tag). */

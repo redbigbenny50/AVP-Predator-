@@ -75,6 +75,14 @@ public class PredatorClientPacketHandlerRegistry {
                 (payload, player) -> com.predator.client.PredatorFactionHub.receive(payload)
             )
         );
+        // Dec 1 - the Clan History page.
+        REGISTRY.registerPacketHandler(
+            new NetworkHandler.FromServer<>(
+                com.predator.common.network.packet.S2CClanHistoryPayload.TYPE,
+                com.predator.common.network.packet.S2CClanHistoryPayload.CODEC,
+                (payload, player) -> com.predator.client.PredatorFactionHub.receiveHistory(payload)
+            )
+        );
         // Nov 29 - Veritanium Shackles.
         REGISTRY.registerPacketHandler(
             new NetworkHandler.FromServer<>(

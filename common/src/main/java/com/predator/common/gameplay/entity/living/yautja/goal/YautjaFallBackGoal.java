@@ -102,6 +102,11 @@ public class YautjaFallBackGoal extends Goal {
             return false;
         }
 
+        // Dec 1 - [stated] the Midnight Clan "will always opt to get in close": it never backs off to buy distance.
+        if (com.predator.common.gameplay.clan.YautjaClan.ofYautja(yautja).closesIn()) {
+            return false;
+        }
+
         var target = yautja.getTarget();
 
         if (target == null || !target.isAlive()) {

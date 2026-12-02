@@ -66,6 +66,9 @@ public class Predator {
         // Nov 30 - the settings screen (/avp predator settings).
         com.predator.common.settings.PredatorSettings.register();
 
+        // Nov 30 - the yautja capture and freeze rules, shared through BLib with every capture tool and freeze source.
+        com.predator.common.gameplay.capture.PredatorCaptureRules.register();
+
         // ⚠ Aug 28 — the ONE cross-repo touch of the claim-HUD feature: the cloak plugs into BLib's perception
         // registry so faction awareness cannot see a concealed wearer — except observers the cloak simply does
         // not work on (xenomorphs, the warden — the cloak's own immune list), exactly his ruling: "if cloaked
@@ -143,6 +146,8 @@ public class Predator {
         MOD.events().onServerStarted().register(PredatorGameRules::applySingleplayerDefault);
         // Nov 21 - the predMaskHud game rule, sent to each player (game rules are not sent to clients on their own).
         MOD.events().postLevelTick().register(com.predator.common.gameplay.hud.MaskHudSync::tickLevel);
+        // Nov 30 - every player is given the Hunter's Journal once.
+        MOD.events().postLevelTick().register(com.predator.common.gameplay.journal.HuntersJournal::tickLevel);
         MOD.events().onPlayerStartTrackingEntity().register(PredatorNet::onStartTracking);
         // Nov 29 - Veritanium Shackles: a newly seen bound mob is drawn bound.
         MOD.events().onPlayerStartTrackingEntity().register(com.predator.common.gameplay.shackle.Shackles::onStartTracking);

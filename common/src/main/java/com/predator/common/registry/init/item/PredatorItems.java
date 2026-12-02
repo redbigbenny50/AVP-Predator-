@@ -152,6 +152,15 @@ public class PredatorItems {
         () -> new com.predator.common.gameplay.item.VeritaniumShacklesItem(new Item.Properties().stacksTo(16).fireResistant())
     );
 
+    /**
+     * Nov 30 - "Among the Hunters", Dr. Asha Revna's field notes on the yautja. Every player is given one
+     * (HuntersJournal); one mud block and a book make another; rarely found in village chests.
+     */
+    public static final BLibHolder<com.predator.common.gameplay.item.HuntersJournalItem> HUNTERS_JOURNAL = create(
+        "hunters_journal",
+        () -> new com.predator.common.gameplay.item.HuntersJournalItem(new Item.Properties().stacksTo(1))
+    );
+
     /** Gauntlet ammunition. ⚠ Stacks to 16 like the shuriken — a hunter carries a few, not a bandolier. */
     public static final BLibHolder<Item> NET = create("net", new Item.Properties().stacksTo(16).fireResistant());
 

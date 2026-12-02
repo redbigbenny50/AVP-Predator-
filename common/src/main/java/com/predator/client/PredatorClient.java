@@ -142,6 +142,11 @@ public class PredatorClient {
         // Installs the client-side cloak lookup into the common facade, so common code can ask "is this cloaked?"
         // without importing a client class — the reference that would silently kill runDatagen.
         PredatorCloakClientState.install();
+        // Nov 30 - the Hunter's Journal screen, reached from the common item through this hook.
+        com.predator.common.gameplay.journal.HuntersJournal.installOpener(
+            () -> net.minecraft.client.Minecraft.getInstance()
+                .setScreen(new com.predator.client.screen.journal.HuntersJournalScreen())
+        );
         PredatorMudClientState.install();
         PredatorClientPacketHandlerRegistry.initialize();
 

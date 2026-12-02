@@ -290,6 +290,16 @@ public final class ClanReputation extends SavedData {
             for (var clan : YautjaClan.values()) {
                 if (points.contains(clan.id())) {
                     entry.points.put(clan, points.getInt(clan.id()));
+                    continue;
+                }
+
+                // Dec 1 - a clan renamed since this was saved (the Pyro Clan is now the Midnight Clan) keeps its
+                // points.
+                for (var legacy : clan.legacyIds()) {
+                    if (points.contains(legacy)) {
+                        entry.points.put(clan, points.getInt(legacy));
+                        break;
+                    }
                 }
             }
 

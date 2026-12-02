@@ -218,6 +218,26 @@ public class PredatorServerListener {
                         hunts.championWait()
                     )
                 );
+
+            // Dec 1 - and the Clan History pages' "your history" (the Jungle and Midnight clans have pages).
+            var entry = com.predator.common.gameplay.hunt.HuntLedger.get(server).entry(serverPlayer.getUUID());
+            var kills = entry.clanKills(com.predator.common.gameplay.clan.YautjaClan.JUNGLE.id());
+            var midnight = entry.clanKills(com.predator.common.gameplay.clan.YautjaClan.MIDNIGHT.id());
+            com.predator.Predator.MOD.networking()
+                .sendToClient(
+                    serverPlayer,
+                    new com.predator.common.network.packet.S2CClanHistoryPayload(
+                        entry.huntsLost(),
+                        entry.challengesWon(),
+                        entry.challengesIssued(),
+                        kills[0],
+                        kills[1],
+                        kills[2],
+                        midnight[0],
+                        midnight[1],
+                        midnight[2]
+                    )
+                );
         }
     }
 

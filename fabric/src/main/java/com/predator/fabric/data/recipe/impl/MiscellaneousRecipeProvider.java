@@ -70,6 +70,13 @@ public class MiscellaneousRecipeProvider {
             .requires(1, PredatorItems.VERITANIUM_SCRAP)
             .into(9, PredatorItems.VERITANIUM_SHARD);
 
+        // Nov 30 - [stated] the Hunter's Journal "can be crafted with a mud block and a book".
+        builder.shapeless()
+            .withCategory(RecipeCategory.MISC)
+            .requires(1, Blocks.MUD)
+            .requires(1, Items.BOOK)
+            .into(1, PredatorItems.HUNTERS_JOURNAL);
+
         // Nov 29 - the Veritanium Block: nine ingots, and nine back. [stated] the ingot itself has no recipe.
         builder.shaped()
             .withCategory(RecipeCategory.BUILDING_BLOCKS)

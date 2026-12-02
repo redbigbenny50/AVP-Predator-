@@ -192,6 +192,7 @@ public final class HuntChallenges {
 
         entry.hunterTier = called.tier().serializedName();
         entry.nextSendTick = 0L;
+        ledger.countChallengeIssued(entry);
         ledger.setStage(entry, HuntLedger.Stage.AWAITING_ATTACK);
         say(player, "Your challenge is accepted. " + name(called) + " will come for you when night falls.", ChatFormatting.DARK_RED);
     }
@@ -209,6 +210,7 @@ public final class HuntChallenges {
         var honor = honorLedger.entry(player.getUUID()).honor() + pay;
         honorLedger.setHonor(player.getUUID(), honor, com.predator.common.config.YautjaHonorConfig.unlockThreshold());
         say(player, "Challenge won. Your stake returns as " + pay + " honor.", ChatFormatting.GOLD);
+        HuntLedger.get(player.server).countChallengeWon(entry);
 
         if (entry.challengeChampion) {
             ClanReputation.spread(player, YautjaClan.JUNGLE, CHAMPION_WIN_REP, "champion defeated");

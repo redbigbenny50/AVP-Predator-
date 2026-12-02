@@ -1,0 +1,949 @@
+{
+ "sections": [
+  {
+   "title": "Introduction",
+   "pages": [
+    {
+     "title": "A Note Before You Read",
+     "elements": [
+      {
+       "type": "header",
+       "text": "Among the Hunters",
+       "spacing_after": 4
+      },
+      {
+       "type": "text",
+       "text": "Field notes of Dr. Asha Revna, xeno-sociologist, survivor of the Ryushi colony. Formerly of a great many things.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "I study how creatures live together. For most of my career that meant ant colonies and very polite seminars. Then I met the yautja, and the seminars stopped being polite.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "These pages are what I have learned from living alongside them. I am not one of them. I am a guest who has not yet been asked to leave, and I intend to keep it that way.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Read it before you need it. You will need it sooner than you think.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "Ryushi",
+     "elements": [
+      {
+       "type": "text",
+       "text": "Ryushi was a quiet ranching world, and it was my home. My uncle, Dr. Kesar Revna, was the colony doctor. I was there to study the people who build lives at the edge of nowhere. I thought that would be the most dangerous thing I ever did.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "The yautja came to Ryushi for a hunt, and the hunt brought the xenomorphs with it. It took only days for them to overrun the colony.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "The survivors barricaded themselves in Prosperity Wells with almost nothing to fight with. Machiko Noguchi, our new administrator, made an uneasy alliance with the wounded yautja leader, Dachande. Together they held off the xenomorphs and the hunters who had turned against him, long enough to clear the cargo ship Lecter. Around a hundred colonists boarded it and got off Ryushi alive.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "I was not one of them. A handful of us were cut off outside the town and never made it back. The ship left without us, and the survivors counted us among the dead. I was one of the ones they thought were lost.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "The Mark",
+     "elements": [
+      {
+       "type": "text",
+       "text": "I ran for as long as I could. Then the ground ran out, and a warrior came for me. There was nowhere left to go, so I turned and fought it with whatever was in my hands. I do not fully remember how I killed it. I remember jumping back as its blood sprayed, and the rock beside me hissing where I had been standing.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "A Hunter had watched the whole thing. It walked over, cut a finger from the dead warrior, and drew a mark across my forehead with it. The acid burned. The scar is still there. I did not understand it then. I know now that it was the mark of a blooded hunter, the same mark they once gave Machiko.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "The hunters took me with them when they left. I have walked with them ever since. Mostly at a respectful distance.",
+       "spacing_after": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Yautja",
+   "pages": [
+    {
+     "title": "Who They Are",
+     "elements": [
+      {
+       "type": "text",
+       "text": "The yautja are hunters by faith. A hunt is how a young one proves itself, how an old one keeps its place, and how the whole clan decides who matters.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "They are taller than us, stronger than us, and patient in a way that is frankly rude. They value prey that fights back. A worthy fight is a gift to them, and they want it to be a fair one.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "They also love trophies. Do not take this personally. Well, do, a little. It is your skull they are thinking about.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "The Ranks",
+     "elements": [
+      {
+       "type": "text",
+       "text": "Every yautja has a rank, and you can read most of it from the armour and the size of them.",
+       "spacing_after": 6
+      },
+      {
+       "type": "bullet",
+       "text": "Unblooded: the youngest. Lean, eager, still learning.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Youngbloods: bulked up and out to prove themselves. These are the ones you will meet most, wandering the wild places.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Blooded: they have made their first great kill and earned the mark. Less often seen, far more dangerous.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Elites: veterans with the scars and the gear to show for it.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Elders: old, grey and terrifyingly calm.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Clan Leaders and Ancients: you will know them when you see them, and then you will want to stop seeing them.",
+       "spacing_after": 3
+      },
+      {
+       "type": "text",
+       "text": "Each step up is tougher, hits harder, and carries better weapons. Judge your fight by the rank in front of you.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "Champions",
+     "elements": [
+      {
+       "type": "text",
+       "text": "Some yautja are famous enough to have names. The clans call them champions, and they are a step above others of their rank.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "The first I learned of is the one called Wolf, an Elite who cleans up messes that other hunters leave behind. His plasma caster is not the standard kind.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "A champion is the finest fight a clan can offer you. I have watched one at work. I do not recommend it as your first.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "The Clans",
+     "elements": [
+      {
+       "type": "text",
+       "text": "The yautja I live among belong to the Jungle Clan. Their hunters walk the warm green places, and the worshipper villages you may find are theirs.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "There are other clans. I have heard of the Lost, the Warlords, the Ronin, the Midnight and the Primal. I have not met them.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "The Midnight are said to barely bother dodging. They take wounds that would drop another hunter, prefer the blade to the caster, and always close the distance. If one comes for you, it will come close.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Each clan keeps its own opinion of you. What you do to one clan's people the others hear about too, though more faintly. Gossip travels across the stars as well as it does across a fence.",
+       "spacing_after": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Code",
+   "pages": [
+    {
+     "title": "The Honor Code",
+     "elements": [
+      {
+       "type": "text",
+       "text": "If you remember nothing else in this book, remember this: the yautja live by a code, and the code is the only reason I am alive to write it.",
+       "spacing_after": 6
+      },
+      {
+       "type": "bullet",
+       "text": "A yautja you simply cross paths with only judges what is in your hand at that moment. Hold a weapon and you are fair game. Put it on your belt or in your pack and most will look straight through you. Draw it again in front of one, and that changes in a heartbeat.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Strike one first and that protection is gone. You are its prey until you get well away from it, or a long while passes.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "A Hunter sent for you comes regardless, and it looks harder. Anything you could draw in a fight counts: everything on your belt and in your off hand. One weapon there and you are armed.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "A fool will try to trick a Hunter by switching to something else they have ready. It does not work. Only a weapon packed deep in your inventory goes uncounted. One ready to draw is just as real as one already in your hand.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Truly unarmed, you will find it puts its own weapons away and fights you bare-handed. Honor works both ways.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "They never run from a fair fight, and they think less of those who do.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "What They Will Not Hunt",
+     "elements": [
+      {
+       "type": "text",
+       "text": "Adult xenomorphs are their favourite prey. They will not waste honor on the eggs, the facehuggers, the chestbursters or the young, unless one of those comes at them first.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "The one exception is the predalien, a xenomorph born from a yautja host. They hunt those without mercy, at any age, and I have never asked why. Some questions answer themselves.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "I once watched a Youngblood square up to challenge a marine. Before either could move, a xenomorph warrior dropped from the rocks above. The Youngblood shoved the startled marine out of the way, threw down its blades and met the warrior bare-handed. The marine is alive today. He still talks about being pushed, not about being saved.",
+       "spacing_after": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Hunt",
+   "pages": [
+    {
+     "title": "Earning Honor",
+     "elements": [
+      {
+       "type": "text",
+       "text": "The yautja keep a quiet tally of every human worth watching. Grand deeds raise you in their eyes: surviving hard places, slaying great beasts, building, crafting, exploring.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "(For those reading from outside the page: honor comes from your advancements. Each one you earn adds to it, including the ones you earned before you ever picked up this book.)",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Gather enough honor and you become worthy. Worthy of what, you ask? Worthy of being hunted. Congratulations. I am so sorry.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "The Hunter's Moon",
+     "elements": [
+      {
+       "type": "text",
+       "text": "Nothing happens on the day you become worthy. They wait for the next full moon. The old ones call it the Hunter's Moon.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "That night you may hear clicking in the dark. You may sleep through it if you are brave or tired enough. When you wake, there will be a gift near your door or near wherever you spend your days: a body, hung where you cannot miss it. That is the calling card.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "The following night, it comes for you. You will not be able to sleep that night. Do not bother trying.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Leaving for another world does not help. The Hunter waits, and the hunt picks up the moment you come back.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "When It Comes",
+     "elements": [
+      {
+       "type": "text",
+       "text": "A Hunter is clever. It deals with your guards and your guns first, then it deals with you. Fortify, by all means. Just do not expect the walls to be the end of it.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "It sizes you up by what you carry on your belt and in your hands, and it checks again whenever you change it. A sword is answered with a blade, a bow with a spear. Its shoulder cannon only comes out for someone actually holding something heavy.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "As it is wounded it sheds armour: first the legs, then the mask, then the chest. Each piece lost makes it weaker. When the chest piece goes, so does the shoulder cannon.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "The rank of the Hunter sent depends on how the clan regards you. Earn their respect and they send better hunters. This is meant as a compliment.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "If It Runs",
+     "elements": [
+      {
+       "type": "text",
+       "text": "Badly wounded, a Hunter may throw down smoke and vanish. It is not fleeing in shame. It is catching its breath.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Follow the glowing green trail of its blood and you will find it waiting. If it gets away, it will come back, and it will not run a second time.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Kill it, and you earn honor and the clan's respect. A Hunter's armour is the finest the yautja make, and a fallen Hunter leaves a piece of it behind. Do not loot it too quickly. See the chapter on sore losers.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "Choosing Your Hunts",
+     "elements": [
+      {
+       "type": "text",
+       "text": "After enough honor and enough Hunters beaten, the clan stops treating you as prey and starts treating you as a hunter. That is when you earn the right to choose.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Once you have earned it, you can stop the full-moon hunts from coming for you, and turn them back on any time you miss the excitement.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "You can also issue a challenge: name the rank you want to face and a Hunter will come that very night. You stake honor on it. Win and you take back more than you put in. Lose and the stake is gone.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Champions can be challenged too, if you are feeling especially brave or especially foolish. The clan makes you wait between challenges. Use the time to heal.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "The Youngblood Challenge",
+     "elements": [
+      {
+       "type": "text",
+       "text": "In deserts, badlands and savannas you may come across three young yautja standing very still. They are not statues. They are waiting for you.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Come close and they will offer you a challenge, one at a time, and give you the first strike. Fight one, and the others stand back. Win, and they toss you healing for the next round.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Bring a friend, a pet or a hired gun into it and all three join in. Run, and all three come after you. They do not like cowards. Fall, and they simply leave.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Beat all three, one after another, and they will speak of you warmly for a long time.",
+       "spacing_after": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Clan",
+   "pages": [
+    {
+     "title": "Your Standing",
+     "elements": [
+      {
+       "type": "text",
+       "text": "Every clan keeps a reputation for you, and your rank with them follows it. From the bottom up: Prey, Marked, Worthy, Honored, Proven, Hunt Kin and Blood Kin.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Higher standing opens better trades and sends worthier Hunters against you. At Blood Kin you are as close to family as a human can get. I am told the dinners are awful.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Below Prey there is Dishonored, a warning that you have done something they did not like. Do more, and you fall into Blood Feud. Fall further and you become a War Enemy, and then they stop sending one hunter.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "The Worshippers",
+     "elements": [
+      {
+       "type": "text",
+       "text": "The worshippers are not human, whatever they look like at a distance. They are the old people of this land, the ancestors of the villagers and pillagers you will meet everywhere else. Long ago, their forebears met the yautja, and some of them never stopped revering them.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "They build villages of red and grey stone, keep altars and totems, and trade with the clans. They are kind to strangers who are kind to them. I have spent many evenings in their villages, and I have never once been charged a fair price.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Defend them and the clan notices. If something is attacking a worshipper, kill it and the clan will think better of you.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Harm them where others can see and the clan will think much, much worse of you. The same goes for ordinary villagers and colonists, though to a lesser degree. Somebody is always watching.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "Trade and Offerings",
+     "elements": [
+      {
+       "type": "bullet",
+       "text": "Trading with worshippers builds your standing a little at a time.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Killing worthy prey, like xenomorphs and large monsters, earns a little respect from every clan.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Bringing a cleaned skull to an Offering Altar is a gift the clan remembers.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Losing a hunt, or running from a fight you started, costs you.",
+       "spacing_after": 3
+      },
+      {
+       "type": "text",
+       "text": "Most of these are limited each day. The clan respects effort, not farming.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "The Honor Exchange",
+     "elements": [
+      {
+       "type": "text",
+       "text": "Honor is not just pride. It is currency. The clan will trade you gear for it through the Honor Exchange.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "What they will sell depends on your rank with them, and the higher you climb, the better the price. Prey may look but not buy. At Blood Feud the door is shut.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "You can also sell cleaned skulls for honor. Every skull of a kind is worth the same, so do not bother polishing them. They will know.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "(Outside the page: open the faction screen with {key:key.blib.open_faction_hub} to see your standing, the Honor Exchange and your challenges.)",
+       "spacing_after": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Dishonor",
+   "pages": [
+    {
+     "title": "The Price of Dishonor",
+     "elements": [
+      {
+       "type": "text",
+       "text": "The quickest way to lose the clan's favour is to kill their worshippers. They will forgive a great deal. They will not forgive that.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Running from a fight, losing a hunt and taking a yautja prisoner all cost you too, in smaller amounts.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Fall to Blood Feud and the hunts become personal. Fall to War Enemy and they come in numbers. I have seen what is left of a War Enemy. I have not slept well since.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Climbing back is possible. It is slow, humbling and involves a lot of skulls.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "Capturing a Yautja",
+     "elements": [
+      {
+       "type": "text",
+       "text": "I would rather you did not. But if you must, here is how it is done.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Only veritanium shackles can hold one, and the clan does not hand those out lightly. A rope, a chain or a lead will simply slip off. They are too strong for it.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "You have to break it first. As they are hurt they lose leg armour, then the mask, then the chest. When only the boots are left, it is weak enough to bind.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Freezing one solid works too, at any strength. A frozen yautja can be shackled, roped or chained and dragged off. But if it thaws without shackles on, it snaps whatever was holding it. Shackled while frozen and still strong, it breaks those too when it thaws.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "And What It Costs",
+     "elements": [
+      {
+       "type": "text",
+       "text": "Hunters and champions can never be caught or frozen solid. The cold still hurts them. It just will not hold them. Do not try. They will not forgive the attempt.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "A bound yautja cannot fight. It can still heal itself, but it never gets its lost armour back.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Every capture costs you standing with its clan. They count it as a grave insult.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "To let one go, hold {key:key.sneak} and {key:key.use} on it with an empty hand. I recommend doing so from a great distance, which is, of course, impossible.",
+       "spacing_after": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sore Losers",
+   "pages": [
+    {
+     "title": "The Gift They Leave",
+     "elements": [
+      {
+       "type": "text",
+       "text": "I have great respect for the yautja. I also need to tell you that they are terrible losers.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "A beaten Hunter may set its wrist gauntlet down beside it as it dies. If you hear beeping and a slow, mocking laugh, that gauntlet is a bomb, and it does not wait long.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Always check a fallen Hunter before you loot it. Being honored and being blown up are not the same thing, though I understand the paperwork is similar.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "Three Ways Out",
+     "elements": [
+      {
+       "type": "header",
+       "text": "Disarm it",
+       "spacing_after": 4
+      },
+      {
+       "type": "text",
+       "text": "{key:key.use} on the gauntlet. A code is shown at the top. Click the panels underneath until each one matches and turns green. All four green, and it goes quiet.",
+       "spacing_after": 6
+      },
+      {
+       "type": "header",
+       "text": "Break it",
+       "spacing_after": 4
+      },
+      {
+       "type": "text",
+       "text": "It is very tough, and the countdown is short. With a good pickaxe and no hesitation you can just about do it. Whatever was inside spills out, and nothing explodes.",
+       "spacing_after": 6
+      },
+      {
+       "type": "header",
+       "text": "Grab it and run",
+       "spacing_after": 4
+      },
+      {
+       "type": "text",
+       "text": "Hold {key:key.sneak} and {key:key.use} on it to pick it up. It keeps counting in your hands. Carry it somewhere you will not miss, set it down, and keep running.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "(Outside the page: a server can switch the self-destruct off with a game rule. Do not count on yours having done so.)",
+       "spacing_after": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Gear",
+   "pages": [
+    {
+     "title": "Their Gear",
+     "elements": [
+      {
+       "type": "bullet",
+       "text": "The wrist gauntlet: the heart of their kit. It holds their tools, a net, a cloaking device, and the bomb mentioned above.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "The mask: it lets them see body heat, and with its electromagnetic sight, the things heat cannot show: xenomorphs, crawling insects, creatures of the End and the deep, and stranger things still.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "The shoulder cannon: plasma, with frightening aim, saved for those carrying something heavy.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Blades, the spear that extends, a returning disc, throwing stars, a whip, and grenades of fire, explosive, freezing and worse.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Veritanium: their metal. Acid does not touch it.",
+       "spacing_after": 3
+      },
+      {
+       "type": "text",
+       "text": "Much of this can be yours, from the Honor Exchange or from the fallen.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "Wearing It Yourself",
+     "elements": [
+      {
+       "type": "text",
+       "text": "Wear a yautja mask and you can cycle how you see the world: plain sight, heat, and electromagnetic sight. Heat shows the warm-blooded. Electromagnetic sight reveals what heat cannot: the cold-shelled xenomorphs, spiders and insects, creatures of the End, guardians of the deep, and the warden. Learn to switch between them. Each is blind to what the other sees.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Wear the gauntlet and you can open it to manage what is inside. With a cloaking device fitted you can turn nearly invisible. Water and rain short it out, and you will spark like a struck creeper. Xenomorphs and the warden are not fooled at all.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Fitted with a shoulder cannon, you choose its targets and tell it to stand down.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "Working the Gauntlet",
+     "elements": [
+      {
+       "type": "text",
+       "text": "A gauntlet only works when worn on your off hand. Carried in your main hand it is just luggage. {key:key.swapOffhand} moves it across.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Open it and load it: veritanium darts, fire pellets, nets, plasma throwing stars, a chain whip, even a hand cannon. {key:key.use} fires whatever is selected. Hold {key:key.sneak} and {key:key.use} to step to the next one. It skips anything you have no ammunition for, so you never land on an empty slot in a hurry.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "With the hand cannon selected, hold {key:key.use} to charge it and let go to fire from the shoulder.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Your main hand speaks first. A bow, a shield or anything else that answers {key:key.use} will do its own thing. A sword or an empty hand lets the gauntlet speak.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "The Net",
+     "elements": [
+      {
+       "type": "text",
+       "text": "The net does not kill. It holds. Whatever it lands on stops moving and stops thinking, and lies there twitching.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Gentle things that cannot fight back, a chicken, a cow, a villager, are caught the moment it lands. Anything that can fight back struggles: every ten seconds it tries to tear free, and the bigger it is, the better its chances. Each failed try hurts it. Fail three times in a row and it is caught for good.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "A caught creature does not wander off and does not vanish. It is yours. Drag it home on a capture chain or a capture cord.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "To let it go, {key:key.use} on it holding a sword or an axe. That cuts the net. Once a creature is caught for good, it is the only way out.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "If a yautja nets you, you are not livestock. Mash {key:key.jump} or {key:key.attack} as fast as you can to fill the bar and break free. Once you do, they cannot net you again for a while.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "Mud",
+     "elements": [
+      {
+       "type": "text",
+       "text": "Their masks see heat, and you are warm. Mud is the answer. Stir dirt into a bucket of water and you have a bucket of mud. Smear it on, and your body heat vanishes from their heat sight. To a mask, you are as cold as the ground you are lying in.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "It does not last. It dries and flakes away in a couple of minutes, faster in rain or shallow water, and all at once if you go under. Milk will not take it off. I learned that the embarrassing way.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "A yautja that has not seen you yet will walk right past you. One already fighting you is harder to shake. Every blow, yours or its, keeps you in its sight for another ten seconds. Go ten seconds without one and it loses track of you. It still wants you, though: wash off within the minute and the fight is back on. Stay hidden a full minute and it gives up. A Hunter sent for you loses you too, but do not mistake that for mercy. It waits, and when the mud wears off, the hunt picks up where it left off.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "One more kindness: slip away from a yautja fight while caked in mud, and the clan does not count it as running. Even they respect a good hiding place.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "Staying Out of It",
+     "elements": [
+      {
+       "type": "text",
+       "text": "Perhaps you would rather not be hunted. Wise. Here is what I have learned.",
+       "spacing_after": 6
+      },
+      {
+       "type": "bullet",
+       "text": "Walk unarmed and most yautja will ignore you.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Do not strike first. Ever.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Stay out of the jungle if you can. That is where they walk.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Watch for shimmer in the air, a faint distortion where there should be none. That is a cloak.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Once you have earned the right to choose your hunts, you can turn the full-moon hunts off entirely.",
+       "spacing_after": 3
+      },
+      {
+       "type": "text",
+       "text": "And if they come anyway, stand your ground. It worked for me.",
+       "spacing_after": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Controls",
+   "pages": [
+    {
+     "title": "A Word From Outside the Page",
+     "elements": [
+      {
+       "type": "text",
+       "text": "Dr. Revna would like you to know that this page was not written by her. It was written by someone who knows which buttons you press. The keys below are the ones you have set right now. You can change them under Controls in the options menu, and this page will follow.",
+       "spacing_after": 6
+      },
+      {
+       "type": "bullet",
+       "text": "{key:key.avp_predator.toggle_vision}: cycle the mask's vision.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "{key:key.avp_predator.open_gauntlet}: open the wrist gauntlet.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "{key:key.avp_predator.toggle_gauntlet_cloak}: turn the cloak on and off.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "{key:key.avp_predator.caster_targeting}: the shoulder cannon's targeting mode.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "{key:key.avp_predator.caster_stand_down}: tell the shoulder cannon to stand down.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "{key:key.blib.open_faction_hub}: the faction screen, with your clan standing, the Honor Exchange and challenges.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "A counting gauntlet: {key:key.use} on it to try to disarm it, or hold {key:key.sneak} and {key:key.use} on it to pick it up.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "The gauntlet: wear it on your off hand ({key:key.swapOffhand}). {key:key.use} fires. {key:key.sneak} and {key:key.use} steps to the next weapon.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "A netted creature: {key:key.use} on it holding a sword or an axe to cut it free.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Netted yourself: mash {key:key.jump} or {key:key.attack} to break out.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "A shackled creature: hold {key:key.sneak} and {key:key.use} on it with an empty hand to free it.",
+       "spacing_after": 3
+      },
+      {
+       "type": "bullet",
+       "text": "Armed means: a wild yautja checks your main hand. A Hunter checks your whole hotbar and your off hand.",
+       "spacing_after": 3
+      },
+      {
+       "type": "text",
+       "text": "Good luck. Dr. Revna says to be honorable. We say to keep a bucket of water handy.",
+       "spacing_after": 0
+      }
+     ]
+    },
+    {
+     "title": "A Last Word",
+     "elements": [
+      {
+       "type": "text",
+       "text": "If you keep one thing from these pages, keep this: the yautja are not monsters. They are hunters with a code older than our cities. They honor courage, a fair fight, and mercy to those who cannot fight back. Break the code and they will end you. Keep it, and you may earn something rarer than safety. You may earn their respect.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "But not every yautja keeps the code. Those who break it badly enough are cast out of the clans, and the clans call them bad bloods. A bad blood has no code left to keep. It hunts whatever it likes, armed or not, and it does not fight fair.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "The clans do not speak of their outcasts kindly, and I suspect they would be very pleased if someone else solved the problem for them. Grateful, even, in the way they are grateful. The bad bloods, I imagine, would remember the favor rather less fondly.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "I am only a sociologist who lived to write it down. Be brave, be fair, and choose your fights the way they do.",
+       "spacing_after": 6
+      },
+      {
+       "type": "text",
+       "text": "Dr. Asha Revna",
+       "spacing_after": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

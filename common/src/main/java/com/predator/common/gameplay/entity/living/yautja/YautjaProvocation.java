@@ -55,6 +55,15 @@ public final class YautjaProvocation {
         GRUDGES.put(yautja, new Grudge(player.getUUID(), yautja.level().getGameTime() + PROVOKED_TICKS, escapeDistance));
     }
 
+    /** Dec 1: forgets this player's grudge - it has given up the fight (YautjaMudSense). */
+    public static void forget(Yautja yautja, Player player) {
+        var grudge = GRUDGES.get(yautja);
+
+        if (grudge != null && grudge.player().equals(player.getUUID())) {
+            GRUDGES.remove(yautja);
+        }
+    }
+
     /** {@return whether this player struck the yautja recently enough, and is still near enough, to be hunted} */
     public static boolean isProvokedBy(Yautja yautja, Player player) {
         var grudge = GRUDGES.get(yautja);

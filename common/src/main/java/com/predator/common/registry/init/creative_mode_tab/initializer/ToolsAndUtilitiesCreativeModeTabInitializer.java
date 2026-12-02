@@ -18,5 +18,6 @@ public class ToolsAndUtilitiesCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, PredatorItems.MUD_BUCKET);
         CreativeModeTabUtil.accept(output, PredatorItems.CLOAKING_DEVICE);
         CreativeModeTabUtil.accept(output, PredatorItems.VERITANIUM_SHACKLES);
+        CreativeModeTabUtil.accept(output, PredatorItems.HUNTERS_JOURNAL);
     };
 }

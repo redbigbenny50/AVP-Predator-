@@ -94,6 +94,13 @@ public class PredatorPacketDirectionRegistry {
                 com.predator.common.network.packet.S2CClanHubDataPayload.CODEC
             )
         );
+        // Dec 1 - the Clan History page's record.
+        REGISTRY.registerPacketDirection(
+            new PacketDirection.S2C<>(
+                com.predator.common.network.packet.S2CClanHistoryPayload.TYPE,
+                com.predator.common.network.packet.S2CClanHistoryPayload.CODEC
+            )
+        );
 
         // Nov 29 - Veritanium Shackles: which mobs are bound.
         REGISTRY.registerPacketDirection(

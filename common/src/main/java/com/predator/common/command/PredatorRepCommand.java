@@ -78,7 +78,7 @@ public final class PredatorRepCommand {
         var clan = YautjaClan.byId(StringArgumentType.getString(context, "clan"));
 
         if (clan == null) {
-            context.getSource().sendFailure(Component.literal("Unknown clan. Clans: jungle, lost, warlord, ronin, pyro, primal"));
+            context.getSource().sendFailure(Component.literal("Unknown clan. Clans: jungle, lost, warlord, ronin, midnight, primal"));
             return 0;
         }
 

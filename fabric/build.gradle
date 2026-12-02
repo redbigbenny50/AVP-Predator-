@@ -216,4 +216,19 @@ tasks.matching { it.name == 'runDatagen' }.configureEach {
     doFirst {
         delete file("${rootProject.projectDir}/common/src/main/generated/.cache")
     }
-}
+}
+
+// ⚠⚠ Dec 2 - A DATAGEN RUN THAT FAILS LEAVES ITS OUTPUT BEHIND. The doLast above that moves fabric/src/main/generated
+// into common and deletes it only runs when datagen SUCCEEDS. After a failed run the half-written folder stays, and the
+// next build fails with "Entry assets/avp_predator/lang/en_us.json is a duplicate", because Fabric reads that folder
+// AND common's generated folder. A successful run always deletes it, so anything there before resources are gathered
+// is leftover from a failure and is cleared.
+def clearStaleDatagen = tasks.register('clearStaleDatagen') {
+    doLast {
+        project.delete(new File(project.projectDir, 'src/main/generated'))
+    }
+}
+
+tasks.named('processResources') {
+    dependsOn clearStaleDatagen
+}

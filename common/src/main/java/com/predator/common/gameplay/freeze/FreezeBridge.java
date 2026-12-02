@@ -130,15 +130,20 @@ public final class FreezeBridge {
         if (
             target instanceof Player || target.getType().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)
                 || target.getType() == EntityType.ENDER_DRAGON || target.getType() == EntityType.WITHER
+                || com.blib.api.common.capture.v1.FreezeRules.isSolidImmune(target)
         ) {
             return false;
         }
 
-        if (!anyHealth && isHostile(target) && target.getHealth() > target.getMaxHealth() * HEALTH_FRACTION) {
+        // Nov 30 - a yautja freezes at 15% (BLib's freeze rules); everything else at the usual 10%.
+        var fraction = com.blib.api.common.capture.v1.FreezeRules.healthFraction(target, HEALTH_FRACTION);
+
+        if (!anyHealth && isHostile(target) && target.getHealth() > target.getMaxHealth() * fraction) {
             return false;
         }
 
         target.addEffect(new MobEffectInstance(holder, FROZEN_TICKS, 0, false, false, true));
+        com.blib.api.common.capture.v1.CaptureRules.noteFrozen(target);
 
         if (target.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getY(0.5), target.getZ(), 30, 0.4, 0.6, 0.4, 0.02);

@@ -587,11 +587,44 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * {@return whether the shoulder caster may come out} — not in a bare-handed fight, and not once a Hunter's chest
-     * piece has broken off: [stated] the chest loss "also disables the caster".
+     * {@return whether the shoulder caster may come out} — not in a bare-handed fight, and not once the chest piece has
+     * broken off: [stated] the chest loss "also disables the caster". Nov 30 - every yautja loses its chest now, not
+     * only Hunters, so this holds for all of them.
      */
     public boolean mayUseCaster() {
-        return carriesCaster() && mayUseWeapons() && !(isHunter() && !hasChestPiece());
+        return carriesCaster() && mayUseWeapons() && hasChestPiece();
+    }
+
+    /**
+     * Dec 1 - {@return whether it belongs to a clan that always closes to melee} [stated] the Midnight Clan "prefer
+     * melee weapons and fighting so will always opt to get in close". See YautjaClan.MIDNIGHT for the full rule.
+     */
+    public boolean closesIn() {
+        return com.predator.common.gameplay.clan.YautjaClan.ofYautja(this).closesIn();
+    }
+
+    /** {@return whether its target is somewhere it cannot walk to} Flying, gliding or hanging in the air. */
+    private boolean targetOutOfReach() {
+        var target = getTarget();
+        return target != null && com.predator.common.gameplay.entity.living.yautja.caster.PlasmaCaster.isOutOfReach(target);
+    }
+
+    /**
+     * {@return whether the bow, darts, plasma shuriken and thrown spear may come out} Never for a clan that closes in:
+     * [stated] the Midnight "would only use a smart disc or castor if they couldnt reach the enemy".
+     */
+    public boolean mayUseRangedWeapons() {
+        return mayUseWeapons() && !closesIn();
+    }
+
+    /** {@return whether the whip may come out} Never for a clan that closes in: [stated] "its to girly for them". */
+    public boolean mayUseWhip() {
+        return mayUseWeapons() && !closesIn();
+    }
+
+    /** {@return whether the shoulder caster may come out} A clan that closes in uses it only on prey out of reach. */
+    public boolean mayUseRangedCaster() {
+        return mayUseCaster() && (!closesIn() || targetOutOfReach());
     }
 
     /**
@@ -613,6 +646,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
     /** The phase-2 escape has been used (or could not be). Saved. */
     private boolean huntEscaped;
+
+    /** Dec 1 - this death is already on its killer's clan record. Not saved: a death happens once. */
+    private boolean clanKillCounted;
 
     /** Set only while a /kill-class hit is being applied, so the escape clamp never refuses one. */
     private boolean bypassingDamage;
@@ -660,6 +696,18 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         if (getCasterState() != com.predator.common.gameplay.entity.living.yautja.caster.CasterState.STOWED) {
             setCasterState(com.predator.common.gameplay.entity.living.yautja.caster.CasterState.STOWED);
         }
+    }
+
+    /**
+     * A ranged weapon's gate closed (a closing-in clan's prey came back within reach): lower a drawn bow. Its blades
+     * and a chain hook in flight are left alone - those are how it fights up close.
+     */
+    private void putRangedAway() {
+        if (isUsingItem()) {
+            stopUsingItem();
+        }
+
+        getAnimationDispatcher().bowPutaway();
     }
 
     /** The weapon gate closed: lower a drawn bow and let go of a chain hook. */
@@ -916,6 +964,19 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
         if (level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             YautjaMines.disarmAll(serverLevel, this);
+
+            // Dec 1 - the Clan History page's record: a yautja of this clan killed by a player (a projectile or
+            // grenade counts for whoever fired it). Once per death.
+            if (!clanKillCounted && damageSource.getEntity() instanceof net.minecraft.server.level.ServerPlayer killer) {
+                clanKillCounted = true;
+                com.predator.common.gameplay.hunt.HuntLedger.get(serverLevel.getServer())
+                    .countClanKill(
+                        killer.getUUID(),
+                        com.predator.common.gameplay.clan.YautjaClan.ofYautja(this).id(),
+                        isHunter(),
+                        getYautjaClass().isChampion()
+                    );
+            }
 
             if (!grenadeDropped) {
                 grenadeDropped = true;
@@ -1211,6 +1272,13 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         }
 
         var distance = distanceTo(target);
+
+        // Dec 1 - a clan that closes in keeps its blade out unless the prey is out of reach (YautjaClan.MIDNIGHT).
+        if (closesIn()) {
+            return com.predator.common.gameplay.entity.living.yautja.caster.PlasmaCaster.isOutOfReach(target)
+                ? firstCarried(true)
+                : firstCarried(false);
+        }
 
         if (distance >= RANGED_FROM) {
             return firstCarried(true);
@@ -1729,7 +1797,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         // gunBalancing rule. After the dodge, window and deflect, so only hits that land spend the budget. See
         // GunDamageParity. ⚠ No-op without either mod: the multiplier is 1.
         var gunParity = com.predator.compatibility.guns.GunDamageParity.damageMultiplier(this, source, amount);
-        var scaled = amount * gunParity * caliberMultiplier(source) * meleeBonus(source) * hunterResistance() * adrenalineResistance();
+        // Dec 1 - [stated] the Midnight Clan "are tanky so they absorb more damage" - 15% less ("make it 15").
+        var scaled = amount * gunParity * caliberMultiplier(source) * meleeBonus(source) * hunterResistance() * adrenalineResistance()
+            * com.predator.common.gameplay.clan.YautjaClan.ofYautja(this).damageTaken();
 
         if (!source.is(DamageTypeTags.IS_FIRE)) {
             var taken = super.hurt(source, scaled);
@@ -2026,7 +2096,10 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             return false;
         }
 
-        nextDodgeTick = tickCount + YautjaDodge.rollCooldown(random);
+        // Dec 1 - [stated] the Midnight Clan "dont dodge as much": its dodge takes longer to come back.
+        nextDodgeTick = tickCount + Math.round(
+            YautjaDodge.rollCooldown(random) * com.predator.common.gameplay.clan.YautjaClan.ofYautja(this).dodgeCooldownScale()
+        );
 
         if (sidestep) {
             startEvade(YautjaDodge.sidestep(this, threat), true);
@@ -2722,7 +2795,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             2,
             new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(
                 new YautjaPlasmaCasterGoal(this),
-                this::mayUseCaster,
+                this::mayUseRangedCaster,
                 this::putCasterAway
             )
         );
@@ -2732,8 +2805,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             2,
             new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(
                 new YautjaDartGoal(this),
-                this::mayUseWeapons,
-                this::putWeaponsAway
+                this::mayUseRangedWeapons,
+                this::putRangedAway
             )
         );
 
@@ -2742,8 +2815,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             2,
             new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(
                 new YautjaBowGoal(this),
-                this::mayUseWeapons,
-                this::putWeaponsAway
+                this::mayUseRangedWeapons,
+                this::putRangedAway
             )
         );
 
@@ -2765,7 +2838,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             2,
             new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(
                 new com.predator.common.gameplay.entity.living.yautja.goal.YautjaWhipGoal(this),
-                this::mayUseWeapons,
+                this::mayUseWhip,
                 this::putWeaponsAway
             )
         );
@@ -2775,8 +2848,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             2,
             new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(
                 new com.predator.common.gameplay.entity.living.yautja.goal.YautjaPlasmaShurikenGoal(this),
-                this::mayUseWeapons,
-                this::putWeaponsAway
+                this::mayUseRangedWeapons,
+                this::putRangedAway
             )
         );
 
@@ -2841,8 +2914,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             2,
             new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(
                 new YautjaSpearThrowGoal(this),
-                this::mayUseWeapons,
-                this::putWeaponsAway
+                this::mayUseRangedWeapons,
+                this::putRangedAway
             )
         );
 
@@ -2898,6 +2971,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         var perfLap = com.blib.api.common.perf.v1.BLibPerf.start();
         checkMask();
         checkHunterArmour();
+        checkThaw();
         perfLap = com.blib.api.common.perf.v1.BLibPerf.lap(this, "yautja.mask+armour", perfLap);
 
         // Wounded to the threshold in phase 2: it flees (once). If it may not flee now, the hold is released so the
@@ -3228,16 +3302,17 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private static final double DEFENCE_LOST_PER_PIECE = 0.15;
 
     /**
-     * [stated] Hunters lose armour as they are hurt: legs at 75% health, the mask at 50% (every yautja,
-     * {@link #checkMask}), the chest at 25% — "Hunters only" for the legs and chest. Called every tick beside
-     * checkMask. The pieces simply come off; what a dead Hunter drops is decided separately (one random piece of the
-     * set).
+     * [stated] Yautja lose armour as they are hurt: legs at 75% health, the mask at 50% ({@link #checkMask}), the chest
+     * at 25%. The boots always stay. Nov 30 - [stated] "we need to adjust that for all yautja then not just hunters":
+     * every yautja, so one at 15% or under has only its boots left, which is when it can be caught. Called every tick
+     * beside checkMask. The pieces simply come off; what a dead Hunter drops is decided separately (one random piece of
+     * the set).
      * <p>
-     * ⚠ Gated on the stage already being reached, never re-equipping: a Hunter healed back above 75% stays without its
+     * ⚠ Gated on the stage already being reached, never re-equipping: a yautja healed back above 75% stays without its
      * legs, the same as the mask. Phase 3's return is a fresh Hunter, so it arrives whole.
      */
     public void checkHunterArmour() {
-        if (level().isClientSide || !isHunter()) {
+        if (level().isClientSide) {
             return;
         }
 
@@ -3250,6 +3325,65 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         if (fraction <= 0.25F && !getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
             setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         }
+    }
+
+    // ---------------------------------------------------------------- Capture and freezing
+
+    /**
+     * Nov 30 - [stated] a yautja can only be caught "when they are 15% or under health" - by then it has only its boots
+     * (see {@link #checkHunterArmour}) - and only with the shackles (PredatorCaptureRules).
+     */
+    public static final float CAPTURE_HEALTH = 0.15F;
+
+    /**
+     * {@return whether this yautja can never be caught or frozen solid} [stated] "hunters and champions cant be caught
+     * because champions are hunters just a different type. also they cant be frozen solid. they take damage from the
+     * cold but they dont fully freeze."
+     */
+    public boolean isUncatchable() {
+        return isHunter() || getYautjaClass().isChampion();
+    }
+
+    /** {@return whether this yautja is weakened enough to be caught} At or under {@link #CAPTURE_HEALTH}. */
+    public boolean isWeakenedForCapture() {
+        return getHealth() <= getMaxHealth() * CAPTURE_HEALTH;
+    }
+
+    /** Whether it was frozen solid last tick, to catch the moment it thaws. Not saved: see {@link #checkThaw}. */
+    private boolean wasFrozenSolid;
+
+    /**
+     * Nov 30 - [stated] "a yautja that is frozen can be captured and moved at any health but if they thaw and are over
+     * 15% they break out of the binding". On the tick it thaws:
+     * <ul>
+     * <li>Not shackled: a lead, cord or chain can only hold a yautja while it is frozen ([stated] "only the shackles
+     * can catch yautja"), so it breaks free of all of them, at any health.</li>
+     * <li>Shackled: over 15% it breaks free of everything, shackles included, unless it was already shackled before it
+     * froze (BLib's frozen note). At 15% or under it stays shackled.</li>
+     * </ul>
+     * A yautja inside a cryochamber is saved data, not a live mob, so it never gets here until it is pulled out.
+     * <p>
+     * ⚠ The last-tick flag is not saved. After a reload it starts false, the first tick sees the frozen state and sets
+     * it, and the thaw is caught as normal. A cheap effect lookup per tick.
+     * </p>
+     */
+    private void checkThaw() {
+        if (level().isClientSide) {
+            return;
+        }
+
+        var frozen = com.blib.api.common.capture.v1.FreezeRules.isFrozen(this);
+
+        if (wasFrozenSolid && !frozen && isAlive()) {
+            if (com.predator.common.gameplay.shackle.Shackles.isShackled(this)) {
+                com.blib.api.common.capture.v1.CaptureRules.onThawed(this, !isWeakenedForCapture());
+            } else {
+                removeTag(com.blib.api.common.capture.v1.CaptureRules.HELD_WHEN_FROZEN_TAG);
+                com.blib.api.common.capture.v1.CaptureRules.breakOut(this);
+            }
+        }
+
+        wasFrozenSolid = frozen;
     }
 
     public boolean hasChestPiece() {
@@ -3362,6 +3496,11 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         inventory.clear();
         setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 
+        if (closesIn()) {
+            rollCloseInLoadout();
+            return;
+        }
+
         if (getTier().ordinal() <= YautjaTier.YOUNGBLOOD.ordinal()) {
             var melee = YOUNGBLOOD_MELEE_LOADOUT.get(random.nextInt(YOUNGBLOOD_MELEE_LOADOUT.size())).get();
 
@@ -3418,6 +3557,52 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
         stockGrenades();
     }
+
+    /**
+     * Dec 1 - the Midnight Clan's kit. [stated] "they would use battleaxe, axe, and sword. they wouldnt use the plasma
+     * ones and they would only use a smart disc or castor if they couldnt reach the enemy. they would probably use the
+     * net". One of those three blades in hand (a Youngblood or Unblooded keeps to the sword or axe, as every Youngblood
+     * does), the smart disc in the rack from Blooded up, the net, its healing, fire pellets for burning through cover,
+     * trip mines from Blooded up, and grenades for blasting a way through. No bow, darts, shuriken, combistick or whip.
+     */
+    private void rollCloseInLoadout() {
+        var young = getTier().ordinal() <= YautjaTier.YOUNGBLOOD.ordinal();
+        var choices = young ? CLOSE_IN_YOUNGBLOOD_MELEE_LOADOUT : CLOSE_IN_MELEE_LOADOUT;
+
+        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(choices.get(random.nextInt(choices.size())).get()));
+
+        if (!young) {
+            inventory.addItemStack(new ItemStack(PredatorItems.SMART_DISC.get()));
+        }
+
+        for (var healing : healingLoadout()) {
+            inventory.addItemStack(healing);
+        }
+
+        inventory.addItemStack(new ItemStack(PredatorItems.NET.get()));
+        inventory.addItemStack(new ItemStack(PredatorItems.FIRE_PELLET.get(), 8));
+
+        if (!young) {
+            inventory.addItemStack(new ItemStack(com.predator.common.registry.init.PredatorBlocks.TRIP_MINE_BLOCK.get().asItem(), 2));
+        }
+
+        stockGrenades();
+    }
+
+    /** Dec 1 - [stated] the Midnight Clan's blades: "battleaxe, axe, and sword". */
+    private static final java.util.List<java.util.function.Supplier<net.minecraft.world.item.Item>> CLOSE_IN_MELEE_LOADOUT = java.util.List
+        .of(
+            PredatorItems.VERITANIUM_SWORD::get,
+            PredatorItems.VERITANIUM_AXE::get,
+            PredatorItems.BATTLEAXE::get
+        );
+
+    /** Dec 1 - a Midnight Youngblood or Unblooded: the sword or the axe, the Youngblood choices less the combistick. */
+    private static final java.util.List<java.util.function.Supplier<net.minecraft.world.item.Item>> CLOSE_IN_YOUNGBLOOD_MELEE_LOADOUT =
+        java.util.List.of(
+            PredatorItems.VERITANIUM_SWORD::get,
+            PredatorItems.VERITANIUM_AXE::get
+        );
 
     /** Nov 23 - [stated] a Youngblood's one melee weapon: "sword axe or combi stick". */
     private static final java.util.List<java.util.function.Supplier<net.minecraft.world.item.Item>> YOUNGBLOOD_MELEE_LOADOUT =

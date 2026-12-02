@@ -23,10 +23,66 @@ import java.util.Locale;
  */
 public final class PredatorFactionHub implements FactionHubModule {
 
+    /**
+     * Dec 1 - [stated] the Jungle Clan "are based on the most common predators we see in the films and ... are well
+     * versed on all weapons ... no special buffs ... they are the base yautja", hold territory shared by human
+     * expansion, favour warm tropical climates and keep the honor code. Champions are a list: [stated] "there will be
+     * additional champions not just 1 forever".
+     */
     private static final List<FactionHubInfo> JUNGLE_INFO = List.of(
-        FactionHubInfo.text("The first clan. Equal masters of ranged and melee hunting."),
-        FactionHubInfo.section("CLAN PROFILE:", "Unchanged stats", "50/50 ranged, melee", "Jungle biomes", "Champion: Wolf")
+        FactionHubInfo.text("The hunters of legend, and the clan humanity knows best. Students of every weapon, bound by the honor code."),
+        FactionHubInfo.section("CLAN PROFILE:", "Unchanged stats", "50/50 ranged, melee", "Jungle biomes"),
+        FactionHubInfo.section("CHAMPIONS:", "Wolf")
     );
+
+    /** Dec 1 - the Jungle Clan's story, as worded with him for the Clan History page. */
+    private static final List<String> JUNGLE_STORY = List.of(
+        "These are the hunters of legend, the ones humanity remembers. They stalk the steaming jungles and favor the "
+            + "sweltering heat it offers. Their hunting grounds have long overlapped with humanity's spread into the galaxy, "
+            + "causing most of mankind's encounters with the yautja to be with this clan. Recently, however, other yautja "
+            + "clans have begun to take notice of these encounters.",
+        "The Jungle Clan studies every weapon in the arsenal. Blade, spear, disc and caster are all familiar in their "
+            + "hands. Other clans may surpass them with a chosen weapon, but none are as well rounded. They hold to the "
+            + "honor code more strictly than any other clan, hunting only worthy prey and never the unarmed. They are "
+            + "hunters in the purest sense."
+    );
+
+    /**
+     * Dec 1 - how the Jungle Clan sees each other clan, in list order. ⚠ PLACEHOLDERS from the mockup until he decides
+     * them; "UNKNOWN" is drawn dim.
+     */
+    private static final List<String[]> JUNGLE_RELATIONS = List.of(
+        new String[] { "LOST CLAN", "WARY" },
+        new String[] { "WARLORD CLAN", "RIVALS" },
+        new String[] { "RONIN CLAN", "DISHONORED" },
+        new String[] { "MIDNIGHT CLAN", "RESPECTED" },
+        new String[] { "PRIMAL CLAN", "UNKNOWN" }
+    );
+
+    /**
+     * Dec 2 - [stated] "i say we add it for them might as well since we wrote it" and "anything missing just put work
+     * in progress": the biome is not decided yet. [stated] "their champion is Jotun".
+     */
+    private static final List<FactionHubInfo> MIDNIGHT_INFO = List.of(
+        FactionHubInfo.text("Marked in ash, they live only for the hunt. Brutal blades who keep to themselves, but end every fight."),
+        FactionHubInfo.section("CLAN PROFILE:", "15% less damage", "Melee, rarely dodges", "Biome: in progress"),
+        FactionHubInfo.section("CHAMPIONS:", "Jotun")
+    );
+
+    /** Dec 2 - the Midnight Clan's story, as worded with him. */
+    private static final List<String> MIDNIGHT_STORY = List.of(
+        "When a Midnight youngling comes of age, it brings everything it has ever owned to the fire. In the Ceremony of "
+            + "Ash, every trinket, trophy and keepsake of its old life is burned down to nothing. The ashes are mixed with a "
+            + "sacred solvent and worked into its hide until the stain sets for good. The youngling rises an Unblooded, grey "
+            + "as a dead fire. Its past is gone, and from that day on, all that remains is the hunt.",
+        "The Midnight are the most brutal blades among the clans. They rarely dodge and never hang back, preferring to "
+            + "close in and cut. It is said a Midnight in its bloodrage shrugs off wounds that would drop any other warrior, "
+            + "and keeps coming. Yet for all their fury, the Midnight seldom go looking for a fight with other clans, keeping "
+            + "instead to their own traditions. However, when a conflict does find them, the Midnight are the ones who end it."
+    );
+
+    /** The Midnight Clan's place in {@link #ENTRIES}. */
+    private static final int MIDNIGHT_ENTRY = 4;
 
     private static final List<FactionHubInfo> WIP_INFO = List.of(FactionHubInfo.section("STATUS:", "Work in progress"));
 
@@ -35,7 +91,7 @@ public final class PredatorFactionHub implements FactionHubModule {
         new FactionHubEntry("LOST CLAN", "LOST\nCLAN", FactionHubEmblem.sprite(texture("lost_clan")), WIP_INFO),
         new FactionHubEntry("WARLORD CLAN", "WARLORD\nCLAN", FactionHubEmblem.sprite(texture("warlord_clan")), WIP_INFO),
         new FactionHubEntry("RONIN CLAN", "RONIN\nCLAN", FactionHubEmblem.placeholder(), WIP_INFO),
-        new FactionHubEntry("PYRO CLAN", "PYRO\nCLAN", FactionHubEmblem.placeholder(), WIP_INFO),
+        new FactionHubEntry("MIDNIGHT CLAN", "MIDNIGHT\nCLAN", FactionHubEmblem.placeholder(), MIDNIGHT_INFO),
         new FactionHubEntry("PRIMAL CLAN", "PRIMAL\nCLAN", FactionHubEmblem.placeholder(), WIP_INFO)
     );
 
@@ -50,6 +106,38 @@ public final class PredatorFactionHub implements FactionHubModule {
     private static volatile int huntsWon;
 
     private static volatile int jungleRep;
+
+    // Dec 1 - the Clan History page's record, as the server last said.
+    private static volatile int huntsLost;
+
+    private static volatile int challengesWon;
+
+    private static volatile int challengesIssued;
+
+    private static volatile int membersSlain;
+
+    private static volatile int huntersDefeated;
+
+    private static volatile int championsDefeated;
+
+    private static volatile int midnightSlain;
+
+    private static volatile int midnightHunters;
+
+    private static volatile int midnightChampions;
+
+    /** From S2CClanHistoryPayload. */
+    public static void receiveHistory(com.predator.common.network.packet.S2CClanHistoryPayload data) {
+        huntsLost = data.huntsLost();
+        challengesWon = data.challengesWon();
+        challengesIssued = data.challengesIssued();
+        membersSlain = data.membersSlain();
+        huntersDefeated = data.huntersDefeated();
+        championsDefeated = data.championsDefeated();
+        midnightSlain = data.midnightSlain();
+        midnightHunters = data.midnightHunters();
+        midnightChampions = data.midnightChampions();
+    }
 
     /** Honor of trophies sold today (every clan together). */
     private static volatile int soldToday;
@@ -159,7 +247,7 @@ public final class PredatorFactionHub implements FactionHubModule {
 
     @Override
     public List<String> buttons() {
-        return List.of("CLAN OVERVIEW", "HONOR EXCHANGE", "CLAN REWARDS");
+        return List.of("CLAN OVERVIEW", "CLAN HISTORY", "HONOR EXCHANGE", "CLAN REWARDS");
     }
 
     @Override
@@ -191,6 +279,19 @@ public final class PredatorFactionHub implements FactionHubModule {
                 break;
         }
 
+        // Dec 2 - the Midnight Clan has its description and history page; its other pages are work in progress.
+        if (entry == MIDNIGHT_ENTRY) {
+            if (button == 1) {
+                return midnightHistory();
+            }
+
+            var name = ENTRIES.get(entry).name();
+            return new FactionHubView.Wip(
+                List.of("WORK IN PROGRESS", name, "COMING IN A LATER UPDATE"),
+                new FactionHubView.Panel(name, MIDNIGHT_INFO, buttons())
+            );
+        }
+
         if (entry != 0) {
             // [stated] the other clans "should also say works in progress".
             var name = ENTRIES.get(entry).name();
@@ -202,10 +303,60 @@ public final class PredatorFactionHub implements FactionHubModule {
 
         return switch (button) {
             case 0 -> choosing ? challengePicker() : clanOverview();
-            case 1 -> shop();
-            case 2 -> FactionHubView.wip("WORK IN PROGRESS", "CLAN REWARDS", "COMING IN A LATER UPDATE");
+            case 1 -> clanHistory();
+            case 2 -> shop();
+            case 3 -> FactionHubView.wip("WORK IN PROGRESS", "CLAN REWARDS", "COMING IN A LATER UPDATE");
             default -> FactionHubView.CARDS;
         };
+    }
+
+    /**
+     * Dec 1 - the Clan History page, as the approved mockup: the clan's story, how it sees the other clans, and this
+     * player's own record with it. [stated] ranks, fighting style and the champion section were left out.
+     */
+    private static FactionHubView clanHistory() {
+        var blocks = new java.util.ArrayList<FactionHubView.ArticleBlock>();
+        blocks.add(new FactionHubView.Heading("THE JUNGLE CLAN"));
+
+        for (var paragraph : JUNGLE_STORY) {
+            blocks.add(new FactionHubView.Paragraph(paragraph));
+        }
+
+        blocks.add(new FactionHubView.Heading("CLAN RELATIONS"));
+
+        for (var relation : JUNGLE_RELATIONS) {
+            blocks.add(new FactionHubView.Row(relation[0], relation[1], "UNKNOWN".equals(relation[1])));
+        }
+
+        blocks.add(new FactionHubView.Heading("YOUR HISTORY"));
+        blocks.add(new FactionHubView.Row("HUNTS WON", number(huntsWon), false));
+        blocks.add(new FactionHubView.Row("HUNTS LOST", number(huntsLost), false));
+        blocks.add(new FactionHubView.Row("CHALLENGES WON", number(challengesWon) + " OF " + number(challengesIssued), false));
+        blocks.add(new FactionHubView.Row("CLAN MEMBERS SLAIN", number(membersSlain), false));
+        blocks.add(new FactionHubView.Row("HUNTERS DEFEATED", number(huntersDefeated), false));
+        blocks.add(new FactionHubView.Row("CHAMPIONS DEFEATED", number(championsDefeated), false));
+        return new FactionHubView.Article("CLAN HISTORY", blocks);
+    }
+
+    /**
+     * Dec 2 - the Midnight Clan's history page: its story, its relations (work in progress) and this player's kills of
+     * its members. Hunts and challenges are the Jungle Clan's, so they are not repeated here.
+     */
+    private static FactionHubView midnightHistory() {
+        var blocks = new java.util.ArrayList<FactionHubView.ArticleBlock>();
+        blocks.add(new FactionHubView.Heading("THE MIDNIGHT CLAN"));
+
+        for (var paragraph : MIDNIGHT_STORY) {
+            blocks.add(new FactionHubView.Paragraph(paragraph));
+        }
+
+        blocks.add(new FactionHubView.Heading("CLAN RELATIONS"));
+        blocks.add(new FactionHubView.Paragraph("Work in progress."));
+        blocks.add(new FactionHubView.Heading("YOUR HISTORY"));
+        blocks.add(new FactionHubView.Row("CLAN MEMBERS SLAIN", number(midnightSlain), false));
+        blocks.add(new FactionHubView.Row("HUNTERS DEFEATED", number(midnightHunters), false));
+        blocks.add(new FactionHubView.Row("CHAMPIONS DEFEATED", number(midnightChampions), false));
+        return new FactionHubView.Article("CLAN HISTORY", blocks);
     }
 
     /**
