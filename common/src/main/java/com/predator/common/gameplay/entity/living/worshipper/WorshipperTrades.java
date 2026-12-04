@@ -154,6 +154,75 @@ public final class WorshipperTrades {
         return out;
     }
 
+    /**
+     * [stated] Dec 3 - "anything traded in a bucket returns the bucket". Called once per trade from the worshipper's
+     * notifyTrade: every cost paid in a filled container (a bucket of anything, by its crafting remainder or by being a
+     * bucket item) hands the empty container back to the player - into the inventory, or at their feet when it is full.
+     */
+    public static void returnContainers(net.minecraft.world.entity.player.Player player, MerchantOffer offer) {
+        giveBack(player, offer.getItemCostA());
+        offer.getItemCostB().ifPresent(cost -> giveBack(player, cost));
+    }
+
+    /**
+     * Brings a SAVED trade list up to date with fixes to trades that could never be completed. [stated] Dec 3 - the
+     * metalsmith asked for 2 lava buckets, which can never fit the single trade slot (buckets do not stack); it now
+     * asks for 1 and pays 5 gold nuggets. Uses, demand, XP and the restock limit carry over, so nothing else about the
+     * worshipper changes.
+     */
+    public static void repairSavedOffers(net.minecraft.world.item.trading.MerchantOffers offers) {
+        for (var index = 0; index < offers.size(); index++) {
+            var saved = offers.get(index);
+            var cost = saved.getItemCostA();
+
+            if (cost.item().value() == Items.LAVA_BUCKET && cost.count() > 1) {
+                offers.set(
+                    index,
+                    new MerchantOffer(
+                        new ItemCost(Items.LAVA_BUCKET, 1),
+                        Optional.empty(),
+                        new ItemStack(Items.GOLD_NUGGET, 5),
+                        saved.getUses(),
+                        saved.getMaxUses(),
+                        saved.getXp(),
+                        saved.getPriceMultiplier(),
+                        saved.getDemand()
+                    )
+                );
+            }
+        }
+    }
+
+    private static void giveBack(net.minecraft.world.entity.player.Player player, ItemCost cost) {
+        var container = emptyContainerOf(cost.item().value());
+
+        if (container != null) {
+            player.getInventory().placeItemBackInInventory(new ItemStack(container, cost.count()));
+        }
+    }
+
+    /**
+     * The empty container a filled one leaves, or null. Powder snow buckets have no crafting remainder, hence the
+     * second test.
+     */
+    private static @Nullable Item emptyContainerOf(Item item) {
+        var remainder = item.getCraftingRemainingItem();
+
+        if (remainder != null) {
+            return remainder;
+        }
+
+        if (
+            item != Items.BUCKET && (item instanceof net.minecraft.world.item.BucketItem
+                || item instanceof net.minecraft.world.item.SolidBucketItem
+                || item instanceof net.minecraft.world.item.MilkBucketItem)
+        ) {
+            return Items.BUCKET;
+        }
+
+        return null;
+    }
+
     private static Item item(String id) {
         var location = ResourceLocation.tryParse(id.contains(":") ? id : "minecraft:" + id);
         if (location == null) {
@@ -198,7 +267,9 @@ public final class WorshipperTrades {
                 new T(1, I, 1, "iron_sword", 1, 8),
                 new T(2, "iron_ingot", 4, N, 5, 12),
                 new T(2, I, 1, "iron_axe", 1, 8),
-                new T(3, "lava_bucket", 2, I, 1, 8),
+                // [stated] Dec 3 - one bucket (two never fit the trade slot: buckets do not stack), and the bucket
+                // comes back.
+                new T(3, "lava_bucket", 1, N, 5, 8),
                 new T(3, N, 6, "chain", 4, 12),
                 new T(4, I, 3, "iron_sword", 1, 4, (level, trader) -> enchanted(level, trader, Items.IRON_SWORD)),
                 new T(5, I, 8, "avp_predator:veritanium_shard", 1, 2)

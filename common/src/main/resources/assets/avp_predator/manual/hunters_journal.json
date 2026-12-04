@@ -323,7 +323,7 @@
       },
       {
        "type": "text",
-       "text": "As it is wounded it sheds armour: first the legs, then the mask, then the chest. Each piece lost makes it weaker. When the chest piece goes, so does the shoulder cannon.",
+       "text": "Wound it badly enough and its mask comes off. Without the mask a Hunter is weaker, and a good deal angrier.",
        "spacing_after": 6
       },
       {
@@ -553,7 +553,7 @@
       },
       {
        "type": "text",
-       "text": "You have to break it first. As they are hurt they lose leg armour, then the mask, then the chest. When only the boots are left, it is weak enough to bind.",
+       "text": "You have to break it first. Its mask comes off at half strength, but that is not enough. Only when it is close to death is it weak enough to bind. Once the shackles are on, its weapons and shoulder cannon are gone for good, even if you let it go.",
        "spacing_after": 6
       },
       {

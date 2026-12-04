@@ -195,8 +195,16 @@ public final class Shackles {
         mob.setSpeed(0.0F);
         setGoapEnabled(mob, false);
         ((ShackledMob) mob).avp_predator$setShackled(true);
-        // Someone's prisoner now: it must never wander off or despawn.
+        // Someone's prisoner now: it must never wander off or despawn. Dec 2 - [stated] "Shackled preds gain
+        // persistence
+        // if they dont already do, even when released from the shackle": this flag is saved with the mob and nothing
+        // clears it, so it holds after release too (and a yautja never despawns by distance anyway).
         mob.setPersistenceRequired();
+
+        // Dec 2 - [stated] "a yautja once shackled is disarmed": its weapons and shoulder caster are gone for good.
+        if (mob instanceof Yautja yautja) {
+            yautja.disarm();
+        }
         mob.level().playSound(null, mob.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.NEUTRAL, 1.0F, 0.8F);
         broadcast(mob, true);
     }

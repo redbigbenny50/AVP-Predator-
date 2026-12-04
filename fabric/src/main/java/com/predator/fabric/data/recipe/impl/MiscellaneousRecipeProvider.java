@@ -310,11 +310,9 @@ public class MiscellaneousRecipeProvider {
             .requires(1, Items.BUCKET)
             .into(1, PredatorItems.MUD_BUCKET);
 
-        builder.shapeless()
-            .withCategory(RecipeCategory.MISC)
-            .withCustomName(name -> name + "_from_water_bucket")
-            .requires(1, Items.WATER_BUCKET)
-            .requires(1, Items.DIRT)
-            .into(1, PredatorItems.MUD_BUCKET);
+        // Dec 3 - "water bucket + dirt -> mud bucket" is NOT generated here any more: a vanilla shapeless recipe leaves
+        // the
+        // water bucket's empty bucket in the grid, which made a free bucket every craft. It lives by hand in
+        // data/avp_predator/recipe/mud_bucket_from_water_bucket.json as avp_predator:bucket_into_result.
     }
 }

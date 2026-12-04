@@ -75,7 +75,13 @@ public final class PredatorCloakRendering {
      * worst more visible on careless ones — never black, never invisible.
      */
     // ⚠ His tune, Aug 28: "whispy thin" — 5%% visible. 13/255 ≈ 5%%; the mob dial scales further down from here.
-    private static final int PACK_GHOST_ALPHA = 13;
+    // Dec 2 - Iris throws away any entity pixel at 10% alpha or less (its built-in alpha test, the same on every
+    // pack), so the old 13 (5%) and the mob dial (about 2%) were deleted outright: cloaked players and yautja
+    // went fully invisible under every shader pack. 28 is about 11%, just past that cutoff.
+    private static final int PACK_GHOST_ALPHA = 28;
+
+    /** Lowest ghost alpha Iris will still draw (0.1 cutoff is 25.5 of 255). The mob dial never goes below it. */
+    private static final int PACK_GHOST_MIN_ALPHA = 27;
 
     /**
      * Scrolling pattern used for the ripple shimmer.
@@ -1586,7 +1592,12 @@ public final class PredatorCloakRendering {
         @Override
         public VertexConsumer setColor(int red, int green, int blue, int alpha) {
             if (current != null) {
-                current.setColor(red, green, blue, Math.max(1, Math.round(PACK_GHOST_ALPHA * effectIntensityForCurrentEntity)));
+                current.setColor(
+                    red,
+                    green,
+                    blue,
+                    Math.max(PACK_GHOST_MIN_ALPHA, Math.round(PACK_GHOST_ALPHA * effectIntensityForCurrentEntity))
+                );
             }
             return this;
         }

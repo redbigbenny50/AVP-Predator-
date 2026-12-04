@@ -94,6 +94,8 @@ public class Predator {
         PredatorItems.initialize();
         com.predator.common.gameplay.dye.DyeItems.initialize();
         PredatorMobEffects.initialize();
+        // Dec 3 - the mud bucket recipe that keeps its bucket in the result.
+        com.predator.common.registry.init.PredatorRecipeSerializers.initialize();
         PredatorSoundEvents.initialize();
         PredatorSpawnEggItems.initialize();
 

@@ -1192,6 +1192,8 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
 
         if (tradingPlayer instanceof ServerPlayer player) {
             WorshipperHonor.onTrade(player);
+            // [stated] Dec 3 - a bucket paid in a trade comes back empty.
+            WorshipperTrades.returnContainers(player, offer);
         }
 
         var level = getVillagerLevel();
@@ -1310,6 +1312,10 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
             )
                 .resultOrPartial(error -> com.predator.Predator.LOGGER.warn("Worshipper offers not loaded: {}", error))
                 .ifPresent(loaded -> offers = loaded);
+            if (offers != null) {
+                // [stated] Dec 3 - metalsmiths saved before the fix still hold the old, unpayable lava trade.
+                WorshipperTrades.repairSavedOffers(offers);
+            }
         }
         readPersistentAngerSaveData(level(), tag);
     }

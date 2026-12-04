@@ -136,6 +136,10 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private static final EntityDataAccessor<Byte> DATA_CASTER_STATE =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BYTE);
 
+    /** Dec 2 - shackled once, disarmed for good: synced so the model hides its shoulder caster. See {@link #disarm}. */
+    private static final EntityDataAccessor<Boolean> DATA_DISARMED =
+        SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BOOLEAN);
+
     /**
      * Where the caster is pointing, in world degrees.
      * <p>
@@ -252,6 +256,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         builder.define(DATA_CLASS, YautjaClass.DEFAULT.serializedName());
         builder.define(DATA_BODY, YautjaBody.JUNGLE.serializedName());
         builder.define(DATA_CASTER_STATE, CasterState.STOWED.id());
+        builder.define(DATA_DISARMED, false);
         builder.define(DATA_CASTER_AIM_YAW, 0.0F);
         builder.define(DATA_CASTER_AIM_PITCH, 0.0F);
         builder.define(DATA_CLIMBING, false);
@@ -636,7 +641,50 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
      * ⚠ There are no Unblooded Hunters (setHunter raises one to Youngblood), so a Hunter always carries one.
      */
     public boolean carriesCaster() {
+        // Dec 2 - a yautja that has been shackled has no caster any more (see disarm).
+        if (isDisarmed()) {
+            return false;
+        }
+
         return isHunter() || getTier().ordinal() > YautjaTier.YOUNGBLOOD.ordinal();
+    }
+
+    /** Dec 2 - {@return whether it has been shackled and stripped of its weapons} Saved; never undone. */
+    public boolean isDisarmed() {
+        return entityData.get(DATA_DISARMED);
+    }
+
+    /**
+     * Dec 2 - [stated] "Basically a yautja once shackled is disarmed": "The caster vanishes from the armor and their
+     * weapons vanish too." Called when the shackles go on (Shackles.bind). Everything in its hands and on its rack goes
+     * - blades, spear, disc, bow, net, grenades, mines, pellets - and its shoulder caster with them, for good:
+     * released, it still has none, and nothing gives them back (rollLoadout is skipped). Its healing items stay, since
+     * a bound yautja still heals itself (Shackles.tickBoundYautja). Its armour stays as it is. It still fights with its
+     * bare hands.
+     */
+    public void disarm() {
+        if (level().isClientSide) {
+            return;
+        }
+
+        entityData.set(DATA_DISARMED, true);
+        setCasterState(CasterState.STOWED);
+
+        if (isUsingItem()) {
+            stopUsingItem();
+        }
+
+        for (var slot : new EquipmentSlot[] { EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND }) {
+            if (!isHealingItem(getItemBySlot(slot))) {
+                setItemSlot(slot, ItemStack.EMPTY);
+            }
+        }
+
+        for (var i = 0; i < inventory.getSize(); i++) {
+            if (!isHealingItem(inventory.getItemStack(i))) {
+                inventory.setItemStack(i, ItemStack.EMPTY);
+            }
+        }
     }
 
     // ---------------------------------------------------------------- the wounded escape (see HuntDirector.escape)
@@ -2568,6 +2616,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Hunter", isHunter());
+        tag.putBoolean("Disarmed", isDisarmed());
 
         if (huntedPlayer != null) {
             tag.putUUID("HuntedPlayer", huntedPlayer);
@@ -2592,6 +2641,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        // Dec 2 - shackled once, disarmed for good (see disarm). Absent in older saves: armed.
+        entityData.set(DATA_DISARMED, tag.getBoolean("Disarmed"));
 
         // ⚠⚠ Oct 5 review - ATTRIBUTE BASES ARE SAVED, SO A NEW DEFAULT NEVER REACHES AN EXISTING MOB. LivingEntity
         // loads
@@ -2970,7 +3021,6 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         // Oct 5 - profiler v3 laps (/blib perf "inside the tick"); free while no session runs.
         var perfLap = com.blib.api.common.perf.v1.BLibPerf.start();
         checkMask();
-        checkHunterArmour();
         checkThaw();
         perfLap = com.blib.api.common.perf.v1.BLibPerf.lap(this, "yautja.mask+armour", perfLap);
 
@@ -3301,37 +3351,15 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     /** [stated] "each loss reduces defence by 15%". */
     private static final double DEFENCE_LOST_PER_PIECE = 0.15;
 
-    /**
-     * [stated] Yautja lose armour as they are hurt: legs at 75% health, the mask at 50% ({@link #checkMask}), the chest
-     * at 25%. The boots always stay. Nov 30 - [stated] "we need to adjust that for all yautja then not just hunters":
-     * every yautja, so one at 15% or under has only its boots left, which is when it can be caught. Called every tick
-     * beside checkMask. The pieces simply come off; what a dead Hunter drops is decided separately (one random piece of
-     * the set).
-     * <p>
-     * ⚠ Gated on the stage already being reached, never re-equipping: a yautja healed back above 75% stays without its
-     * legs, the same as the mask. Phase 3's return is a fresh Hunter, so it arrives whole.
-     */
-    public void checkHunterArmour() {
-        if (level().isClientSide) {
-            return;
-        }
-
-        var fraction = getHealth() / getMaxHealth();
-
-        if (fraction <= 0.75F && !getItemBySlot(EquipmentSlot.LEGS).isEmpty()) {
-            setItemSlot(EquipmentSlot.LEGS, ItemStack.EMPTY);
-        }
-
-        if (fraction <= 0.25F && !getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
-            setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
-        }
-    }
+    // Dec 2 - [stated] "Make it back to where its only the mask thats lost." Yautja no longer shed their leg armour at
+    // 75% health or their chest piece (and shoulder caster) at 25%: the mask at half health (checkMask) is the only
+    // piece that comes off. A Hunter still loses 15% defence with it (huntDefenceScale).
 
     // ---------------------------------------------------------------- Capture and freezing
 
     /**
-     * Nov 30 - [stated] a yautja can only be caught "when they are 15% or under health" - by then it has only its boots
-     * (see {@link #checkHunterArmour}) - and only with the shackles (PredatorCaptureRules).
+     * Nov 30 - [stated] a yautja can only be caught "when they are 15% or under health", and only with the shackles
+     * (PredatorCaptureRules).
      */
     public static final float CAPTURE_HEALTH = 0.15F;
 
@@ -3493,6 +3521,11 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
      * ⚠ A Youngblood carries no darts, so it has nothing to fight with while swimming (darts were the answer to that).
      */
     public void rollLoadout() {
+        // Dec 2 - a yautja that has been shackled stays disarmed: nothing hands its weapons back.
+        if (isDisarmed()) {
+            return;
+        }
+
         inventory.clear();
         setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 
