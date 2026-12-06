@@ -55,6 +55,12 @@ public class PredatorServerListener {
     /** The worn GUI's panels: arm (four 9s) or cancel (any panel blanked). Only a worn, not-yet-counting gauntlet. */
     /** The hand caster's trigger. Everything is decided server-side — see HandCasterItem. */
     public static void handleHandCasterPayload(com.predator.common.network.packet.C2SHandCasterPayload payload, Player player) {
+        // Dec 4 - a spectator fires nothing (the avp_human smartgun was found firing from spectator mode; these had the
+        // same gap).
+        if (player.isSpectator()) {
+            return;
+        }
+
         switch (payload.action()) {
             case com.predator.common.network.packet.C2SHandCasterPayload.PRESS -> com.predator.common.gameplay.item.HandCasterItem
                 .startCharge(player);
@@ -69,6 +75,10 @@ public class PredatorServerListener {
 
     /** Nov 18 - the shoulder caster's trigger and target. Everything is decided server-side - see ShoulderCaster. */
     public static void handleShoulderCasterPayload(com.predator.common.network.packet.C2SShoulderCasterPayload payload, Player player) {
+        if (player.isSpectator()) {
+            return;
+        }
+
         switch (payload.action()) {
             case com.predator.common.network.packet.C2SShoulderCasterPayload.PRESS ->
                 com.predator.common.gameplay.item.gauntlet.ShoulderCaster
@@ -90,6 +100,11 @@ public class PredatorServerListener {
     }
 
     public static void handleArmGauntletPayload(C2SArmGauntletPayload payload, Player player) {
+        // A spectator may still CANCEL a countdown it started before it left its body.
+        if (player.isSpectator() && payload.mode() != C2SArmGauntletPayload.CANCEL) {
+            return;
+        }
+
         var gauntlet = GauntletItem.equipped(player);
 
         if (gauntlet.isEmpty() || GauntletSelfDestruct.isCounting(gauntlet)) {

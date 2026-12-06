@@ -2991,9 +2991,160 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         );
     }
 
+    /**
+     * Dec 5 - getting out of a tree it is stuck in. [stated] "he doesn't seem to target me" / "they shouldn't stop just
+     * like that" (a yautja sunk to its neck in a jungle canopy, standing still).
+     * <p>
+     * A yautja pushes through leaves from the side but stands on them from above
+     * (MixinBlockBehaviour_YautjaIgnoreLeaves) so it can walk into the side of a canopy and end up standing INSIDE it.
+     * The pathfinder, though, counts every leaf as a solid block: from in there it is "inside a wall", no route starts,
+     * and it stood there for good.
+     * </p>
+     * <p>
+     * So a yautja that has leaves round its body and has not moved for {@link #LEAF_STUCK_TICKS} lets go: for
+     * {@link #LEAF_DROP_TICKS} leaves stop holding it up as well, and it drops through the tree to the first thing that
+     * is not a leaf (a branch or the ground), unhurt. One that is not stuck never drops - walking through or over a
+     * canopy is untouched.
+     * </p>
+     * <p>
+     * If the drop leaves it on a branch still buried in leaves, the next time round it climbs down instead: it is set
+     * on the nearest clear ground under the tree ({@link #findGroundUnderTree}).
+     * </p>
+     */
+    private static final int LEAF_STUCK_TICKS = 60;
+
+    private static final int LEAF_DROP_TICKS = 40;
+
+    private int leafStuckTicks;
+
+    private int leafDropTicks;
+
+    /** Drops that have not freed it since it was last clear of leaves. */
+    private int leafDropAttempts;
+
+    private double leafStuckX;
+
+    private double leafStuckY;
+
+    private double leafStuckZ;
+
+    /**
+     * {@return whether leaves have stopped holding this yautja up, because it is dropping out of a tree it was stuck
+     * in}
+     */
+    public boolean isDroppingThroughLeaves() {
+        return leafDropTicks > 0;
+    }
+
+    private void tickLeafEscape() {
+        if (leafDropTicks > 0) {
+            leafDropTicks--;
+            // It let go on purpose: the drop does not hurt it.
+            fallDistance = 0.0F;
+            return;
+        }
+
+        if (isClimbing() || isPassenger() || isNoAi() || isDeadOrDying()) {
+            leafStuckTicks = 0;
+            return;
+        }
+
+        var feet = blockPosition();
+        var inLeaves = false;
+
+        for (var up = 0; up < 3 && !inLeaves; up++) {
+            inLeaves = level().getBlockState(feet.above(up)).is(net.minecraft.tags.BlockTags.LEAVES);
+        }
+
+        var moved = distanceToSqr(leafStuckX, leafStuckY, leafStuckZ) > 0.25;
+
+        if (!inLeaves) {
+            leafDropAttempts = 0;
+        }
+
+        if (!inLeaves || moved) {
+            leafStuckTicks = 0;
+            leafStuckX = getX();
+            leafStuckY = getY();
+            leafStuckZ = getZ();
+            return;
+        }
+
+        if (++leafStuckTicks >= LEAF_STUCK_TICKS) {
+            leafStuckTicks = 0;
+            getNavigation().stop();
+
+            if (leafDropAttempts++ == 0) {
+                leafDropTicks = LEAF_DROP_TICKS;
+                return;
+            }
+
+            // The drop left it on a branch: down to the ground under the tree.
+            var ground = findGroundUnderTree(feet);
+
+            if (ground != null) {
+                fallDistance = 0.0F;
+                teleportTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5);
+                leafDropAttempts = 0;
+            }
+        }
+    }
+
+    /** {@return the nearest clear standing place on the ground under a tree, within 3 blocks to the side, or null} */
+    private @Nullable net.minecraft.core.BlockPos findGroundUnderTree(net.minecraft.core.BlockPos from) {
+        net.minecraft.core.BlockPos best = null;
+        var bestDistance = Double.MAX_VALUE;
+        var cursor = new net.minecraft.core.BlockPos.MutableBlockPos();
+
+        for (var dx = -3; dx <= 3; dx++) {
+            for (var dz = -3; dz <= 3; dz++) {
+                for (var y = from.getY(); y > Math.max(level().getMinBuildHeight(), from.getY() - 40); y--) {
+                    cursor.set(from.getX() + dx, y - 1, from.getZ() + dz);
+
+                    var below = level().getBlockState(cursor);
+
+                    // Down through the tree and the air under it to the first real floor.
+                    if (
+                        below.is(net.minecraft.tags.BlockTags.LEAVES)
+                            || below.is(net.minecraft.tags.BlockTags.LOGS)
+                            || below.getCollisionShape(level(), cursor).isEmpty()
+                    ) {
+                        continue;
+                    }
+
+                    var feet = new net.minecraft.core.BlockPos(from.getX() + dx, y, from.getZ() + dz);
+
+                    if (
+                        below.isFaceSturdy(level(), cursor, net.minecraft.core.Direction.UP)
+                            && level().getFluidState(feet).isEmpty()
+                            && !com.predator.common.gameplay.entity.living.yautja.YautjaSpawning.isInTree(level(), feet)
+                            && level().getBlockState(feet).getCollisionShape(level(), feet).isEmpty()
+                            && level().getBlockState(feet.above()).getCollisionShape(level(), feet.above()).isEmpty()
+                            && level().getBlockState(feet.above(2)).getCollisionShape(level(), feet.above(2)).isEmpty()
+                    ) {
+                        var distance = feet.distSqr(from);
+
+                        if (distance < bestDistance) {
+                            bestDistance = distance;
+                            best = feet;
+                        }
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        return best;
+    }
+
     @Override
     public void tick() {
         super.tick();
+
+        if (!level().isClientSide) {
+            tickLeafEscape();
+        }
 
         // Nov 23 - a Youngblood Challenge yautja whose challenge is over (or was lost while it was unloaded) leaves,
         // rather than standing frozen forever.

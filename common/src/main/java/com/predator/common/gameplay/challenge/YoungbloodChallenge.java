@@ -901,6 +901,11 @@ public final class YoungbloodChallenge {
             return null;
         }
 
+        // Dec 5 - not on a branch in a tree's crown.
+        if (com.predator.common.gameplay.entity.living.yautja.YautjaSpawning.isInTree(level, pos)) {
+            return null;
+        }
+
         if (!level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)) {
             return null;
         }

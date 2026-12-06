@@ -100,11 +100,44 @@ public final class HuntChallenges {
     public static int waitDays(HuntLedger.Entry entry, boolean champion, long today) {
         var last = champion ? entry.lastChampionChallengeDay : entry.lastTierChallengeDay;
         var wait = champion ? CHAMPION_WAIT_DAYS : TIER_WAIT_DAYS;
+
+        // Dec 4 - [stated] "in the challenges menu for yautja the days are 832 instead of 3". The last challenge is
+        // kept as a day number, and the day number goes BACKWARDS whenever the clock is set (/time set night, to bring
+        // the hunter on, puts the world back on day 0). A challenge "made in the future" is one made before the clock
+        // was set back: it counts as made today, so the wait is never longer than the wait itself.
+        if (last > today) {
+            return wait;
+        }
+
         return (int) Math.max(0L, last + wait - today);
     }
 
+    /**
+     * Dec 4 - puts a challenge day the clock has fallen behind back on today, so the wait counts down from now instead
+     * of standing at its full length until the clock catches up. {@return whether anything changed}
+     */
+    private static boolean settleClock(HuntLedger.Entry entry, long today) {
+        var changed = false;
+
+        if (entry.lastTierChallengeDay > today) {
+            entry.lastTierChallengeDay = today;
+            changed = true;
+        }
+
+        if (entry.lastChampionChallengeDay > today) {
+            entry.lastChampionChallengeDay = today;
+            changed = true;
+        }
+
+        return changed;
+    }
+
+    /**
+     * The overworld's day number - the clock the bounties and clan limits use. ⚠ Not the player's own dimension: a
+     * dimension that keeps its own time gave a different day there and here.
+     */
     public static long today(ServerPlayer player) {
-        return player.serverLevel().getDayTime() / 24000L;
+        return player.server.overworld().getDayTime() / 24000L;
     }
 
     /** Marks the challenges unlocked once the player has reached them. {@return whether they are} */
@@ -151,6 +184,10 @@ public final class HuntChallenges {
         var entry = ledger.entry(player.getUUID());
         var champion = isChampion(choice);
         var today = today(player);
+
+        if (settleClock(entry, today)) {
+            ledger.setDirty();
+        }
         var honorLedger = HonorLedger.get(player.server);
         var honor = honorLedger.entry(player.getUUID()).honor();
         var rank = ClanReputation.rank(player, YautjaClan.JUNGLE);
@@ -317,6 +354,11 @@ public final class HuntChallenges {
         var ledger = HuntLedger.get(player.server);
         var entry = ledger.entry(player.getUUID());
         var today = today(player);
+
+        if (settleClock(entry, today)) {
+            ledger.setDirty();
+        }
+
         return new HubState(
             entry.autoHunt,
             checkUnlock(player, ledger, entry),

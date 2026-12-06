@@ -121,6 +121,12 @@ public abstract class MixinMob_NettedHold implements NettedMob {
 
         var now = serverLevel.getGameTime();
 
+        // Dec 4 - no roll is ever further off than one interval: a later one is a stale time (a netted mob saved under
+        // another world's clock), and it would never have struggled again.
+        if (avp_predator$nextRollTime - now > NetEscape.ROLL_INTERVAL_TICKS) {
+            avp_predator$nextRollTime = now + NetEscape.ROLL_INTERVAL_TICKS;
+        }
+
         if (now < avp_predator$nextRollTime) {
             return;
         }

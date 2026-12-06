@@ -35,8 +35,33 @@ public class YautjaSpawning {
         RandomSource randomSource
     ) {
         return serverLevelAccessor.getDifficulty() != Difficulty.PEACEFUL
+            && !isInTree(serverLevelAccessor, blockPos)
             && Mob.checkMobSpawnRules(entityType, serverLevelAccessor, mobSpawnType, blockPos, randomSource)
             && !anyNearbyYautja(serverLevelAccessor, blockPos, MINIMUM_DISTANCE_BETWEEN_YAUTJA_IN_BLOCKS);
+    }
+
+    /**
+     * Dec 5 - whether a yautja put down with its feet here would be standing in a tree: on a branch or on the canopy,
+     * or with leaves round its body. [stated] "they shouldn't ... spawn up there" (a yautja found sunk to its neck in a
+     * jungle canopy, not moving). The game will not spawn a monster on leaves, but it will on a LOG, and a jungle
+     * tree's branches run all through its crown; a yautja also counts leaves as open space (it pushes through them), so
+     * a branch buried in leaves passed as a clear place to stand. The hunt's own arrival spots use the "highest block
+     * that is not a leaf", which on a tree is that same branch.
+     */
+    public static boolean isInTree(net.minecraft.world.level.BlockGetter level, BlockPos feet) {
+        var below = level.getBlockState(feet.below());
+
+        if (below.is(net.minecraft.tags.BlockTags.LOGS) || below.is(net.minecraft.tags.BlockTags.LEAVES)) {
+            return true;
+        }
+
+        for (var up = 0; up < 3; up++) {
+            if (level.getBlockState(feet.above(up)).is(net.minecraft.tags.BlockTags.LEAVES)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static boolean anyNearbyYautja(ServerLevelAccessor serverLevelAccessor, BlockPos blockPos, int requiredDistanceInBlocks) {

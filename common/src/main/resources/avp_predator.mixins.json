@@ -117,6 +117,7 @@
     "MixinClientLevel_ShieldBlockingProperty",
     "MixinBlockElementDeserializer_FreeRotation",
     "MixinFaceBakery_FreeRotation",
+    "LivingEntityRendererScaleInvoker",
     "MixinEntityRenderDispatcher_ShackleBands"
   ],
   "server": [],

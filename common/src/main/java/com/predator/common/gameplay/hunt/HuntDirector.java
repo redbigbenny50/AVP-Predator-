@@ -175,8 +175,10 @@ public final class HuntDirector {
                     playClick(player, level);
                 }
 
+                // Dec 4 - "a different day", not "a later day": with the clock set back (/time set) the day number is
+                // lower than the moon's, and the hunt stood still until the clock caught up - hundreds of days.
                 if (
-                    isDaylight && day > entry.moonDay
+                    isDaylight && day != entry.moonDay
                         && com.predator.common.gameplay.clan.ClanReputation.rank(
                             player,
                             com.predator.common.gameplay.clan.YautjaClan.JUNGLE
@@ -185,7 +187,7 @@ public final class HuntDirector {
                     // Nov 29 - [stated] a death squad skips the observation: no clicks, glimpses or calling card,
                     // it comes the next night.
                     ledger.setStage(entry, HuntLedger.Stage.AWAITING_ATTACK);
-                } else if (isDaylight && day > entry.moonDay) {
+                } else if (isDaylight && day != entry.moonDay) {
                     ledger.setStage(entry, HuntLedger.Stage.PHASE_ONE);
                     entry.nextClickTick = gameTime + randomClickDelay(player);
                     entry.nextGlimpseTick = gameTime + FIRST_GLIMPSE_DELAY;
@@ -445,6 +447,11 @@ public final class HuntDirector {
             }
 
             var feet = new BlockPos(column.getX(), groundY, column.getZ());
+
+            // Dec 5 - the highest block that is not a leaf is, on a tree, a branch up in its crown.
+            if (com.predator.common.gameplay.entity.living.yautja.YautjaSpawning.isInTree(level, feet)) {
+                continue;
+            }
 
             if (
                 !level.getBlockState(feet).isAir() || !level.getBlockState(feet.above()).isAir()
@@ -842,7 +849,9 @@ public final class HuntDirector {
     }
 
     private static boolean isStandable(ServerLevel level, BlockPos feet) {
-        return level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), net.minecraft.core.Direction.UP)
+        // Dec 5 - never in a tree: see YautjaSpawning.isInTree.
+        return !com.predator.common.gameplay.entity.living.yautja.YautjaSpawning.isInTree(level, feet)
+            && level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), net.minecraft.core.Direction.UP)
             && level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
             && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
             && level.getBlockState(feet.above(2)).getCollisionShape(level, feet.above(2)).isEmpty()
@@ -1443,6 +1452,11 @@ public final class HuntDirector {
             }
 
             var feet = new BlockPos(column.getX(), groundY, column.getZ());
+
+            // Dec 5 - not on a branch in a tree's crown.
+            if (com.predator.common.gameplay.entity.living.yautja.YautjaSpawning.isInTree(level, feet)) {
+                continue;
+            }
 
             if (
                 !level.getBlockState(feet).isAir() || !level.getBlockState(feet.above()).isAir() || !level.getFluidState(feet.below())

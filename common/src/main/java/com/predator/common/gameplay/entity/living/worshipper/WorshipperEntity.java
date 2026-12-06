@@ -669,6 +669,12 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
     }
 
     private void tryRestock(ServerLevel level) {
+        // Dec 4 - a worshipper saved in a structure file carries the build world's clock, which can be far ahead of a
+        // new world's: one "restocked in the future" never restocked again. Counted from now instead.
+        if (lastRestock > level.getGameTime()) {
+            lastRestock = level.getGameTime();
+        }
+
         // Twice a day, at the workstation - as vanilla villagers do.
         if (offers == null || workstationPos == null || level.getGameTime() - lastRestock < 12000L) {
             return;
@@ -904,6 +910,11 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
     private void tickMask(ServerLevel level) {
         // [stated] "after a mc day the villager gets a new mask if they arent dead" - from the world clock, so it also
         // counts while the chunk was unloaded.
+        // Dec 4 - a mask "broken in the future" (a structure file's clock, see tryRestock) regrows a day from now.
+        if (maskBrokenAt > level.getGameTime()) {
+            maskBrokenAt = level.getGameTime();
+        }
+
         if (isMaskBroken() && maskBrokenAt >= 0 && level.getGameTime() - maskBrokenAt >= MASK_REGROW_TICKS) {
             entityData.set(DATA_MASK_BROKEN, false);
             maskBrokenAt = -1L;

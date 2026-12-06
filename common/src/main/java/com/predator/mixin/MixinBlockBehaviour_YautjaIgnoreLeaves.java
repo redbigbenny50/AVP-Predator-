@@ -73,12 +73,14 @@ public class MixinBlockBehaviour_YautjaIgnoreLeaves {
             return;
         }
 
-        if (!(entity instanceof Yautja)) {
+        if (!(entity instanceof Yautja yautja)) {
             return;
         }
 
         // Standing on the canopy: keep the block solid.
-        if (entityContext.isAbove(Shapes.block(), pos, false)) {
+        // Dec 5 - unless it is dropping out of a tree it was stuck inside (Yautja.tickLeafEscape): then nothing holds
+        // it.
+        if (!yautja.isDroppingThroughLeaves() && entityContext.isAbove(Shapes.block(), pos, false)) {
             return;
         }
 
