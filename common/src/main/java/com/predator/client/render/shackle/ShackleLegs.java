@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Wolf;
@@ -238,6 +239,99 @@ public final class ShackleLegs {
         }
 
         return build(legs, arms, true);
+    }
+
+    /**
+     * Dec 6 - where to cuff each SLOPING leg of a mob as it is drawn right now: a point three quarters of the way down
+     * each leg, with half the leg's thickness. Tester: "spiders still seem to have an issue" - the eight cuffs hung in
+     * the air under the body. A spider's legs are filed lying flat and are only swung out and down when it is drawn, so
+     * the model read at rest ({@link #of}) says nothing true about where they are, and the old layout guessed from the
+     * hitbox. This reads the LIVE model straight after the mob has been drawn, when its parts hold this mob's own pose.
+     *
+     * @return one {x, y, z, half thickness} per leg, in blocks at the model's own size, feet at 0, facing +Z; empty if
+     *         the mob is not drawn with a vanilla part tree (the caller keeps its hitbox layout)
+     */
+    public static float[][] liveAnkles(LivingEntity entity) {
+        try {
+            var renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
+
+            if (
+                !(renderer instanceof LivingEntityRenderer<?, ?> living) || !(living.getModel() instanceof HierarchicalModel<?> tree)
+            ) {
+                return new float[0][];
+            }
+
+            var ankles = new LinkedHashMap<String, float[]>();
+
+            tree.root().visit(new PoseStack(), (pose, path, index, cube) -> {
+                var end = 0;
+
+                for (var segment : path.split("/")) {
+                    end += segment.length() + 1;
+
+                    if (isLeg(segment)) {
+                        var limb = path.substring(0, Math.min(path.length(), end - 1));
+                        var ankle = ankle(pose.pose(), cube);
+                        var known = ankles.get(limb);
+
+                        // A leg in several pieces is cuffed on the piece that reaches lowest.
+                        if (known == null || ankle[4] < known[4]) {
+                            ankles.put(limb, ankle);
+                        }
+
+                        return;
+                    }
+                }
+            });
+
+            return ankles.values().toArray(new float[0][]);
+        } catch (RuntimeException | LinkageError unreadable) {
+            return new float[0][];
+        }
+    }
+
+    /**
+     * One leg piece: {x, y, z, half thickness, height of its lower end}, the point three quarters of the way down it.
+     */
+    private static float[] ankle(Matrix4f pose, ModelPart.Cube cube) {
+        float[] min = { cube.minX, cube.minY, cube.minZ };
+        float[] max = { cube.maxX, cube.maxY, cube.maxZ };
+        var longest = 0;
+
+        for (var axis = 1; axis < 3; axis++) {
+            if (max[axis] - min[axis] > max[longest] - min[longest]) {
+                longest = axis;
+            }
+        }
+
+        var thick = 0.0F;
+        var near = new Vector3f();
+        var far = new Vector3f();
+
+        for (var axis = 0; axis < 3; axis++) {
+            var middle = (min[axis] + max[axis]) * 0.5F;
+
+            near.setComponent(axis, axis == longest ? min[axis] : middle);
+            far.setComponent(axis, axis == longest ? max[axis] : middle);
+
+            if (axis != longest) {
+                thick = Math.max(thick, max[axis] - min[axis]);
+            }
+        }
+
+        pose.transformPosition(near.mul(1.0F / 16.0F));
+        pose.transformPosition(far.mul(1.0F / 16.0F));
+
+        // The same frame as partBox: drawn flipped (y down), lifted 1.501 blocks, turned half round.
+        var nearY = 1.501F - near.y;
+        var farY = 1.501F - far.y;
+        var top = nearY >= farY ? near : far;
+        var foot = nearY >= farY ? far : near;
+        var x = Mth.lerp(0.75F, top.x, foot.x);
+        var y = Mth.lerp(0.75F, 1.501F - top.y, 1.501F - foot.y);
+        var z = Mth.lerp(0.75F, -top.z, -foot.z);
+
+        return new float[] { x, y, z, thick / 32.0F, Math.min(nearY, farY) };
     }
 
     /** One cube of a vanilla part, in the bands' frame. */

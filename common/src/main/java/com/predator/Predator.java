@@ -131,6 +131,8 @@ public class Predator {
 
         // The hunt: the Hunter's Moon, phase 1, and (pass 3) the attack. Overworld only.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.hunt.HuntDirector::tickLevel);
+        // Dec 6 - reputation messages of the same kind are added up into one line (ClanReputation.notice).
+        MOD.events().postLevelTick().register(com.predator.common.gameplay.clan.ClanReputation::tickLevel);
 
         // Nov 23 - the Youngblood Challenge event: the spawn roll (overworld) and every running challenge.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.challenge.YoungbloodChallenge::tickLevel);

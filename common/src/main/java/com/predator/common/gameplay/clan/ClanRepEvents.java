@@ -122,7 +122,13 @@ public final class ClanRepEvents {
 
         if (isVillagerOrColonist(victim)) {
             if (witnessed(level, killer, victim)) {
-                ClanReputation.all(killer, VILLAGER_LOSS / 10, "", 0, "killed a villager");
+                // Dec 6 - tester: "colonists are seen as villagers". One message covered all three; each is named now.
+                var who = victim instanceof AbstractVillager
+                    ? victim instanceof net.minecraft.world.entity.npc.WanderingTrader ? "a wandering trader" : "a villager"
+                    : "a colonist";
+                // Dec 6 - [stated] "make it round up to 3": a tenth of 25 is 2.5, and whole-number division made it 2.
+                // His rule the same day: gains round down, penalties round up (ClanReputation.rounded).
+                ClanReputation.all(killer, ClanReputation.rounded(VILLAGER_LOSS / 10.0D), "", 0, "killed " + who);
             }
 
             return;
@@ -135,7 +141,7 @@ public final class ClanRepEvents {
         var worthy = victim.getType().is(XENOMORPHS) || (victim instanceof Enemy && victim.getMaxHealth() >= WORTHY_HEALTH);
 
         if (worthy) {
-            var amount = Math.max(2, Math.min(10, Math.round(victim.getMaxHealth() / 10.0F)));
+            var amount = Math.max(2, Math.min(10, ClanReputation.rounded(victim.getMaxHealth() / 10.0D)));
             ClanReputation.all(killer, amount, "worthy", WORTHY_DAILY, "worthy kill");
         }
     }

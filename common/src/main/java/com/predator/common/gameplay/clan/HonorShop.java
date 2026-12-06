@@ -373,7 +373,7 @@ public final class HonorShop {
             ClanReputation.useToday(player, "trophy_honor", value);
             var ledger = HonorLedger.get(player.server);
             ledger.add(player.getUUID(), value, YautjaHonorConfig.unlockThreshold());
-            ClanReputation.change(player, YautjaClan.JUNGLE, Math.round(value * SELL_REP_PERCENT / 100.0F), "sold a trophy");
+            ClanReputation.change(player, YautjaClan.JUNGLE, ClanReputation.rounded(value * SELL_REP_PERCENT / 100.0D), "sold a trophy");
             player.level().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.6F, 0.7F);
             return;
         }

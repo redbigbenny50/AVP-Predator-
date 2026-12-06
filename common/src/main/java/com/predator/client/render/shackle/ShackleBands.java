@@ -115,6 +115,35 @@ public final class ShackleBands {
         } else if (type.is(PredatorEntityTypeTags.SHACKLE_EIGHT_LEGS) || ownLegs >= 6) {
             ring(pose, consumer, light, 0.0F, h * 0.5F, 0.0F, w * 0.25F + GAP, h * 0.28F + GAP, band, Axis3.Z);
 
+            // Dec 6 - a cuff round each leg where the leg really is (ShackleLegs.liveAnkles): a spider's legs slope
+            // out and down, and the eight cuffs set out from the hitbox hung in the air under its body.
+            var ankles = ShackleLegs.liveAnkles(entity);
+
+            if (ankles.length >= 6) {
+                var scale = modelScale(entity, partialTick, true);
+
+                for (var ankle : ankles) {
+                    // A level band round a sloping leg has to be wider than the leg is thick.
+                    var half = Mth.clamp(ankle[3] * scale * 1.5F, MIN_LEG_HALF, Math.max(w, 0.3F) * 0.12F) + GAP;
+
+                    ring(
+                        pose,
+                        consumer,
+                        light,
+                        ankle[0] * scale,
+                        Math.max(band * 0.3F, ankle[1] * scale),
+                        ankle[2] * scale,
+                        half,
+                        half,
+                        Math.max(MIN_LEG_BAND, band * 0.6F),
+                        Axis3.Y
+                    );
+                }
+
+                poseStack.popPose();
+                return;
+            }
+
             for (var x : new float[] { -1.0F, 1.0F }) {
                 for (var z : new float[] { -0.15F, -0.05F, 0.05F, 0.15F }) {
                     ring(pose, consumer, light, x * w * 0.45F, h * 0.5F, z * w, band * 0.4F, w * 0.04F + GAP, band * 0.6F, Axis3.X);

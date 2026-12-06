@@ -159,10 +159,22 @@ public class GauntletContents implements Container {
         return -1;
     }
 
-    /** ⚠ By registry path, so the ammo enum never has to import the item registry. */
+    /**
+     * ⚠ By registry path, so the ammo enum never has to import the item registry.
+     * <p>
+     * Dec 6 - EXCEPT THE CASTER, WHICH IS BY KIND. Tester: "Wolf's plasma caster is not recognised by the gauntlet" and
+     * "not shown on the player's character either". The Wolf's caster became its own item on Nov 24
+     * ({@code wolf_hand_caster}); the slot took it (the ammunition tag lists it) but this test knew only the path
+     * {@code hand_caster}, so the gauntlet counted nothing loaded: no shoulder caster to select, fire or draw. Any hand
+     * caster counts now, so a caster added later cannot fall into the same gap.
+     */
     public static boolean matches(ItemStack stack, GauntletAmmo ammo) {
         if (stack.isEmpty() || ammo.itemPath() == null) {
             return false;
+        }
+
+        if (ammo == GauntletAmmo.PLASMA_CASTER) {
+            return stack.getItem() instanceof com.predator.common.gameplay.item.HandCasterItem;
         }
 
         var key = BuiltInRegistries.ITEM.getKey(stack.getItem());

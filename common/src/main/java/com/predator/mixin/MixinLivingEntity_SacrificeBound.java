@@ -58,4 +58,27 @@ public abstract class MixinLivingEntity_SacrificeBound {
             callback.cancel();
         }
     }
+
+    /**
+     * Dec 6 - tester: a villager bound to the altar lay on the ground beside it. A sleeper is drawn turned by its bed's
+     * direction, and by its own body yaw only when the game says there is NO bed direction - which is what an altar
+     * relies on (SacrificeBinding.layOut turns the body to the altar). Plain Minecraft says "none" (null) for a sleeper
+     * whose block is not a bed. NeoForge says UP instead (read from its bytecode), and both the vanilla renderer and
+     * BLib's then turn the body by 0 degrees: head to the west whichever way the altar runs, so on any altar not facing
+     * west the body hung off the end. For a sleeper on an altar the answer is "none" on every loader.
+     * <p>
+     * ⚠ By the BLOCK, not the bound tag: this is asked by the renderer, and entity tags are not sent to clients.
+     */
+    @Inject(method = "getBedOrientation", at = @At("HEAD"), cancellable = true)
+    private void avp_predator$altarIsNoBed(CallbackInfoReturnable<net.minecraft.core.Direction> callback) {
+        var self = (LivingEntity) (Object) this;
+        var bed = self.getSleepingPos().orElse(null);
+
+        if (
+            bed != null
+                && self.level().getBlockState(bed).getBlock() instanceof com.predator.common.gameplay.wright.piece.SacrificialAltarBlock
+        ) {
+            callback.setReturnValue(null);
+        }
+    }
 }

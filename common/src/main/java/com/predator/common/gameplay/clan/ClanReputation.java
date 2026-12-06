@@ -123,7 +123,7 @@ public final class ClanReputation extends SavedData {
         }
 
         ledger.setDirty();
-        notice(player, Component.literal(signed(given) + " reputation with every clan" + why(reason)), given);
+        notice(player, given, " reputation with every clan" + why(reason));
         return given;
     }
 
@@ -131,7 +131,7 @@ public final class ClanReputation extends SavedData {
     public static void spread(ServerPlayer player, YautjaClan clan, int amount, String reason) {
         var ledger = get(player.server);
         ledger.apply(player, clan, amount, reason);
-        var tenth = amount / 10;
+        var tenth = rounded(amount / 10.0D);
 
         if (tenth == 0) {
             return;
@@ -146,7 +146,7 @@ public final class ClanReputation extends SavedData {
         }
 
         ledger.setDirty();
-        notice(player, Component.literal(signed(tenth) + " reputation with every other clan"), tenth);
+        notice(player, tenth, " reputation with every other clan");
     }
 
     /** {@return how many times today {@code limitName} has been used} (for count limits such as altar offerings) */
@@ -233,7 +233,7 @@ public final class ClanReputation extends SavedData {
         var entry = entry(player.getUUID());
         applyQuiet(player, entry, clan, amount);
         setDirty();
-        notice(player, Component.literal(signed(amount) + " reputation with the " + clan.displayName() + why(reason)), amount);
+        notice(player, amount, " reputation with the " + clan.displayName() + why(reason));
     }
 
     private void applyQuiet(ServerPlayer player, Entry entry, YautjaClan clan, int amount) {
@@ -248,19 +248,100 @@ public final class ClanReputation extends SavedData {
         }
 
         var up = after.ordinal() > before.ordinal();
-        notice(
-            player,
-            Component.literal("The " + clan.displayName() + " now sees you as " + after.displayName() + "."),
-            up ? 1 : -1
-        );
+        // A change of rank is said at once and on its own line; only reputation amounts are added up (notice).
+        if (player.serverLevel().getGameRules().getBoolean(PredatorGameRules.REP_NOTICE)) {
+            player.sendSystemMessage(
+                Component.literal("The " + clan.displayName() + " now sees you as " + after.displayName() + ".")
+                    .withStyle(up ? ChatFormatting.GREEN : ChatFormatting.RED)
+            );
+        }
     }
 
-    private static void notice(ServerPlayer player, Component message, int sign) {
-        if (!player.serverLevel().getGameRules().getBoolean(PredatorGameRules.REP_NOTICE)) {
+    /**
+     * Dec 6 - [stated] "New rule for rep gains round down and penalties round up." THE one way a reputation amount that
+     * is not a whole number becomes one: a gain of 2.5 gives 2, a penalty of 2.5 costs 3. (Both are the same step -
+     * down the number line.) ⚠ Every share, tenth or percentage of reputation goes through here; plain whole-number
+     * division cuts a penalty short (25 / 10 was 2).
+     */
+    public static int rounded(double amount) {
+        return (int) Math.floor(amount);
+    }
+
+    /** How long changes of the same kind are gathered before their one line is shown: half a second. */
+    private static final int NOTICE_GATHER_TICKS = 10;
+
+    /** One player's changes waiting to be shown: the wording after the number, with the total and how many it is. */
+    private static final class Waiting {
+
+        private final java.util.Map<String, int[]> lines = new java.util.LinkedHashMap<>();
+
+        private int dueTick;
+    }
+
+    /** Server thread only. Emptied as lines are shown, and for a player who has left. */
+    private static final Map<UUID, Waiting> WAITING = new HashMap<>();
+
+    /**
+     * Dec 6 - [stated] "One line with a total". A rocket into a crowd printed one line per kill and buried the chat. A
+     * change is not shown at once: changes with the same wording inside half a second are added up and shown as one
+     * line, with how many there were ("-12 reputation with every clan (killed a colonist) x4"). The reputation itself
+     * has already changed by the time this is called; only the message waits.
+     */
+    private static void notice(ServerPlayer player, int amount, String wording) {
+        var waiting = WAITING.computeIfAbsent(player.getUUID(), ignored -> new Waiting());
+
+        if (waiting.lines.isEmpty()) {
+            waiting.dueTick = player.server.getTickCount() + NOTICE_GATHER_TICKS;
+        }
+
+        var line = waiting.lines.computeIfAbsent(wording, ignored -> new int[2]);
+        line[0] += amount;
+        line[1]++;
+    }
+
+    /** Once a tick (the overworld's): shows the lines that have waited long enough. */
+    public static void tickLevel(net.minecraft.world.level.Level level) {
+        if (
+            WAITING.isEmpty() || !(level instanceof net.minecraft.server.level.ServerLevel serverLevel)
+                || serverLevel.dimension() != net.minecraft.world.level.Level.OVERWORLD
+        ) {
             return;
         }
 
-        player.sendSystemMessage(message.copy().withStyle(sign >= 0 ? ChatFormatting.GREEN : ChatFormatting.RED));
+        var server = serverLevel.getServer();
+        var now = server.getTickCount();
+
+        for (var iterator = WAITING.entrySet().iterator(); iterator.hasNext();) {
+            var entry = iterator.next();
+            var waiting = entry.getValue();
+
+            // Still gathering. (A due time far ahead is left over from another world in the same game session, whose
+            // tick count was higher: it is shown now rather than kept waiting.)
+            if (now < waiting.dueTick && waiting.dueTick - now <= NOTICE_GATHER_TICKS) {
+                continue;
+            }
+
+            iterator.remove();
+            var player = server.getPlayerList().getPlayer(entry.getKey());
+
+            if (player == null || !player.serverLevel().getGameRules().getBoolean(PredatorGameRules.REP_NOTICE)) {
+                continue;
+            }
+
+            for (var line : waiting.lines.entrySet()) {
+                var total = line.getValue()[0];
+                var count = line.getValue()[1];
+
+                if (total == 0) {
+                    continue;
+                }
+
+                player.sendSystemMessage(
+                    Component.literal(signed(total) + line.getKey() + (count > 1 ? " x" + count : ""))
+                        .withStyle(total >= 0 ? ChatFormatting.GREEN : ChatFormatting.RED)
+                );
+            }
+        }
     }
 
     private static String signed(int amount) {

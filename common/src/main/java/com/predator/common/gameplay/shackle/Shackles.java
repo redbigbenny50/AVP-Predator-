@@ -54,10 +54,20 @@ public final class Shackles {
 
     /**
      * Nov 29 - [stated] small mobs are "too small": shorter than this (a chicken is 0.7) is refused, which also takes
-     * in cats, foxes, rabbits, bees, parrots, bats, frogs, axolotls, fish, silverfish and endermites. A wolf (0.85) and
-     * a pig (0.9) can still be bound.
+     * in cats, foxes, rabbits, bees, frogs, axolotls, fish, silverfish and endermites. A wolf (0.85) and a pig (0.9)
+     * can still be bound.
      */
     public static final float TOO_SHORT = 0.75F;
+
+    /**
+     * Dec 6 - tester: "you can bind a bat and parrot". Height alone let them through: a bat and a parrot are small but
+     * their boxes are 0.9 tall (and only 0.5 wide), over the line above - this note used to list them as refused,
+     * wrongly. A mob no wider than {@link #TOO_SLIM} and shorter than {@link #SLIM_TOO_SHORT} is too small as well: the
+     * bat, the parrot and the vex (0.4 x 0.8). Nothing a block or more tall is caught by it.
+     */
+    public static final float TOO_SLIM = 0.5F;
+
+    public static final float SLIM_TOO_SHORT = 1.0F;
 
     /** Client side: the entity ids the server has said are bound (drawn and kept from walking). */
     private static final Set<Integer> CLIENT_SHACKLED = ConcurrentHashMap.newKeySet();
@@ -157,7 +167,11 @@ public final class Shackles {
         }
 
         // Nov 29 - [stated] "this beast is too small": small mobs, babies, and the small xeno stages (by tag).
-        if (mob.getBbHeight() < TOO_SHORT || mob.isBaby() || mob.getType().is(PredatorEntityTypeTags.SHACKLE_TOO_SMALL)) {
+        var slim = mob.getBbWidth() <= TOO_SLIM && mob.getBbHeight() < SLIM_TOO_SHORT;
+
+        if (
+            mob.getBbHeight() < TOO_SHORT || slim || mob.isBaby() || mob.getType().is(PredatorEntityTypeTags.SHACKLE_TOO_SMALL)
+        ) {
             return "message.avp_predator.shackles.too_small";
         }
 

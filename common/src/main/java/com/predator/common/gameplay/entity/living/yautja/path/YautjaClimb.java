@@ -755,7 +755,16 @@ public final class YautjaClimb {
         var head = BlockPos.containing(yautja.getX(), yautja.getY() + Yautja.STANDING_HEIGHT, yautja.getZ());
         var above = head.above();
 
-        if (!level.getBlockState(head).isCollisionShapeFullBlock(level, head)) {
+        var lip = level.getBlockState(head);
+
+        // Dec 6 - LEAVES ARE NEVER A LIP. Tester: yautja "phase in and out of existence when climbing trees". A leaf
+        // block reads as a full block here (this test has no yautja to ask), so one layer of canopy with air over it
+        // counted as a one-block overhang and the yautja was put into the HANG: tilted back 35 degrees and its box
+        // cut from 2.48 to 1.5. But it does not hang under leaves, it pushes up through them
+        // (MixinBlockBehaviour_YautjaIgnoreLeaves), so the hang came and went as its head passed each leaf, and every
+        // time the box grew back the game looked for room for the taller body and could move it. Under leaves it
+        // simply keeps climbing upright.
+        if (lip.is(BlockTags.LEAVES) || !lip.isCollisionShapeFullBlock(level, head)) {
             return false;
         }
 
