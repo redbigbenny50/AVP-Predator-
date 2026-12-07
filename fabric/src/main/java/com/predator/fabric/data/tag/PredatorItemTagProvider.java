@@ -44,6 +44,9 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
         // Oct 7 - [stated] the predator mask is ignored by Gigeresque facehuggers.
         getOrCreateTagBuilder(PredatorItemTags.FACEHUGGER_PROOF_HELMETS)
             .add(PredatorArmorItems.JUNGLE_PREDATOR_HELMET.get());
+        // Dec 6 - [stated] "our manuals cant seem to go into the chiseled bookshelfs": a chiseled bookshelf only takes
+        // items in vanilla's bookshelf_books tag.
+        getOrCreateTagBuilder(ItemTags.BOOKSHELF_BOOKS).add(PredatorItems.HUNTERS_JOURNAL.get());
         addAutomatedTagItems();
         addCasterWorthyWeapons();
         addTauntWorthyWeapons();

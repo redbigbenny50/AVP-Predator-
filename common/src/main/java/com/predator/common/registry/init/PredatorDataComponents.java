@@ -239,7 +239,18 @@ public class PredatorDataComponents {
     /** The cooked meats a Hunter's Feast was made from; each gives its own buff. */
     public static final BLibHolder<DataComponentType<java.util.List<net.minecraft.world.item.Item>>> FEAST_MEATS = create(
         "feast_meats",
-        builder -> builder.persistent(BuiltInRegistries.ITEM.byNameCodec().listOf())
+        // Dec 6 - a meat whose mod was removed is left out of the list. Read strictly, one such name failed the whole
+        // list, and that failure took the feast item itself out of the inventory. Saved in the same form.
+        builder -> builder.persistent(
+            net.minecraft.resources.ResourceLocation.CODEC.listOf()
+                .xmap(
+                    names -> names.stream()
+                        .map(name -> BuiltInRegistries.ITEM.getOptional(name).orElse(null))
+                        .filter(java.util.Objects::nonNull)
+                        .toList(),
+                    items -> items.stream().map(BuiltInRegistries.ITEM::getKey).toList()
+                )
+        )
             .networkSynchronized(
                 net.minecraft.network.codec.ByteBufCodecs.registry(net.minecraft.core.registries.Registries.ITEM)
                     .apply(net.minecraft.network.codec.ByteBufCodecs.list())

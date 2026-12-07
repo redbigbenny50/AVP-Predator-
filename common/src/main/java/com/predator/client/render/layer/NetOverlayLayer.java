@@ -93,9 +93,17 @@ public class NetOverlayLayer<T extends Entity, M extends EntityModel<T>> extends
         // mesh headdress with a brim. Ask vanilla's own hat metadata whether the hat is real, and hide the parts for
         // this pass only when it is not. ⚠ Villagers ONLY: for illagers, witches and everything else the part's
         // visible flag already says whether vanilla draws it, and the net follows that as it always did.
-        var hidden = entity instanceof net.minecraft.world.entity.npc.VillagerDataHolder && !VillagerHatMeta.hasHat(entity)
-            ? hideHatParts(getParentModel())
-            : java.util.List.<ModelPart>of();
+        //
+        // Dec 6 - AND A WITCH HAS A VILLAGER'S HAT RIM. [stated] "witches when frozen have a weird artifact on their
+        // head": a big flat sheet of frost standing off the hat. The witch's model is built on the villager's, and
+        // replacing a part keeps the old part's children, so the witch's hat still carries the villager's "hat_rim" - a
+        // 16x16 flat sheet. Its patch of the witch's texture is empty (checked: 0 of 612 texels), so nothing shows
+        // until an overlay with no empty patch is drawn on it. The wandering trader is the same (hood drawn, rim
+        // empty). So the rule above was wrong for these two: for any mob with that part that is NOT a villager, the
+        // rim is left out; villagers still go by their hat metadata.
+        var hidden = entity instanceof net.minecraft.world.entity.npc.VillagerDataHolder
+            ? VillagerHatMeta.hasHat(entity) ? java.util.List.<ModelPart>of() : hideHatParts(getParentModel(), true)
+            : hideHatParts(getParentModel(), false);
 
         getParentModel().renderToBuffer(poseStack, buffers.getBuffer(type), packedLight, OverlayTexture.NO_OVERLAY, -1);
         restoreHatParts(hidden);
@@ -116,8 +124,11 @@ public class NetOverlayLayer<T extends Entity, M extends EntityModel<T>> extends
         return getTextureLocation(entity);
     }
 
-    /** Sets {@code hat} / {@code hat_rim} (under {@code head}) invisible and returns the parts that were visible. */
-    private static java.util.List<ModelPart> hideHatParts(EntityModel<?> model) {
+    /**
+     * Sets {@code hat_rim} - and, when {@code hatToo}, {@code hat} - (under {@code head}) invisible, and returns the
+     * parts that were visible. A model without those parts is left alone.
+     */
+    private static java.util.List<ModelPart> hideHatParts(EntityModel<?> model, boolean hatToo) {
         if (!(model instanceof HierarchicalModel<?> hierarchical) || !hierarchical.root().hasChild("head")) {
             return java.util.List.of();
         }
@@ -128,7 +139,9 @@ public class NetOverlayLayer<T extends Entity, M extends EntityModel<T>> extends
         if (head.hasChild("hat")) {
             var hat = head.getChild("hat");
 
-            hideIfVisible(hat, hidden);
+            if (hatToo) {
+                hideIfVisible(hat, hidden);
+            }
 
             if (hat.hasChild("hat_rim")) {
                 hideIfVisible(hat.getChild("hat_rim"), hidden);
