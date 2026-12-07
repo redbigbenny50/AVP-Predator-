@@ -29,7 +29,7 @@ import java.util.UUID;
  * </ul>
  * Saved, so all of it survives a relog.
  */
-public class ArenaAltarBlockEntity extends BlockEntity {
+public class ArenaAltarBlockEntity extends BlockEntity implements com.blib.api.common.block.v1.StructurePlacedBlockEntity {
 
     public static final int MAX_LOADOUTS = 16;
 
@@ -173,11 +173,17 @@ public class ArenaAltarBlockEntity extends BlockEntity {
 
         var list = new ListTag();
 
+        // Dec 7 - also as offsets from the altar, so a choice in progress survives the altar being copied or moved.
+        var offsets = new ListTag();
+
         for (var pos : selected) {
             list.add(NbtUtils.writeBlockPos(pos));
+            var offset = pos.subtract(worldPosition);
+            offsets.add(new net.minecraft.nbt.IntArrayTag(new int[] { offset.getX(), offset.getY(), offset.getZ() }));
         }
 
         tag.put("selected", list);
+        tag.put("selectedOffsets", offsets);
         var loadoutList = new ListTag();
 
         for (var loadout : loadouts) {
@@ -199,10 +205,20 @@ public class ArenaAltarBlockEntity extends BlockEntity {
         arena = tag.hasUUID("arena") ? tag.getUUID("arena") : null;
         selected.clear();
 
-        for (var entry : tag.getList("selected", Tag.TAG_INT_ARRAY)) {
-            var wrap = new CompoundTag();
-            wrap.put("p", entry);
-            NbtUtils.readBlockPos(wrap, "p").ifPresent(selected::add);
+        if (tag.contains("selectedOffsets", Tag.TAG_LIST)) {
+            for (var entry : tag.getList("selectedOffsets", Tag.TAG_INT_ARRAY)) {
+                var offset = ((net.minecraft.nbt.IntArrayTag) entry).getAsIntArray();
+
+                if (offset.length == 3) {
+                    selected.add(worldPosition.offset(offset[0], offset[1], offset[2]));
+                }
+            }
+        } else {
+            for (var entry : tag.getList("selected", Tag.TAG_INT_ARRAY)) {
+                var wrap = new CompoundTag();
+                wrap.put("p", entry);
+                NbtUtils.readBlockPos(wrap, "p").ifPresent(selected::add);
+            }
         }
 
         loadouts.clear();
@@ -215,5 +231,18 @@ public class ArenaAltarBlockEntity extends BlockEntity {
 
         rewards.clear();
         ContainerHelper.loadAllItems(tag.getCompound("rewards"), rewards, registries);
+    }
+
+    /**
+     * Dec 7 - placed by a structure: its owner, the player part-way through choosing totems, and its arena all belong
+     * to the world the structure was built in, so the altar starts unclaimed with nothing chosen.
+     */
+    @Override
+    public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
+        owner = null;
+        selector = null;
+        arena = null;
+        selected.clear();
+        setChanged();
     }
 }

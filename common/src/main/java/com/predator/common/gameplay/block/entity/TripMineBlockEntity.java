@@ -49,7 +49,7 @@ import java.util.UUID;
  * <h2>⚠ The radius is a real sphere from the block centre</h2> The old check was a cube ({@code AABB.inflate}); a
  * corner of a 3-cube is 5.2 blocks out. The box is the coarse query; distance decides.
  */
-public class TripMineBlockEntity extends BlockEntity {
+public class TripMineBlockEntity extends BlockEntity implements com.blib.api.common.block.v1.StructurePlacedBlockEntity {
 
     /** Ticks from trigger to detonation. [stated] three seconds. Non-final so it can be tuned in a hot-swap. */
     public static int FUSE_TICKS = 60;
@@ -222,5 +222,16 @@ public class TripMineBlockEntity extends BlockEntity {
         // Absent on mines placed before this existed — they read as a player's, never expire: exactly as before.
         ownerIsMob = tag.getBoolean("OwnerIsMob");
         expiresAt = tag.getLong("ExpiresAt");
+    }
+
+    /**
+     * Dec 7 - placed by a structure: the saved owner is whoever built the structure, so the mine would spare only them.
+     * A structure's mine has no owner. [stated] "check if there are any other structure or rotation based issues no
+     * matter how improbable".
+     */
+    @Override
+    public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
+        owner = null;
+        setChanged();
     }
 }

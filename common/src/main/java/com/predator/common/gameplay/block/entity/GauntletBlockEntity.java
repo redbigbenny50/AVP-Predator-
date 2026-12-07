@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 /** The placed gauntlet's stack, synced to clients so the renderer draws the real thing, armed glow and all. */
-public class GauntletBlockEntity extends BlockEntity {
+public class GauntletBlockEntity extends BlockEntity implements com.blib.api.common.block.v1.StructurePlacedBlockEntity {
 
     private ItemStack gauntlet = ItemStack.EMPTY;
 
@@ -146,5 +146,15 @@ public class GauntletBlockEntity extends BlockEntity {
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /**
+     * Dec 7 - placed by a structure: the saved beacon is an entity in the world the structure was built in. A structure
+     * gives every entity it places a new id, so the link can never match; a new beacon is made when needed.
+     */
+    @Override
+    public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
+        beacon = null;
+        setChanged();
     }
 }
