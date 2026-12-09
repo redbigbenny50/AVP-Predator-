@@ -141,7 +141,7 @@ public final class Bounties extends SavedData {
 
     /** The overworld's day number, the same clock the hunt challenges use. */
     private static long day(MinecraftServer server) {
-        return server.overworld().getDayTime() / 24000L;
+        return com.predator.common.gameplay.hunt.HuntChallenges.today(server);
     }
 
     /**

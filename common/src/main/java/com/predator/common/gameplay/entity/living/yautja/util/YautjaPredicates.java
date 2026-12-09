@@ -57,23 +57,38 @@ public class YautjaPredicates {
             default -> {
                 // Honor code for xenos: adults are worthy prey; facehuggers, eggs, chestbursters and adolescents are
                 // not (unless
-                // they attack it), but predaliens always are. Matched by entity-id path substring (no avp_alien
-                // dependency, works
-                // with strain prefixes); the predalien check comes first so a predalien chestburster is still hunted.
+                // they attack it), but predaliens always are. Matched by avp_alien's caste tags (read by id, so no
+                // dependency),
+                // which a new strain's castes join; the id-path test stays as a fallback for anything not tagged. The
+                // predalien check comes first so a predalien chestburster is still hunted.
                 var typeKey = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(potentialTarget.getType());
 
                 if ("avp_alien".equals(typeKey.getNamespace())) {
                     var path = typeKey.getPath();
 
-                    if (path.contains("predalien")) {
+                    var type = potentialTarget.getType();
+
+                    if (
+                        type.is(com.predator.common.registry.tag.PredatorEntityTypeTags.ALIEN_PREDALIENS)
+                            || type.is(com.predator.common.registry.tag.PredatorEntityTypeTags.ALIEN_PREDALIEN_CHESTBURSTERS)
+                            || type.is(com.predator.common.registry.tag.PredatorEntityTypeTags.ALIEN_PREDALIEN_ADOLESCENTS)
+                            || path.contains("predalien")
+                    ) {
                         yield true;
                     }
 
-                    if (path.contains("ovomorph") || path.contains("chestburster") || path.contains("adolescent")) {
+                    if (
+                        type.is(com.predator.common.registry.tag.PredatorEntityTypeTags.ALIEN_OVOMORPHS)
+                            || type.is(com.predator.common.registry.tag.PredatorEntityTypeTags.ALIEN_CHESTBURSTERS)
+                            || type.is(com.predator.common.registry.tag.PredatorEntityTypeTags.ALIEN_ADOLESCENTS)
+                            || path.contains("ovomorph")
+                            || path.contains("chestburster")
+                            || path.contains("adolescent")
+                    ) {
                         yield false;
                     }
 
-                    if (path.contains("facehugger")) {
+                    if (type.is(com.predator.common.registry.tag.PredatorEntityTypeTags.ALIEN_FACEHUGGERS) || path.contains("facehugger")) {
                         // Beneath notice until it targets the yautja or hits it. Self-defence only.
                         yield (potentialTarget instanceof Mob hugger && hugger.getTarget() != null && hugger.getTarget().is(yautja))
                             || (yautja.getLastAttacker() != null && yautja.getLastAttacker().is(potentialTarget));

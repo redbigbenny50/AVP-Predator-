@@ -31,10 +31,37 @@ public final class ArenaContainers {
         if (
             menu instanceof ChestMenu || menu instanceof ShulkerBoxMenu || menu instanceof HopperMenu || menu instanceof DispenserMenu
                 || menu instanceof AbstractFurnaceMenu || menu instanceof BrewingStandMenu || menu instanceof CrafterMenu
+                || isModdedStorage(player, menu)
         ) {
             player.closeContainer();
             tell(player);
         }
+    }
+
+    /**
+     * A screen from another mod with slots that are not the player's own inventory: backpacks, storage blocks, AE2 or
+     * RS terminals, Create vaults. Vanilla's own work screens (anvil, crafting table, grindstone...) hand their items
+     * back on close, so only slots or containers from outside the game itself count. This mod's own screens (the
+     * arena's, the gauntlet's) were allowed before and still are.
+     */
+    private static boolean isModdedStorage(ServerPlayer player, net.minecraft.world.inventory.AbstractContainerMenu menu) {
+        if (menu == player.inventoryMenu || menu.getClass().getName().startsWith("com.predator.")) {
+            return false;
+        }
+
+        for (var slot : menu.slots) {
+            if (slot.container == player.getInventory()) {
+                continue;
+            }
+
+            if (
+                !slot.getClass().getName().startsWith("net.minecraft.") || !slot.container.getClass().getName().startsWith("net.minecraft.")
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static void tell(ServerPlayer player) {

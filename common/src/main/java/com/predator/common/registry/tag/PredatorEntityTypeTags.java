@@ -38,6 +38,33 @@ public class PredatorEntityTypeTags {
     );
 
     /**
+     * avp_human's faction tags, read by id so avp_human need not be installed (an absent tag matches nothing). New
+     * soldier units join these on avp_human's side, with no edit here.
+     */
+    public static final TagKey<EntityType<?>> HUMAN_SOLDIERS = foreign("avp_human", "soldiers");
+
+    public static final TagKey<EntityType<?>> HUMAN_USCM = foreign("avp_human", "uscm");
+
+    /** avp_alien's caste tags, read by id the same way, so a new strain's castes count as soon as they join them. */
+    public static final TagKey<EntityType<?>> ALIEN_PREDALIENS = foreign("avp_alien", "predaliens");
+
+    public static final TagKey<EntityType<?>> ALIEN_PREDALIEN_CHESTBURSTERS = foreign("avp_alien", "predalien_chestbursters");
+
+    public static final TagKey<EntityType<?>> ALIEN_PREDALIEN_ADOLESCENTS = foreign("avp_alien", "predalien_adolescents");
+
+    public static final TagKey<EntityType<?>> ALIEN_OVOMORPHS = foreign("avp_alien", "ovomorphs");
+
+    public static final TagKey<EntityType<?>> ALIEN_CHESTBURSTERS = foreign("avp_alien", "chestbursters");
+
+    public static final TagKey<EntityType<?>> ALIEN_ADOLESCENTS = foreign("avp_alien", "adolescents");
+
+    public static final TagKey<EntityType<?>> ALIEN_FACEHUGGERS = foreign("avp_alien", "facehuggers");
+
+    private static TagKey<EntityType<?>> foreign(String namespace, String path) {
+        return TagKey.create(Registries.ENTITY_TYPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(namespace, path));
+    }
+
+    /**
      * Observers the predator cloak does not work on at all. By default every xenomorph plus the warden (which hunts by
      * vibration anyway; the cloak does not suppress game events).
      */

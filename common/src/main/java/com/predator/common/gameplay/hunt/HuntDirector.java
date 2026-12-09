@@ -886,9 +886,9 @@ public final class HuntDirector {
             return true;
         }
 
-        var key = BuiltInRegistries.ENTITY_TYPE.getKey(candidate.getType());
-
-        return "avp_human".equals(key.getNamespace()) && key.getPath().contains("marine");
+        // Every avp_human soldier of any faction, and the marine dog (by tag; a new unit counts once it joins them).
+        return candidate.getType().is(com.predator.common.registry.tag.PredatorEntityTypeTags.HUMAN_SOLDIERS)
+            || candidate.getType().is(com.predator.common.registry.tag.PredatorEntityTypeTags.HUMAN_USCM);
     }
 
     /**

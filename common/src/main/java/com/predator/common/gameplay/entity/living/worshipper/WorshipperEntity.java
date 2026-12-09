@@ -636,6 +636,14 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
             return true;
         }
 
+        // The table already says this worshipper holds it: nobody else can, so skip the box search.
+        var claims = CLAIMS.get(level.dimension());
+        var reference = claims == null ? null : claims.get(pos);
+
+        if (reference != null && reference.get() == this) {
+            return false;
+        }
+
         // A worshipper nearby that holds it but has not re-taken its claim since loading.
         for (var other : level.getEntitiesOfClass(WorshipperEntity.class, new AABB(pos).inflate(32.0D, 8.0D, 32.0D))) {
             if (other != this && other.isAlive() && pos.equals(other.workstationPos)) {

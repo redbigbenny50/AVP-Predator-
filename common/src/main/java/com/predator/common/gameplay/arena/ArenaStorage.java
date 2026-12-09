@@ -114,6 +114,33 @@ public final class ArenaStorage extends SavedData {
 
         inventory.clearContent();
 
+        // The stack on the cursor and the 2x2 crafting grid are not inventory slots. Closing the screen at the start of
+        // the fight would drop them back into the emptied inventory and the end-of-fight wipe would delete them, so
+        // they are stored too (slot -1: put back anywhere free).
+        var carried = player.containerMenu.getCarried();
+
+        if (!carried.isEmpty()) {
+            if (!ArenaItems.isArenaItem(carried)) {
+                list.add(new Stored(-1, carried.copy()));
+            }
+
+            player.containerMenu.setCarried(ItemStack.EMPTY);
+        }
+
+        var craftSlots = player.inventoryMenu.getCraftSlots();
+
+        for (int slot = 0; slot < craftSlots.getContainerSize(); slot++) {
+            var stack = craftSlots.getItem(slot);
+
+            if (!stack.isEmpty()) {
+                if (!ArenaItems.isArenaItem(stack)) {
+                    list.add(new Stored(-1, stack.copy()));
+                }
+
+                craftSlots.setItem(slot, ItemStack.EMPTY);
+            }
+        }
+
         // The experience they walk in with (kept from an earlier fight whose restore did not finish, if any).
         experience.putIfAbsent(player.getUUID(), new float[] { player.experienceLevel, player.experienceProgress, player.totalExperience });
         player.inventoryMenu.broadcastChanges();

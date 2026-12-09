@@ -77,7 +77,8 @@ public final class FreezePatches extends SavedData {
 
                     var water = state.is(Blocks.WATER) && state.getFluidState().isSource();
                     var surface = state.isCollisionShapeFullBlock(level, pos) && !state.hasBlockEntity()
-                        && state.getDestroySpeed(level, pos) >= 0.0F && level.getBlockState(pos.above()).isAir();
+                        && state.getDestroySpeed(level, pos) >= 0.0F && level.getBlockState(pos.above()).isAir()
+                        && !isValuable(state);
 
                     if (water || surface) {
                         data.thaws.add(new Thaw(pos.immutable(), state, until));
@@ -93,6 +94,24 @@ public final class FreezePatches extends SavedData {
 
         data.patches.add(new Patch(centre.immutable(), radius, until));
         data.setDirty();
+    }
+
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> ORES = net.minecraft.tags.TagKey.create(
+        net.minecraft.core.registries.Registries.BLOCK,
+        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ores")
+    );
+
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> STORAGE_BLOCKS = net.minecraft.tags.TagKey.create(
+        net.minecraft.core.registries.Registries.BLOCK,
+        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "storage_blocks")
+    );
+
+    /**
+     * Ores and metal or gem blocks are never iced. The ice only thaws back if it is still there, so breaking it first
+     * would lose a diamond block for good.
+     */
+    private static boolean isValuable(net.minecraft.world.level.block.state.BlockState state) {
+        return state.is(ORES) || state.is(STORAGE_BLOCKS) || state.is(net.minecraft.tags.BlockTags.BEACON_BASE_BLOCKS);
     }
 
     /** Registered on post-level-tick. */

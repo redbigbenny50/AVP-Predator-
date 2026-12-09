@@ -118,7 +118,30 @@ public final class PredatorHeatSources {
      * @return the heat rating for this state, or 0 when it is not a heat source (or is a switchable one that is
      *         currently off).
      */
+    /**
+     * The answer per block state, worked out once. The heat scan asks up to six times per block of every hot section
+     * four times a second, so a lava sea meant millions of map lookups.
+     */
+    private static final it.unimi.dsi.fastutil.objects.Reference2FloatOpenHashMap<BlockState> HEAT_BY_STATE =
+        new it.unimi.dsi.fastutil.objects.Reference2FloatOpenHashMap<>();
+
+    static {
+        HEAT_BY_STATE.defaultReturnValue(Float.NaN);
+    }
+
     public static float heatOf(BlockState state) {
+        var cached = HEAT_BY_STATE.getFloat(state);
+
+        if (!Float.isNaN(cached)) {
+            return cached;
+        }
+
+        var heat = computeHeat(state);
+        HEAT_BY_STATE.put(state, heat);
+        return heat;
+    }
+
+    private static float computeHeat(BlockState state) {
         var rating = RATINGS.get(state.getBlock());
 
         if (rating == null) {

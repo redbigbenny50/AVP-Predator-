@@ -163,7 +163,14 @@ public final class WhipGrapple {
     public static int MAX_YANK_TICKS = 60;
 
     public static void grantFallGrace(LivingEntity owner) {
-        FALL_GRACE.put(owner.getUUID(), owner.level().getGameTime() + WhipTuning.FALL_GRACE_TICKS);
+        var now = owner.level().getGameTime();
+
+        // Entries go only when asked about, and a yautja that let go may never be; drop the expired ones as it grows.
+        if (FALL_GRACE.size() > 64) {
+            FALL_GRACE.values().removeIf(until -> until < now || until > now + WhipTuning.FALL_GRACE_TICKS);
+        }
+
+        FALL_GRACE.put(owner.getUUID(), now + WhipTuning.FALL_GRACE_TICKS);
     }
 
     public static boolean hasFallGrace(LivingEntity owner) {

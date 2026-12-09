@@ -50,7 +50,10 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
     /** Ticks before it gives up hunting and returns regardless. */
     private static final int OUTBOUND_TICKS = 120;
 
-    /** Ticks after which a disc that cannot reach its owner drops rather than orbiting forever. */
+    /**
+     * Ticks after which a disc that cannot reach its owner drops (a yautja's just vanishes) rather than orbiting
+     * forever.
+     */
     private static final int MAX_LIFETIME_TICKS = 400;
 
     private static final float DAMAGE = 5.0F;
@@ -85,6 +88,24 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
 
     public SmartDiscProjectile(Level level, LivingEntity livingEntity) {
         super(PredatorEntityTypes.SMART_DISC.get(), livingEntity, level);
+        // A yautja throws a copy and keeps its own disc in hand, so its throw must never turn into an item: not on the
+        // catch (that would overwrite whatever it holds by then) and not on the ground if it dies mid-throw.
+        this.free = livingEntity instanceof com.predator.common.gameplay.entity.living.yautja.Yautja;
+    }
+
+    /** Set for a yautja's throw; see the constructor. Saved, so a reloaded disc still yields nothing. */
+    private boolean free;
+
+    @Override
+    public void addAdditionalSaveData(@NotNull net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("Free", free);
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.free = tag.getBoolean("Free");
     }
 
     @Override
@@ -310,6 +331,12 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
                 1.0F
             );
 
+        // A yautja's throw was a copy; its own disc never left its hand or rack.
+        if (free) {
+            discard();
+            return;
+        }
+
         var stack = discStack();
 
         if (owner instanceof Player player && !BLibEntityPredicates.isInvulnerable(player)) {
@@ -321,7 +348,9 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
                 && yautja.isWeaponLocked()
                 && !yautja.getMainHandItem().isEmpty()
         ) {
-            // A locked hand is not overwritten: the disc goes into the rack, or is dropped if that is full.
+            // Only a yautja's disc saved before its throws were marked free gets here. A locked hand is not
+            // overwritten:
+            // the disc goes into the rack, or is dropped if that is full.
             if (!(yautja.getInventory().addItemStack(stack) instanceof com.blib.api.common.inventory.v1.BLibInventory.AddResult.Success)) {
                 yautja.spawnAtLocation(stack);
             }
@@ -334,7 +363,7 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
     }
 
     private void dropDisc() {
-        if (level().isClientSide) {
+        if (level().isClientSide || free) {
             return;
         }
 

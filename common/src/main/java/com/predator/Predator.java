@@ -141,6 +141,7 @@ public class Predator {
             com.predator.common.gameplay.net.PredatorNet.clear();
             com.predator.common.gameplay.whip.WhipGrapple.clear();
             com.predator.common.gameplay.item.gauntlet.ShoulderCaster.clear();
+            com.predator.common.gameplay.explosion.plasma.PlasmaDetonation.clear();
         });
         MOD.events().onEntityLoad().register(com.predator.common.gameplay.arena.ArenaFights::onEntityLoad);
         // A weapon held on a yautja for 2-3 s turns it on the shooter. See YautjaAimSense.

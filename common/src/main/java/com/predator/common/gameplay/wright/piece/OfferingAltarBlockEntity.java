@@ -50,7 +50,10 @@ public class OfferingAltarBlockEntity extends BlockEntity {
     }
 
     public static long today(Level level) {
-        return level.getDayTime() / 24000L;
+        // The shared day clock, which keeps counting with the daylight cycle off.
+        return level.getServer() != null
+            ? com.predator.common.gameplay.hunt.HuntChallenges.today(level.getServer())
+            : level.getDayTime() / 24000L;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, OfferingAltarBlockEntity altar) {

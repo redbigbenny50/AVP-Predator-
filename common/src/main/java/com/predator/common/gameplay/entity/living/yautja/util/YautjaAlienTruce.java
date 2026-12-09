@@ -97,22 +97,14 @@ public final class YautjaAlienTruce {
     }
 
     /**
-     * {@return whether {@code entity} is on the marines' side of the truce} By registry id, so avp_human need not be
-     * installed: the USCM soldiers and the marine dog count, the Weyland-Yutani units (wy_*) do not. Mirrors
-     * avp_human's MarineAlienTruce.
+     * {@return whether {@code entity} is on the marines' side of the truce} By avp_human's {@code #avp_human:uscm} tag,
+     * so avp_human need not be installed: the USCM soldiers and the marine dog count, the Weyland-Yutani units do not.
+     * A new USCM unit joins by joining that tag. Mirrors avp_human's MarineAlienTruce.
      *
      * @param entity the entity
      */
     public static boolean isMarine(Entity entity) {
-        var key = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
-
-        if (!"avp_human".equals(key.getNamespace())) {
-            return false;
-        }
-
-        var path = key.getPath();
-
-        return "marine".equals(path) || "tactical_marine".equals(path) || "marine_dog".equals(path);
+        return entity.getType().is(com.predator.common.registry.tag.PredatorEntityTypeTags.HUMAN_USCM);
     }
 
     /**

@@ -53,7 +53,7 @@ public class PlasmaCloudRenderer extends EntityRenderer<PlasmaCloudEntity> {
 
     private final Map<Integer, CloudletSet> cloudletCache = new HashMap<>();
 
-    private int lastCachePruneTick = Integer.MIN_VALUE;
+    private long lastCachePruneTick = Long.MIN_VALUE;
 
     public PlasmaCloudRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -119,9 +119,11 @@ public class PlasmaCloudRenderer extends EntityRenderer<PlasmaCloudEntity> {
         }
 
         var level = entity.level();
-        var now = entity.tickCount;
+        // The world's clock, not this cloud's tickCount: another cloud set the last prune time, and comparing against a
+        // different cloud's age stopped the sweep for good once a long-lived cloud had run it.
+        var now = level.getGameTime();
 
-        if (lastCachePruneTick != Integer.MIN_VALUE && now - lastCachePruneTick < CACHE_PRUNE_INTERVAL_IN_TICKS) {
+        if (lastCachePruneTick != Long.MIN_VALUE && now >= lastCachePruneTick && now - lastCachePruneTick < CACHE_PRUNE_INTERVAL_IN_TICKS) {
             return;
         }
 

@@ -206,7 +206,7 @@ public final class ClanReputation extends SavedData {
     /** {@return the player's entry with today's limits cleared if the day has turned} */
     private Entry fresh(ServerPlayer player) {
         var entry = entry(player.getUUID());
-        var day = player.server.overworld().getDayTime() / 24000L;
+        var day = com.predator.common.gameplay.hunt.HuntChallenges.today(player);
 
         if (entry.day != day) {
             entry.day = day;

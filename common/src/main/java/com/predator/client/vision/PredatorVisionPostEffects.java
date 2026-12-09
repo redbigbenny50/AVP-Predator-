@@ -50,7 +50,8 @@ public final class PredatorVisionPostEffects {
                         new BLibPostEffectUniform.Float4Array(
                             "heatSources",
                             PredatorHeatSourceScanner::packedSources,
-                            PredatorHeatSourceScanner.MAX_SOURCES
+                            // Counted in vec4s, and each heat box takes two.
+                            PredatorHeatSourceScanner.MAX_SOURCES * 2
                         )
                     )
                     .withUniform(new BLibPostEffectUniform.Int1("heatSourceCount", PredatorHeatSourceScanner::sourceCount))

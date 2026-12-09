@@ -67,6 +67,12 @@ public final class PlasmaDetonation {
         throw new UnsupportedOperationException();
     }
 
+    /** Lets go of the stopped server when the world closes, so it is not kept in memory at the title screen. */
+    public static void clear() {
+        resumeGuard = null;
+        RESUMED.clear();
+    }
+
     /** Detonates at {@code center}. {@code armer} is credited with every kill (may be offline; then no credit). */
     public static void detonate(ServerLevel level, Vec3 center, @Nullable UUID armer) {
         create(level, center, RADIUS, MAX_KNOCKBACK, UUID.randomUUID(), armer).explode();

@@ -206,7 +206,10 @@ public class ShurikenProjectile extends ThrowableItemProjectile implements LeafP
             return;
         }
 
-        if (player.getInventory().add(new ItemStack(PredatorItems.SHURIKEN.get()))) {
+        // The thrown stack itself, so a named or enchanted blade keeps its name and enchantments.
+        var blade = getItem().isEmpty() ? new ItemStack(PredatorItems.SHURIKEN.get()) : getItem().copyWithCount(1);
+
+        if (player.getInventory().add(blade)) {
             playSound(net.minecraft.sounds.SoundEvents.ITEM_PICKUP, 0.2F, 1.8F);
             discard();
         }

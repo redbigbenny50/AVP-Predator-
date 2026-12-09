@@ -26,10 +26,34 @@ public final class ClanRepFlee {
 
     public static final int IT_STARTED = -50;
 
-    private record Fight(
-        UUID player,
-        boolean playerStarted
-    ) {}
+    /**
+     * A fight ends quietly once neither side has touched or targeted the other for this long (a minute); walking away
+     * after that is not running from a fight.
+     */
+    private static final long CONTACT_TIMEOUT_TICKS = 60L * 20L;
+
+    private static final class Fight {
+
+        private final UUID player;
+
+        private final boolean playerStarted;
+
+        private long lastContactTick;
+
+        private Fight(UUID player, boolean playerStarted, long now) {
+            this.player = player;
+            this.playerStarted = playerStarted;
+            this.lastContactTick = now;
+        }
+
+        UUID player() {
+            return player;
+        }
+
+        boolean playerStarted() {
+            return playerStarted;
+        }
+    }
 
     /** Server thread only; entries die with the yautja. */
     private static final Map<Yautja, Fight> FIGHTS = new WeakHashMap<>();
@@ -43,9 +67,12 @@ public final class ClanRepFlee {
         }
 
         var fight = FIGHTS.get(yautja);
+        var now = yautja.level().getGameTime();
 
         if (fight == null || !fight.player().equals(player.getUUID())) {
-            FIGHTS.put(yautja, new Fight(player.getUUID(), yautja.getTarget() != player));
+            FIGHTS.put(yautja, new Fight(player.getUUID(), yautja.getTarget() != player, now));
+        } else {
+            fight.lastContactTick = now;
         }
     }
 
@@ -56,10 +83,11 @@ public final class ClanRepFlee {
         }
 
         var fight = FIGHTS.get(yautja);
+        var now = level.getGameTime();
 
         // The yautja came for a player first: it started this one.
         if (fight == null && yautja.getTarget() instanceof ServerPlayer target && !target.isCreative() && !target.isSpectator()) {
-            fight = new Fight(target.getUUID(), false);
+            fight = new Fight(target.getUUID(), false, now);
             FIGHTS.put(yautja, fight);
         }
 
@@ -70,6 +98,20 @@ public final class ClanRepFlee {
         var player = level.getServer().getPlayerList().getPlayer(fight.player());
 
         if (player == null || !player.isAlive()) {
+            FIGHTS.remove(yautja);
+            return;
+        }
+
+        // Still hunting the player, or just hit by them: the fight is live.
+        if (
+            yautja.getTarget() == player || player.getLastHurtByMob() == yautja && player.getLastHurtByMobTimestamp() > player.tickCount
+                - 40
+        ) {
+            fight.lastContactTick = now;
+        }
+
+        // Nobody has touched or targeted anybody for a minute: the fight is over, and leaving is not fleeing.
+        if (now - fight.lastContactTick > CONTACT_TIMEOUT_TICKS || now < fight.lastContactTick) {
             FIGHTS.remove(yautja);
             return;
         }

@@ -107,7 +107,11 @@ public class YautjaPlasmaCasterGoal extends Goal {
             return;
         }
 
-        scanCooldown = PlasmaCaster.SCAN_INTERVAL_TICKS;
+        // Both checks below search a 64-block box. An idle yautja (no target, not hit lately) looks four times less
+        // often.
+        scanCooldown = yautja.getTarget() == null && yautja.getLastHurtByMob() == null
+            ? PlasmaCaster.SCAN_INTERVAL_TICKS * 4
+            : PlasmaCaster.SCAN_INTERVAL_TICKS;
 
         // The honor rule first, the target second. Test mode suspends only the honor gate; charge, particles, cloak
         // window,

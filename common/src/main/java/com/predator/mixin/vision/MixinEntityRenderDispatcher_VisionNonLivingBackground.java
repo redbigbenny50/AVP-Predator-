@@ -59,6 +59,12 @@ public abstract class MixinEntityRenderDispatcher_VisionNonLivingBackground {
             return;
         }
 
+        // No vision showing: nothing reads the material id or the lanes, and the batch flushes below would only cost
+        // draw calls. The frame above is still pushed, so RETURN stays paired.
+        if (!com.predator.client.vision.PredatorVisionPostEffects.isRunning()) {
+            return;
+        }
+
         // A living entity reaching here has a renderer neither vision mixin covers (e.g. Gigeresque's AzureLib
         // renderers),
         // so it is classified by its tags like any other mob rather than drawn as bright foreground.

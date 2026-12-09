@@ -59,7 +59,8 @@ public final class PredatorNet {
     private static final Map<UUID, Long> NETTED = new HashMap<>();
 
     /**
-     * Mobs that were already noAi before the net, so releasing one never unfreezes a deliberately disabled mob.
+     * Mobs that were already noAi before the net, so releasing one never unfreezes a deliberately disabled mob. Saved
+     * with the mob (AvpNetWasNoAi, see MixinMob_NettedHold) and restored on load.
      */
     private static final Set<UUID> WAS_ALREADY_NO_AI = new HashSet<>();
 
@@ -384,5 +385,16 @@ public final class PredatorNet {
     public static void clear() {
         NET_IMMUNE_UNTIL.clear();
         NETTED.clear();
+        WAS_ALREADY_NO_AI.clear();
+    }
+
+    /** Whether this mob had noAi before the net; saved with the mob so a reload never wakes a display mob. */
+    public static boolean wasAlreadyNoAi(Mob mob) {
+        return WAS_ALREADY_NO_AI.contains(mob.getUUID());
+    }
+
+    /** Restores the saved "had noAi before the net" mark on load. */
+    public static void markWasAlreadyNoAi(Mob mob) {
+        WAS_ALREADY_NO_AI.add(mob.getUUID());
     }
 }

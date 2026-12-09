@@ -42,12 +42,32 @@ public abstract class MixinLivingEntityRenderer_VisionRenderType {
             return;
         }
 
-        var name = rt.toString();
-
-        if (name.contains("entity_translucent") || name.contains("item_entity_translucent_cull")) {
+        if (avp_predator$isTranslucent(rt)) {
             // noinspection unchecked
             var self = (LivingEntityRenderer<LivingEntity, ?>) (Object) this;
             cir.setReturnValue(RenderType.entityCutoutNoCull(self.getTextureLocation(livingEntity)));
         }
+    }
+
+    /**
+     * Render types are memoized, so the answer is kept per instance. RenderType.toString() builds a long string of the
+     * whole render state, which was being done for every mob every frame.
+     */
+    @org.spongepowered.asm.mixin.Unique
+    private static final java.util.Map<RenderType, Boolean> avp_predator$TRANSLUCENT =
+        java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    @org.spongepowered.asm.mixin.Unique
+    private static boolean avp_predator$isTranslucent(RenderType rt) {
+        var cached = avp_predator$TRANSLUCENT.get(rt);
+
+        if (cached != null) {
+            return cached;
+        }
+
+        var name = rt.toString();
+        var translucent = name.contains("entity_translucent") || name.contains("item_entity_translucent_cull");
+        avp_predator$TRANSLUCENT.put(rt, translucent);
+        return translucent;
     }
 }

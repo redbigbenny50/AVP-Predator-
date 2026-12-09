@@ -41,7 +41,9 @@ public enum BountyQuarry {
     PRAETORIAN(3, "PRAETORIANS", "PRAETORIAN", 1, 1, 150, "avp_alien:praetorian_spawn_egg", "avp_alien:praetorian"),
     PREDALIEN(3, "PREDALIENS", "PREDALIEN", 1, 1, 150, "avp_alien:predalien_spawn_egg", "avp_alien:predalien");
 
-    /** avp_alien strain prefixes: a bounty on a caste counts every strain of it. */
+    /**
+     * avp_alien strain prefixes, the fallback for a caste with no tag: a bounty on a caste counts every strain of it.
+     */
     private static final List<String> STRAINS = List.of("aberrant_", "irradiated_", "nether_");
 
     private final int tier;
@@ -121,6 +123,16 @@ public enum BountyQuarry {
             }
 
             if (id.getNamespace().equals("avp_alien") && key.getNamespace().equals("avp_alien")) {
+                // avp_alien's caste tag (runners, drones...), which every strain's caste joins, a new strain included.
+                var casteTag = net.minecraft.tags.TagKey.create(
+                    net.minecraft.core.registries.Registries.ENTITY_TYPE,
+                    ResourceLocation.fromNamespaceAndPath("avp_alien", id.getPath() + "s")
+                );
+
+                if (type.is(casteTag)) {
+                    return true;
+                }
+
                 for (var strain : STRAINS) {
                     if (key.getPath().equals(strain + id.getPath())) {
                         return true;

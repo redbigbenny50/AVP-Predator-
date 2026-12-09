@@ -143,6 +143,10 @@ public abstract class MixinMob_NettedHold implements NettedMob {
             tag.putBoolean("AvpNetCaptured", avp_predator$captured);
             tag.putInt("AvpNetFailedRolls", avp_predator$failedRolls);
             tag.putLong("AvpNetNextRoll", avp_predator$nextRollTime);
+
+            if (com.predator.common.gameplay.net.PredatorNet.wasAlreadyNoAi((net.minecraft.world.entity.Mob) (Object) this)) {
+                tag.putBoolean("AvpNetWasNoAi", true);
+            }
         }
     }
 
@@ -153,5 +157,9 @@ public abstract class MixinMob_NettedHold implements NettedMob {
         avp_predator$captured = tag.getBoolean("AvpNetCaptured");
         avp_predator$failedRolls = tag.getInt("AvpNetFailedRolls");
         avp_predator$nextRollTime = tag.getLong("AvpNetNextRoll");
+
+        if (avp_predator$netted && tag.getBoolean("AvpNetWasNoAi")) {
+            com.predator.common.gameplay.net.PredatorNet.markWasAlreadyNoAi((net.minecraft.world.entity.Mob) (Object) this);
+        }
     }
 }

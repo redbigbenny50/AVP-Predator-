@@ -121,11 +121,23 @@ public final class HuntChallenges {
     }
 
     /**
-     * The overworld's day number, the clock bounties and clan limits use. Not the player's dimension, which may keep
-     * its own time.
+     * The overworld's day number, the clock bounties, offerings and clan limits use. Not the player's dimension, which
+     * may keep its own time.
      */
     public static long today(ServerPlayer player) {
-        return player.server.overworld().getDayTime() / 24000L;
+        return today(player.server);
+    }
+
+    /**
+     * The overworld's day number. With the daylight cycle off the time of day never moves, so the days are counted on
+     * the world's running clock instead and the daily limits still reset.
+     */
+    public static long today(net.minecraft.server.MinecraftServer server) {
+        var overworld = server.overworld();
+        var time = overworld.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DAYLIGHT)
+            ? overworld.getDayTime()
+            : overworld.getGameTime();
+        return time / 24000L;
     }
 
     /** Marks the challenges unlocked once the player has reached them. {@return whether they are} */

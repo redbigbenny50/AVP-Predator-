@@ -76,6 +76,7 @@
     "MixinAbstractVillager_Leashable"
   ],
   "client": [
+    "MixinMinecraft_PredatorWorldChange",
     "MixinGigFacehuggerModelRenderer_YautjaFace",
     "MixinAbstractClientPlayer_RoarStunNoZoom",
     "MixinAzLayerRenderer_NetOverlay",

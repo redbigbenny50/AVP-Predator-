@@ -123,6 +123,12 @@ public final class YautjaThreatAssessment {
 
     /** Grants the rush if it is outnumbered and off cooldown. Server side. */
     public static void tickRush(Yautja yautja) {
+        // The crowd count is a box search, so it runs every 5th tick and only for a yautja that is fighting: with a
+        // target, or hit in the last 5 seconds.
+        if ((yautja.tickCount + yautja.getId()) % 5 != 0 || yautja.getTarget() == null && yautja.getLastHurtByMob() == null) {
+            return;
+        }
+
         if (yautja.tickCount < yautja.getNextAdrenalineTick() || !isOutnumbered(yautja)) {
             return;
         }

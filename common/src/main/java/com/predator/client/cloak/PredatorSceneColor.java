@@ -23,7 +23,9 @@ public final class PredatorSceneColor extends AbstractTexture {
 
     private static boolean capturedThisFrame;
 
-    private static net.minecraft.client.multiplayer.ClientLevel lastLevel;
+    /** Weak, so a left world is not kept in memory at the title screen. */
+    private static java.lang.ref.WeakReference<net.minecraft.client.multiplayer.ClientLevel> lastLevel =
+        new java.lang.ref.WeakReference<>(null);
 
     private static boolean renderingLevel;
 
@@ -59,6 +61,33 @@ public final class PredatorSceneColor extends AbstractTexture {
             && !BLibIrisCompat.isShaderPackActive();
     }
 
+    /**
+     * A new world (join, dimension change) or none (disconnect). Entity ids are reassigned, so the id-keyed caches are
+     * cleared (stale cloak or net state would land on strangers), and the scene texture is released since the reload on
+     * join closes it. Called before the new world's packets, so their cloak and mud states are not wiped afterwards.
+     */
+    public static void onWorldChange(@org.jetbrains.annotations.Nullable net.minecraft.client.multiplayer.ClientLevel newLevel) {
+        lastLevel = new java.lang.ref.WeakReference<>(newLevel);
+        capturedThisFrame = false;
+        renderingLevel = false;
+        if (instance != null) {
+            instance.releaseId();
+            instance = null;
+        }
+        PredatorCloakClientState.clear();
+        PredatorCloakSounds.clear();
+        com.predator.client.effect.PredatorMudClientState.clear();
+        com.predator.client.handcaster.CasterChargeClientState.clear();
+
+        // Entity ids are reused across worlds, so a stale netted set would net an unrelated mob.
+        com.predator.client.net.ClientNetState.clear();
+        com.predator.common.gameplay.shackle.Shackles.clearClient();
+
+        // A resource pack may change texture resolutions between worlds.
+        com.predator.client.render.net.NetTextureScale.clear();
+        com.predator.client.render.net.VillagerHatMeta.clear();
+    }
+
     /** Copies the whole screen; for callers without the camera. */
     public static void capture() {
         capture(null, null, null);
@@ -78,33 +107,16 @@ public final class PredatorSceneColor extends AbstractTexture {
 
         capturedThisFrame = false;
 
-        if (BLibIrisCompat.isShaderPackActive()) {
-            return;
-        }
-
         var minecraft = Minecraft.getInstance();
 
-        // A world change reassigns entity ids (stale cloak/net state would land on strangers) and the reload on join
-        // closes the scene texture, so clear the id-keyed caches and release the GL id.
-        if (minecraft.level != lastLevel) {
-            lastLevel = minecraft.level;
-            capturedThisFrame = false;
-            renderingLevel = false;
-            if (instance != null) {
-                instance.releaseId();
-                instance = null;
-            }
-            PredatorCloakClientState.clear();
-            PredatorCloakSounds.clear();
-            com.predator.client.effect.PredatorMudClientState.clear();
+        // Normally already done by MixinMinecraft_PredatorWorldChange before the new world's packets arrive; this is
+        // the fallback.
+        if (minecraft.level != lastLevel.get()) {
+            onWorldChange(minecraft.level);
+        }
 
-            // Entity ids are reused across worlds, so a stale netted set would net an unrelated mob.
-            com.predator.client.net.ClientNetState.clear();
-            com.predator.common.gameplay.shackle.Shackles.clearClient();
-
-            // A resource pack may change texture resolutions between worlds.
-            com.predator.client.render.net.NetTextureScale.clear();
-            com.predator.client.render.net.VillagerHatMeta.clear();
+        if (BLibIrisCompat.isShaderPackActive()) {
+            return;
         }
 
         var mainTarget = minecraft.getMainRenderTarget();
