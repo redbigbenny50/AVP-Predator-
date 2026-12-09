@@ -8,22 +8,10 @@ import com.predator.common.registry.init.PredatorMobEffects;
 import net.minecraft.world.entity.Mob;
 
 /**
- * Nov 30 - avp_predator's part of BLib's shared capture and freeze rules. [stated]
- * <ul>
- * <li>"make it so only the shackles can catch yautja make the others say 'this binding is too weak'" - a lead, capture
- * cord or capture chain on a yautja that isn't shackled is refused with "This binding is too weak". On a shackled one
- * they are allowed, to move it (BLib lets any hold onto a mob that is already held). [stated] "leads, cords, and chains
- * still attach to frozen yautja ... without a shackle" - a frozen yautja takes any of them, at any health. When it
- * thaws they come off unless it is shackled (Yautja.checkThaw).</li>
- * <li>The shackles catch a yautja at 15% health or under ("raise the capture from 10% to 15% health with only boots").
- * Otherwise: "This yautja hasn't been weakened".</li>
- * <li>"hunters and champions cant be caught because champions are hunters just a different type. also they cant be
- * frozen solid. they take damage from the cold but they dont fully freeze." - "This yautja cannot be caught".</li>
- * <li>"a yautja that is frozen can be captured and moved at any health" - and breaks out if it thaws above 15%
- * (Yautja.checkThaw).</li>
- * <li>Cryo freezes a yautja at 15% or under, to match ("Move to 15%").</li>
- * <li>The shackles are a binding, so a thawing yautja breaks out of them too.</li>
- * </ul>
+ * avp_predator's part of BLib's shared capture and freeze rules. Only shackles catch a yautja, at 15% health or under;
+ * other bindings are refused as too weak. A frozen yautja takes any binding at any health, and breaks out when it thaws
+ * unless shackled (Yautja.checkThaw). Hunters and Champions cannot be caught or frozen solid. Cryo freezes a yautja at
+ * the same 15%.
  */
 public final class PredatorCaptureRules {
 

@@ -10,10 +10,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * A counting gauntlet dropped on the ground keeps counting — and goes off where it lies. Item entities have no item
- * tick of their own, so this is the one hook that reaches a stack in the world. [stated] "dropping it into the world
- * shouldnt stop the countdown either." The registry would fire it anyway; this keeps the position and the sound current
- * and detonates it on the tick instead of the backstop's.
+ * A counting gauntlet dropped on the ground keeps counting and goes off where it lies. Item entities have no item tick,
+ * so this is the hook that reaches the stack; it keeps the position and sound current and detonates on time (the
+ * registry's backstop would fire it anyway).
  */
 @Mixin(ItemEntity.class)
 public abstract class MixinItemEntity_GauntletCountdown {
@@ -33,9 +32,7 @@ public abstract class MixinItemEntity_GauntletCountdown {
 
         GauntletSelfDestruct.observe(level, stack, self.position(), self::discard);
 
-        // [stated] seen through walls "like spectral arrows" — the dropped gauntlet glows while it counts, and stops
-        // the
-        // moment it does not (the rule turned off defuses it in observe).
+        // The dropped gauntlet glows (seen through walls) while it counts, and stops when it does not.
         self.setGlowingTag(!self.isRemoved() && GauntletSelfDestruct.isCounting(stack));
     }
 }

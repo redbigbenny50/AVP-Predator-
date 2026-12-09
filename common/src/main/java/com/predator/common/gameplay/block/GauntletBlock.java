@@ -29,15 +29,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A gauntlet set down on the ground. Holds the exact ItemStack — contents, cloak device, arming state, countdown — and
- * gives it back untouched when picked up.
- * <h2>Interaction, as ruled</h2>
- * <ul>
- * <li>Unarmed: right-click picks it up into the main inventory (never the offhand).</li>
- * <li>Counting: right-click opens the disarm screen; shift + right-click picks it up still counting.</li>
- * <li>Mining it (hardness 40 — ~10 s with iron): the contents spill, the gauntlet itself is destroyed, no blast.
- * Blast-resistant and immovable, so mining is the only way through.</li>
- * </ul>
+ * A gauntlet set down on the ground, holding the exact stack (contents, cloak, arming, countdown). Unarmed, right-click
+ * picks it up into the main inventory; counting, right-click opens the disarm screen and shift + right-click picks it
+ * up still counting. Mining it (hardness 40) spills the contents and destroys the gauntlet with no blast; it is
+ * blast-proof and immovable.
  */
 public class GauntletBlock extends BaseEntityBlock {
 
@@ -117,9 +112,7 @@ public class GauntletBlock extends BaseEntityBlock {
         return InteractionResult.CONSUME;
     }
 
-    /**
-     * Mined, blown up, whatever: if the stack is still here, it is destroyed — contents out, gauntlet gone, no blast.
-     */
+    /** Removed for any reason: contents spill, the gauntlet is destroyed, no blast. */
     @Override
     protected void onRemove(
         @NotNull BlockState state,

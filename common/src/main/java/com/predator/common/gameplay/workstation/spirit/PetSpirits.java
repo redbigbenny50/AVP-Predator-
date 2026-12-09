@@ -25,14 +25,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Nov 8 - spirit binding. [stated] "pets drop a totem which you bring to shaman to resurrection also works for dog tags
- * if humans installed"; [stated] "any dog tag brings back a new marine who serves you".
- * <h2>The totem</h2> When a tamed pet with an owner dies (any {@link OwnableEntity} - wolves, cats, parrots, horses,
- * donkeys, llamas, the marine dog, other mods' tameables), it drops a Pet Totem holding the pet as saved data: name,
- * owner, collar, armour, saddle and chest. ⚠ The pet's gear is cleared in the same moment, BEFORE vanilla drops it
- * ({@code LivingEntity.dropAllDeathLoot}), so nothing exists twice - on the ground and again in the totem.
- * <h2>Calling back</h2> The pet comes back whole and healed, with a fresh entity id (so a copied totem can never clash
- * with a pet already in the world), still owned by whoever owned it.
+ * Spirit binding. When a player's tamed pet dies (any {@link OwnableEntity}), it drops a Pet Totem holding the pet's
+ * data: name, owner, collar, armour, saddle and chest. The gear is cleared before vanilla drops it, so nothing exists
+ * twice. Called back, the pet returns whole and healed with a fresh entity id, still its owner's. Any dog tag instead
+ * brings a new marine who serves you.
  */
 public final class PetSpirits {
 
@@ -40,7 +36,7 @@ public final class PetSpirits {
 
     public static final ResourceLocation MARINE = ResourceLocation.fromNamespaceAndPath("avp_human", "marine");
 
-    /** Gold ingots to call a pet back, and a marine. */
+    /** Gold ingots to call a pet back. */
     public static final int PET_COST = 1;
 
     public static final int MARINE_COST = 4;
@@ -78,7 +74,7 @@ public final class PetSpirits {
             return false;
         }
 
-        // A PLAYER's pet. avp_human's marine dogs are "owned" by their marine, so a marine's dog leaves no totem.
+        // Only a player's pet: avp_human's marine dogs are owned by their marine and leave no totem.
         if (!ownedByPlayer(entity, ownable.getOwnerUUID())) {
             return false;
         }
@@ -172,9 +168,8 @@ public final class PetSpirits {
     }
 
     /**
-     * A new USCM marine who serves {@code player}: geared the way avp_human gears a fresh marine, then hired the way a
-     * diamond hires one (its own {@code setLeader} and {@code removeSquadLeader}). Reached by name so avp_predator
-     * needs nothing from avp_human to compile or run; without avp_human there are no dog tags to put in the slot.
+     * A new USCM marine who serves {@code player}: geared as avp_human gears a fresh marine, then hired as a diamond
+     * hires one. Reached by name, so avp_predator needs nothing from avp_human to compile or run.
      */
     public static boolean callMarine(ServerLevel level, Player player, BlockPos at) {
         var type = BuiltInRegistries.ENTITY_TYPE.getOptional(MARINE).orElse(null);

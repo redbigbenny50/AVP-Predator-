@@ -13,8 +13,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * [stated] "veritanium arrow ... it makes 4 arrows. These arrows bypass armor defense." An ArrowItem, and in the
- * vanilla minecraft:arrows tag, so every bow — vanilla and veritanium — fires it, and dispensers shoot it.
+ * The veritanium arrow (crafted four at a time), which bypasses armour. In the vanilla minecraft:arrows tag, so every
+ * bow and dispenser fires it.
  */
 public class VeritaniumArrowItem extends ArrowItem {
 

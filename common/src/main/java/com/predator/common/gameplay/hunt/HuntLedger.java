@@ -16,12 +16,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Where each player's hunt stands, saved with the world. One hunt per player at a time — [stated] "hunts cant stack one
- * must complete to finish it".
- * <p>
- * Also keeps a small map of where the player spends their time (8x8-block cells, visit counts), which is how the Hunter
- * knows where to leave its calling card — [stated] "outside the players door or enterence or a place the player spends
- * alot of time around".
+ * Where each player's hunt stands, saved with the world. One hunt per player at a time. Also keeps a small map of where
+ * the player spends their time (8x8-block cells, visit counts), which is where the Hunter leaves its calling card.
  */
 public final class HuntLedger extends SavedData {
 
@@ -35,7 +31,7 @@ public final class HuntLedger extends SavedData {
 
     private final Map<UUID, Entry> entries = new HashMap<>();
 
-    /** The hunt's progress. Pass 3 adds the attack, escape and return after {@link #AWAITING_ATTACK}. */
+    /** The hunt's progress. */
     public enum Stage {
 
         /** No hunt. */
@@ -72,13 +68,12 @@ public final class HuntLedger extends SavedData {
 
         Stage stage = Stage.NONE;
 
-        /** Oct 16: an op has exempted this player from the hunts. Saved with the world. */
+        /** An op has exempted this player from the hunts. Saved with the world. */
         boolean exempt;
 
         /**
-         * Oct 16: this player LOST their last hunt - killed by their own Hunter - so the next Hunter's Moon passes them
-         * by. [stated] "give a breather for people who lose hunts so if you lose a hunt it should skip the next hunt".
-         * Used up by that moon.
+         * This player lost their last hunt (killed by their own Hunter), so the next Hunter's Moon passes them by. Used
+         * up by that moon.
          */
         boolean skipNextMoon;
 
@@ -96,9 +91,8 @@ public final class HuntLedger extends SavedData {
         final Map<Long, int[]> visits = new HashMap<>();
 
         /**
-         * Nov 24 - the rank of the Hunter this player has been GLIMPSING (phase 1), rolled at the first glimpse so the
-         * shimmer shows the same kind of yautja that later arrives. Not saved: after a restart the next glimpse or the
-         * arrival simply rolls again.
+         * The rank of the Hunter this player is glimpsing in phase 1, rolled at the first glimpse so the shimmer
+         * matches the yautja that later arrives. Not saved: rolled again after a restart.
          */
         String glimpseTier = "";
 
@@ -113,40 +107,39 @@ public final class HuntLedger extends SavedData {
         int huntsFaced;
 
         /**
-         * Nov 29 - hunts this player has WON: their own Hunter killed by their own hand. [stated] "winning a hunt =
-         * defeating the hunter sent after you"; shown in the faction hub, and half of what choosing your own hunts
-         * needs ("won 5 hunts").
+         * Hunts this player has won (their own Hunter killed by their own hand). Shown in the faction hub and needed to
+         * unlock challenges.
          */
         int huntsWon;
 
-        /** Dec 1 - the Clan History page: hunts lost (killed by their own Hunter, challenges included). */
+        /** Hunts lost (killed by their own Hunter, challenges included), for the Clan History page. */
         int huntsLost;
 
-        /** Dec 1 - challenges issued and challenges won. */
+        /** Challenges issued and challenges won. */
         int challengesIssued;
 
         int challengesWon;
 
         /**
-         * Dec 1 - yautja this player has killed, by clan id: { clan members, Hunters, champions }. A Hunter or champion
-         * counts as a clan member too.
+         * Yautja this player has killed, by clan id: { clan members, Hunters, champions }. A Hunter or champion also
+         * counts as a clan member.
          */
         final Map<String, int[]> clanKills = new HashMap<>();
 
-        /** Nov 29 - [stated] the full-moon hunts are a toggle; a player can turn them off once challenges unlock. */
+        /** Whether full-moon hunts are on; a player can turn them off once challenges unlock. */
         boolean autoHunt = true;
 
-        /** Nov 29 - set for good the first time the player has 2,500 honor and 5 hunts won. */
+        /** Set for good the first time the player has 2,500 honor and 5 hunts won. */
         boolean challengesUnlocked;
 
-        /** Nov 29 - the challenge under way: the yautja class called ("" for an ordinary hunt) and the honor staked. */
+        /** The challenge under way: the yautja class called ("" for an ordinary hunt) and the honor staked. */
         String challengeClass = "";
 
         int challengeStake;
 
         boolean challengeChampion;
 
-        /** Nov 29 - the days the last tier and champion challenges were issued (for the 3 and 8 day waits). */
+        /** The days the last tier and champion challenges were issued (for the 3 and 8 day waits). */
         long lastTierChallengeDay = -1000L;
 
         long lastChampionChallengeDay = -1000L;
@@ -173,7 +166,7 @@ public final class HuntLedger extends SavedData {
         boolean warpedTonight;
 
         /**
-         * Not saved: a warp under way — the clicks have started; it appears {@code WARP_DELAY} ticks after this. -1
+         * Not saved: a warp under way - the clicks have started; it appears {@code WARP_DELAY} ticks after this. -1
          * when none.
          */
         long warpStartTick = -1;
@@ -310,24 +303,24 @@ public final class HuntLedger extends SavedData {
     /** The player lost this hunt: the next Hunter's Moon passes them by. */
     void markLost(Entry entry) {
         entry.skipNextMoon = true;
-        // Dec 1 - counted for the Clan History page.
+        // Counted for the Clan History page.
         entry.huntsLost++;
         setDirty();
     }
 
-    /** Dec 1 - a challenge was issued. */
+    /** A challenge was issued. */
     void countChallengeIssued(Entry entry) {
         entry.challengesIssued++;
         setDirty();
     }
 
-    /** Dec 1 - a challenge was won. */
+    /** A challenge was won. */
     void countChallengeWon(Entry entry) {
         entry.challengesWon++;
         setDirty();
     }
 
-    /** Dec 1 - the player killed a yautja of this clan; a Hunter and a champion are counted as such too. */
+    /** The player killed a yautja of this clan; a Hunter and a champion are counted as such too. */
     public void countClanKill(UUID player, String clanId, boolean hunter, boolean champion) {
         var kills = entry(player).clanKills.computeIfAbsent(clanId, ignored -> new int[3]);
         kills[0]++;
@@ -370,7 +363,7 @@ public final class HuntLedger extends SavedData {
         entry.hunterTier = "";
         entry.glimpseTier = "";
         entry.callingCardPlaced = false;
-        // Nov 29 - a challenge ends with its hunt.
+        // A challenge ends with its hunt.
         entry.challengeClass = "";
         entry.challengeStake = 0;
         entry.challengeChampion = false;
@@ -383,7 +376,7 @@ public final class HuntLedger extends SavedData {
         setDirty();
     }
 
-    /** Nov 29 - one more hunt won by this player. */
+    /** One more hunt won by this player. */
     public void countWin(Entry entry) {
         entry.huntsWon++;
         setDirty();
@@ -447,7 +440,7 @@ public final class HuntLedger extends SavedData {
 
             var entry = ledger.entry(compound.getUUID("id"));
             entry.stage = Stage.byName(compound.getString("stage"));
-            // ⚠ Absent in worlds saved before Oct 16, and getBoolean reads an absent key as false: nobody exempt.
+            // Absent in older worlds, and an absent key reads as false: nobody exempt.
             entry.exempt = compound.getBoolean("exempt");
             entry.skipNextMoon = compound.getBoolean("skip_next_moon");
             entry.moonDay = compound.getLong("moon_day");
@@ -457,7 +450,7 @@ public final class HuntLedger extends SavedData {
             entry.hunterTier = compound.getString("hunter_tier");
             entry.huntsFaced = compound.getInt("hunts_faced");
             entry.huntsWon = compound.getInt("hunts_won");
-            // Dec 1 - absent in older worlds: all zero.
+            // Absent in older worlds: all zero.
             entry.huntsLost = compound.getInt("hunts_lost");
             entry.challengesIssued = compound.getInt("challenges_issued");
             entry.challengesWon = compound.getInt("challenges_won");
@@ -471,7 +464,7 @@ public final class HuntLedger extends SavedData {
                 }
             }
             entry.waitUntil = compound.getLong("wait_until");
-            // Nov 29 - absent in older worlds: hunts stay automatic.
+            // Absent in older worlds: hunts stay automatic.
             entry.autoHunt = !compound.contains("auto_hunt") || compound.getBoolean("auto_hunt");
             entry.challengesUnlocked = compound.getBoolean("challenges_unlocked");
             entry.challengeClass = compound.getString("challenge_class");
@@ -482,7 +475,7 @@ public final class HuntLedger extends SavedData {
                 ? compound.getLong("last_champion_challenge")
                 : -1000L;
 
-            // Nov 29 - "ladder" and "unlocked_rungs" in older saves are the removed honor ladder; they are ignored.
+            // "ladder" and "unlocked_rungs" in older saves are the removed honor ladder; they are ignored.
 
             var visits = compound.getList("visits", Tag.TAG_COMPOUND);
 

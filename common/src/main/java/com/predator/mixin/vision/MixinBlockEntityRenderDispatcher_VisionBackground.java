@@ -15,14 +15,10 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * Background-flag push for block (tile) entities — chests, beacons, signs, banners, beds, conduits, end portals, etc.
- * They render via {@code BlockEntityRenderDispatcher}, parallel to (not under) {@code EntityRenderDispatcher}. Many
- * BERs use {@code rendertype_entity_*} render types under the hood (chest sheet, sign sheet, banner sheet) which BLib's
- * patcher classifies as entity ({@code mask.r = 1.0}) — without a background-flag push, the vision shader would render
- * them as foreground entities (warm glow).
- * <p>
- * RETURN pops based on the per-render frame recorded by HEAD rather than recomputing — recomputation is unsafe because
- * the transition state can change mid-render and produce mismatched pop counts that leak BLib lane depth.
+ * Background-flag push for block entities (chests, signs, banners, beds and the like). Many of their renderers use
+ * {@code rendertype_entity_*} types, which BLib's patcher classifies as entity, so without this the vision would show
+ * them as warm foreground entities. RETURN pops by the frame HEAD recorded, since recomputing could mismatch and leak
+ * BLib lane depth.
  */
 @Mixin(BlockEntityRenderDispatcher.class)
 public abstract class MixinBlockEntityRenderDispatcher_VisionBackground {
@@ -40,9 +36,8 @@ public abstract class MixinBlockEntityRenderDispatcher_VisionBackground {
         var frame = new int[2];
         FRAME_STACK.get().push(frame);
 
-        // ⚠ A SHADER PACK NO LONGER MEANS "DO NOTHING". BLib's classification pass is the one point under a pack
-        // where this per-entity work IS wanted — it draws into BLib's own private framebuffer, which the vision then
-        // samples. Bail for the pack's own passes; take part in ours.
+        // Under a shader pack, skip the pack's own passes but take part in BLib's classification pass, which draws
+        // into BLib's private framebuffer for the vision to sample.
         if (
             BLibPostEffectFramework.isShaderModActive()
                 && !BLibPostEffectFramework.isClassificationPassActive()

@@ -10,12 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Nov 18 - [stated] the shoulder caster's lasers "also show in all vision modes": while a vision mode is running they
- * are drawn here, after it has coloured the frame, so they stay red.
- * <p>
- * ⚠ The point is the first depth clear after the world, which comes after BLib's post-effect pipeline - BLib runs it
- * right after the main target is re-bound, a few lines earlier - and before the HUD. The same on both loaders (read off
- * vanilla's and NeoForge's GameRenderer.render).
+ * Draws the shoulder caster's lasers after a vision mode has coloured the frame, so they stay red in every mode. Hooked
+ * at the first depth clear after the world: after BLib's post-effect pipeline, before the HUD, on both loaders.
  */
 @Mixin(GameRenderer.class)
 public abstract class MixinGameRenderer_ShoulderCasterLasers {

@@ -25,29 +25,19 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
- * A yautja senses a weapon held on it.
+ * A yautja senses a weapon held on it. If a player holding a gun (any mod), drawn bow or loaded crossbow keeps it under
+ * the crosshair in line of sight within {@link #MAX_RANGE} for {@link #MIN_AIM_TICKS}-{@link #MAX_AIM_TICKS} ticks, it
+ * turns on them with the 60 s grudge of {@code YautjaProvocation}.
  * <p>
- * Oct 16 - [stated] "for guns like the sniper if you keep the scope aimed on them for longer than 2 - 3 seconds it will
- * turn to look at you and attack even if you are normally outside its usual field of vision is goes for any kind of
- * aiming even tacz and point blank". He chose: crosshair on it while holding a gun (the same for every gun mod), and
- * guns plus a drawn bow or a loaded crossbow.
- * <h2>The rule</h2> A player holding such a weapon keeps one yautja under the crosshair, in clear line of sight and
- * within {@link #MAX_RANGE}, for a random {@link #MIN_AIM_TICKS}-{@link #MAX_AIM_TICKS} ticks. A slip shorter than
- * {@link #GRACE_TICKS} does not reset the count - nobody's aim is perfect. Then it notices: it turns on the shooter
- * with its click, takes him as prey through the same 60 s grudge a strike gives (YautjaProvocation), and its awareness
- * stretches to reach him for as long as that grudge lasts. Aiming on keeps it fresh.
- * <h2>⚠ Why the follow range has to stretch</h2> Its normal awareness IS its follow range - 35 blocks, no view cone. A
- * target set from further away is dropped by the targeting checks that measure against that range, so a sniper at 100
- * blocks would be noticed and forgotten in the same tick.
- * <h2>Cost</h2> Only players holding one of these weapons are looked at, every {@link #SCAN_INTERVAL} ticks: one block
- * ray and one entity sweep each. Nobody armed, nothing done.
+ * Its follow range is stretched to reach the shooter for the grudge, or the targeting checks would drop a distant
+ * target at once. Only armed players are checked, every {@code SCAN_INTERVAL} ticks.
  */
 public final class YautjaAimSense {
 
-    /** Blocks. A sniper's reach - and the escape distance of the grudge it earns. */
+    /** Blocks: a sniper's reach, the grudge's escape distance, and the cap on the stretched follow range. */
     public static double MAX_RANGE = 128.0D;
 
-    /** [stated] "2 - 3 seconds". Re-rolled for every new yautja the crosshair settles on. */
+    /** 2-3 seconds of aim; re-rolled for each new yautja and after each notice. */
     public static int MIN_AIM_TICKS = 40;
 
     public static int MAX_AIM_TICKS = 60;
@@ -57,7 +47,7 @@ public final class YautjaAimSense {
 
     private static final int SCAN_INTERVAL = 2;
 
-    /** How long the stretched awareness lasts - the grudge's own 60 s. */
+    /** How long the stretched awareness lasts: the grudge's own 60 s. */
     private static final int REACH_TICKS = YautjaProvocation.PROVOKED_TICKS;
 
     private static final ResourceLocation REACH_MODIFIER = PredatorResources.location("aim_sense_reach");
@@ -68,13 +58,12 @@ public final class YautjaAimSense {
         ResourceLocation.fromNamespaceAndPath("avp_human", "guns")
     );
 
-    /** TACZ's gun interface - every TACZ gun item implements it (verified in TACZ's source). */
+    /** TACZ's gun interface, implemented by every TACZ gun item. */
     private static final String TACZ_GUN = "com.tacz.guns.api.item.IGun";
 
     /**
-     * Point Blank's projectile-dealing item base - the class predator's own Point Blank hit hook targets, whose hit
-     * method is handed the firing gun. ⚠ Point Blank's source is not public, so "every gun extends it, and only guns"
-     * is inferred from that hook rather than read.
+     * Point Blank's projectile item base, the class this mod's Point Blank hit hook targets. Its source is not public,
+     * so "every gun extends it, and only guns" is inferred.
      */
     private static final String POINT_BLANK_GUN = "com.vicmatskiv.pointblank.item.HurtingItem";
 
@@ -93,7 +82,7 @@ public final class YautjaAimSense {
         long lastOnTargetTick;
     }
 
-    /** ⚠ Weak keys: a player who logs out is forgotten, never kept alive by this map. */
+    /** Weak keys, so a player who logs out is not kept alive. */
     private static final Map<Player, Aim> AIMS = new WeakHashMap<>();
 
     /** Yautja whose awareness was stretched, and the game time it shrinks back. */
@@ -118,8 +107,7 @@ public final class YautjaAimSense {
             return;
         }
 
-        // ⚠ The loaded yautja are listed ONCE per scan, and only if somebody is actually aiming - so a world where
-        // nobody holds a weapon on anything does no entity work at all.
+        // Loaded yautja are listed once per scan, and only if somebody is aiming.
         java.util.List<? extends Yautja> loaded = null;
 
         for (var player : serverLevel.players()) {
@@ -150,7 +138,7 @@ public final class YautjaAimSense {
             return;
         }
 
-        // Dec 1 - it cannot feel a weapon held on it by a player hidden in mud (YautjaMudSense).
+        // It cannot feel a weapon held on it by a player hidden in mud (YautjaMudSense).
         if (YautjaMudSense.hidden(yautja, player)) {
             return;
         }
@@ -187,8 +175,8 @@ public final class YautjaAimSense {
     }
 
     /**
-     * Stretches its follow range to reach the shooter (plus a margin), for the grudge's length. ⚠ Only ever up: a
-     * Hunter, whose follow range is already longer, is left alone.
+     * Stretches its follow range to reach the shooter plus 16 blocks (at most {@link #MAX_RANGE}) for the grudge's
+     * length. Only ever up: a Hunter's longer base range is left alone.
      */
     private static void stretchReach(Yautja yautja, Player player, long now) {
         var attribute = yautja.getAttribute(Attributes.FOLLOW_RANGE);
@@ -229,11 +217,8 @@ public final class YautjaAimSense {
     /**
      * {@return the yautja under this player's crosshair, out to the first block in the way, or null}
      * <p>
-     * ⚠⚠ CHEAP FIRST. The first version cast a 128-block block ray and then swept a box along the whole line of sight
-     * for entities - looking diagonally that box is ~128 x 128 x 128, hundreds of chunk sections - every 2 ticks for
-     * every armed player, yautja nearby or not. Now each loaded yautja within range is tested against the line of sight
-     * directly (a box test, no world access), and the block ray is cast ONLY to the nearest one actually under the
-     * crosshair, to make sure no wall stands between. No yautja in the sights: no ray at all.
+     * Cheap first: each loaded yautja in range gets a box test against the line of sight, and one block ray is cast
+     * only to the nearest hit. A box sweep along the whole sight line was far too costly.
      */
     private static @Nullable Yautja yautjaUnderCrosshair(ServerLevel level, Player player, java.util.List<? extends Yautja> loaded) {
         var eye = player.getEyePosition();
@@ -298,9 +283,7 @@ public final class YautjaAimSense {
         return GUN_CLASS_CACHE.computeIfAbsent(stack.getItem(), YautjaAimSense::isGunClass);
     }
 
-    /**
-     * Walks the item's classes and interfaces for TACZ's or Point Blank's gun type, by name - neither mod is needed.
-     */
+    /** Walks the item's classes and interfaces for TACZ's or Point Blank's gun type by name; neither mod is needed. */
     private static boolean isGunClass(Item item) {
         for (Class<?> type = item.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
             if (type.getName().equals(POINT_BLANK_GUN)) {

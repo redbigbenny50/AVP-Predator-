@@ -14,11 +14,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The pull, run from the player's tick: reel the player to a block anchor, or yank a mob to the player.
- * <p>
- * Chain of Souls keeps its equivalent in a PlayerMixin with the grapple stored on the player. This keeps the same shape
- * but in a plain server-side map, so the whip can be deleted without touching the player class at all — [stated]
- * "compartmentalize this ... so i can say remove it."
+ * The pull, run from the player's tick: reel the player to a block anchor, or yank a mob to the player. Kept in a plain
+ * server-side map rather than on the player, so the whip can be removed without touching the player class.
  */
 public final class WhipGrapple {
 
@@ -50,21 +47,14 @@ public final class WhipGrapple {
         return hook;
     }
 
-    /**
-     * {@return whether this player currently has a hook out}
-     * <p>
-     * ⚠ Public because the GAUNTLET asks now. [stated] "we would be splitting the grapple hook to its own item ... its
-     * a gauntlet item not consumed. It fires from the gauntlet."
-     */
+    /** {@return whether this player currently has a hook out} Public for the gauntlet, which fires the hook. */
     public static boolean isGrappling(LivingEntity owner) {
         return hookOf(owner) != null;
     }
 
     /**
-     * Fires the hook. {@return whether it left the gauntlet}
-     * <p>
-     * ⚠⚠ MOVED HERE FROM WhipItem.use. The whip is a left-click weapon now and owns none of this; the gauntlet's
-     * launcher calls it. The cooldown is the GAUNTLET'S, applied by the launcher, so this does not set one.
+     * Fires the hook. {@return whether it left the gauntlet} Called by the gauntlet's launcher, which applies its own
+     * cooldown, so this sets none.
      */
     public static boolean fire(Level level, Player player) {
         if (level.isClientSide || isGrappling(player)) {
@@ -93,9 +83,7 @@ public final class WhipGrapple {
         if (hook != null) {
             hook.discard();
 
-            // ⚠ HERE, NOT AT THE CALL SITES. Every ending routes through release() — arriving at a ledge, letting go
-            // with a second right click, yanking a mob in, the owner dying, the hook going out of range — so the
-            // chain winds in exactly once however the grapple finished.
+            // Here, not at the call sites: every ending routes through release(), so the chain winds in exactly once.
             owner.level()
                 .playSound(
                     null,
@@ -110,19 +98,15 @@ public final class WhipGrapple {
         grantFallGrace(owner);
     }
 
-    /** [stated] "no fall damage while grappling" — and for a moment after, or the ledge boost becomes a death trap. */
     /**
-     * A MOB's grapple — the yautja's chain whip. Same hook, same bite, same yank as the player's; aimed at its TARGET
-     * rather than along its look, because a hook has to actually connect.
-     * <p>
-     * ⚠ The hook's constructor launches it along the owner's rotation; {@code shoot} then replaces that velocity with
-     * the aim at the target.
+     * A mob's grapple (the yautja's chain whip): the same hook and yank as the player's, aimed at its target rather
+     * than along its look. {@code shoot} replaces the launch velocity the hook's constructor set.
      */
     public static boolean fireAt(Level level, LivingEntity owner, LivingEntity target) {
         return fireAt(level, owner, target, new Vec3(target.getX(), target.getY(0.5D), target.getZ()));
     }
 
-    /** As {@link #fireAt(Level, LivingEntity, LivingEntity)}, aimed at a chosen point — a led shot at a flyer. */
+    /** As {@link #fireAt(Level, LivingEntity, LivingEntity)}, aimed at a chosen point (a led shot at a flyer). */
     public static boolean fireAt(Level level, LivingEntity owner, LivingEntity target, Vec3 aimPoint) {
         if (level.isClientSide || isGrappling(owner)) {
             return false;
@@ -147,12 +131,8 @@ public final class WhipGrapple {
     }
 
     /**
-     * A mob's grapple, per tick: YANK what it hooked. [stated] "to grapple and pull enemies to it or to pull enemies
-     * over trip mines".
-     * <p>
-     * ⚠ A MOB NEVER REELS ITSELF IN. Where a player's grapple treats a missed shot (a block) or a too-heavy catch as an
-     * anchor to be pulled toward, a yautja simply lets go — being dragged into the thing it failed to pull is not a
-     * tactic, it is a malfunction.
+     * A mob's grapple, per tick: yank what it hooked (pull enemies in, or over trip mines). A mob never reels itself
+     * in: where a player would be pulled to a block or a too-heavy catch, a yautja lets go.
      */
     public static void tickMob(LivingEntity owner) {
         var hook = hookOf(owner);
@@ -163,9 +143,7 @@ public final class WhipGrapple {
 
         var hooked = hook.anchoredEntity();
 
-        // ⚠ A PLAYER IS NEVER TOO HEAVY FOR A YAUTJA'S CHAIN. [stated] "when it does you get pulled to it." Knockback
-        // resistance from armour or another mod (0.6 and up) would otherwise make a hooked player count as an anchor,
-        // and a mob lets go of an anchor.
+        // A player is never too heavy for a yautja's chain, whatever their knockback resistance.
         if (hooked != null && (!hook.isTooHeavy() || hooked instanceof Player)) {
             yank(owner, hooked);
 
@@ -175,12 +153,12 @@ public final class WhipGrapple {
         release(owner);
     }
 
-    /** The hop that lifts a grounded target so it is not dragged along the floor — only while it is on the ground. */
+    /** The hop that lifts a grounded target so it is not dragged along the floor; only while it is on the ground. */
     private static final double GROUND_HOP = 0.25D;
 
     /**
-     * The chain lets go on its own after this — the hook's whole life, flight included. At the yank's 1.35 blocks a
-     * tick even a catch at the full 32-block range is in hand well inside it; anything still hanging on is stuck.
+     * The chain lets go on its own after this. At the yank's 1.35 blocks a tick even a catch at the full 32-block range
+     * arrives well inside it; anything still hanging on is stuck.
      */
     public static int MAX_YANK_TICKS = 60;
 
@@ -221,24 +199,10 @@ public final class WhipGrapple {
         reel(player, hook.position());
     }
 
-    /** A mob light enough to move comes to the player. */
     /**
-     * Drags what the hook bit toward whoever threw it.
-     * <p>
-     * 🚨 THE "IT JUST FLIES" BUG — [stated, relayed] "swapping to another item before the chain whip comes back
-     * causes.. this.. its like that one trident bug when it has loyalty but your inventory is full ... the creature
-     * just flies". The vertical pull was {@code Math.max(pull.y, 0.25)}: EVERY tick the creature was forced UPWARD at
-     * least 0.25, whatever direction the thrower actually was — and the chain only lets go within 2 blocks. So a
-     * creature ABOVE the thrower (their screenshot, looking up) was pushed further up instead of down, never came
-     * within 2 blocks, and rose until the hook's 32-block range snapped the chain. Even a level target rose while being
-     * drawn in, and could be more than 2 blocks overhead by the time it was over the thrower. Swapping items was not
-     * the cause — the pull runs for every player every tick whatever they hold — but it may be why they could not let
-     * go: the manual release only works with the chain whip selected as the gauntlet's ammo.
-     * <p>
-     * NOW: the pull follows the thrower in all three directions, so a creature above comes DOWN. The small hop that
-     * lifted a target off the ground (so it did not drag along the floor) is kept — but only while it is actually ON
-     * the ground and not above the thrower. And as a backstop the chain lets go on its own after
-     * {@link #MAX_YANK_TICKS}. The yautja's whip uses this same pull and is fixed with it.
+     * Drags what the hook bit toward whoever threw it, in all three directions, so a creature above comes down. The
+     * small lift off the floor applies only while it is on the ground and not above the thrower, and the chain lets go
+     * after {@link #MAX_YANK_TICKS} as a backstop. The yautja's whip uses the same pull.
      */
     private static void yank(LivingEntity player, LivingEntity hooked) {
         var toPlayer = player.position().subtract(hooked.position());
@@ -258,9 +222,8 @@ public final class WhipGrapple {
     }
 
     /**
-     * The player goes to the anchor — and, on arrival, up. [stated] "if it could also lift you up to that might be good
-     * to get you onto the blocks above your grapple." Without the boost you simply slam into the block's face and slide
-     * down it.
+     * The player goes to the anchor and, on arrival, is boosted up onto the blocks above instead of sliding down the
+     * face.
      */
     private static void reel(Player player, Vec3 anchor) {
         var toAnchor = anchor.subtract(player.position());
@@ -269,10 +232,9 @@ public final class WhipGrapple {
         player.fallDistance = 0.0F;
         grantFallGrace(player);
 
-        // ⚠⚠ ARRIVAL MUST SCALE WITH SPEED, OR IT IS JUMPED CLEAN OVER. A fixed 2-block window is only ever tested
-        // once per tick: travelling faster than 2 blocks a tick you are outside it, then past the anchor, and the
-        // pull reverses — [stated] "it swings me back and fourth like it wants to launch me but holds on and pulls
-        // me backwards like a rubber band". The window is now at least as wide as this tick's travel.
+        // The arrival window scales with speed: checked once a tick, a fixed window can be jumped clean over, and the
+        // pull
+        // then reverses like a rubber band.
         var speed = player.getDeltaMovement().length();
         var arrival = Math.max(WhipTuning.ARRIVAL_DISTANCE, speed);
 
@@ -293,17 +255,12 @@ public final class WhipGrapple {
             return;
         }
 
-        // ⚠⚠ SET THE VELOCITY, DO NOT ADD TO IT. Adding a pull every tick compounds: at 0.14 x 8 that is +1.12
-        // blocks per tick ADDED each tick, so after a second the player is doing far more than the reel ever
-        // intended and blows through the arrival window — the overshoot half of the same report. Writing a capped
-        // velocity makes the approach speed predictable and the arrival window meaningful.
+        // Set the velocity, do not add to it: adding compounds every tick and blows through the arrival window.
         var strength = player.isShiftKeyDown() ? WhipTuning.REEL_CROUCH_SCALE : 1.0D;
         var wanted = Math.min(WhipTuning.REEL_MAX_SPEED, WhipTuning.REEL_STRENGTH * distance + WhipTuning.REEL_MIN_SPEED);
         var pull = toAnchor.normalize().scale(wanted * strength);
 
-        // ⚠ PINNED AGAINST A FACE? CLIMB IT. A grapple to a point at the same height pulls purely sideways, so the
-        // player just grinds into the wall and never arrives. When the last move was blocked horizontally, add lift
-        // so they ride up the face into the arrival boost — which is what makes a level hookshot feel like one.
+        // Pinned against a face by a level grapple: add lift so the player rides up it into the arrival boost.
         if (player.horizontalCollision) {
             pull = new Vec3(pull.x, Math.max(pull.y, WhipTuning.REEL_WALL_CLIMB), pull.z);
         }
@@ -312,5 +269,14 @@ public final class WhipGrapple {
         player.setDeltaMovement(pull);
         player.hurtMarked = true;
         player.resetFallDistance();
+    }
+
+    /**
+     * Server stopped: forget everything. These are game times from this world; a different single-player world would
+     * read them as still live.
+     */
+    public static void clear() {
+        ACTIVE.clear();
+        FALL_GRACE.clear();
     }
 }

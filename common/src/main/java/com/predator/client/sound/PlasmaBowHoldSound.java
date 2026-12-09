@@ -7,13 +7,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * The plasma charge humming while the bow is held at draw.
- * <h2>⚠⚠ WHY A TICKABLE INSTANCE</h2> A one-shot {@code playSound} cannot be stopped. The hold ends on a fire, on a
- * release, on switching item, on death, on the player being interrupted — and every one of those would leave the hum
- * running forever from wherever the draw happened. This instance asks the player each tick whether they are STILL
- * drawing this bow, and stops itself the moment they are not, so there is no path that leaks it.
- * <p>
- * ⚠ It follows the player too, so the hum stays on them as they move.
+ * The plasma charge hum while the bow is held drawn. Tickable rather than a one-shot {@code playSound} so it can stop:
+ * each tick it checks the player is still drawing this bow and stops when not. It follows the player.
  */
 public class PlasmaBowHoldSound extends AbstractTickableSoundInstance {
 
@@ -44,7 +39,7 @@ public class PlasmaBowHoldSound extends AbstractTickableSoundInstance {
         z = player.getZ();
     }
 
-    /** ⚠ Every condition that ends a draw, in one place — that is what makes the loop impossible to leak. */
+    /** Every condition that ends a draw, in one place, so the loop cannot leak. */
     private boolean stillDrawing() {
         return player.isAlive()
             && !player.isRemoved()

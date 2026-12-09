@@ -21,19 +21,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What a dye bucket, dye liquid or dye cauldron can recolour, loaded from data files so any mod's blocks can join.
- * <p>
- * Each file under {@code data/<namespace>/avp_predator/dyeables/} is one colour family:
- *
- * <pre>
- * { "base": "minecraft:glass",                    (optional - the uncoloured member)
- *   "blocks": true, "items": true,                (optional - what the family applies to; both default true)
- *   "colors": { "white": "minecraft:white_stained_glass", ... } }
- * </pre>
- *
- * A family with {@code "blocks": false} only recolours items (beds: changing one half of a placed bed would break the
- * other half). Entries naming something that is not installed are skipped, so a pack can list another mod's blocks
- * without needing that mod.
+ * What a dye bucket, dye liquid or dye cauldron can recolour, loaded from data files so any mod's blocks can join. Each
+ * file under {@code data/<namespace>/avp_predator/dyeables/} is one colour family: {@code { "base": "minecraft:glass",
+ * "blocks": true, "items": true, "colors": { "white": "...", ... } }} ("base" optional; "blocks" and "items" default
+ * true). {@code "blocks": false} only recolours items (beds). Entries for things not installed are skipped, so a pack
+ * can list another mod's blocks.
  */
 public final class Dyeables {
 
@@ -55,7 +47,7 @@ public final class Dyeables {
 
     /** Parses every family file and swaps the table in one go (a recolour mid-reload sees old or new, never half). */
     static void install(Map<ResourceLocation, JsonElement> files) {
-        // Nov 8 - the water-cauldron wash for the dyeable pieces, once the items exist.
+        // The water-cauldron wash for the dyeable pieces, once the items exist.
         com.predator.common.gameplay.wright.piece.DyeablePieces.registerWashing();
 
         var blocks = new HashMap<Block, Member>();
@@ -129,9 +121,9 @@ public final class Dyeables {
             return null;
         }
 
-        // Nov 8 safety: never swap a block that holds data (its block entity - contents, patterns - would be thrown
-        // away) or one half of a two-block piece (the other half would see a stranger and break). A data pack can
-        // list such a block by mistake; this keeps it from costing anyone their items.
+        // Never swap a block with a block entity (its contents would be lost) or one half of a two-block piece (the
+        // other
+        // half would break); a data pack may list one by mistake.
         if (
             state.hasBlockEntity()
                 || state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF)
@@ -151,18 +143,17 @@ public final class Dyeables {
 
     /** Recolours one block in the world; returns whether it changed. */
     public static boolean recolor(Level level, BlockPos pos, DyeColor color) {
-        // Never reach into an unloaded chunk: a liquid at a chunk edge would otherwise force that chunk to load,
-        // synchronously, in the middle of a fluid tick.
+        // Never load a chunk: a liquid at a chunk edge would force it to load synchronously mid fluid tick.
         if (!level.isLoaded(pos)) {
             return false;
         }
 
-        // Nov 8 - nothing inside a fighting arena changes, dye liquid flowing in included.
+        // Nothing inside a fighting arena changes, dye liquid included.
         if (com.predator.common.gameplay.arena.ArenaManager.locked(level, pos)) {
             return false;
         }
 
-        // Nov 8 - a dyeable furniture piece changes colour in place (all its parts), it is not swapped for a block.
+        // A dyeable furniture piece changes colour in place (all its parts) rather than being swapped.
         var piece = level.getBlockState(pos);
 
         if (piece.getBlock() instanceof com.predator.common.gameplay.wright.piece.DyeablePieceBlock) {
@@ -192,21 +183,15 @@ public final class Dyeables {
     }
 
     /**
-     * A dye liquid recolouring the block at {@code pos}. Does nothing when a dye liquid of ANOTHER colour also touches
-     * that block.
-     * <p>
-     * ⚠ Without this, a wool block between red and blue dye was a crash: red recolours it, the change notifies the blue
-     * liquid, blue recolours it back, that notifies red... every step inside the last one until the stack ran out. A
-     * block touched by two colours now simply keeps the colour it has.
+     * A dye liquid recolouring the block at {@code pos}. Does nothing when a dye liquid of another colour also touches
+     * it; otherwise two colours would recolour it back and forth recursively until the stack overflowed.
      */
     public static boolean recolorFromLiquid(Level level, BlockPos pos, DyeColor color) {
         if (!level.isLoaded(pos)) {
             return false;
         }
 
-        // ⚠ Nov 8 - a dyeable furniture piece recolours ALL its parts, so the "another colour also touches it" guard
-        // must look around every part: otherwise red on one part and blue on another would hand the piece back and
-        // forth forever, each recolour's neighbour update triggering the other liquid.
+        // A dyeable piece recolours all its parts, so the "another colour touches it" guard checks around every part.
         var state = level.getBlockState(pos);
 
         if (state.getBlock() instanceof com.predator.common.gameplay.wright.piece.DyeablePieceBlock piece) {
@@ -254,7 +239,7 @@ public final class Dyeables {
 
     /** The item recoloured (same count and components), or empty when it is not dyeable or already this colour. */
     public static ItemStack recolored(ItemStack stack, DyeColor color) {
-        // Nov 8 - a dyeable furniture piece's item keeps its colour as its placed state.
+        // A dyeable furniture piece's item keeps its colour as its placed state.
         if (com.predator.common.gameplay.wright.piece.DyeablePieces.isDyeable(stack)) {
             return com.predator.common.gameplay.wright.piece.DyeablePieces.recolored(stack, color);
         }

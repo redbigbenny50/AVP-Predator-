@@ -12,15 +12,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * [stated] Oct 30: a plasma caster bolt "bypasses 80% armor and ignores toughness" - the hand caster's and the
- * yautja's. Against PLAYERS it is softer: [stated] "For players have it only ignore 50% armor and toughness" - half
- * their armour and half their toughness still count.
- * <p>
- * Vanilla's armour step, with the armour counted at a fifth and toughness at nothing: the same formula, so armour still
- * wears down as it would. Protection enchantments are a separate, later step and still apply. Yautja replace this
- * method with their tier armour and repeat the rule there; the veritanium arrow's full bypass is its own mixin and
- * unaffected.
- * </p>
+ * Plasma caster bolts count only 20% of armour and none of the toughness; against players, 50% of each. Uses vanilla's
+ * armour formula, so armour still wears down, and Protection still applies afterwards. Yautja override this step with
+ * their tier armour; the veritanium arrow's full bypass is a separate mixin.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_PlasmaArmor {

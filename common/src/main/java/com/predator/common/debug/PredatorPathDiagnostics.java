@@ -14,43 +14,19 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * A greppable, log-based account of what a yautja is targeting, planning and pathing.
- * <h2>Why a log line and not the particle trail</h2> {@link PredatorPathDebug} shows WHERE a mob is going; this says
- * WHY, and it says it in a form a tester can send back. The two answer different halves of the same question and are
- * toggled separately.
- * <h2>Everything here is a READ</h2> ⚠ Nothing in this class may change behaviour — no retargeting, no path requests,
- * no state writes on the entity. A diagnostic that alters what it measures is worse than none, and the bug it is
- * chasing is precisely the kind that would hide behind that.
- * <h2>Reading a line</h2>
- *
- * <pre>
- * [pathdiag] yautja 1425 | tgt=player@11.2 los=Y chg=1 | goap hasTgt=Y melee=N bored=N plan=Y
- *                        | nav=pursuit NAVIGATING node=3/12 GROUND fails=0 | climb=N air=0 | 133,94,39
- * </pre>
- * <ul>
- * <li><b>chg</b> — how many times the target has CHANGED. A number that climbs while a single player is being chased is
- * target churn, which is what looks like spinning and aggroing onto nothing.</li>
- * <li><b>goap hasTgt / melee / bored</b> — read straight out of the GOAP world state, so they say what the graph
- * believes rather than what the entity looks like. {@code hasTgt=N} while {@code tgt=} names something is the two
- * disagreeing, which should now be impossible.</li>
- * <li><b>nav</b> — stalk or pursuit, i.e. which of the two navigators is live. Flipping every line means the target is
- * flickering in and out.</li>
- * <li><b>fails</b> — consecutive path failures. Climbing means it wants somewhere it cannot route to.</li>
- * </ul>
+ * Log lines for what a yautja is targeting, planning and pathing ({@link PredatorPathDebug} shows where; this says
+ * why). Read-only: nothing here may retarget, request paths or write entity state. In a summary line, {@code chg}
+ * counts target changes (climbing while one player is chased means churn), {@code goap} flags come from the GOAP world
+ * state, {@code nav} is which navigator is live (stalk or pursuit), and {@code fails} counts consecutive path failures.
  */
 public final class PredatorPathDiagnostics {
 
-    /** Ticks between summary lines per entity. Two seconds: readable in a log, cheap with a dozen yautja loaded. */
+    /** Ticks between summary lines per entity (two seconds). */
     private static final int SUMMARY_INTERVAL_TICKS = 40;
 
     private static final String PREFIX = "[pathdiag] ";
 
-    /**
-     * Per-entity counters.
-     * <p>
-     * ⚠ A WeakHashMap, so an unloaded or dead yautja takes its entry with it — the same shape avp_alien had to adopt
-     * for its egg-shelve counter after an action-scoped blackboard silently reset it every retry.
-     */
+    /** Per-entity counters. Weak keys, so an unloaded or dead yautja drops its entry. */
     private static final Map<Yautja, State> STATES = new WeakHashMap<>();
 
     private static boolean enabled;
@@ -72,15 +48,12 @@ public final class PredatorPathDiagnostics {
     }
 
     // -----------------------------------------------------------------------------------------------------------
-    // Events — logged the moment they happen, never throttled
+    // Events - logged the moment they happen, never throttled
     // -----------------------------------------------------------------------------------------------------------
 
     /**
-     * Logged the moment the navigator gives up on a route.
-     * <p>
-     * ⚠ An EVENT, not a summary field. A failure that happens and is retried between two-second samples never shows up
-     * in a periodic line, and that is exactly the case worth seeing — a yautja quietly failing to path four times a
-     * second looks identical to one standing still.
+     * Logged when the navigator gives up on a route. An event rather than a summary field, so failures retried between
+     * two-second samples still show.
      */
     public static void onPathFailed(Yautja yautja, int failures) {
         if (!enabled) {
@@ -100,14 +73,7 @@ public final class PredatorPathDiagnostics {
         );
     }
 
-    /**
-     * Logged when a yautja WANTS to climb and does not.
-     * <p>
-     * ⚠ "It never climbed" is the single least debuggable report there is, because silence covers every cause: no
-     * target, target not high enough, no hold within reach, cooldown, in water. Naming the reason turns it into one
-     * line that says which.
-     */
-    /** The fall-back leap wanted to go but every bearing was blocked — the silent case worth seeing in a log. */
+    /** The fall-back leap wanted to go but every bearing was blocked. */
     public static void onFallBackBlocked(Yautja yautja) {
         if (!enabled) {
             return;
@@ -129,7 +95,7 @@ public final class PredatorPathDiagnostics {
 
         var state = STATES.computeIfAbsent(yautja, key -> new State());
 
-        // Once per reason per entity — this is evaluated every tick and would otherwise bury the log.
+        // Once per reason per entity: this runs every tick and would otherwise bury the log.
         if (reason.equals(state.lastClimbRefusal)) {
             return;
         }
@@ -179,7 +145,7 @@ public final class PredatorPathDiagnostics {
         Predator.LOGGER.info("{}yautja {} | CLIMB attach wall={} pos={}", PREFIX, yautja.getId(), wallHeight, pos(yautja));
     }
 
-    /** What a climb did about something in its way — closed a trapdoor, broke a block, or gave up. */
+    /** What a climb did about something in its way - closed a trapdoor, broke a block, or gave up. */
     public static void onClimbObstacle(Yautja yautja, String action, net.minecraft.core.BlockPos at) {
         if (!enabled) {
             return;
@@ -200,14 +166,14 @@ public final class PredatorPathDiagnostics {
     // Summary
     // -----------------------------------------------------------------------------------------------------------
 
-    /** Called from the yautja's server tick. Returns immediately when off — one boolean test per entity per tick. */
+    /** Called from the yautja's server tick. Returns at once when off. */
     public static void tick(Yautja yautja) {
         if (!enabled || yautja.level().isClientSide) {
             return;
         }
 
-        // Oct 8 - A DEBUG TOOL MUST NEVER TAKE THE SERVER DOWN. The tester's crash came from here; anything else that
-        // throws while reporting is logged once and the report for this tick is skipped, never rethrown.
+        // A debug tool must never take the server down: a failure while reporting is logged once and the tick's report
+        // is skipped, never rethrown.
         try {
             tickReport(yautja);
         } catch (RuntimeException exception) {
@@ -218,15 +184,15 @@ public final class PredatorPathDiagnostics {
         }
     }
 
-    /** Oct 8 - set once the first report failure has been logged. */
+    /** Set once the first report failure has been logged. */
     private static boolean reportFailureLogged;
 
     private static void tickReport(Yautja yautja) {
         var state = STATES.computeIfAbsent(yautja, key -> new State());
         var target = yautja.getTarget();
 
-        // The target change is an EVENT, so it is reported the instant it happens rather than waiting for the next
-        // summary — churn at tick resolution is invisible on a two-second sample.
+        // Target changes are logged the instant they happen; churn at tick resolution is invisible on a two-second
+        // sample.
         if (target != state.lastTarget) {
             state.changes++;
 
@@ -285,13 +251,11 @@ public final class PredatorPathDiagnostics {
             node == null ? "-" : node.getTerrainType(),
             navState.getConsecutiveFailures(),
             navState.isPathPending() ? "Y" : "N",
-            // ⚠ WHERE IT IS TRYING TO GO. Without this a failure line says only that pathing failed, not
-            // what it failed to reach — and "walked to the wrong place" and "could not reach the right
-            // place" look identical in a log otherwise.
+            // Where it is trying to go, so "walked to the wrong place" and "could not reach the right place" can be
+            // told apart.
             describe(navState.getTargetPos()),
             yautja.getCasterState(),
-            // Whether the honor rule currently says the caster is justified. "caster=STOWED deploy=N" is the
-            // answer to "why will it not fire" — the fight does not qualify, not that the weapon is broken.
+            // Whether the honor rule currently allows the caster: answers "why will it not fire".
             PlasmaCaster.shouldDeploy(yautja) ? "Y" : "N",
             yautja.isClimbing() ? "Y" : "N",
             yautja.getAirborneTicks(),
@@ -300,10 +264,8 @@ public final class PredatorPathDiagnostics {
     }
 
     /**
-     * {@return the GOAP world state's own answer for a key, or {@code ?} when it has not been sensed}
-     * <p>
-     * ⚠ Reads the state the agent already computed rather than re-evaluating the sensor. Re-running it here would both
-     * cost a second evaluation and, worse, report a value the graph never actually saw.
+     * {@return the GOAP world state's own value for a key, or {@code ?} when it has not been sensed} Reads what the
+     * agent already computed rather than re-running the sensor.
      */
     private static String worldFlag(Yautja yautja, StateKey<?> key) {
         var agent = agentOf(yautja);
@@ -312,13 +274,9 @@ public final class PredatorPathDiagnostics {
             return "?";
         }
 
-        // ⚠⚠ A PLAIN MAP LOOKUP, NOT getOrNull. On a SensingWorldState, getOrNull TRIES TO SENSE a key that is
-        // not present — from outside the agent's own sensing pass, where the sensor may not be bound. That
-        // logs "no sensor exists for key" and makes the diagnostic produce warnings that look like a fault in
-        // the graph it is supposed to be observing. Reading the map reports what the agent actually computed
-        // and can never trigger a sense.
-        // Oct 8 - FIX (tester crash, "Ticking entity" with path debug on): the agent has no world state until its
-        // first sensing pass, and again between plans - this read it unguarded and crashed the server.
+        // A plain map lookup, not getOrNull: on a SensingWorldState getOrNull tries to sense a missing key and logs "no
+        // sensor exists for key". The world state is also null before the first sensing pass and between plans, so
+        // guard it.
         var worldState = agent.getCurrentWorldState();
 
         if (worldState == null) {
@@ -369,10 +327,8 @@ public final class PredatorPathDiagnostics {
         private int changes;
 
         /**
-         * ⚠⚠ NEGATIVE ONE INTERVAL, NOT Integer.MIN_VALUE. It was MIN_VALUE so the first summary would fire immediately
-         * — except {@code tickCount - Integer.MIN_VALUE} OVERFLOWS back to a large negative, the {@code >= interval}
-         * test never passed, and the summary line NEVER PRINTED ONCE. The whole reason the first test log came back
-         * with only TARGET and JUMP events and no state at all.
+         * Minus one interval so the first summary fires immediately. Not Integer.MIN_VALUE: {@code tickCount -
+         * MIN_VALUE} overflows and the summary would never print.
          */
         private int lastSummaryTick = -SUMMARY_INTERVAL_TICKS;
 

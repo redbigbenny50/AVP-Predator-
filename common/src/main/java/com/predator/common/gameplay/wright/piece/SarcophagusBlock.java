@@ -15,20 +15,15 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The sarcophagus: stone storage (27 slots) whose lid slides open. [stated] Nov 10 - "i didnt know the sorchophogus was
- * storage it should open with a sliding lid and grinding stone noise effect", the lid sliding "Sideways, partly off one
- * edge" to the "Vanilla grindstone sound, pitched low"; and "the sorcoughogus just be a stone storage thing" - binding
- * and diagonal placement belong to the {@link SacrificialAltarBlock}.
- * <p>
- * The lid is not in the block's baked models: {@code SarcophagusLidRenderer} draws it from the first block, so it can
- * slide. Its openness comes from the storage block entity, which counts who has the sarcophagus open the way a vanilla
- * chest does - see {@link WrightStorageBlockEntity}. This class adds what that needs from the block: the client ticker
- * that eases the lid, the scheduled re-check of who still has it open, and forwarding the open/close block event to the
- * block entity.
+ * The sarcophagus: stone storage (27 slots) with a lid that slides sideways and grinds like a low grindstone. The lid
+ * is drawn by {@code SarcophagusLidRenderer} so it can slide; its openness comes from the opener count in
+ * {@link WrightStorageBlockEntity}, as with a vanilla chest. This class adds the client ticker that eases the lid, the
+ * scheduled re-check of who has it open, and forwarding the open/close block event. Binding belongs to
+ * {@link SacrificialAltarBlock}.
  */
 public class SarcophagusBlock extends WrightStoragePieceBlock {
 
-    /** The grinding stone: vanilla's grindstone, pitched low and a little quieter. */
+    /** The lid sound's volume (vanilla's grindstone, pitched low). */
     private static final float SOUND_VOLUME = 0.7F;
 
     private static final float SOUND_PITCH = 0.5F;
@@ -69,8 +64,7 @@ public class SarcophagusBlock extends WrightStoragePieceBlock {
     }
 
     /**
-     * The opener counter schedules this to notice players who left without closing the screen (vanilla's chest does the
-     * same).
+     * Scheduled by the opener counter to notice players who left without closing the screen, as a vanilla chest does.
      */
     @Override
     protected void tick(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos, @NotNull RandomSource random) {
@@ -79,7 +73,7 @@ public class SarcophagusBlock extends WrightStoragePieceBlock {
         }
     }
 
-    /** Hands the lid's open/close event to the block entity - a plain block drops it. */
+    /** Hands the lid's open/close event to the block entity; a plain block drops it. */
     @Override
     protected boolean triggerEvent(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, int id, int param) {
         super.triggerEvent(state, level, pos, id, param);

@@ -13,13 +13,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Nov 8 - the worshipper warriors' shields: the narrow oval of stretched leather, and the war-painted drone head (the
- * avp_predator copy of avp_alien's drone head shield - it needs nothing from avp_alien). [stated] Warrior drops only.
- * <p>
- * Blocks exactly like vanilla's shield through BLib's shield hooks (the same way avp_alien's head shields do): full
- * block from the front, wear on every block, an axe or a shield-breaker puts it down for 5 seconds, an explosion for 3.
- * The held and blocking positions are the {@code models/item/<shield>.json} pair, switched by the {@code blocking} item
- * property.
+ * The worshipper warriors' shields (leather oval and war-painted drone head; warrior drops only). They block like
+ * vanilla's shield through BLib's shield hooks: full block from the front, wear on every block, disabled for 5 seconds
+ * by an axe or shield-breaker and 3 by an explosion. Held and blocking models switch on the {@code blocking} property.
  */
 public class WorshipperShieldItem extends Item implements BLibShieldItem {
 

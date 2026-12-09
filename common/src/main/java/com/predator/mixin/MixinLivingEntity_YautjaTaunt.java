@@ -10,7 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Hands every death to {@link YautjaTaunts}, which decides whether a yautja laughs. Runs once per death, server side.
+ * Hands every death to {@link YautjaTaunts} (whether a yautja laughs), the hunt director and the Youngblood Challenge.
+ * Runs once per death, server side.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_YautjaTaunt {
@@ -19,7 +20,7 @@ public abstract class MixinLivingEntity_YautjaTaunt {
     private void avp_predator$yautjaTaunt(ServerLevel level, DamageSource source, CallbackInfo callback) {
         YautjaTaunts.onDeath(level, (LivingEntity) (Object) this, source);
         com.predator.common.gameplay.hunt.HuntDirector.onDeath(level, (LivingEntity) (Object) this, source);
-        // Nov 23 - the Youngblood Challenge: a duel won, the last one down, or the challenger dying.
+        // The Youngblood Challenge: a duel won, the last one down, or the challenger dying.
         com.predator.common.gameplay.challenge.YoungbloodChallenge.onDeath(level, (LivingEntity) (Object) this, source);
     }
 }

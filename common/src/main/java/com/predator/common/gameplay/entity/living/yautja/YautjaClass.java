@@ -7,26 +7,11 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * What KIND of yautja this is: its rank (tier), the bodies it may have, and the skins and armour sets it may roll.
+ * What kind of yautja this is: its rank (tier), the bodies it may have, and the skins and armour sets it may roll.
  * <p>
- * Nov 23 - [stated] from the team's TEXTURE_DISTRIBUTION.txt:
- * <ul>
- * <li>Unblooded - Jungle body, Youngblood skin, Scar / Celtic / Chopper armour.</li>
- * <li>Youngblood - Brute body, Youngblood skin, Scar / Celtic / Chopper. [stated] "unblooded are basic jungle and then
- * have beefed up a bit. which is why youngblood is brute."</li>
- * <li>Blooded - Jungle or Brute, Jungle / Brush / Tiger skin, JH87 / Scout / Heavy.</li>
- * <li>Elite - Jungle or Brute, the Blooded skins, Elite / Brawler / Bulk.</li>
- * <li>Elder - Elder body, Elder / Elder Striped / Greyback, Elder / Templeguard.</li>
- * <li>Clan Leader - Brute Leader body, Leader / Striped Leader, Brute Leader / Isolated.</li>
- * <li>Ancient - Ancient body, Ancient / Ancient Striped, Ancient armour. [stated] "ancient and clan leader are same
- * tier", so it uses the Clan Leader stats.</li>
- * <li>CHAMPIONS - named yautja with their own spawn eggs. [stated] "champions have a 15% bonus to their tier". The
- * first is the Wolf, an Elite.</li>
- * </ul>
- * <p>
- * ⚠ A natural spawn is a Youngblood 75% of the time and a Blooded otherwise ([stated] Nov 23, Yautja#finalizeSpawn).
- * The other classes come from their spawn eggs (also on a monster spawner), from {@code /summon ...
- * {SpawnClass:"elder"}}, and from the hunt, which places a tier deliberately.
+ * Ancient shares the Clan Leader tier; Champions are named yautja with a bonus on their tier. A natural spawn is a
+ * Youngblood 75% of the time and Blooded otherwise; other classes come from spawn eggs, {@code SpawnClass} in /summon,
+ * and the hunt.
  */
 public enum YautjaClass {
 
@@ -75,15 +60,14 @@ public enum YautjaClass {
         )
     ),
     /**
-     * The first Champion. [stated] "wolf is an elite tier and champions have a 15% bonus to their tier also wolf has an
-     * increased drop rate for the caster" - then: the drop is GUARANTEED, and it is a special named caster that does
-     * 50% more damage to xenomorphs (avp_alien, Gigeresque and Ovomorphosis) with half the charging time.
+     * The first Champion, an Elite. Always drops a named caster that does 50% more damage to xenomorphs with half the
+     * charging time.
      */
     WOLF(
         YautjaTier.ELITE, true, List.of(YautjaBody.WOLF), List.of(YautjaVariant.WOLF), List.of(YautjaArmorVariant.WOLF)
     );
 
-    /** ⚠ What a natural spawn, the classic spawn egg and a plain /summon produce. */
+    /** What a natural spawn (before the Youngblood roll), the classic spawn egg and a plain /summon produce. */
     public static final YautjaClass DEFAULT = BLOODED;
 
     private static final YautjaClass[] VALUES = values();
@@ -179,7 +163,7 @@ public enum YautjaClass {
 
     /**
      * The first class of a tier - for a yautja saved before classes existed, so a Hunter saved as an Elder comes back
-     * named an Elder. ⚠ Only its NAME follows; its body and skin stay the ones it was saved with.
+     * named an Elder. Only its name follows; its body and skin stay the ones it was saved with.
      */
     public static YautjaClass firstForTier(YautjaTier tier) {
         for (var yautjaClass : VALUES) {
@@ -192,8 +176,8 @@ public enum YautjaClass {
     }
 
     /**
-     * A class for a tier the hunt has chosen. ⚠ Never a Champion - Champions are named yautja placed on purpose, not
-     * rolled. Clan Leader picks between the Brute Leader and the Ancient, since both are that tier.
+     * A class for a tier the hunt has chosen. Never a Champion: those are placed on purpose, not rolled. Clan Leader
+     * picks between the Brute Leader and the Ancient, since both are that tier.
      */
     public static YautjaClass randomForTier(YautjaTier tier, RandomSource random) {
         var matches = new ArrayList<YautjaClass>();

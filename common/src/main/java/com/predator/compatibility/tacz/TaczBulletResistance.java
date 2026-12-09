@@ -7,15 +7,10 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 
 /**
- * TACZ's side of the gun balancing on yautja — the same numbers avp_alien uses on xenomorphs, so a TACZ gun hits both
- * species alike. The budget, the floor and the game rule are shared in
- * {@link com.predator.compatibility.guns.GunDamageParity}.
- * <h2>The multiplier</h2> avp_human's median 20.0 dps against TACZ's own median (its gun data, shotgun damage split
- * across pellets as TACZ itself does): 0.242. Copied from avp_alien's {@code TaczBulletResistance}, not re-derived: it
- * compares two gun mods, so it does not depend on what is being shot. ⚠ If one is ever changed, change the other, or
- * the same gun would hit xenomorphs and yautja differently.
- * <h2>Identified by damage type</h2> TACZ's bullets carry its own {@code tacz:bullets} damage-type tag. Referenced by
- * id, so there is no dependency on TACZ: without it the tag is simply empty and nothing matches.
+ * TACZ's side of gun balancing on yautja, using the same numbers avp_alien uses on xenomorphs (shared budget, floor and
+ * game rule in {@link com.predator.compatibility.guns.GunDamageParity}). The 0.242 multiplier is avp_human's median dps
+ * over TACZ's and is copied from avp_alien's {@code TaczBulletResistance}: change both or neither. Bullets are found by
+ * the {@code tacz:bullets} damage-type tag, by id, so TACZ is not a dependency.
  */
 public final class TaczBulletResistance {
 

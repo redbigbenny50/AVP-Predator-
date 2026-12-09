@@ -7,14 +7,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Sent when the player left-clicks while holding a cloaking device. Carries no payload — the server re-checks that the
- * player is actually holding one before acting, so a spoofed packet buys nothing.
- */
-/**
- * Asks the server to toggle the cloak seated in the gauntlet.\r\n *
- * <p>
- * \r\n * ⚠ Carries nothing, and the server re-checks that a cloaking device is actually in the housing. Trusting
- * the\r\n * client here would make the cloak free.
+ * Asks the server to toggle the cloak seated in the gauntlet. No payload: the server re-checks that a cloaking device
+ * is in the housing, or the cloak would be free.
  */
 public class C2SToggleGauntletCloakPayload implements CustomPacketPayload {
 

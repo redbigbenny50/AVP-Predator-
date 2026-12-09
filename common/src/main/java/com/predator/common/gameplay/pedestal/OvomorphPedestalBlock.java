@@ -33,24 +33,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 10 - the ovomorph pedestal. [stated] "an octagonal pedestal. it is hollow inside and an ovomorph fits inside it
- * has a door with a symbol on it that slides inside and raises the egg up like an elevator where it attacks the
- * sacrifice ... you carry a egg bound with a lead or capture cord and right click on an empty pedestal ... when the top
- * opens it unbinds the egg and raises it up ... redstone underneath it", the altar's height, gold trim on all eight
- * sides, placeable diagonally "just like the altar", and loading only "with avp alien installed".
- * <p>
- * <b>Footprint.</b> The octagon is 24 px across, so it reaches 4 px into each neighbouring block: the pedestal is a 3x3
- * of blocks centred on the one clicked. {@link #PART_X} and {@link #PART_Z} are WORLD offsets (0-2, the centre is 1,1)
- * - the octagon looks the same from every side, so its footprint does not turn with it. Each part's collision covers
- * the octagon's share of that block. The centre holds the block entity, which the renderer draws from.
- * <p>
- * <b>Facing.</b> {@link #FACING} and {@link #DIAGONAL} only turn the model - which way the lid splits and the symbol
- * faces - in the same eight directions as the sacrificial altar.
- * <p>
- * <b>Redstone.</b> Power into any of its nine blocks - from the block underneath (a redstone block pushed in under it,
- * say) or from any side - opens it; it closes once none of them is powered. <b>Loading.</b> Right-click any part while
- * carrying a tied ovomorph - only with avp_alien installed (see {@code compatibility.avp_alien.PedestalEggs}, which is
- * the only code that touches avp_alien's classes).
+ * The ovomorph pedestal: a hollow octagon whose lid opens to raise a tied egg inside. 24 px across, so it is a 3x3 of
+ * blocks centred on the one clicked; {@link #PART_X} and {@link #PART_Z} are world offsets (centre 1,1) since the
+ * octagon does not turn. {@link #FACING} and {@link #DIAGONAL} only turn the model (eight directions, like the
+ * sacrificial altar). Power into any of its nine blocks opens it. Loading a tied ovomorph needs avp_alien
+ * ({@code compatibility.avp_alien.PedestalEggs} is the only code touching its classes). The centre holds the block
+ * entity.
  */
 public class OvomorphPedestalBlock extends HorizontalDirectionalBlock implements EntityBlock {
 
@@ -91,9 +79,7 @@ public class OvomorphPedestalBlock extends HorizontalDirectionalBlock implements
         builder.add(FACING, PART_X, PART_Z, DIAGONAL);
     }
 
-    // ---------------------------------------------------------------------------------------------------------------
     // Parts
-    // ---------------------------------------------------------------------------------------------------------------
 
     /**
      * Whether this state is the centre block, which holds the block entity.
@@ -120,14 +106,13 @@ public class OvomorphPedestalBlock extends HorizontalDirectionalBlock implements
         return centre.setValue(PART_X, dx + 1).setValue(PART_Z, dz + 1);
     }
 
-    // ---------------------------------------------------------------------------------------------------------------
     // Placement and removal
-    // ---------------------------------------------------------------------------------------------------------------
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        // The nearest of eight directions, facing the player, as the sacrificial altar and statues do (yaw grows
-        // clockwise: south 0, west 90, north 180). A diagonal keeps the cardinal it sits 45 degrees clockwise of.
+        // The nearest of eight directions, facing the player, as the altar and statues do. A diagonal keeps the
+        // cardinal
+        // it sits 45 degrees clockwise of.
         var toPlayer = context.getRotation() + 180.0F;
         var diagonal = Math.floorMod(Math.round(toPlayer / 45.0F), 8) % 2 == 1;
         var facing = Direction.fromYRot(diagonal ? toPlayer - 45.0F : toPlayer);
@@ -244,13 +229,10 @@ public class OvomorphPedestalBlock extends HorizontalDirectionalBlock implements
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
-    // ---------------------------------------------------------------------------------------------------------------
     // Redstone
-    // ---------------------------------------------------------------------------------------------------------------
 
     /**
-     * Whether any of the pedestal's nine blocks has a redstone signal coming into it - from underneath or any side. The
-     * pedestal is 3x3, so power under any of it counts, not only under the centre.
+     * Whether any of the pedestal's nine blocks has a redstone signal coming in, from underneath or any side.
      *
      * @param level  the level
      * @param centre the pedestal's centre block
@@ -289,9 +271,7 @@ public class OvomorphPedestalBlock extends HorizontalDirectionalBlock implements
         }
     }
 
-    // ---------------------------------------------------------------------------------------------------------------
     // Loading an egg
-    // ---------------------------------------------------------------------------------------------------------------
 
     @Override
     protected @NotNull InteractionResult useWithoutItem(
@@ -309,7 +289,7 @@ public class OvomorphPedestalBlock extends HorizontalDirectionalBlock implements
             return InteractionResult.PASS;
         }
 
-        // [stated] "loading the pedestal can only happen with avp alien installed".
+        // Loading needs avp_alien installed.
         if (!AVPAlien.MOD.isLoaded()) {
             player.displayClientMessage(Component.literal("The pedestal holds an ovomorph - avp_alien is not installed."), true);
             return InteractionResult.CONSUME;
@@ -319,9 +299,7 @@ public class OvomorphPedestalBlock extends HorizontalDirectionalBlock implements
         return InteractionResult.CONSUME;
     }
 
-    // ---------------------------------------------------------------------------------------------------------------
     // Shape, rendering, block entity
-    // ---------------------------------------------------------------------------------------------------------------
 
     @Override
     protected @NotNull VoxelShape getShape(

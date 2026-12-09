@@ -16,19 +16,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The carving progress of every nuclear explosion that has not finished yet, per dimension.
- * <p>
- * An in-flight explosion otherwise lives only in memory: the cursors inside the processor plus a queued task in the
- * server scheduler. Any world unload ends it mid-carve, and in singleplayer logging out IS a world unload, so a player
- * who quits partway through comes back to a half-dug crater that never completes.
- * <p>
- * Restarting the explosion from scratch is not an alternative. The terrain transform READS the block it is replacing,
- * so a second pass over ground that has already been carved transforms the results again and the crater changes
- * appearance. Only resuming from exactly where it stopped is correct.
- * <p>
- * What is stored is deliberately tiny - an id, the centre, two ints and the opaque cursor array, on the order of thirty
- * ints per explosion. The callbacks cannot be stored at all, being lambdas, so the consumer rebuilds the explosion with
- * its callbacks and then restores the cursor state into it.
+ * Carving progress of every unfinished nuclear explosion, per dimension, so one interrupted by a world unload (in
+ * single player, logging out) resumes exactly where it stopped. Restarting would re-transform already carved terrain.
+ * Only the id, centre, two ints and the opaque cursor array are stored; the caller rebuilds the explosion and its
+ * callbacks, then restores the cursors.
  */
 public class PlasmaDetonationSavedData extends SavedData {
 
@@ -53,7 +44,7 @@ public class PlasmaDetonationSavedData extends SavedData {
     /**
      * Everything needed to rebuild an interrupted explosion and put it back where it stopped.
      *
-     * @param cursorState opaque to this class - produced by and only meaningful to the explosion library.
+     * @param cursorState opaque here; only meaningful to the explosion library
      */
     public record PendingExplosion(
         UUID id,
@@ -64,17 +55,9 @@ public class PlasmaDetonationSavedData extends SavedData {
     ) {}
 
     /**
-     * The three-argument factory is deliberate, and the two-argument one must NOT be used here.
-     * <p>
-     * NeoForge patches {@code SavedData.Factory} with a two-argument constructor that passes a null data-fix type, and
-     * patches {@code DimensionDataStorage} to tolerate that null. Vanilla has neither. This module compiles against the
-     * vanilla jar, so the short form does not exist at compile time - and on Fabric, which runs unpatched vanilla, a
-     * null type would dereference straight into a crash on load.
-     * <p>
-     * Which type is named barely matters. {@code SavedData.save} stamps the current data version into every file it
-     * writes, so on read the fixer is asked to migrate from the current version to the current version and hands the
-     * tag back untouched. A near-empty schema is named anyway, so nothing here would be rewritten even if that ever
-     * stopped being true.
+     * Uses the three-argument {@code SavedData.Factory}: the two-argument form is a NeoForge patch that the common
+     * module cannot see, and its null data-fix type would crash on unpatched Fabric. The named type barely matters,
+     * since files are stamped with the current data version.
      */
     public static PlasmaDetonationSavedData get(ServerLevel level) {
         return level.getDataStorage()
@@ -124,10 +107,8 @@ public class PlasmaDetonationSavedData extends SavedData {
     private final Map<UUID, PendingExplosion> pendingExplosions = new LinkedHashMap<>();
 
     /**
-     * Records the progress of an explosion, overwriting any earlier snapshot of the same one.
-     * <p>
-     * Called once per carving cycle. That is a field write and a dirty flag, not a file write - saved data only reaches
-     * disk when the world saves - so the cost is negligible and at most one cycle of progress can ever be lost.
+     * Records an explosion's progress, replacing any earlier snapshot. Called once per carving cycle; it only marks the
+     * data dirty, so at most one cycle of progress is lost.
      */
     public void record(UUID id, Vec3 center, int radius, int maxKnockback, int[] cursorState) {
         pendingExplosions.put(id, new PendingExplosion(id, center, radius, maxKnockback, cursorState));
@@ -140,10 +121,7 @@ public class PlasmaDetonationSavedData extends SavedData {
         }
     }
 
-    /**
-     * A snapshot of what is outstanding, safe to iterate while resuming - which re-records into this map on its first
-     * cycle.
-     */
+    /** A snapshot of what is outstanding, safe to iterate while resuming (which re-records into the map). */
     public List<PendingExplosion> pendingExplosions() {
         return List.copyOf(pendingExplosions.values());
     }

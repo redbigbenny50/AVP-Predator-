@@ -1,13 +1,9 @@
 package com.predator.common.gameplay.clan;
 
 /**
- * Nov 29 - a player's rank with a clan, from their reputation with it (the team doc's Ranks table). [stated] the ranks
- * carry player names, not the yautja ones: "Prey, Marked, Worthy, Honored, Proven, Hunt Kin, Blood Kin", and below Prey
- * "blood fued" and "war enemy". Each rank starts at its value and runs to the next.
- * <p>
- * Nov 29 - [stated] "make a buffer rep called dishonored -1 to -999": one bad act no longer sends a death squad.
- * Dishonored is a warning step and is treated like Prey (Youngblood Hunters, tier 1 bounties, no buying). Blood Feud is
- * now -1,000 to -2,000, War Enemy below -2,000.
+ * A player's rank with a clan, from their reputation with it. Each rank starts at its value and runs to the next.
+ * Dishonored (-1 to -999) is a warning step treated like Prey (Youngblood Hunters, tier 1 bounties, no buying), so one
+ * bad act does not send a death squad. Blood Feud is -1,000 to -2,000, War Enemy below -2,000.
  */
 public enum ClanRank {
 

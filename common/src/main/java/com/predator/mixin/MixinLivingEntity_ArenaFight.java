@@ -14,13 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 8 - the arena's rules on living things.
- * <ul>
- * <li>A fighter never dies: the killing blow is caught where vanilla checks for a totem (before the totem is used) and
- * {@link ArenaFights#rescue} takes them out of the fight instead. [stated] "death in the arena doesnt count".</li>
- * <li>Arena mobs drop no items and no experience.</li>
- * <li>Arena mobs never hurt each other (MobArena's monster-infight off), so a stray arrow cannot clear a round.</li>
- * </ul>
+ * The arena's rules on living things: a fighter's killing blow is caught at the totem check and
+ * {@link ArenaFights#rescue} takes them out instead; arena mobs drop nothing and never hurt each other.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_ArenaFight {
@@ -65,9 +60,8 @@ public abstract class MixinLivingEntity_ArenaFight {
             return;
         }
 
-        // [stated] "No one can fire or attack from outside the border and those inside cant attack outside": the one
-        // who caused it (an arrow's shooter, not the arrow) and the one hurt must be on the same side of a fighting
-        // arena's border. Free when no fight is running anywhere.
+        // No attacks across a fighting arena's border: the attacker (an arrow's shooter) and the victim must be on the
+        // same side. Free when no fight is running.
         if (!self.level().isClientSide && ArenaFights.acrossBorder(self.level(), attacker, self)) {
             cir.setReturnValue(false);
         }

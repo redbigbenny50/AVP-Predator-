@@ -19,26 +19,11 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 /**
- * Draws the WORN gauntlet on the player's real arm in third person.
- * <h2>⚠⚠ WORN MEANS PARENTED TO THE ARM BONE, LIKE ARMOUR — NOT PLACED BY DISPLAY TRANSFORMS</h2> A held item hangs off
- * the hand and is offset by {@code thirdperson_*}; it can never track the forearm. This layer moves into the vanilla
- * arm part's own frame ({@code leftArm.translateAndRotate}) so the gauntlet inherits every arm pose for free — the
- * ready raise, walking, the combi stick stab, riding.
- * <h2>⚠⚠ HOW THE AUTHORED PLACEMENT CARRIES OVER WITHOUT TOUCHING THE GEO</h2> In first person BLib draws the skin arm
- * at a known matrix inside the rig ({@code AzItemArmRenderUtil.rigArmMatrix}: the rig's animated {@code leftArm} bone,
- * then the 0.67/1.33 size fudge, the centring shift, the 180-degree turn, the part pivot). The gauntlet is authored
- * relative to that arm. So from the real arm's frame, applying the INVERSE of that matrix puts the gauntlet exactly
- * where it sits on the first-person arm — with {@code fire}'s tilt and {@code open}'s swing coming through relative to
- * the arm, because the bone is read LIVE from the stack's animator. The rig arm's own rotation cancels out (the real
- * arm supplies it), which is why the {@code ready} clip's root offset stops mattering here.
- * <p>
- * The inverse is taken from BLib's helper, not re-derived, so the two views cannot drift apart.
- * <h2>⚠ The in-hand render is cancelled while equipped</h2> {@code MixinItemInHandLayer_GauntletWorn}. Without it the
- * gauntlet draws twice — once here on the arm and once floating off the hand.
- * <h2>⚠ First frame for another player</h2> Nothing else renders a remote player's offhand gauntlet through BLib once
- * the in-hand render is cancelled, so its animator does not exist until this layer draws it. On that first frame the
- * rig bone cannot be read, so the render goes through at zero scale purely to create the animator; from the next frame
- * on it is placed normally.
+ * Draws the worn gauntlet on the player's real arm in third person, parented to the arm part like armour so it follows
+ * every arm pose. The inverse of BLib's first-person rig-arm matrix ({@code AzItemArmRenderUtil}) places it exactly
+ * where it sits on the first-person arm, with the clips' bone read live from the stack's animator.
+ * {@code MixinItemInHandLayer_GauntletWorn} cancels the in-hand render so it is not drawn twice. A remote player's
+ * first frame renders at zero scale only to create the animator.
  */
 public class GauntletArmLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
@@ -59,7 +44,7 @@ public class GauntletArmLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         float netHeadYaw,
         float headPitch
     ) {
-        // ⚠ First line is one item check. This runs for every player every frame.
+        // Runs for every player every frame; the first check is one item lookup.
         var stack = GauntletItem.equipped(player);
 
         if (stack.isEmpty()) {
@@ -76,15 +61,14 @@ public class GauntletArmLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         part.translateAndRotate(poseStack);
 
         if (rigBone == null) {
-            // ⚠ No animator yet (remote player, first frame). Render invisibly so BLib creates one — see class doc.
+            // No animator yet (remote player, first frame). Render invisibly so BLib creates one.
             poseStack.scale(0.0F, 0.0F, 0.0F);
         } else {
             poseStack.mulPose(AzItemArmRenderUtil.rigArmMatrix(rigBone, left).invert());
         }
 
-        // ⚠ ItemRenderer.render translates -0.5 on every axis before a builtin renderer, and BLib's preRender adds
-        // back +0.5 on X and Z (useNewOffset). The net -0.5 on Y is cancelled here so the geo's origin lands at the
-        // rig's origin, the same relationship the first-person render has.
+        // ItemRenderer.render shifts -0.5 on every axis and BLib's preRender adds +0.5 back on X and Z; cancel the
+        // remaining -0.5 on Y so the geo's origin lands at the rig's origin, as in first person.
         poseStack.translate(0.0F, 0.5F, 0.0F);
 
         Minecraft.getInstance()

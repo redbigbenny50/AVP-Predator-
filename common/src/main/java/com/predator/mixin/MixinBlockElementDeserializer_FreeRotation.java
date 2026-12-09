@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 20 - a block model element with an {@value FreeElementRotations#KEY} object turns by any angle (vanilla's own
- * reader only allows one axis at -45/-22.5/22.5/45). See {@link FreeElementRotations}.
+ * A block model element with a {@value FreeElementRotations#KEY} object turns by any angle (vanilla only allows one
+ * axis at -45/-22.5/22.5/45). See {@link FreeElementRotations}.
  */
 @Mixin(targets = "net.minecraft.client.renderer.block.model.BlockElement$Deserializer")
 public abstract class MixinBlockElementDeserializer_FreeRotation {

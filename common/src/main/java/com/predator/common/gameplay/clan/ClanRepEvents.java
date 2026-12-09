@@ -28,22 +28,10 @@ import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 29 - where clan reputation is earned and lost (the team doc's Gains and Losses tables).
- * <ul>
- * <li>Worthy kill: a xenomorph, or a monster with 40 or more health: 2 to 10 by its health, with every clan, up to 30 a
- * day.</li>
- * <li>Defending a worshipper village: killing a mob that is after a worshipper: 5 each with that worshipper's clan, up
- * to 100 a day.</li>
- * <li>Witnessed kills: [stated] only "if its in their structure bounds, the village bounds, or in view of other
- * worshipers, villagers, colonists, or yautja". A worshipper costs 150 with its clan and a tenth with every other; a
- * villager or colonist costs a tenth of 25 (3) with every clan, because human faction rep is locked for now.</li>
- * <li>Trading: 2 with the worshipper's clan per trade, up to 60 a day; every third trade also 2 with every clan, up to
- * 20 a day.</li>
- * <li>Altar offerings: a cleaned skull given to an Offering Altar: 15 with the clan, 4 a day.</li>
- * <li>Capturing a yautja in shackles: -100 with its clan.</li>
- * <li>Hunts won and lost, and running from a fight: in HuntDirector and {@link ClanRepFlee}.</li>
- * </ul>
- * Arena mobs and Youngblood Challenge yautja earn nothing here: those fights pay their own way.
+ * Where clan reputation is earned and lost: worthy kills (xenos, or monsters with 40+ health) with every clan,
+ * defending worshippers, trading and altar offerings with the Jungle clan, and witnessed kills of worshippers,
+ * villagers or colonists as losses. Capturing a yautja costs rep with its clan. Hunts pay in HuntDirector and fleeing
+ * in {@link ClanRepFlee}; arena mobs and Youngblood Challenge yautja earn nothing here.
  */
 public final class ClanRepEvents {
 
@@ -73,10 +61,10 @@ public final class ClanRepEvents {
 
     public static final int CAPTURE_LOSS = -100;
 
-    /** [stated] Hunter kills pay rep by tier: Youngblood, Blooded, Elite, Elder, Clan Leader. */
+    /** Hunter kills pay rep by tier: Youngblood, Blooded, Elite, Elder, Clan Leader. */
     public static final int[] HUNT_WON = { 150, 250, 400, 600, 800 };
 
-    /** [stated] "losing a hunt should lower your rep some": the same as losing a tier challenge. */
+    /** Losing a hunt costs the same as losing a tier challenge. */
     public static final int HUNT_LOST = -50;
 
     private static final TagKey<EntityType<?>> XENOMORPHS = TagKey.create(
@@ -122,12 +110,11 @@ public final class ClanRepEvents {
 
         if (isVillagerOrColonist(victim)) {
             if (witnessed(level, killer, victim)) {
-                // Dec 6 - tester: "colonists are seen as villagers". One message covered all three; each is named now.
+                // Named separately so a colonist isn't reported as a villager.
                 var who = victim instanceof AbstractVillager
                     ? victim instanceof net.minecraft.world.entity.npc.WanderingTrader ? "a wandering trader" : "a villager"
                     : "a colonist";
-                // Dec 6 - [stated] "make it round up to 3": a tenth of 25 is 2.5, and whole-number division made it 2.
-                // His rule the same day: gains round down, penalties round up (ClanReputation.rounded).
+                // A tenth of 25 is 2.5; gains round down and penalties round up (ClanReputation.rounded), so 3.
                 ClanReputation.all(killer, ClanReputation.rounded(VILLAGER_LOSS / 10.0D), "", 0, "killed " + who);
             }
 
@@ -146,7 +133,7 @@ public final class ClanRepEvents {
         }
     }
 
-    /** Each trade with a worshipper. */
+    /** Each trade with a worshipper: Jungle clan rep, and every third trade a little with every clan. */
     public static void onTrade(ServerPlayer player) {
         ClanReputation.capped(player, YautjaClan.JUNGLE, TRADE_EACH, "trade", TRADE_DAILY, "trade");
         ClanReputation.useToday(player, "trades", 1);
@@ -156,10 +143,7 @@ public final class ClanRepEvents {
         }
     }
 
-    /**
-     * [stated] shackling a yautja "counts as capturing one". (Bad bloods, which would be exempt, are not in the game
-     * yet.)
-     */
+    /** Shackling a yautja counts as capturing one. Bad bloods, which would be exempt, are not in the game yet. */
     public static void onYautjaCaptured(ServerPlayer player, Yautja yautja) {
         var clan = YautjaClan.of(yautja);
         ClanReputation.change(player, clan == null ? YautjaClan.JUNGLE : clan, CAPTURE_LOSS, "captured a yautja");
@@ -183,9 +167,8 @@ public final class ClanRepEvents {
     }
 
     /**
-     * A cleaned skull offered at an Offering Altar, 4 a day. [stated] the altar "takes the skull and then displays it
-     * and consumes it next day": it rests on the altar (see OfferingAltarBlockEntity) and the rep is given now.
-     * {@return whether the altar took it}
+     * A cleaned skull offered at an Offering Altar, {@code ALTAR_DAILY} a day. It rests on the altar (consumed the next
+     * day, see OfferingAltarBlockEntity) and the rep is given now. {@return whether the altar took it}
      */
     public static boolean offer(
         ServerLevel level,
@@ -232,10 +215,7 @@ public final class ClanRepEvents {
             .isEmpty();
     }
 
-    /**
-     * [stated] counts "if its in their structure bounds, the village bounds, or in view of other worshipers, villagers,
-     * colonists, or yautja".
-     */
+    /** Counts inside a village structure, or in view of a worshipper, villager, colonist or yautja within 32 blocks. */
     private static boolean witnessed(ServerLevel level, ServerPlayer killer, LivingEntity victim) {
         if (level.structureManager().getStructureWithPieceAt(victim.blockPosition(), StructureTags.VILLAGE).isValid()) {
             return true;

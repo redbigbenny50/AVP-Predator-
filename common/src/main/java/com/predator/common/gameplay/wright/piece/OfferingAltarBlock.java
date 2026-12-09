@@ -17,10 +17,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 29 - the Offering Altar. [stated] It "takes the skull and then displays it and consumes it next day which would
- * stop displaying it". Right-click with a cleaned skull: it sits on top of the altar and the clan rep is given at once;
- * at the next day it is consumed. One skull at a time. The skull belongs to the clan once offered, so breaking the
- * altar does not give it back (otherwise an offering could be made again and again for rep).
+ * The Offering Altar: right-click with a cleaned skull to display it and get the clan rep at once; it is consumed the
+ * next day. One skull at a time. Breaking the altar doesn't return it, or the same skull could be offered again.
  */
 public class OfferingAltarBlock extends WrightPieceBlock implements EntityBlock {
 

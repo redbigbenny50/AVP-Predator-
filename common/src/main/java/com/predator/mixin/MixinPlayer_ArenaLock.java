@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 8 - nothing is placed or poured inside a fighting arena's border either (blocks, buckets, flint and steel):
- * vanilla asks {@code mayUseItemAt} before every such use. Inert until a fight runs.
+ * Nothing is placed or poured inside a fighting arena's border either (blocks, buckets, flint and steel): vanilla asks
+ * {@code mayUseItemAt} before every such use. Inert until a fight runs.
  */
 @Mixin(Player.class)
 public abstract class MixinPlayer_ArenaLock {

@@ -1,17 +1,16 @@
 package com.predator.common.gameplay.wright.piece;
 
 /**
- * ⚠ GENERATED - the part lists, outline and collision boxes of the Shaman pieces, straight out of their exported
- * models. Kept in their own class, one method per piece, so no single static initialiser outgrows the JVM's 64 KB
- * method limit. Edit the models and re-export rather than hand-editing the numbers.
+ * Generated: the part lists, outline and collision boxes of the Shaman pieces, from their exported models. One method
+ * per piece keeps each under the JVM's 64 KB method limit. Re-export the models rather than hand-editing numbers.
  */
 final class StonePieceSpecsShaman {
 
     private StonePieceSpecsShaman() {}
 
     static WrightPieceSpec spiritTotem() {
-        // Nov 20 - his updated totem stands 40 px, so the feather crest's top 8 px claims a third block. The models
-        // draw everything from the lower two (spirit_totem_000 and _010); the third block is outline only.
+        // The totem stands 40 px, so the feather crest's top 8 px claims a third block. The models draw everything from
+        // the lower two (spirit_totem_000 and _010); the third block is outline only.
         return new WrightPieceSpec(
             "spirit_totem",
             new int[][] { { 0, 0, 0 }, { 0, 1, 0 }, { 0, 2, 0 } },
@@ -164,7 +163,17 @@ final class StonePieceSpecsShaman {
             null,
             false,
             false,
-            new double[0][]
+            // One display spot per potion, bottom row then top row; the potions are its default groups (see
+            // WrightPieceBlock.DECORATED).
+            new double[][] {
+                { 2.0, 5.0, 15.0, 0.45, 2.0, 7.0, 15.0 },
+                { 6.0, 5.0, 15.0, 0.45, 6.0, 7.0, 15.0 },
+                { 10.0, 5.0, 15.0, 0.45, 10.0, 7.0, 15.0 },
+                { 14.0, 5.0, 15.0, 0.45, 14.0, 7.0, 15.0 },
+                { 2.0, 13.0, 15.0, 0.45, 2.0, 15.0, 15.0 },
+                { 6.0, 13.0, 15.0, 0.45, 6.0, 15.0, 15.0 },
+                { 10.0, 13.0, 15.0, 0.45, 10.0, 15.0, 15.0 },
+                { 14.0, 13.0, 15.0, 0.45, 14.0, 15.0, 15.0 } }
         );
     }
 

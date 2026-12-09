@@ -4,12 +4,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Nov 18 - which clip each player's shoulder caster is playing.
- * <p>
- * [stated] "when loaded and yes swing up when selected": loaded but not selected it sits stowed ({@code caster.idle});
- * selected it swings up ({@code caster.aim}, then {@code caster.ready}); deselected it folds away
- * ({@code caster.disarm}, then idle); a shot plays {@code caster.shoot}. A caster first seen already selected - a
- * player walking into view - starts deployed rather than replaying the swing.
+ * Which clip each player's shoulder caster is playing: stowed ({@code caster.idle}) when not selected, swinging up
+ * ({@code caster.aim} then {@code caster.ready}) when selected, folding away ({@code caster.disarm}) when deselected,
+ * and {@code caster.shoot} on a shot. A caster first seen already selected starts deployed instead of replaying the
+ * swing.
  */
 public final class ShoulderCasterAnimator {
 
@@ -110,8 +108,8 @@ public final class ShoulderCasterAnimator {
     public static Playback update(int entityId, boolean deployed, long firedAt, double now, ShoulderCasterClips clips) {
         var playback = PLAYBACK.get(entityId);
 
-        // ⚠ A player gone from view for a while starts fresh, in the pose its selection says, rather than finishing a
-        // swing it began minutes ago.
+        // A player gone from view for over 2 s starts fresh in the pose its selection says, rather than finishing an
+        // old swing.
         if (playback == null || now - playback.lastSeen > 2.0D) {
             playback = new Playback(deployed, firedAt, now);
             PLAYBACK.put(entityId, playback);
@@ -155,8 +153,8 @@ public final class ShoulderCasterAnimator {
             }
         }
 
-        // A shot since the last frame: the recoil, when deployed. ⚠ Compared to the last time SEEN, so a shot that
-        // happened while out of view does not replay on return.
+        // A shot since the last frame: the recoil, when deployed. A player returning after 2 s starts with the
+        // current shot time, so a shot fired out of view does not replay.
         if (firedAt > playback.lastFiredAt) {
             playback.lastFiredAt = firedAt;
 
@@ -173,11 +171,9 @@ public final class ShoulderCasterAnimator {
         playback.start = now;
     }
 
-    /** Forgets every player - a new world. */
     /**
-     * Nov 21 - the player is in view with no caster up on their back (no gauntlet worn, or none loaded). Remembered as
-     * stowed, so putting the gauntlet on with the caster selected swings it up (matching the rise sound) instead of it
-     * appearing already raised. A player who was out of view still starts in the pose their selection says.
+     * The player is in view with no caster up (no gauntlet worn, or none loaded). Remembered as stowed, so putting the
+     * gauntlet on with the caster selected swings it up instead of it appearing already raised.
      */
     public static void absent(int entityId, double now) {
         var playback = PLAYBACK.get(entityId);
@@ -190,6 +186,7 @@ public final class ShoulderCasterAnimator {
         playback.lastSeen = now;
     }
 
+    /** Forgets every player; a new world. */
     public static void clear() {
         PLAYBACK.clear();
     }

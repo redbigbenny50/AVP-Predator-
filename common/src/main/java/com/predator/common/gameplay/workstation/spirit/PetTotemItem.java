@@ -10,8 +10,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * Nov 8 - a fallen pet's spirit, carved into a little totem. Bring it to a Shaman's Spirit Totem with a gold ingot to
- * call the pet back.
+ * A fallen pet's spirit, carved into a little totem. Bring it to a Shaman's Spirit Totem with a gold ingot to call the
+ * pet back.
  */
 public class PetTotemItem extends Item {
 

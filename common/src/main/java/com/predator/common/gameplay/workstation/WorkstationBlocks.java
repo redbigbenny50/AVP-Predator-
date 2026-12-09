@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
-/** Nov 8 - the blocks the worshipper workstations make, registered through {@link PredatorBlocks#REGISTRY}. */
+/** The blocks the worshipper workstations make, registered through {@link PredatorBlocks#REGISTRY}. */
 public final class WorkstationBlocks {
 
     /** The Butcher's Hunter's Feast. Breaks like cake: no drop (eat it instead). */

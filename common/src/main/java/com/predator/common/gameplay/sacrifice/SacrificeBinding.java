@@ -22,23 +22,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Nov 9 - binding a sacrifice to an altar. Nov 10 - moved from the sarcophagus to the sacrificial altar: [stated]
- * "theres a thing called the sacrificial altar lets have that be what they are bound to and the sorcoughogus just be a
- * stone storage thing". [stated] "We should be able to use leads to bind chosen or worshippers and then right click the
- * altars while holding the lead to place them on it", with "lets use the sarcophagus for this", vanilla villagers
- * included, and the bound victim drawing facehuggers.
- * <p>
- * A bound victim lies on its back along the altar's slab, head on its second block, through the vanilla sleeping pose:
- * both the vanilla renderer and AzureLib's turn a sleeper by its body yaw when there is no bed, which works for all
- * eight directions. What keeps it there:
- * <ul>
- * <li>the entity tag {@link #BOUND_TAG} - saved with the entity, and read by avp_alien (a bound victim is a valid
- * facehugger host, and huggers go for it first);</li>
- * <li>NoAI - no goals, no brain, so it cannot get up or walk away;</li>
- * <li>the vanilla sleeping position (saved as SleepingX/Y/Z) - the head block of the altar.</li>
- * </ul>
- * MixinLivingEntity_SacrificeBound stops vanilla waking it (an altar is not a bed, and being hurt wakes a sleeper) and
- * lays it out here instead of vanilla's bed spot, on binding and every time the chunk reloads.
+ * Binding a sacrifice (a worshipper or villager on a lead) to a sacrificial altar. The victim lies on its back along
+ * the altar through the vanilla sleeping pose, held by {@link #BOUND_TAG} (saved; avp_alien treats it as a preferred
+ * facehugger host), NoAI, and the sleeping position on the altar's head block. MixinLivingEntity_SacrificeBound stops
+ * vanilla waking it and lays it out here, on binding and every chunk reload.
  */
 public final class SacrificeBinding {
 
@@ -48,7 +35,7 @@ public final class SacrificeBinding {
     /** The altar's slab top: 15 px, between its two rims (a bed's sleeper lies at 11 px). */
     private static final double ALTAR_TOP = 15.0D / 16.0D;
 
-    /** How far a leashed mob may be from the player to be bound - vanilla's own leash snap distance. */
+    /** How far a leashed mob may be from the player to be bound: vanilla's leash snap distance. */
     private static final double LEASH_REACH = 10.0D;
 
     private SacrificeBinding() {
@@ -132,13 +119,12 @@ public final class SacrificeBinding {
 
         mob.addTag(BOUND_TAG);
         mob.setNoAi(true);
-        // Nov 9 audit - a worshipper from an egg or natural spawn may despawn when no player is near; a sacrifice
-        // stays.
+        // A worshipper from an egg or natural spawn may despawn with no player near; a sacrifice stays.
         mob.setPersistenceRequired();
         mob.setTarget(null);
         mob.getNavigation().stop();
-        // startSleeping sets the pose and the sleeping position, and calls setPosToBed - which the mixin routes to
-        // layOut, so binding and every later reload put the body in exactly the same place.
+        // startSleeping sets the pose and sleeping position and calls setPosToBed, which the mixin routes to layOut, so
+        // binding and every reload put the body in the same place.
         mob.startSleeping(SacrificialAltarBlock.headPos(origin, state));
         mob.level().playSound(null, mob.blockPosition(), SoundEvents.LEASH_KNOT_BREAK, SoundSource.NEUTRAL, 1.0F, 0.8F);
     }
@@ -157,12 +143,9 @@ public final class SacrificeBinding {
     }
 
     /**
-     * Places a bound victim on the altar whose head block is {@code headPos}: on its back, head at the head end.
-     * <p>
-     * Vanilla lays a bed sleeper with its head on the head block and draws the body shifted (eye height - 0.1) toward
-     * the foot, turned by the bed's direction. With no bed it applies no shift and turns by the body yaw instead. So
-     * here the position is that shifted point (the feet) and the yaw is the head direction - the same picture, in any
-     * of the eight directions.
+     * Places a bound victim on the altar whose head block is {@code headPos}: on its back, head at the head end. With
+     * no bed, vanilla applies no foot-ward shift and turns a sleeper by body yaw, so the position is set to the shifted
+     * point (the feet) and the yaw to the head direction.
      *
      * @param entity  the bound victim
      * @param headPos the altar's head block
@@ -176,19 +159,18 @@ public final class SacrificeBinding {
         }
 
         var dir = SacrificialAltarBlock.headDirection(state);
-        // The head rests half a block in from the head end - where a bed puts it. The middle of the altar is
-        // the shared edge (straight) or corner (diagonal) of its two blocks: half a block back from the head block's
-        // centre along the head direction.
+        // The head rests half a block in from the head end, as on a bed: the altar's middle is half a block back from
+        // the
+        // head block's centre (sqrt 0.5 on a diagonal).
         var headCentre = Vec3.atBottomCenterOf(headPos);
         var middle = headCentre.subtract(dir.scale(SacrificialAltarBlock.isDiagonal(state) ? Math.sqrt(0.5D) : 0.5D));
         var head = middle.add(dir.scale(0.5D));
         var feet = head.subtract(dir.scale(entity.getEyeHeight(Pose.STANDING) - 0.1D));
         entity.setPos(feet.x, headPos.getY() + ALTAR_TOP, feet.z);
 
-        // The yaw a sleeper with no bed is turned by. Both renderers turn a sleeper Y(yaw), Z(90), Y(270), which lays
-        // the body's head along (-cos yaw, 0, sin yaw); and both map a bed direction the same way - south 90, west 0,
-        // north 270, east 180 (vanilla's LivingEntityRenderer and AzureLib's RenderUtil, read from their bytecode
-        // switch maps). So for a head direction (x, z) the yaw is atan2(z, -x), for villagers and worshippers alike.
+        // Both renderers turn a bedless sleeper Y(yaw), Z(90), Y(270), laying the head along (-cos yaw, 0, sin yaw), so
+        // for
+        // a head direction (x, z) the yaw is atan2(z, -x).
         var yaw = (float) Math.toDegrees(Math.atan2(dir.z, -dir.x));
         entity.setYRot(yaw);
         entity.setYHeadRot(yaw);

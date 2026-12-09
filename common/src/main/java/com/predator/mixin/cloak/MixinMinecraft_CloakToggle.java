@@ -10,12 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Turns left-click-while-holding-the-device into a cloak toggle.
- * <p>
- * This intercept is necessary rather than stylistic: a left click on air never reaches the server at all in vanilla —
- * it produces a swing animation and nothing else — so {@code Item#use} and the block-break path both miss the case that
- * matters. Cancelling {@code startAttack} also means holding the device can neither mine nor swing at a mob, which is
- * the right trade for a dedicated gadget.
+ * Left-click while holding the cloaking device toggles the cloak. Needed because a left click on air never reaches the
+ * server; cancelling {@code startAttack} also stops the device mining or hitting.
  */
 @Mixin(Minecraft.class)
 public abstract class MixinMinecraft_CloakToggle {

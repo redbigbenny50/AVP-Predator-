@@ -10,14 +10,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Vision mode persisted on a predator helmet stack. The helmet's wearer toggles between modes via the
- * {@code toggle_vision} keybind, which sends a C2S packet that rotates this value through {@link #cycleNext()}.
- * <p>
- * Each non-regular mode owns a {@link #visibleTag()} (entities the mode renders) and a {@link #hotTag()} (entities that
- * read as fully-lit in that mode). Adding a future vision is one new enum case + one tag pair.
- * <p>
- * The vision post-effect's {@code enabledWhen} supplier reads the equipped helmet's component each frame, so taking the
- * helmet off automatically disables the effect — the helmet's stored mode is preserved and resumes on re-equip.
+ * Vision mode stored on a predator helmet, stepped by the keybind through {@link #cycleNext()}. Each non-regular mode
+ * has a {@link #visibleTag()} and optionally a {@link #hotTag()}. The effect reads the worn helmet each frame, so
+ * taking it off turns the vision off and the stored mode resumes on re-equip.
  */
 public enum PredatorVisionMode {
 
@@ -27,10 +22,7 @@ public enum PredatorVisionMode {
     /** Thermal-vision post-effect. Visible: warm-blooded biology. Hot: fire creatures, lava-dwellers. */
     THERMAL(PredatorEntityTypeTags.THERMAL_VISIBLE, PredatorEntityTypeTags.THERMAL_HOT),
 
-    /**
-     * Electromagnetic-vision post-effect. Visible: end-realm beings. No hot/cold concept — entities are either EM or
-     * they aren't, with no per-mob brightness boost.
-     */
+    /** Electromagnetic-vision post-effect. Entities are either EM-visible or not; there is no hot tag. */
     ELECTROMAGNETIC(PredatorEntityTypeTags.EM_VISIBLE, null);
 
     private final @Nullable TagKey<EntityType<?>> visibleTag;

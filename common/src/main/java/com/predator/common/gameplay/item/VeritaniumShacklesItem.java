@@ -10,8 +10,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * Nov 29 - Veritanium Shackles. Binding and freeing happen on the mob's own right-click (see Shackles), so they work on
- * every mob, even ones whose own right-click does something else.
+ * Veritanium Shackles. Binding and freeing happen on the mob's own right-click (see Shackles), so they work on every
+ * mob, even ones whose own right-click does something else.
  */
 public class VeritaniumShacklesItem extends Item {
 

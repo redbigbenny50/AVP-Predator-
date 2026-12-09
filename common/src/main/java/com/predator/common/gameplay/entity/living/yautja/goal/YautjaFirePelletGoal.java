@@ -13,19 +13,9 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.HitResult;
 
 /**
- * Fire pellets — pass 3. [stated] "fire pellet(used to burn down foilage cover and wooden structures/obsticles)".
- * <p>
- * When its target is HIDDEN and the first thing between them is FLAMMABLE — leaves, wood, wool, anything lava could
- * ignite — it fires a pellet at that block, which sets fire on the face it strikes (FirePelletProjectile, unchanged).
- * The cover burns and the prey is exposed.
- * <ul>
- * <li>⚠ Never when mobGriefing is off: fire spreads and destroys blocks, the same rule its mines and block breaking
- * follow.</li>
- * <li>⚠ Same gauntlet rules as the dart, net and whip: not with the battleaxe in hand; needs pellets in the rack, never
- * spends them.</li>
- * <li>A clear line of sight is not this goal's business — it only fires when the prey is behind something that
- * burns.</li>
- * </ul>
+ * Fire pellets: when the target is hidden behind flammable cover (leaves, wood, wool, anything lava could ignite), fire
+ * a pellet at that block to burn it away. Never when mobGriefing is off. Same gauntlet rules as the dart, net and whip:
+ * not with the battleaxe in hand, and needs pellets in the rack (never spent).
  */
 public class YautjaFirePelletGoal extends Goal {
 
@@ -107,7 +97,7 @@ public class YautjaFirePelletGoal extends Goal {
         pellet.shoot(aim.x, aim.y, aim.z, PELLET_SPEED, 0.0F);
         level.addFreshEntity(pellet);
 
-        // Oct 14 - silent before; now the player's gauntlet pellet sound (GauntletLauncher: volume 0.6, pitch 1.4).
+        // The player's gauntlet pellet sound (GauntletLauncher: volume 0.6, pitch 1.4).
         if (!yautja.isSilent()) {
             level.playSound(
                 null,

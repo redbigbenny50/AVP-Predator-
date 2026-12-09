@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-/** Nov 8 - a Mason statue in hand: its footprint, and for the weapon statues the replica its weapon was carved as. */
+/** A Mason statue in hand: its footprint, and for the weapon statues the replica its weapon was carved as. */
 public class StatueItem extends BlockItem {
 
     public StatueItem(StatueBlock block, Properties properties) {

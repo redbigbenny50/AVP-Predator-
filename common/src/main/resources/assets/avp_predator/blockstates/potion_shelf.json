@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "decorated=true,facing=north": {
       "model": "avp_predator:block/wright/stone/potion_shelf"
     },
-    "facing=east": {
+    "decorated=false,facing=north": {
+      "model": "avp_predator:block/wright/stone/potion_shelf_bare"
+    },
+    "decorated=true,facing=east": {
       "model": "avp_predator:block/wright/stone/potion_shelf",
       "y": 90
     },
-    "facing=south": {
+    "decorated=false,facing=east": {
+      "model": "avp_predator:block/wright/stone/potion_shelf_bare",
+      "y": 90
+    },
+    "decorated=true,facing=south": {
       "model": "avp_predator:block/wright/stone/potion_shelf",
       "y": 180
     },
-    "facing=west": {
+    "decorated=false,facing=south": {
+      "model": "avp_predator:block/wright/stone/potion_shelf_bare",
+      "y": 180
+    },
+    "decorated=true,facing=west": {
       "model": "avp_predator:block/wright/stone/potion_shelf",
+      "y": 270
+    },
+    "decorated=false,facing=west": {
+      "model": "avp_predator:block/wright/stone/potion_shelf_bare",
       "y": 270
     }
   }

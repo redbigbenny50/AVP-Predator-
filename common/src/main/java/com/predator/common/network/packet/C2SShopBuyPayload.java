@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-/** Nov 29 - buy one offer (by its place in HonorShop.OFFERS) from the Jungle Clan. The server checks everything. */
+/** Buy one offer (by its place in HonorShop.OFFERS) from the Jungle Clan. The server checks everything. */
 public record C2SShopBuyPayload(int offer) implements CustomPacketPayload {
 
     public static final ResourceLocation PAYLOAD_ID = PredatorResources.location("shop_buy");

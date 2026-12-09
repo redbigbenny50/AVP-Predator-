@@ -75,21 +75,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Nov 8 - the worshippers: the ancient people of AVP (2004) who serve the yautja.
- * <h2>His rulings</h2>
- * <ul>
- * <li>Structure like the colonists: one base model, the job is an outfit worn over it (never obtainable). Two spawn
- * eggs: the Worshipper (occasionally a Chosen) and the Warrior, which is its own entity type.</li>
- * <li>Pillager-style arms; skin a 50/50 villager/pillager blend (the textures and model carry that).</li>
- * <li>AI from Guard Villagers: defend the village from threats. NEUTRAL - hit a worshipper outside the arena and the
- * village turns on you: warriors throw spears and close to melee, the rest fight with iron swords and bows. It cools
- * down again over time, like zombified piglins.</li>
- * <li>A masked worshipper is spared one facehugger: the mask breaks instead. The next hug takes them. A new mask after
- * one Minecraft day if they live. The Chosen have no mask.</li>
- * <li>Trades in gold. Trading, and levelling a profession, earns yautja honor - slowly.</li>
- * <li>Every module optional: nothing here touches avp_alien or Gigeresque classes (tags are string keys; the hug hook
- * is a hook on vanilla's own startRiding, which recognises huggers by tag and id).</li>
- * </ul>
+ * The worshippers, the ancient people of AVP (2004) who serve the yautja. The job is an outfit over one base model.
+ * Neutral: hit one and the village turns on you for a while (warriors throw spears and melee, the rest use swords and
+ * bows). A mask spares them one facehugger and regrows after a day. They trade in gold, earning yautja honor. Nothing
+ * here loads avp_alien or Gigeresque classes; huggers are matched by tag and id.
  */
 public class WorshipperEntity extends PathfinderMob implements Merchant, NeutralMob, RangedAttackMob {
 
@@ -125,10 +114,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
 
     // ------------------------------------------------------------------------------------------------ tuning
 
-    /**
-     * Nov 26 - how far a jobless worshipper looks for a free workstation: 16 blocks across and 4 up or down (it was 8
-     * and 2), the same fix as the avp_human colonist. Inside the follow range, so the walk check can reach it.
-     */
+    /** How far a jobless worshipper looks for a free workstation; inside the follow range so the path check reaches. */
     public static final int WORKSTATION_SEARCH_RADIUS = 16;
 
     public static final int WORKSTATION_SEARCH_HEIGHT = 4;
@@ -137,15 +123,15 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
     private static final int WORKSTATION_PATH_CHECKS = 4;
 
     /**
-     * Nov 26 - who holds each workstation, per dimension: a claim stands while its holder is alive and loaded, however
-     * far it wanders. Weak references, so an unloaded worshipper is never kept in memory by its claim.
+     * Who holds each workstation, per dimension; a claim stands while its holder is alive and loaded. Weak references,
+     * so a claim never keeps an unloaded worshipper in memory.
      */
     private static final java.util.Map<net.minecraft.resources.ResourceKey<Level>, java.util.Map<BlockPos, java.lang.ref.WeakReference<WorshipperEntity>>> CLAIMS =
         new java.util.HashMap<>();
 
     public static final int BED_SEARCH_RADIUS = 16;
 
-    /** [stated] a new mask "after a mc day". */
+    /** A broken mask regrows after one Minecraft day. */
     public static final long MASK_REGROW_TICKS = 24000L;
 
     /** How far a worshipper's call for help reaches when a player strikes one. */
@@ -154,7 +140,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
     /** Like zombified piglins: the village stays angry for 30-59 seconds, then cools down. */
     private static final UniformInt ANGER_TIME = TimeUtil.rangeOfSeconds(30, 59);
 
-    /** Chance that a warrior's spear / shield drops when it dies. [stated] warrior drops only. */
+    /** Chance that a warrior's spear / shield drops when it dies. */
     public static final float WARRIOR_GEAR_DROP_CHANCE = 0.25F;
 
     private static final double RETURN_DISTANCE_SQR = 36.0D;
@@ -260,10 +246,8 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
 
         targetSelector.addGoal(1, new HurtByTargetGoal(this, WorshipperEntity.class).setAlertOthers(WorshipperEntity.class));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, this::isAngryAt));
-        // [stated] defend the village from threats (warriors keep watch; the rest join when it comes to blows).
-        // ⚠ Nov 8 perf - only warriors pick fights with mobs, so everyone else skips the search outright (it used to
-        // run the
-        // 48-block mob search about every 10 ticks per worshipper, then reject every result in isThreat).
+        // Defend the village from threats. Only warriors pick fights with mobs, so everyone else skips the costly
+        // search outright.
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false, this::isThreat) {
 
             @Override
@@ -357,7 +341,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
     @Override
     public void remove(@NotNull net.minecraft.world.entity.Entity.RemovalReason reason) {
         closeTrading();
-        // Nov 26 - gone, even just unloaded: the station is free in the claim table until this worshipper loads again.
+        // Gone, even just unloaded: the station is free in the claim table until this worshipper loads again.
         if (!level().isClientSide) {
             releaseClaim();
         }
@@ -378,14 +362,14 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
             setJob(WorshipperJob.WARRIOR);
             equipWarrior();
         } else if (random.nextFloat() < 0.1F) {
-            // [stated] the Worshipper egg "occasionally" gives a Chosen.
+            // The Worshipper egg occasionally gives a Chosen.
             setJob(WorshipperJob.CHOSEN);
         }
 
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
-    /** [stated] four warrior mixes: veritanium or xeno spear, with the leather oval or the war-painted drone shield. */
+    /** Four warrior mixes: veritanium or xeno spear, with the leather oval or the war-painted drone shield. */
     private void equipWarrior() {
         var random = getRandom();
         var spear = random.nextBoolean() ? PredatorItems.VERITANIUM_SPEAR.get() : PredatorItems.XENO_SPEAR.get();
@@ -418,8 +402,8 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
                 updateJob(serverLevel);
             }
 
-            // ⚠ The bed search walks a 33 x 7 x 33 box, so it runs rarely (every 10-15 s) and only while bedless; a
-            // worshipper with a bed only re-checks that one block.
+            // The bed search walks a large box, so it runs rarely and only while bedless; with a bed it re-checks one
+            // block.
             if (--bedScanCooldown <= 0) {
                 bedScanCooldown = bedPos == null ? 200 + getRandom().nextInt(100) : 100;
                 updateBed(serverLevel);
@@ -472,9 +456,8 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
             releaseClaim();
             workstationPos = null;
 
-            // Like a villager: once traded with, the profession is kept and the worshipper looks for a new station of
-            // the
-            // same kind; an untraded one goes back to being a plain worshipper.
+            // Like a villager: once traded with, it keeps the profession and looks for a new station of that kind; an
+            // untraded one goes back to being a plain worshipper.
             if (villagerXp == 0) {
                 setJob(WorshipperJob.NONE);
             }
@@ -483,7 +466,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
         var found = findFreeWorkstation(level, getJob().isProfession() ? getJob() : null);
 
         if (found == null) {
-            // Nothing free nearby (every station taken, or none built yet): look again much later, not every 5 s.
+            // Nothing free nearby: look again much later than the usual scan.
             jobScanCooldown = 300 + getRandom().nextInt(100);
         }
 
@@ -501,7 +484,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
         }
     }
 
-    /** Nov 26 - green sparkles over the worshipper and its station and a chime, as a villager shows taking a job. */
+    /** Green sparkles over the worshipper and its station and a chime, as a villager shows taking a job. */
     private void celebrateStation(ServerLevel level, BlockPos station) {
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + getBbHeight() + 0.2D, getZ(), 8, 0.35D, 0.25D, 0.35D, 0.0D);
         level.sendParticles(
@@ -559,17 +542,15 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
     }
 
     /**
-     * Nov 26 - the NEAREST free workstation this worshipper can walk to: every free one in reach, sorted by distance,
-     * the closest few checked for a walking path (one right beside it always counts). Before, the first found in scan
-     * order was taken, even one behind a wall it could never reach.
+     * The nearest free workstation this worshipper can walk to: free ones sorted by distance, the closest few checked
+     * for a path (one right beside it always counts).
      */
     private @Nullable BlockPos findFreeWorkstation(ServerLevel level, @Nullable WorshipperJob only) {
         var center = blockPosition();
         var r = WORKSTATION_SEARCH_RADIUS;
         var h = WORKSTATION_SEARCH_HEIGHT;
         var maxDistanceSqr = (double) (r * r + h * h);
-        // Nov 8 perf - the stations other worshippers hold, from ONE entity search per scan (it was one per station
-        // found).
+        // The stations other worshippers hold, from one entity search per scan.
         var claimed = claimedBy(level, new AABB(center).inflate(r + 32.0D, h + 8.0D, r + 32.0D), false);
         var cursor = new BlockPos.MutableBlockPos();
         var candidates = new java.util.LinkedHashSet<BlockPos>();
@@ -635,10 +616,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
         return null;
     }
 
-    /**
-     * Nov 8 perf - every workstation (or bed) held by another living worshipper in {@code box}, from a single entity
-     * search. The scans test their candidates against this set instead of searching once per candidate.
-     */
+    /** Every workstation (or bed) held by another living worshipper in {@code box}, from a single entity search. */
     private java.util.Set<BlockPos> claimedBy(ServerLevel level, AABB box, boolean beds) {
         var claimed = new java.util.HashSet<BlockPos>();
 
@@ -669,8 +647,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
     }
 
     private void tryRestock(ServerLevel level) {
-        // Dec 4 - a worshipper saved in a structure file carries the build world's clock, which can be far ahead of a
-        // new world's: one "restocked in the future" never restocked again. Counted from now instead.
+        // A worshipper from a structure file carries the build world's clock, which may be ahead; count from now.
         if (lastRestock > level.getGameTime()) {
             lastRestock = level.getGameTime();
         }
@@ -704,7 +681,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
 
     // ------------------------------------------------------------------------------------------------ beds
 
-    /** [stated] any bed counts as a bed for the tribe: vanilla beds and the worshipper furniture beds. */
+    /** Any bed counts: vanilla beds and the worshipper furniture beds. */
     private static boolean isBed(net.minecraft.world.level.block.state.BlockState state) {
         return state.is(BlockTags.BEDS) || state.is(WORSHIPPER_BEDS);
     }
@@ -734,8 +711,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
 
         var center = blockPosition();
         var cursor = new BlockPos.MutableBlockPos();
-        // Nov 8 perf - one entity search per scan for the beds others hold, one chunk lookup per column, no chunk
-        // loads.
+        // One entity search per scan for the beds others hold, one chunk lookup per column, no chunk loads.
         var claimed = claimedBy(level, new AABB(center).inflate(BED_SEARCH_RADIUS + 48.0D, 10.0D, BED_SEARCH_RADIUS + 48.0D), true);
 
         for (var x = -BED_SEARCH_RADIUS; x <= BED_SEARCH_RADIUS; x++) {
@@ -761,7 +737,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
             }
         }
 
-        // No free bed: look again in 30-45 s rather than every 10-15 s (spawn-egg worshippers often have none).
+        // No free bed: look again in 30-45 s rather than every 10-15 s.
         bedScanCooldown = 600 + getRandom().nextInt(300);
     }
 
@@ -790,19 +766,13 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
     }
 
     /**
-     * ⚠ The renderer lays a SLEEPING entity flat only when this is non-null. Vanilla answers it only for a real bed it
-     * started sleeping in; a worshipper lies down by pose alone (the furniture beds are not BedBlocks, and vanilla's
-     * own sleep would throw it straight back out of them), so it answers from its yaw, which lieDown set from the bed.
-     * Read on the client too, where the pose and yaw are synced.
+     * The renderer lays a sleeper flat only when this is non-null. Worshippers lie down by pose alone (furniture beds
+     * are not BedBlocks), so this answers from the yaw lieDown set. Works on the client, where pose and yaw are synced.
      */
     @Override
     public @Nullable net.minecraft.core.Direction getBedOrientation() {
-        // Nov 9 - bound on the sacrificial altar (sleeping position on one - synced, so this holds on the client too):
-        // no
-        // orientation, so the renderer turns the body by its yaw, which SacrificeBinding set for any of eight
-        // directions
-        // and with the bed's head offset already applied. AzureLib lays a sleeper flat with or without one (its
-        // applyRotations sleeping branch), so this loses nothing.
+        // Bound on the sacrificial altar: no orientation, so the renderer turns the body by the yaw SacrificeBinding
+        // set (any of eight directions). AzureLib lays a sleeper flat either way.
         if (
             getSleepingPos().map(
                 pos -> level().getBlockState(pos).getBlock() instanceof com.predator.common.gameplay.wright.piece.SacrificialAltarBlock
@@ -828,8 +798,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
     // ------------------------------------------------------------------------------------------------ mask
 
     /**
-     * A facehugger is latching on. [stated] "with a wooden mask on it breaks and they are spared getting hugged that
-     * one time. if the hugger gets another chance it will get them." Called from the startRiding hook
+     * A facehugger is latching on: a mask breaks instead and spares them this once. Called from the startRiding hook
      * (MixinEntity_WorshipperMaskHug).
      *
      * @return true if the mask took the hug (the hugger is thrown off and stunned for 2 seconds)
@@ -908,9 +877,8 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
     }
 
     private void tickMask(ServerLevel level) {
-        // [stated] "after a mc day the villager gets a new mask if they arent dead" - from the world clock, so it also
-        // counts while the chunk was unloaded.
-        // Dec 4 - a mask "broken in the future" (a structure file's clock, see tryRestock) regrows a day from now.
+        // A new mask after a day, by the world clock so unloaded time counts. A break stamped in the future (a
+        // structure file's clock) is reset to now.
         if (maskBrokenAt > level.getGameTime()) {
             maskBrokenAt = level.getGameTime();
         }
@@ -954,7 +922,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
         return hurt;
     }
 
-    /** [stated] attack a villager and "you will be targeted as aggressive": every worshipper in reach turns on you. */
+    /** Attack a worshipper and every worshipper in reach turns on you. */
     private void alertVillage(Player player) {
         for (var other : level().getEntitiesOfClass(WorshipperEntity.class, getBoundingBox().inflate(ALERT_RADIUS))) {
             if (other.getJob() == WorshipperJob.CHOSEN) {
@@ -973,9 +941,8 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
     private long lastHoneCheck = Long.MIN_VALUE / 2;
 
     /**
-     * Nov 8 - a village Metalsmith keeps the warriors' spears honed with flint (the approved design): before a swing, a
-     * warrior with no edge looks for a Metalsmith within 48 blocks - at most once a minute, so a village without one
-     * costs one entity search a minute per fighting warrior, never one a swing.
+     * A village Metalsmith keeps warriors' spears honed: before a swing, a warrior with no edge looks for one within 48
+     * blocks, at most once a minute.
      */
     private void honeSpear() {
         var spear = getMainHandItem();
@@ -1021,7 +988,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
             com.predator.common.gameplay.workstation.sharpen.Sharpening.onHit(getMainHandItem());
 
             if (isWarrior()) {
-                // [stated] the combi stick's combo: swipe, swipe, stab.
+                // The combi stick's combo: swipe, swipe, stab.
                 comboStep = (comboStep + 1) % 3;
                 stampAttack(comboStep == 0 ? CLIP_STAB : CLIP_SWIPE);
             } else {
@@ -1146,8 +1113,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
             return InteractionResult.CONSUME;
         }
 
-        // ⚠ Set the trading player AFTER openMenu returns (the colonist's lesson): openMenu closes the previous menu,
-        // which would clear a trading player set beforehand.
+        // Set the trading player after openMenu: it closes the previous menu, which would clear one set beforehand.
         serverPlayer.openMenu(new SimpleMenuProvider((id, inventory, p) -> new MerchantMenu(id, inventory, this), getDisplayName()))
             .ifPresent(containerId -> {
                 setTradingPlayer(serverPlayer);
@@ -1173,8 +1139,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
 
     @Override
     public @Nullable Player getTradingPlayer() {
-        // ⚠ Vanilla's MerchantMenu stays open while this returns the player (that is its whole stillValid check), so it
-        // answers null once this worshipper is dead, gone or more than 8 blocks away - the screen then closes itself.
+        // MerchantMenu's stillValid only checks this, so answer null once dead, gone or over 8 blocks away.
         if (tradingPlayer != null && (!isAlive() || isRemoved() || distanceToSqr(tradingPlayer) > 64.0D)) {
             return null;
         }
@@ -1203,7 +1168,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
 
         if (tradingPlayer instanceof ServerPlayer player) {
             WorshipperHonor.onTrade(player);
-            // [stated] Dec 3 - a bucket paid in a trade comes back empty.
+            // A bucket paid in a trade comes back empty.
             WorshipperTrades.returnContainers(player, offer);
         }
 
@@ -1292,9 +1257,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
             tag.putLong("WorshipperWorkstation", workstationPos.asLong());
         if (bedPos != null)
             tag.putLong("WorshipperBed", bedPos.asLong());
-        // The offers are saved whole, as vanilla villagers save theirs: an enchanted piece or a drawn map must come
-        // back
-        // exactly as offered, not be rolled (or searched for) again on every load.
+        // Offers are saved whole, like a villager's, so enchantments and maps come back exactly as offered.
         if (offers != null) {
             MerchantOffers.CODEC.encodeStart(registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), offers)
                 .resultOrPartial(error -> com.predator.Predator.LOGGER.warn("Worshipper offers not saved: {}", error))
@@ -1324,7 +1287,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
                 .resultOrPartial(error -> com.predator.Predator.LOGGER.warn("Worshipper offers not loaded: {}", error))
                 .ifPresent(loaded -> offers = loaded);
             if (offers != null) {
-                // [stated] Dec 3 - metalsmiths saved before the fix still hold the old, unpayable lava trade.
+                // Older metalsmith saves still hold the old, unpayable lava trade.
                 WorshipperTrades.repairSavedOffers(offers);
             }
         }

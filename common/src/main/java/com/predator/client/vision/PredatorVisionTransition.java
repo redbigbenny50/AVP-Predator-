@@ -3,13 +3,9 @@ package com.predator.client.vision;
 import com.predator.common.gameplay.component.PredatorVisionMode;
 
 /**
- * Client-side state for the sweeping erosion wipe that plays when the predator helmet's vision mode changes. Started
- * locally by the keybind handler (so the visual is responsive without waiting for a server round-trip); the actual
- * mode-persistence packet is sent in parallel.
- * <p>
- * The wipe is purely cosmetic: {@link #progress()} drives the shader's {@code wipeLineX} uniform, and the recorded
- * old/new modes drive the {@code oldMode}/{@code newMode} int uniforms (passed as enum ordinals) so the shader knows
- * which post-effect coloring to display on each side of the sweep band.
+ * Client-side state for the wipe that plays when the helmet's vision mode changes, started locally by the keybind.
+ * {@link #progress()} drives the shader's {@code wipeLineX}; the old and new modes go to
+ * {@code oldMode}/{@code newMode} as ordinals so each side of the sweep is coloured right.
  */
 public final class PredatorVisionTransition {
 
@@ -61,16 +57,15 @@ public final class PredatorVisionTransition {
     }
 
     /**
-     * @return the active transition duration in milliseconds. Defaults to {@link #DEFAULT_DURATION_MS} but can be
-     *         overridden at runtime via the {@code /avp_predator vision_transition_duration <ms>} debug command.
+     * @return the transition duration in milliseconds; {@link #DEFAULT_DURATION_MS} unless changed with
+     *         {@code /avp_predator debug vision_transition_duration}
      */
     public static long durationMs() {
         return durationMs;
     }
 
     /**
-     * Override the transition duration. Volatile because the debug command may run on the integrated-server thread
-     * while {@link #progress()} reads it on the render thread.
+     * Overrides the duration. Volatile: the debug command may run on the server thread while the render thread reads.
      */
     public static void setDurationMs(long newDurationMs) {
         durationMs = newDurationMs;

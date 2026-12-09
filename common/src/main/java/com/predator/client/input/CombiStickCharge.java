@@ -4,14 +4,8 @@ import com.predator.common.gameplay.item.combistick.CombiStickItem;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * How far into a throw the player is, read from VANILLA'S USE STATE.
- * <h2>⚠⚠ THIS REPLACES CombiStickChargeHandler</h2> That class polled the LEFT mouse button by hand every frame,
- * because vanilla has no left-hold API — it needed its own Minecraft mixin to tick it and its own packet to tell the
- * server a throw had happened. The throw is a RIGHT-click hold now, which is exactly what {@code startUsingItem} and
- * {@code releaseUsing} already are, so all of that machinery is deleted and the charge is simply read off the player.
- * <p>
- * ⚠ Client-side only, and used for POSE ONLY. The server derives its own power in {@code releaseUsing} from the same
- * numbers, so nothing has to be sent and the two cannot disagree.
+ * How far into a combi stick throw the player is, read from vanilla's item-use state (the throw is a right-click hold).
+ * Client-side and for the pose only; the server works out its own power in {@code releaseUsing}.
  */
 public final class CombiStickCharge {
 

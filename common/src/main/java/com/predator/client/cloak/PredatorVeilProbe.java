@@ -8,15 +8,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * ⚠ Aug 28 — THE VEIL INSTRUMENT, stage 1 of the Veil integration (the Iris playbook: measure first, port second). Pure
- * reflection — compiles against nothing of Veil's, costs nothing when Veil is absent or the flag is off, and cannot
- * crash: any failure logs once and disables itself for the session.
+ * Diagnostic for Veil integration, enabled with {@code -Dpredator.veil.probe=true}. Once a second it logs vanilla's
+ * main target, the bound GL draw/read framebuffers, every Veil framebuffer and Veil's active post pipelines.
  * <p>
- * Enable with {@code -Dpredator.veil.probe=true} and run a Veil pack (Sable). Once a second it answers the two
- * questions static analysis could not: WHERE THE FRAME LIVES (the full table of Veil's framebuffers — id, size, colour
- * attachments, depth — against vanilla's main target and the actual GL draw/read bindings at our capture moment) and
- * WHAT VEIL IS RUNNING (its active post pipelines). Those two answers pick the integration route: register the vision
- * as a Veil post pipeline, or composite after VeilPostProcessingEvent.Post.
+ * Pure reflection, so it needs no Veil classes at compile time; any failure logs once and disables it for the session.
  */
 public final class PredatorVeilProbe {
 

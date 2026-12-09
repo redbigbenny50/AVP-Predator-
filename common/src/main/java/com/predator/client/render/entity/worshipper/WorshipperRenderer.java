@@ -8,8 +8,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Nov 8 - the worshipper: the base body (pillager arms, the blended skin, the shared tunic) with the job's outfit drawn
- * over it as a second model that follows the body's bones, and whatever it holds in its hands.
+ * The worshipper: the base body (pillager arms, blended skin, shared tunic), the job's outfit as a second model that
+ * follows the body's bones, and whatever it holds.
  */
 public class WorshipperRenderer extends AzEntityRenderer<WorshipperEntity> {
 

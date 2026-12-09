@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Nov 8 - the lists the open arena screen shows, as the server last sent them. Client only. */
+/** The lists the open arena screen shows, as the server last sent them. Client only. */
 public final class ArenaClientData {
 
     /** One mob row: its group, its id ("mixed" or an entity id), whether it fits this arena, and its shown name. */

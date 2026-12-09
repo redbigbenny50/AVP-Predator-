@@ -18,19 +18,14 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * A Wright Table furniture piece: a static model that faces one of four directions.
- * <p>
- * The model is authored facing NORTH (its front on the -Z side). A floor piece faces the player who places it. A
- * {@link #wall} piece hangs on the face that was clicked, its back against that wall; clicking the top or bottom of a
- * block falls back to facing the player.
- * <p>
- * The outline and collision box is the model's own bounding box (from the exported model), rotated per facing.
+ * A Wright Table furniture piece: a static model authored facing north, turned to one of four directions. A floor piece
+ * faces the placer; a {@code wall} piece backs onto the clicked face (top or bottom falls back to facing the placer).
+ * The outline is the model's own bounding box, rotated per facing.
  */
 public class WrightDecorBlock extends HorizontalDirectionalBlock {
 
     /**
-     * ⚠ Only used by the block codec, which this mod never serialises; a decor block is always built through its
-     * constructor with a real shape. The codec exists because {@link HorizontalDirectionalBlock} requires one.
+     * Only for the codec {@link HorizontalDirectionalBlock} requires; decor blocks are always built with a real shape.
      */
     public static final MapCodec<WrightDecorBlock> CODEC = simpleCodec(
         properties -> new WrightDecorBlock(properties, false, 0, 0, 0, 16, 16, 16)

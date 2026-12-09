@@ -6,9 +6,8 @@ import com.predator.PredatorResources;
 import com.predator.common.gameplay.item.combistick.SpearItem;
 
 /**
- * Nov 8 - the worshipper spears in hand: their own Blockbench model, no animations (a spear has nothing to extend).
- * Placed by {@code models/item/<spear>.json}, which copies the combi stick's display values so the stab and throw poses
- * line up the same way.
+ * The worshipper spears in hand: their own Blockbench model, no animations. {@code models/item/<spear>.json} copies the
+ * combi stick's display values so the stab and throw poses line up the same way.
  */
 public class SpearItemRenderer extends AzItemRenderer {
 

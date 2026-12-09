@@ -13,33 +13,18 @@ import org.joml.Vector3f;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * Nov 20 - [stated] "need the flowers exactly as they were cant be rotated make it work any angle."
- * <p>
- * A vanilla block model element can only turn on one axis by -45, -22.5, 22.5 or 45 degrees. An element that carries
- * {@value #KEY} instead turns by any angle on all three axes, so a Blockbench model comes into the game exactly as it
- * was made:
- *
- * <pre>
- * "avp_predator:rotation": {"origin": [8, 9, 4.5], "angles": [12.5, -30, 7]}
- * </pre>
- *
- * {@code origin} is the pivot in model pixels, {@code angles} are Blockbench's x, y, z rotation in degrees (applied z,
- * then y, then x, the same order Blockbench uses). The element's {@code from}/{@code to} box is the cube before it
- * turns. Vanilla's {@code rotation} key still works as before on every other element.
- * <p>
- * How it reaches the baked model: the element deserializer hands back a placeholder {@link BlockElementRotation} for
- * such an element (see {@code MixinBlockElementDeserializer_FreeRotation}); this class remembers the real turn for that
- * exact placeholder object, and {@code MixinFaceBakery_FreeRotation} turns every vertex with it when the quads are
- * baked. Nothing happens at render time: the result is ordinary baked quads, so Sodium, Iris and the vision render them
- * like any other block.
+ * Lets a block model element carry {@value #KEY} ({@code origin} pivot in pixels, {@code angles} x/y/z in degrees,
+ * matrix built Z * Y * X like Blockbench) to turn by any angle on all three axes, unlike vanilla's single-axis 22.5
+ * degree steps. The deserializer mixin returns a placeholder {@link BlockElementRotation}, this class maps it to the
+ * real turn, and {@code MixinFaceBakery_FreeRotation} applies it while baking, so the result is ordinary baked quads.
  */
 public final class FreeElementRotations {
 
     public static final String KEY = "avp_predator:rotation";
 
     /**
-     * Placeholder rotation -> the real turn. Weak, identity-keyed keys (MapMaker's weak keys compare by identity), so
-     * two placeholders with equal fields never share an entry and a reloaded model never keeps an old one alive.
+     * Placeholder rotation -> the real turn. MapMaker's weak keys compare by identity, so equal placeholders never
+     * share an entry and a reloaded model never keeps an old one alive.
      */
     private static final ConcurrentMap<BlockElementRotation, Turn> TURNS = new MapMaker().weakKeys().makeMap();
 
@@ -58,8 +43,8 @@ public final class FreeElementRotations {
             .rotationZ((float) Math.toRadians(angles.z()))
             .rotateY((float) Math.toRadians(angles.y()))
             .rotateX((float) Math.toRadians(angles.x()));
-        // The placeholder's own fields are never used for the turn: angle 0 on Y keeps anything else that reads them
-        // (and vanilla, should our bakery hook ever be skipped) from turning the element at all.
+        // Angle 0 on Y, so anything else that reads the placeholder (or vanilla, if our hook is skipped) doesn't turn
+        // it.
         var placeholder = new BlockElementRotation(new Vector3f(origin), Direction.Axis.Y, 0.0F, false);
         TURNS.put(placeholder, new Turn(origin, matrix));
         return placeholder;

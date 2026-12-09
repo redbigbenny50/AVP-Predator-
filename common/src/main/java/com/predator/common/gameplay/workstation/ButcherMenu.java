@@ -20,12 +20,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Nov 8 - the Butcher Block: the Hunter's Feast. Every position is the approved mock's (176x182).
- * <ul>
- * <li>MEATS (14,32 / 50 / 68): up to three DIFFERENT cooked meats, {@value FeastMeat#PER_FEAST} of each.</li>
- * <li>PLATE (40,51): a jungle slab.</li>
- * <li>COOK puts the feast in the output (74,51), using the meats and the plate.</li>
- * </ul>
+ * The Butcher Block's Hunter's Feast, at the approved mock's positions (176x182): three meat slots (14,32 / 50 / 68),
+ * up to three different cooked meats, {@value FeastMeat#PER_FEAST} of each; a jungle slab plate (40,51); COOK puts the
+ * feast in the output (74,51).
  */
 public class ButcherMenu extends StationMenu {
 

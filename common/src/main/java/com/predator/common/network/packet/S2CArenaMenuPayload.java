@@ -11,9 +11,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * Nov 8 - the lists an arena screen shows, sent once when it opens (menus carry no extra data here): the mod groups,
- * each group's mobs ({@code "group|entity id or mixed|1 if it fits"}; the client names them from its own registry) and
- * the altar's loadout names.
+ * The lists an arena screen shows, sent once when it opens: the mod groups, each group's mobs
+ * ({@code "group|entity id or mixed|1 if it fits"}, named client-side) and the altar's loadout names.
  */
 public record S2CArenaMenuPayload(
     int containerId,

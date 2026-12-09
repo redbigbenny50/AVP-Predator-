@@ -6,42 +6,12 @@ import com.blib.api.client.animation.v1.pose.secondary.AzSpringCollider;
 import com.predator.common.gameplay.entity.living.yautja.Yautja;
 
 /**
- * Spring physics on the yautja's dreadlocks (BLib pose system, AzureLib 3.2.3 port, Oct 31).
+ * Spring physics on the yautja's dreadlocks (BLib pose system). Each of the 42 dreadlocks is a short spring chain
+ * pinned at the crest, so they swing when the yautja turns, runs, leaps or stops and settle when it is still.
  * <p>
- * No clip animates a dreadlock, so until now they hung rigid from the head. Each of the 42 dreadlocks is now its own
- * short spring chain (base, middle, end segments) pinned where it leaves the crest: they swing when the yautja turns
- * its head, runs, leaps or stops, and settle back to hanging straight when it is still.
- * </p>
- * <p>
- * The chains were read from {@code yautja_jungle.geo.json} on Oct 31. A dreadlock renamed or removed in Blockbench is
- * simply skipped (a chain whose bones are missing does nothing), so a model change can never crash this.
- * </p>
- * <h2>Nov 20 - they no longer swing through the model</h2> [stated] testers saw the dreadlocks "clip through the model"
- * since the spring physics went in, and he wants them to stop passing through the rest of it. Two causes, both measured
- * on a copy of BLib's spring solver run over the model:
- * <ul>
- * <li><b>Nothing to hit.</b> The chains had no colliders, so a swing went straight through the head, the neck, the
- * shoulders, the back armour and the stowed caster. They now have {@link #COLLIDERS}: capsules inside the chest, neck,
- * upper arms, back armour, the plates behind it and the caster, and four spheres inside the skull.</li>
- * <li><b>Too much swing from moving.</b> With all of the yautja's movement fed in, a running yautja's dreadlocks
- * trailed up to 9 pixels behind - longer than the dreadlocks are - and swung back through the back armour when it
- * stopped. Movement now carries about a third of that ({@link #INERTIA}); turning, leaping and head movement still
- * swing them fully.</li>
- * </ul>
- * Measured over fast turns, a sprint and a stop, backing up, strafing, a jump and snapping the head 70 degrees aside or
- * 40 degrees down: the deepest a dreadlock went into the model fell from about 1.5 pixels to about 0.6, and the number
- * of dreadlocks going in at all roughly halved. Standing still, the few dreadlocks the model draws sunk into the armour
- * are lifted out onto its surface (under 2 pixels).
- * <h2>How each collider was sized</h2> Each shape is sized to the part it sits in, then shrunk for each dreadlock if
- * needed so it never presses on that dreadlock in the poses it is drawn in (idle, walk, run, stalk, roar, jump, land,
- * climb, crawl and swim, caster stowed and raised): the head shapes clear the whole dreadlock, since every dreadlock
- * grows out of the head; the body shapes clear the dreadlock's first segment, so one pinned beside the neck is never
- * pushed from its root. {@link #RADII} holds the result, one row per chain, 0 where the shape is left out.
- * <p>
- * ⚠ The sizes are read off {@code yautja_jungle.geo.json} as it was on Nov 20. A remodelled head, armour or caster
- * needs them worked out again; an out-of-date size only lets a dreadlock sink in a little or lifts it a little, and a
- * shape on a bone the model no longer has is skipped by BLib.
- * </p>
+ * {@link #COLLIDERS} keep them out of the head, neck, arms, back armour and caster; {@link #RADII} shrinks each shape
+ * per chain so it never presses on a dreadlock at rest. All sizes are read off {@code yautja_jungle.geo.json}: a
+ * remodel needs them redone. Missing bones are skipped, so a model change cannot crash this.
  */
 public final class YautjaDreadlockPhysics {
 
@@ -51,7 +21,7 @@ public final class YautjaDreadlockPhysics {
     /** How far each dreadlock's last segment reaches below its pivot, in pixels. */
     private static final float TIP_PIXELS = -2.0F;
 
-    /** Close to hanging straight, but light enough to swing. Nov 20: 0.20 to 0.25, a little less lag. */
+    /** Close to hanging straight, but light enough to swing. */
     private static final float STIFFNESS = 0.25F;
 
     private static final float DAMPING = 0.30F;
@@ -59,10 +29,10 @@ public final class YautjaDreadlockPhysics {
     /** A touch of weight, so a swing settles downwards rather than floating. */
     private static final float GRAVITY = 0.002F;
 
-    /** Nov 20 - how much of the yautja's movement through the world swings the dreadlocks (was all of it). */
+    /** How much of the yautja's movement through the world swings the dreadlocks; more makes them trail too far. */
     private static final float INERTIA = 0.35F;
 
-    /** Nov 20 - how thick a dreadlock is for the colliders, in pixels, from its centre line. */
+    /** How thick a dreadlock is for the colliders, in pixels, from its centre line. */
     private static final float THICKNESS = 0.35F;
 
     private static final String[][] CHAINS = {
@@ -121,9 +91,9 @@ public final class YautjaDreadlockPhysics {
     };
 
     /**
-     * Nov 20 - the shapes the dreadlocks can't pass through, in pixels from each bone's pivot along its own axes (X as
-     * in the geo file, which is how BLib reads collider offsets). The radius written here is each shape's full size;
-     * the radius each chain actually uses is in {@link #RADII}.
+     * The shapes the dreadlocks can't pass through, in pixels from each bone's pivot along its own axes (X as in the
+     * geo file, which is how BLib reads collider offsets). Radii here are full size; each chain's are in
+     * {@link #RADII}.
      */
     private static final AzSpringCollider[] COLLIDERS = {
         // chest
@@ -150,7 +120,7 @@ public final class YautjaDreadlockPhysics {
         AzSpringCollider.sphere("gHead", -0.065F, -0.3F, -0.276F, 2.4F),
     };
 
-    /** Nov 20 - per chain (rows, in {@link #CHAINS} order), the radius each of {@link #COLLIDERS} has; 0 = not used. */
+    /** Per chain (rows, in {@link #CHAINS} order), the radius each of {@link #COLLIDERS} has; 0 = not used. */
     private static final float[][] RADII = {
         { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.32F, 2.6F, 3.0F, 2.4F }, // 0 gLeftDreadBase1
         { 2.75F, 2.0F, 1.75F, 1.75F, 1.7F, 1.6F, 1.1F, 3.41F, 2.6F, 2.96F, 2.4F }, // 1 gLeftDreadBase2
@@ -197,15 +167,10 @@ public final class YautjaDreadlockPhysics {
     };
 
     /**
-     * Nov 23 - [stated] "add physics to those dreads": the chains for the bodies whose dreadlocks are LONGER than the
-     * Jungle's - the Elder, Brute Leader and Ancient. Read from their geo on Nov 23 with the same rule that rebuilds
-     * the Jungle table above exactly (start at each dreadlock's base, follow its one dreadlock child to the tip), so
-     * every extra end segment those models add is simulated and collides instead of riding its parent rigidly.
-     * <p>
-     * ⚠ One row per Jungle chain, in the SAME ORDER, so each still uses its row of {@link #RADII}. Their back
-     * dreadlocks are also wired differently from the Jungle's (gBackDreadEnd4 hangs from End1, End6 from Middle4, and
-     * so on), which made the Jungle's last three back chains fail to resolve on these bodies - these rows follow the
-     * real wiring. The Brute and Wolf match the Jungle exactly and use {@link #CHAINS}.
+     * Chains for the Elder; the Brute Leader and Ancient tables below follow the same rule. These bodies have longer
+     * dreadlocks than the Jungle, so every extra end segment is simulated. One row per Jungle chain in the same order,
+     * so each keeps its row of {@link #RADII}; the back chains follow each model's own bone wiring. The Brute and Wolf
+     * use {@link #CHAINS}.
      */
     private static final String[][] ELDER_CHAINS = {
         { "gLeftDreadBase1", "gLeftDreadMiddle1", "gLeftDreadEnd1", "gLeftDreadEnd7" },
@@ -460,10 +425,8 @@ public final class YautjaDreadlockPhysics {
     private static final int CASTER_COLLIDER = 6;
 
     /**
-     * Nov 23 audit - the Brute Leader and Ancient back armour. Their gBackArmor bone has its pivot ON the armour (and a
-     * -7.5 degree turn), where the Jungle's pivot sits far below it, so the Jungle offsets put this capsule about 25
-     * pixels above the yautja's head and the back dreads could swing straight through the armour. Same capsule, same
-     * 1.2 pixel inset at each end, measured from these bodies' own pivot.
+     * Back-armour capsule for the Brute Leader and Ancient: their gBackArmor pivot sits on the armour (turned -7.5
+     * degrees), so the Jungle offsets would put the capsule far above the head.
      */
     private static final AzSpringCollider LEADER_BACK_ARMOR =
         AzSpringCollider.capsule("gBackArmor", 0.0F, -3.022F, -0.968F, 0.0F, 1.578F, -0.968F, 1.7F);
@@ -471,8 +434,7 @@ public final class YautjaDreadlockPhysics {
     /**
      * {@return the collider {@code k} for this body, or null to leave it out}
      * <p>
-     * Nov 23 audit - ⚠ the caster capsule is left out when the yautja carries no caster (an Unblooded or a Youngblood
-     * that is not a Hunter, whose caster is hidden): otherwise its dreadlocks bend around a gun that is not there.
+     * The caster capsule is left out when the yautja carries no caster, or its dreadlocks would bend around nothing.
      */
     private static @org.jetbrains.annotations.Nullable AzSpringCollider colliderFor(
         com.predator.common.gameplay.entity.living.yautja.YautjaBody body,
@@ -500,8 +462,8 @@ public final class YautjaDreadlockPhysics {
     }
 
     /**
-     * Called from {@link YautjaAnimator#registerPoseModifiers} with the yautja's body. ⚠ Each yautja has its own
-     * animator, and BLib rebuilds it when the body (and so the model) changes, so the chains always match the model.
+     * /** Called from {@link YautjaAnimator#registerPoseModifiers} with the yautja's body. Each yautja has its own
+     * animator, rebuilt when the body changes, so the chains always match the model.
      */
     public static void register(
         AzPoseModifierRegistry<Yautja> modifiers,

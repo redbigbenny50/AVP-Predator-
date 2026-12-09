@@ -47,12 +47,7 @@ public class PredatorItems {
     /** The whip / grapple. Everything it needs lives in {@code common.gameplay.whip}; see WhipTuning. */
     public static final BLibHolder<Item> WHIP = create("whip", WhipItem::new);
 
-    /**
-     * The chain whip: the gauntlet's grapple. Loaded like ammunition but never spent.
-     * <p>
-     * ⚠ A plain Item — it does nothing in the hand. Its behaviour lives in the gauntlet's launcher, because that is
-     * what fires it.
-     */
+    /** The chain whip: the gauntlet's grapple, loaded like ammunition but never spent. Does nothing in the hand. */
     public static final BLibHolder<Item> CHAIN_WHIP = create("chain_whip", () -> new Item(new Item.Properties().stacksTo(1)));
 
     /** An ordinary bow that hits 1.3x harder. Muscle-powered, so a yautja's THROWN tier multiplier applies. */
@@ -68,36 +63,35 @@ public class PredatorItems {
 
     public static final BLibHolder<Item> SMART_DISC = create("smart_disc", SmartDiscItem::new);
 
-    /** [stated] fired from the gauntlet, homes on ONE target, returns — 20% to break into two shards on a hit. */
+    /** Fired from the gauntlet, homes on one target and returns; 20% to break into two shards on a hit. */
     public static final BLibHolder<Item> PLASMA_SHURIKEN = create("plasma_shuriken", new Item.Properties().stacksTo(16).fireResistant());
 
-    /** [stated] crafted from a gauntlet (or, later, a hand caster) alone in the grid; the plasma shuriken's core. */
+    /** Crafted from a gauntlet alone in the grid; the plasma shuriken's core. */
     public static final BLibHolder<Item> PLASMA_CORE = create("plasma_core", new Item.Properties().fireResistant());
 
-    /** [stated] the plasma caster, handheld, for players — hold left click to charge, release to fire. */
+    /** The plasma caster, handheld, for players: hold left click to charge, release to fire. */
     public static final BLibHolder<Item> HAND_CASTER = create(
         "hand_caster",
         () -> new com.predator.common.gameplay.item.HandCasterItem(new Item.Properties())
     );
 
     /**
-     * Nov 24 - the Wolf's Plasma Caster, the first Champion's guaranteed drop: +50% damage to xenomorphs and half the
-     * charge time (HandCasterItem#isWolfCaster). ⚠ Its OWN item, not a marked hand caster, so JEI, EMI and REI list it
-     * and EMI Loot shows it in the Wolf's drops. It is a HandCasterItem, so every hand caster rule (the gauntlet slot,
-     * enchanting, reloading, the renderer) applies to it unchanged.
+     * The Wolf's Plasma Caster, the first Champion's guaranteed drop: +50% damage to xenomorphs and half the charge
+     * time (HandCasterItem#isWolfCaster). Its own item so recipe viewers and EMI Loot list it; every hand caster rule
+     * applies.
      */
     public static final BLibHolder<Item> WOLF_HAND_CASTER = create(
         "wolf_hand_caster",
         () -> new com.predator.common.gameplay.item.HandCasterItem(new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC))
     );
 
-    /** [stated] "These arrows bypass armor defense." */
+    /** Arrows that bypass armour. */
     public static final BLibHolder<Item> VERITANIUM_ARROW = create(
         "veritanium_arrow",
         () -> new com.predator.common.gameplay.item.VeritaniumArrowItem(new Item.Properties())
     );
 
-    /** [stated] more damage than the sword, sets things alight, lights blocks by hitting them. */
+    /** More damage than the sword, sets things alight, lights blocks by hitting them. */
     public static final BLibHolder<Item> PLASMA_SWORD = create(
         "plasma_sword",
         () -> new com.predator.common.gameplay.item.PlasmaSwordItem(new Item.Properties())
@@ -133,43 +127,39 @@ public class PredatorItems {
 
     public static final BLibHolder<Item> VERITANIUM_SHARD = create("veritanium_shard", new Item.Properties().fireResistant());
 
-    /**
-     * [stated] "veritanium scrap its made buy 9 veritanium shards ... also you can use it to craft 9 veritanium shards
-     * so its a compression item however its also used to craft veritanium tools." — the pickaxe, shovel and hoe.
-     */
+    /** Nine veritanium shards compressed (and back); also crafts the veritanium pickaxe, shovel and hoe. */
     public static final BLibHolder<Item> VERITANIUM_SCRAP = create("veritanium_scrap", new Item.Properties().fireResistant());
 
     /**
-     * Nov 29 - [stated] "sell a veritanium ingot from the clan leader too at the moment its not craftable until we make
-     * the lava forge. it has no use at the moment". Nine make a Veritanium Block, and a block gives nine back; the
-     * ingot itself has no recipe and cannot be broken down ([stated] so the shop price holds).
+     * Sold by the clan leader; no recipe until the lava forge exists. Nine make a Veritanium Block and a block gives
+     * nine back, but the ingot can't be broken down, so the shop price holds.
      */
     public static final BLibHolder<Item> VERITANIUM_INGOT = create("veritanium_ingot", new Item.Properties().fireResistant());
 
-    /** Nov 29 - binds a creature; shop only ([stated] "shackles are uncraftable"). See Shackles. */
+    /** Binds a creature; shop only, uncraftable. See Shackles. */
     public static final BLibHolder<Item> VERITANIUM_SHACKLES = create(
         "veritanium_shackles",
         () -> new com.predator.common.gameplay.item.VeritaniumShacklesItem(new Item.Properties().stacksTo(16).fireResistant())
     );
 
     /**
-     * Nov 30 - "Among the Hunters", Dr. Asha Revna's field notes on the yautja. Every player is given one
-     * (HuntersJournal); one mud block and a book make another; rarely found in village chests.
+     * "Among the Hunters", Dr. Asha Revna's field notes on the yautja. Every player is given one (HuntersJournal); one
+     * mud block and a book make another; rarely found in village chests.
      */
     public static final BLibHolder<com.predator.common.gameplay.item.HuntersJournalItem> HUNTERS_JOURNAL = create(
         "hunters_journal",
         () -> new com.predator.common.gameplay.item.HuntersJournalItem(new Item.Properties().stacksTo(1))
     );
 
-    /** Gauntlet ammunition. ⚠ Stacks to 16 like the shuriken — a hunter carries a few, not a bandolier. */
+    /** Gauntlet ammunition; stacks to 16 like the shuriken. */
     public static final BLibHolder<Item> NET = create("net", new Item.Properties().stacksTo(16).fireResistant());
 
-    /** The collapsible spear. ⚠ Single stack with durability — it is a weapon, not ammunition. */
+    /** The collapsible spear: a single stack with durability, a weapon not ammunition. */
     public static final BLibHolder<CombiStickItem> COMBI_STICK = create("combi_stick", CombiStickItem::new);
 
     /**
-     * Nov 8 - the worshipper warriors' spears (warrior drops only, no recipe): the jagged veritanium scrap on a jungle
-     * plank pole (9), and the xenomorph-tail spear (10). Combi-stick mechanics, faster, less damage.
+     * The worshipper warriors' spears (warrior drops only, no recipe): veritanium scrap on a jungle plank pole (9), and
+     * the xenomorph-tail spear (10). Combi-stick mechanics, faster, less damage.
      */
     public static final BLibHolder<com.predator.common.gameplay.item.combistick.SpearItem> VERITANIUM_SPEAR = create(
         "veritanium_spear",
@@ -184,8 +174,8 @@ public class PredatorItems {
     );
 
     /**
-     * Nov 8 - the worshipper warriors' shields (warrior drops only): the narrow oval of stretched leather (vanilla
-     * shield durability), and the war-painted drone head (avp_predator's own copy - needs nothing from avp_alien).
+     * The worshipper warriors' shields (warrior drops only): stretched leather (vanilla shield durability), and the
+     * war-painted drone head (avp_predator's own copy, needs nothing from avp_alien).
      */
     public static final BLibHolder<com.predator.common.gameplay.item.worshipper.WorshipperShieldItem> WORSHIPPER_SHIELD = create(
         "worshipper_shield",
@@ -197,18 +187,13 @@ public class PredatorItems {
         () -> new com.predator.common.gameplay.item.worshipper.WorshipperShieldItem(new Item.Properties().durability(400))
     );
 
-    /** The player's wrist gauntlet — five ammunition slots and a cloak housing, opened by right-clicking. */
+    /** The player's wrist gauntlet: five ammunition slots and a cloak housing, opened by right-clicking. */
     public static final BLibHolder<GauntletItem> GAUNTLET = create("gauntlet", GauntletItem::new);
 
-    /**
-     * Ammunition for the wrist bracer.
-     * <p>
-     * A plain item on purpose — it is fired from the gauntlet, not thrown by hand, so it needs no use behaviour of its
-     * own. The gauntlet is what will consume it.
-     */
+    /** Gauntlet ammunition; a plain item, fired and consumed by the gauntlet. */
     public static final BLibHolder<Item> VERITANIUM_DART = create("veritanium_dart", new Item.Properties().fireResistant());
 
-    /** Gauntlet incendiary round — see {@code FirePelletProjectile}. */
+    /** Gauntlet incendiary round; see {@code FirePelletProjectile}. */
     public static final BLibHolder<Item> FIRE_PELLET = create("fire_pellet", new Item.Properties().fireResistant());
 
     public static final BLibHolder<Item> VERITANIUM_SHOVEL = create(
@@ -227,7 +212,7 @@ public class PredatorItems {
         )
     );
 
-    // ---------------------------------------------------------------- yautja grenades (his Oct 3 spec)
+    // ---------------------------------------------------------------- yautja grenades
 
     public static final BLibHolder<Item> PRED_GRENADE_EXPLOSIVE = grenade(
         "pred_grenade_explosive",
@@ -261,25 +246,25 @@ public class PredatorItems {
         );
     }
 
-    /** [stated] yautja blood "can be bottled" — an empty glass bottle used on the blood trail. */
+    /** Yautja blood bottled from the blood trail with an empty glass bottle. */
     public static final BLibHolder<Item> YAUTJA_BLOOD_BOTTLE = create(
         "yautja_blood_bottle",
         new Item.Properties().stacksTo(16).craftRemainder(net.minecraft.world.item.Items.GLASS_BOTTLE)
     );
 
-    /** Nov 8 - a fallen pet's spirit (the Shaman's Spirit Totem calls it back). */
+    /** A fallen pet's spirit (the Shaman's Spirit Totem calls it back). */
     public static final BLibHolder<com.predator.common.gameplay.workstation.spirit.PetTotemItem> PET_TOTEM = create(
         "pet_totem",
         () -> new com.predator.common.gameplay.workstation.spirit.PetTotemItem(new Item.Properties().stacksTo(1).fireResistant())
     );
 
-    /** Nov 8 - a Tracker bounty. */
+    /** A Tracker bounty. */
     public static final BLibHolder<com.predator.common.gameplay.workstation.bounty.BountyMapItem> BOUNTY_MAP = create(
         "bounty_map",
         () -> new com.predator.common.gameplay.workstation.bounty.BountyMapItem(new Item.Properties().stacksTo(1))
     );
 
-    /** Nov 8 - the Armorer Table's mount armour, one per {@link com.predator.common.gameplay.item.mount.MountArmor}. */
+    /** The Armorer Table's mount armour, one per {@link com.predator.common.gameplay.item.mount.MountArmor}. */
     public static final java.util.Map<com.predator.common.gameplay.item.mount.MountArmor, BLibHolder<com.predator.common.gameplay.item.mount.MountArmorItem>> MOUNT_ARMOR =
         mountArmor();
 
@@ -307,15 +292,8 @@ public class PredatorItems {
     public static void initialize() {
         REGISTRY.registerAll();
 
-        // 🚨 Nov 22 BUG FIX - on a DEDICATED SERVER the worn gauntlet drew flat in the middle of the screen with no
-        // arm,
-        // and floated off the arm in third person. These four were only ever registered from the CLIENT setup
-        // (PredatorClient). Since BLib's Oct 29 change it is the SERVER that hands an equipped identity item its
-        // animation id (AzItemIdentity.tick, once a tick per living entity), and a dedicated server never runs client
-        // setup - so its registry had no predator items, no id was ever given, and no clip could play. Singleplayer
-        // hid it: the built-in server shares the client's registry. Registered here, in common setup, the way
-        // avp_human registers its guns.
-        // ⚠ Any future predator item with its own animator must be added HERE, not in PredatorClient.
+        // Items with their own animator must be registered here, in common setup, not in PredatorClient: the server
+        // hands equipped identity items their animation id, and a dedicated server never runs client setup.
         IDENTITY_REGISTRY.register(GAUNTLET);
         IDENTITY_REGISTRY.register(COMBI_STICK);
         IDENTITY_REGISTRY.register(HAND_CASTER);

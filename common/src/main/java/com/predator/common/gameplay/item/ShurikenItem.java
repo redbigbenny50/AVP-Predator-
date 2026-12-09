@@ -22,13 +22,10 @@ public class ShurikenItem extends Item {
     /** How far the shuriken's sounds wander from their recorded pitch. Matches the disc's and the whip's. */
     private static final float SOUND_PITCH_SPREAD = 0.12F;
 
-    /** ⚠ Stops a hotbar of shuriken announcing themselves the moment a player logs in. */
+    /** Stops a hotbar of shuriken announcing themselves the moment a player logs in. */
     private static final int EQUIP_SOUND_GRACE_TICKS = 10;
 
-    /**
-     * ⚠⚠ ON THE CHANGE, NOT EVERY TICK — the same shape as the whip's and the disc's, for the same reason:
-     * inventoryTick runs twenty times a second for every stack a player carries.
-     */
+    /** The equip sound plays on the change only, not every inventoryTick, like the whip's and the disc's. */
     @Override
     public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, level, entity, slot, selected);
@@ -37,10 +34,8 @@ public class ShurikenItem extends Item {
             return;
         }
 
-        // Oct 10 - ⚠⚠ "selected" IS NOT "IN THE MAIN HAND". Inventory.tick (1.21.1 bytecode) passes selected = (index
-        // == hotbar
-        // slot) for EVERY compartment - main inventory, armour AND offhand - so with hotbar slot 0 chosen, the OFFHAND
-        // item and the boots are also told they are selected. Identity against the main hand is the real test.
+        // "selected" is not "in the main hand": Inventory.tick passes it by index for every compartment, so offhand
+        // and armour items can be "selected" too. Compare against the main hand instead.
         selected = selected && player.getMainHandItem() == stack;
 
         var wasSelected = stack.getOrDefault(PredatorDataComponents.SHURIKEN_WAS_SELECTED.get(), false);
@@ -64,21 +59,13 @@ public class ShurikenItem extends Item {
     }
 
     public ShurikenItem() {
-        // ⚠ His spec: "a throwable weapon that has stacks of ammo". This was stacksTo(1), so there was no ammo
-        // to stack — you carried one shuriken, threw it, and it was destroyed on contact.
+        // Stacks like ammo.
         super(new Properties().stacksTo(16));
     }
 
     /**
-     * The wind-up pose while the throw is charging.
-     * <p>
-     * ⚠⚠ WITHOUT THIS THE ARM DOES NOTHING. {@code Item.getUseAnimation} defaults to {@code UseAnim.NONE}, which is why
-     * holding right-click charged the throw with no visible sign — his "you have no idea if you held it down that
-     * long". The charge maths and the release were both already correct; only the feedback was missing.
-     * <p>
-     * ⚠ SPEAR, not BOW. {@code PlayerRenderer} maps SPEAR to {@code ArmPose.THROW_SPEAR} — the arm cocks back over the
-     * shoulder and HOLDS there, which is his "your arm pulls it back and holds until thrown". BOW maps to
-     * {@code BOW_AND_ARROW}, which draws toward the face and only reads correctly with a bowstring in hand.
+     * The wind-up pose while charging (the default, NONE, shows nothing). SPEAR, not BOW: the arm cocks back over the
+     * shoulder and holds there, where BOW draws toward the face.
      */
     @Override
     public @NotNull UseAnim getUseAnimation(@NotNull ItemStack stack) {
@@ -86,13 +73,8 @@ public class ShurikenItem extends Item {
     }
 
     /**
-     * Clicks once the moment the throw reaches full power.
-     * <p>
-     * The pose tells you it is charging; this tells you it is READY, which is the half a bow gets for free from its
-     * three pull textures. A shuriken has one texture, so the cue is audible instead.
-     * <p>
-     * ⚠ Fires on the exact tick the charge crosses full, not every tick after it, and only client-side so it is a
-     * private cue to the thrower rather than a noise every nearby player hears.
+     * Clicks once, client-side, on the tick the throw reaches full power: an audible ready cue, since a shuriken has no
+     * pull textures like a bow.
      */
     @Override
     public void onUseTick(
@@ -111,9 +93,7 @@ public class ShurikenItem extends Item {
             return;
         }
 
-        // Full charge: his own ready cue, in place of the borrowed crossbow click that used to sit here.
-        // ⚠ This point is only reached when the draw ACTUALLY completes — see the charge check above — which is
-        // exactly why the cue is its own clip rather than a tail on the charge sound.
+        // Full charge: the ready cue. Only reached when the draw actually completes.
         level.playSound(
             null,
             player.blockPosition(),
@@ -135,8 +115,8 @@ public class ShurikenItem extends Item {
         float powerForTime = getPowerForTime(i);
         if (powerForTime > 0.1 && livingEntity instanceof Player player && !player.getCooldowns().isOnCooldown(this)) {
             player.getCooldowns().addCooldown(this, 5);
-            // [stated] "the throwing sound". ⚠ The pitch wanders, as the disc's and whip's do, because a shuriken
-            // is thrown in quick succession more than anything else in the mod.
+            // The throwing sound; the pitch wanders, as the disc's and whip's do, since shuriken are thrown in quick
+            // succession.
             level.playSound(
                 null,
                 player.getX(),
@@ -150,9 +130,7 @@ public class ShurikenItem extends Item {
 
             if (!level.isClientSide) {
                 var shurikenItemEntity = new ShurikenProjectile(level, player);
-                // ⚠ A single-count copy. setItem(stack) on a stack of 16 hands the projectile all sixteen, so
-                // the one it drops on landing would come back as a full stack — a duplication bug that only
-                // appears once the item is allowed to stack.
+                // A single-count copy, or the projectile would carry (and drop) the whole stack.
                 var thrown = stack.copy();
                 thrown.setCount(1);
                 shurikenItemEntity.setItem(thrown);
@@ -169,8 +147,8 @@ public class ShurikenItem extends Item {
     }
 
     /**
-     * Ticks to a full-power throw. ⚠ Comes from {@link #getPowerForTime}, which divides by 20 and clamps at 1, so full
-     * charge is exactly one second. Change one and the ready cue drifts out of step with the actual power.
+     * Ticks to a full-power throw. Must match {@link #getPowerForTime}, which divides by 20 and clamps at 1, or the
+     * ready cue drifts out of step.
      */
     private static final int FULL_CHARGE_TICKS = 20;
 
@@ -187,8 +165,7 @@ public class ShurikenItem extends Item {
         var itemStack = player.getItemInHand(hand);
         player.startUsingItem(hand);
 
-        // [stated] the charge sound. ⚠ AT THE START: the clip is 1.01 s against a 20-tick (1 s) draw, so it runs the
-        // length of the wind-up rather than announcing the end of it.
+        // The charge sound plays at the start: the clip is about as long as the 1 s draw.
         level.playSound(
             null,
             player.blockPosition(),

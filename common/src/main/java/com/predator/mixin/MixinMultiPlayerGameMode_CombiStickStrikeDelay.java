@@ -12,17 +12,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Holds BLOCK breaking back until the thrust lands, matching the entity strike delay.
- * <p>
- * <strong>⚠⚠ BLOCK DAMAGE DOES NOT GO THROUGH Player.attack.</strong> It runs through
- * {@code MultiPlayerGameMode.startDestroyBlock} and {@code continueDestroyBlock} and the destroy-progress system, which
- * is an entirely separate path. {@code CombiStickDelayedStrike} only ever deferred ENTITY damage, so blocks kept
- * breaking on the click while the spear was still winding back — the symptom looked identical to the bug that had
- * supposedly been fixed.
- * <p>
- * <strong>⚠ Suppressed rather than deferred.</strong> Mining is a CONTINUOUS action, not a single event: there is no
- * one moment to replay later. Blocking progress until the thrust arrives lines the two up without inventing a queue for
- * something that repeats every tick anyway.
+ * Holds block breaking back until the thrust lands, matching the entity strike delay. Block damage does not go through
+ * {@code Player.attack} (CombiStickDelayedStrike), so it is handled here on {@code startDestroyBlock} and
+ * {@code continueDestroyBlock}.
  */
 @Mixin(MultiPlayerGameMode.class)
 public abstract class MixinMultiPlayerGameMode_CombiStickStrikeDelay {
@@ -39,10 +31,8 @@ public abstract class MixinMultiPlayerGameMode_CombiStickStrikeDelay {
     }
 
     /**
-     * ⚠⚠ continueDestroyBlock IS SUPPRESSED, NOT DEFERRED — and the two are different problems.
-     * {@code startDestroyBlock} is a single event that can be replayed later; continuous mining fires every tick and
-     * has no one moment to replay. Blocking it during the wind-up keeps a held button from chipping away at the block
-     * before the point lands.
+     * Continuous mining is suppressed during the wind-up rather than deferred: it fires every tick and has no single
+     * moment to replay.
      */
     @Inject(method = "continueDestroyBlock", at = @At("HEAD"), cancellable = true)
     private void avp_predator$holdContinueDestroy(

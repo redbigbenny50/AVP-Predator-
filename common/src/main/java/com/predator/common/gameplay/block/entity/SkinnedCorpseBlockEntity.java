@@ -20,20 +20,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The skinned corpse's inventory. [stated] "inside is a players sized inventory and toolbar. with maybe some extra
- * space for armor and such too. think of it like a corpse mod."
- * <h2>Sized to what it holds</h2> [stated] "instead of a weird second corpse cant we have the inventory dynamic in
- * size? adding extra slots if needed." The corpse is made exactly as many whole rows of nine as its contents need (one
- * row at the least). Up to six rows it opens as vanilla's chest screen of that height; beyond six, as the scrolling
- * corpse screen ({@code CorpseScrollMenu}). Nothing is ever left over, so nothing ever spills.
- * <h2>Vanilla's chest screens up to six rows</h2> ⚠ Deliberately vanilla's {@link ChestMenu} for 1-6 rows, not a menu
- * of our own: every inventory-sorting mod already understands it. Only a corpse past six rows needs the scrolling menu,
- * whose type is built by the loaders ({@code PredatorMenuTypes}) because {@code MenuType}'s constructor is private in
- * the vanilla {@code :common} compiles against.
+ * The skinned corpse's inventory, like a corpse mod: always exactly as many whole rows of nine as its contents need, so
+ * nothing spills. Up to six rows it opens as vanilla's {@link ChestMenu} (which sorting mods understand); beyond six as
+ * {@code CorpseScrollMenu}, whose type the loaders build because {@code MenuType}'s constructor is private in common.
  */
 public class SkinnedCorpseBlockEntity extends BaseContainerBlockEntity {
 
-    /** The size an empty corpse starts at (and an old save without a size is read at): the original five rows. */
+    /** The size an empty corpse starts at, and an old save without a size is read at: five rows. */
     public static final int SIZE = 45;
 
     private static final String SIZE_TAG = "CorpseSize";
@@ -44,12 +37,7 @@ public class SkinnedCorpseBlockEntity extends BaseContainerBlockEntity {
         super(PredatorBlockEntityTypes.SKINNED_CORPSE.get(), pos, state);
     }
 
-    /**
-     * Fills the corpse with a victim's belongings, first free slot onward.
-     *
-     * @return whatever did not fit — the caller drops it on the ground so nothing is ever deleted
-     */
-    /** Empties the corpse and hands back everything it held — for moving it (a falling corpse). */
+    /** Empties the corpse and hands back everything it held, for moving it (a falling corpse). */
     public List<ItemStack> takeAll() {
         var taken = new ArrayList<ItemStack>();
 
@@ -65,11 +53,16 @@ public class SkinnedCorpseBlockEntity extends BaseContainerBlockEntity {
         return taken;
     }
 
+    /**
+     * Fills the corpse with a victim's belongings, first free slot onward.
+     *
+     * @return whatever did not fit; the caller drops it so nothing is deleted
+     */
     public List<ItemStack> fill(List<ItemStack> stacks) {
         var overflow = new ArrayList<ItemStack>();
 
-        // ⚠ Grown first, to whole rows: everything already inside plus everything arriving, so the loop below always
-        // finds room and the overflow list stays empty. It is kept only as a guard.
+        // Grown first, to whole rows, for everything inside plus everything arriving, so the overflow list stays
+        // empty; it is kept only as a guard.
         var needed = 0;
 
         for (var held : items) {
@@ -111,7 +104,7 @@ public class SkinnedCorpseBlockEntity extends BaseContainerBlockEntity {
         return overflow;
     }
 
-    /** Resizes to {@code size} slots, keeping every stack. Never shrinks below what it holds. */
+    /** Resizes to {@code size} slots, packing stacks to the front. Callers must leave room for every stack held. */
     private void resize(int size) {
         if (size == items.size()) {
             return;
@@ -174,7 +167,7 @@ public class SkinnedCorpseBlockEntity extends BaseContainerBlockEntity {
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
-        // ⚠ A corpse saved before the size was dynamic has no size tag: it is read at the five rows it was built with.
+        // A corpse saved before the size was dynamic has no size tag: read it at five rows.
         var size = tag.contains(SIZE_TAG) ? Math.max(9, tag.getInt(SIZE_TAG)) : SIZE;
 
         items = NonNullList.withSize(size, ItemStack.EMPTY);

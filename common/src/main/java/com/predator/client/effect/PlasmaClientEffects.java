@@ -9,17 +9,13 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The plasma detonation's screen effects: a BLUE-WHITE flash and a camera shake, both scaled by distance.
- * <p>
- * A compact cousin of avp_human's nuke effects (which also run tremors, pressure waves, and a cloud fallback). Two
- * things only: the flash is a full-screen fill that peaks instantly and fades over {@link #FLASH_TICKS}; the shake
- * nudges the player's look angles each tick with a decaying random jitter — the same mechanism the nuke uses. Someone
- * at the edge of the effect range gets a flicker, not a blind.
- * <h2>⚠ Dials are non-final statics</h2>
+ * The plasma detonation's screen effects: a blue-white flash that fades over {@link #FLASH_TICKS} and a decaying camera
+ * shake, both scaled by distance so the edge of the range gets a flicker, not a blind. A compact cousin of avp_human's
+ * nuke effects. The dials are non-final statics.
  */
 public final class PlasmaClientEffects {
 
-    /** Must match PlasmaDetonation.EFFECT_RANGE_SCALE — the falloff is computed against the same distance. */
+    /** Must match {@code PlasmaDetonation.EFFECT_RANGE_SCALE}; the falloff is computed against the same distance. */
     public static double EFFECT_RANGE_SCALE = 4.5D;
 
     public static int FLASH_TICKS = 40;
@@ -53,8 +49,7 @@ public final class PlasmaClientEffects {
 
         var center = Vec3.atCenterOf(BlockPos.of(payload.centerPos()));
         var distance = player.position().distanceTo(center);
-        // Same reach the server used to decide who gets the packet: 4.5x the blast radius (108 blocks for the
-        // gauntlet).
+        // Same reach the server used to pick recipients: 4.5x the blast radius (108 blocks for the gauntlet).
         var effectRange = payload.radius() * EFFECT_RANGE_SCALE;
         var falloff = (float) Mth.clamp(1.0D - distance / effectRange, 0.0D, 1.0D);
 

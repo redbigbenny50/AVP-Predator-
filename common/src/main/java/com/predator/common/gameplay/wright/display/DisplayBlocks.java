@@ -22,10 +22,8 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * The Honour set's display pieces: the three holders players put real items on, and the four relics.
- * <p>
- * Every displayed item's placement is one {@link DisplaySlot} line here (model pixels from the centre of the origin
- * block, facing north), so tuning them after a look in game is a one-number edit.
+ * The Honour set's display pieces: the three holders players put items on, and the four relics. Each displayed item's
+ * placement is one {@link DisplaySlot} line here (model pixels from the origin block's centre, facing north).
  */
 public final class DisplayBlocks {
 
@@ -57,7 +55,7 @@ public final class DisplayBlocks {
             2,
             2,
             SKULL_RACK_HEADS,
-            // [stated] Nov 8 - heads at 80%: at full size the 8px heads, 8px apart, touched.
+            // Heads at 80%: at full size the 8px heads, 8px apart, touched.
             DisplaySlot.at(0, 14, 0, 0.8F),
             DisplaySlot.at(8, 14, 0, 0.8F),
             DisplaySlot.at(16, 14, 0, 0.8F),
@@ -123,7 +121,7 @@ public final class DisplayBlocks {
         Block.box(0, 0, 2, 16, 14, 14)
     );
 
-    /** Nov 7 - the twelve skin displays (1 leather each at the Wright Table). */
+    /** The twelve skin displays (1 leather each at the Wright Table). */
     private static final java.util.Map<Skin, BLibHolder<SkinDisplayBlock>> SKINS = skins();
 
     private static java.util.Map<Skin, BLibHolder<SkinDisplayBlock>> skins() {

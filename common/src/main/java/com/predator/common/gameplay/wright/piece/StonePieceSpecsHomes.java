@@ -1,9 +1,8 @@
 package com.predator.common.gameplay.wright.piece;
 
 /**
- * ⚠ GENERATED - the part lists, outline and collision boxes of the Homes pieces, straight out of their exported models.
- * Kept in their own class, one method per piece, so no single static initialiser outgrows the JVM's 64 KB method limit.
- * Edit the models and re-export rather than hand-editing the numbers.
+ * Generated: the part lists, outline and collision boxes of the Homes pieces, from their exported models. One method
+ * per piece so no initialiser exceeds the JVM's 64 KB method limit. Re-export the models rather than hand-editing.
  */
 final class StonePieceSpecsHomes {
 
@@ -113,7 +112,14 @@ final class StonePieceSpecsHomes {
             null,
             false,
             false,
-            new double[0][]
+            // Display spots: three on its floor, three on its shelf, in the 4 px deep hollow. No default groups.
+            new double[][] {
+                { 4.0, 2.0, 12.0, 0.45, 4.0, 4.0, 12.0 },
+                { 8.0, 2.0, 12.0, 0.45, 8.0, 4.0, 12.0 },
+                { 12.0, 2.0, 12.0, 0.45, 12.0, 4.0, 12.0 },
+                { 4.0, 8.0, 12.0, 0.45, 4.0, 10.0, 12.0 },
+                { 8.0, 8.0, 12.0, 0.45, 8.0, 10.0, 12.0 },
+                { 12.0, 8.0, 12.0, 0.45, 12.0, 10.0, 12.0 } }
         );
     }
 

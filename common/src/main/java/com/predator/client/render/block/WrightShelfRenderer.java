@@ -23,20 +23,22 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Draws a shelf's display spots: the item a player put there, or - while the spot is empty - its default group (pots,
- * codices, idols), drawn from the same stone atlas and the same boxes as its Blockbench model.
- * <p>
- * Model space is the piece's own: pixels with the origin block at 0..16, facing north. It is turned exactly as the
- * blockstate turns the baked shelf (north 0, east 90, south 180, west 270, clockwise from above). Shelves never mirror
- * (their spec has no flip), so the MIRRORED property is ignored here: a mirror scale would turn every prop face inside
- * out under the culling render type. Each spot is lit by the block it actually stands in, so the top of a 2-tall shelf
- * is not lit like its bottom.
+ * Draws a shelf's display spots: the item a player put there, or, while empty, its default group (pots, codices, idols)
+ * from the same stone atlas and boxes as its Blockbench model. Model space is pixels, facing north, turned as the
+ * blockstate turns the baked shelf. MIRRORED is ignored: a mirror scale would turn faces inside out under the culling
+ * render type. Each spot is lit by the block it stands in.
  */
 public class WrightShelfRenderer implements BlockEntityRenderer<WrightShelfBlockEntity> {
 
     private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath("avp_predator", "textures/block/wright/stone.png");
 
     private static final float ATLAS_SIZE = 256.0F;
+
+    /** Items on shelves past this (squared, blocks) are not drawn. */
+    private static final double ITEM_DISTANCE_SQR = 32.0D * 32.0D;
+
+    /** A shelf reaches at most 2 blocks past its origin block; no part of it is further than this from its centre. */
+    private static final double BEHIND_REACH = 4.5D;
 
     /** Each piece's prop data, looked up once by id. */
     private static final Map<String, float[][][]> PROPS = new HashMap<>();
@@ -56,9 +58,27 @@ public class WrightShelfRenderer implements BlockEntityRenderer<WrightShelfBlock
             return;
         }
 
+        // Shelves render even off screen (they reach past their block) and Fabric does no view check, so skip a shelf
+        // wholly behind the camera, and skip items (not default groups) past 32 blocks.
+        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        var eye = camera.getPosition();
+        var look = camera.getLookVector();
+        var dx = entity.getBlockPos().getX() + 0.5D - eye.x;
+        var dy = entity.getBlockPos().getY() + 0.5D - eye.y;
+        var dz = entity.getBlockPos().getZ() + 0.5D - eye.z;
+
+        if (dx * look.x() + dy * look.y() + dz * look.z() < -BEHIND_REACH) {
+            return;
+        }
+
+        var itemsShown = dx * dx + dy * dy + dz * dz <= ITEM_DISTANCE_SQR;
+
         var spec = block.spec();
         var slots = spec.slots();
         var props = PROPS.computeIfAbsent(spec.id(), StonePieceProps::of);
+        // A shelf with its default groups baked into the model (DECORATED) draws none here.
+        var baked = state.hasProperty(WrightPieceBlock.DECORATED) && state.getValue(WrightPieceBlock.DECORATED);
+        var rooms = ROOMS.computeIfAbsent(spec.id(), id -> rooms(slots, spec.wall()));
         var facing = state.getValue(WrightPieceBlock.FACING);
         var level = entity.getLevel();
         var origin = entity.getBlockPos();
@@ -81,8 +101,12 @@ public class WrightShelfRenderer implements BlockEntityRenderer<WrightShelfBlock
             var spotLight = LevelRenderer.getLightColor(level, spotPos(origin, facing, slot));
             var stack = entity.get(i);
 
+            if (!stack.isEmpty() && !itemsShown) {
+                continue;
+            }
+
             if (stack.isEmpty()) {
-                if (i < props.length) {
+                if (!baked && i < props.length) {
                     if (vc == null) {
                         vc = buffers.getBuffer(RenderType.entityCutout(ATLAS));
                     }
@@ -96,9 +120,21 @@ public class WrightShelfRenderer implements BlockEntityRenderer<WrightShelfBlock
             }
 
             var scale = (float) slot[3];
+            var helmet = WornHelmetRenderer.handles(stack);
 
-            if (WornHelmetRenderer.handles(stack)) {
-                // Nov 8 - a helmet shows worn, its base on the shelf surface, at the spot's scale.
+            if (!helmet) {
+                var room = rooms[i];
+                scale = fit(
+                    scale,
+                    width(slots, props, baked, entity, i),
+                    room[1],
+                    room[2],
+                    items.getModel(stack, level, null, 0).isGui3d()
+                );
+            }
+
+            if (helmet) {
+                // A helmet shows worn, its base on the shelf surface, at the spot's scale.
                 pose.pushPose();
                 pose.translate(slot[0] / 16.0D, slot[1] / 16.0D, slot[2] / 16.0D);
                 pose.scale(scale, scale, scale);
@@ -122,6 +158,104 @@ public class WrightShelfRenderer implements BlockEntityRenderer<WrightShelfBlock
         }
 
         pose.popPose();
+    }
+
+    /** Per piece: each spot's room as {width, height, depth} in pixels (MAX_VALUE = open). */
+    private static final Map<String, float[][]> ROOMS = new HashMap<>();
+
+    /** Half a pixel of air between neighbours. */
+    private static final float GAP = 0.5F;
+
+    /**
+     * Each spot's room, worked out from the spots around it (they sit only 3 to 5 px apart): width live from what the
+     * neighbours show ({@link #width}), height up to the next board's spots, and on a wall piece depth twice the way to
+     * the wall. Items only ever shrink to fit.
+     */
+    private static float[][] rooms(double[][] slots, boolean wall) {
+        var rooms = new float[slots.length][];
+
+        for (int i = 0; i < slots.length; i++) {
+            var slot = slots[i];
+            float width = Float.MAX_VALUE, height = Float.MAX_VALUE, depth = Float.MAX_VALUE;
+
+            if (slot.length >= 3) {
+                for (int j = 0; j < slots.length; j++) {
+                    var other = slots[j];
+
+                    if (j == i || other.length < 3) {
+                        continue;
+                    }
+
+                    var dy = other[1] - slot[1];
+
+                    if (Math.abs(dy) < 1.0) {
+                        continue;
+                    } else if (dy >= 1.0 && Math.abs(other[0] - slot[0]) < 8.0) {
+                        height = (float) Math.min(height, dy - GAP);
+                    }
+                }
+
+                if (wall) {
+                    depth = (float) ((16.0 - slot[2]) * 2 - GAP);
+                }
+            }
+
+            rooms[i] = new float[] { width, height, depth };
+        }
+
+        return rooms;
+    }
+
+    /**
+     * How wide an item in spot {@code i} may be, in pixels: on each side, the way to the nearest neighbour on the same
+     * board, less what that neighbour shows - half the way if it holds an item too (they share the gap), its default
+     * group's half-width if it is empty, nothing if it shows nothing.
+     */
+    private static float width(double[][] slots, float[][][] props, boolean baked, WrightShelfBlockEntity shelf, int i) {
+        var slot = slots[i];
+        var side = Float.MAX_VALUE;
+
+        for (int j = 0; j < slots.length; j++) {
+            var other = slots[j];
+
+            if (j == i || other.length < 3 || Math.abs(other[1] - slot[1]) >= 1.0) {
+                continue;
+            }
+
+            var distance = (float) Math.abs(other[0] - slot[0]);
+            float taken;
+
+            if (!shelf.get(j).isEmpty()) {
+                taken = distance / 2;
+            } else if (!baked && j < props.length) {
+                taken = 0;
+
+                for (var box : props[j]) {
+                    taken = (float) Math.max(taken, Math.max(Math.abs(box[0] - other[0]), Math.abs(box[3] - other[0])));
+                }
+            } else {
+                taken = 0;
+            }
+
+            side = Math.min(side, distance - taken);
+        }
+
+        return side == Float.MAX_VALUE ? Float.MAX_VALUE : Math.max(0, side * 2 - GAP);
+    }
+
+    /**
+     * The spot's own size, or smaller if the item would not fit its room. At scale 1 a block-shaped item is drawn 8 px
+     * each way, a flat one 16 px across and tall and about 1 px thick.
+     */
+    private static float fit(float scale, float width, float height, float depth, boolean blockShaped) {
+        var across = blockShaped ? 8.0F : 16.0F;
+        var fitted = Math.min(scale, Math.min(width / across, height / across));
+
+        if (blockShaped) {
+            fitted = Math.min(fitted, depth / 8.0F);
+        }
+
+        return Math.max(0.05F, fitted);
     }
 
     /** The world block a spot stands in (for its light). */
@@ -201,12 +335,8 @@ public class WrightShelfRenderer implements BlockEntityRenderer<WrightShelfBlock
         float v0 = b[uv + 1] / ATLAS_SIZE;
         float u1 = b[uv + 2] / ATLAS_SIZE;
         float v1 = b[uv + 3] / ATLAS_SIZE;
-        // Nov 8 - WOUND a, d, c, b: the corners above arrive clockwise seen from outside, which under this CULLING
-        // render type drew every prop inside out - each face hidden from the outside, its back showing from the inside
-        // (props missing sides, pots as two flat panels, bottoms z-fighting with the shelf board). Reversing the order
-        // makes each face wind counter-clockwise from outside, as vanilla's FaceInfo does; each corner keeps its own
-        // UV,
-        // so the texture lands exactly where it did.
+        // Wound a, d, c, b: the corners arrive clockwise from outside, which the culling render type would draw inside
+        // out. This order is counter-clockwise, as vanilla's FaceInfo; each corner keeps its own UV.
         vertex(vc, last, ax, ay, az, u0, v0, nx, ny, nz, light, overlay);
         vertex(vc, last, dx, dy, dz, u0, v1, nx, ny, nz, light, overlay);
         vertex(vc, last, cx, cy, cz, u1, v1, nx, ny, nz, light, overlay);

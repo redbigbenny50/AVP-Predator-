@@ -15,19 +15,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.OptionalInt;
 
 /**
- * Nov 8 - a fighter cannot put arena-only gear away anywhere it would outlive the fight: an item-storage container
- * (chests, barrels, ender chests, shulker boxes, hoppers, droppers, dispensers, furnaces, brewing stands, crafters) is
- * closed again the moment it opens, and horse / chest-boat inventories never open. Other screens (the gauntlet, a
- * crafting table) are left alone.
- * <p>
- * ⚠ Only vanilla's {@code openMenu(MenuProvider)} is hooked here. On NeoForge it hands off to NeoForge's two-argument
- * form and returns afterwards, so this RETURN check still sees the final menu. NeoForge's two-argument form must NOT be
- * hooked from :common: on Fabric that selector fell back onto the one-argument method and Mixin refused the mismatched
- * handler, crashing the game at launch. Mods that call the two-argument form directly are covered on the NeoForge side
- * by PlayerContainerEvent.Open (PredatorNeoForge), which calls the same {@link ArenaContainers#check} rule.
- * <p>
- * ⚠ initMenu is NOT a safe hook: NeoForge sets containerMenu AFTER initMenu returns, which would undo a close made
- * there.
+ * Arena fighters cannot store gear where it would outlive the fight: item-storage containers close as they open and
+ * horse / chest-boat inventories never open. Only vanilla's {@code openMenu(MenuProvider)} is hooked (its RETURN sees
+ * the final menu on NeoForge too); hooking NeoForge's two-argument form from :common crashes Fabric at launch, so that
+ * form is covered by PlayerContainerEvent.Open (PredatorNeoForge) via {@link ArenaContainers#check}. Not initMenu:
+ * NeoForge sets containerMenu after it returns.
  */
 @Mixin(ServerPlayer.class)
 public abstract class MixinServerPlayer_ArenaContainers {

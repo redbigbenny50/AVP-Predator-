@@ -21,13 +21,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Nov 8 - the altar's centre. Holds:
- * <ul>
- * <li>who owns it (the player who placed it; null for a structure's altar, which is {@link #preset} - nobody edits it)
- * and the border being chosen or the arena it made;</li>
- * <li>its named loadouts and its round-reward set - templates only, nothing is stored or spent.</li>
- * </ul>
- * Saved, so all of it survives a relog.
+ * The arena altar's data: its owner (or the {@code preset} flag that locks it), the border being chosen or the arena it
+ * made, and its named loadouts and round rewards (templates only; nothing is stored or spent). All of it is saved.
  */
 public class ArenaAltarBlockEntity extends BlockEntity implements com.blib.api.common.block.v1.StructurePlacedBlockEntity {
 
@@ -74,9 +69,8 @@ public class ArenaAltarBlockEntity extends BlockEntity implements com.blib.api.c
     }
 
     /**
-     * [stated] "No one can edit or change a players placed arena": only its owner edits it, and nobody edits a
-     * structure's preset altar. An altar with no owner and no preset (placed before ownership existed) is claimed by
-     * the first player to edit it.
+     * Only the owner may edit, and nobody may edit a preset altar. An altar with no owner (older, or structure-placed)
+     * is claimed by the first player to edit it.
      */
     public boolean mayEdit(Player player) {
         if (preset) {
@@ -173,7 +167,7 @@ public class ArenaAltarBlockEntity extends BlockEntity implements com.blib.api.c
 
         var list = new ListTag();
 
-        // Dec 7 - also as offsets from the altar, so a choice in progress survives the altar being copied or moved.
+        // Also as offsets from the altar, so a choice in progress survives the altar being copied or moved.
         var offsets = new ListTag();
 
         for (var pos : selected) {
@@ -234,8 +228,8 @@ public class ArenaAltarBlockEntity extends BlockEntity implements com.blib.api.c
     }
 
     /**
-     * Dec 7 - placed by a structure: its owner, the player part-way through choosing totems, and its arena all belong
-     * to the world the structure was built in, so the altar starts unclaimed with nothing chosen.
+     * Placed by a structure: the saved owner, chooser and arena belong to the world it was built in, so the altar
+     * starts unclaimed with nothing chosen.
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {

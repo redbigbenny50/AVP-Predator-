@@ -15,21 +15,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Yautja honor: what each advancement is worth, and how much honor makes a player worthy of being hunted.
- * {@code config/avp_predator-honor.json}, same shape and behaviour as {@code avp_predator-tiers.json}.
- * <h2>His rulings (Oct 3-4)</h2>
- * <ul>
- * <li>Advancements across vanilla, avp_alien, avp_human and avp_predator give honor — gear at the low end, bosses at
- * the top, nothing above 50.</li>
- * <li>No single advancement unlocks a hunt; honor accumulates to {@link #unlockThreshold()} (150).</li>
- * <li>Honor is a currency for the planned faction work, so it is kept even after the unlock.</li>
- * </ul>
- * <h2>Cross-mod entries are just ids</h2> An avp_alien or avp_human id is a string. When that mod is not installed the
- * advancement does not exist, nothing can award it, and the entry simply never pays out — no class reference, no load
- * error.
- * <h2>⚠ The file REPLACES the list</h2> Unlike the tier config, which overrides field by field, an {@code advancements}
- * block in the file is the whole list, so a pack can REMOVE entries as well as add or retune them. Leave the block out
- * to keep the built-in list. A malformed file falls back to the defaults and never stops the game loading.
+ * Yautja honor: what each advancement is worth, and how much honor makes a player worthy of being hunted
+ * ({@code config/avp_predator-honor.json}). Honor accumulates to {@link #unlockThreshold()} and is kept after it.
+ * <p>
+ * Cross-mod entries are plain ids that never pay out if that mod is absent. The file's {@code advancements} block
+ * replaces the built-in list (so packs can remove entries). A malformed file falls back to the defaults.
  */
 public final class YautjaHonorConfig {
 
@@ -37,7 +27,6 @@ public final class YautjaHonorConfig {
 
     private static final String CONFIG_DIR = "config";
 
-    /** [stated] "this seems like a good total". */
     public static final int DEFAULT_UNLOCK_THRESHOLD = 150;
 
     private static final Map<String, Integer> DEFAULTS = buildDefaults();
@@ -47,20 +36,13 @@ public final class YautjaHonorConfig {
     private static int unlockThreshold = DEFAULT_UNLOCK_THRESHOLD;
 
     // ---------------------------------------------------------------- Hunters (the "hunters" block)
-    // Nov 29 - [stated] the old honor ladder "will go and anything else tied to it will follow rep instead": the
-    // Hunter's tier now comes from the Jungle Clan rank (HunterLadder.rollByRank). The ladder's tier_unlock_honor and
-    // ladder_step are gone; a file that still has them has them taken out (see stripLadder).
+    // A Hunter's tier comes from the Jungle Clan rank (HunterLadder.rollByRank); the old ladder settings are stripped
+    // from older files (see stripLadder).
 
-    /**
-     * Honor for killing a Hunter, by its tier, Youngblood..Clan Leader.
-     * <p>
-     * Nov 29 - [stated] "raise hunter kills to what you think they should be i think they go up by tier". They were 20
-     * / 25 / 30 / 40 / 50, far below an arena fight (240 to 720) for the hardest fight in the mod, which also comes
-     * only once every 8 days. No longer capped at 50.
-     */
+    /** Honor for killing a Hunter, by tier, Youngblood..Clan Leader. Not capped at the usual advancement 50. */
     private static final int[] DEFAULT_KILL_HONOR = { 200, 350, 500, 750, 1000 };
 
-    /** What the defaults were before Nov 29; a config still holding exactly these is moved to the new ones, once. */
+    /** The defaults before the raise; a config still holding exactly these is moved to the new ones, once. */
     private static final int[] OLD_KILL_HONOR = { 20, 25, 30, 40, 50 };
 
     private static final String KILL_HONOR_MIGRATED = "_kill_honor_nov29";
@@ -72,20 +54,18 @@ public final class YautjaHonorConfig {
     private static int[] killHonor = DEFAULT_KILL_HONOR.clone();
 
     /**
-     * Oct 16 - [stated] "dieing to a hunter to make you lose 50 honor". The {@code loss_honor} entry of the hunters
-     * block. Never takes a player below {@link #unlockThreshold()} - see {@link #honorAfterLoss(int)}.
+     * The {@code loss_honor} entry of the hunters block. Never takes a player below {@link #unlockThreshold()}; see
+     * {@link #honorAfterLoss(int)}.
      */
     public static final int DEFAULT_LOSS_HONOR = 200;
 
     /**
-     * Nov 29 - [stated] the loss should go up now that a Hunter kill pays 200 to 1,000 (he answered "yes"; 200 is my
-     * number). It was 50. A config still holding exactly 50 is moved to the new default, once, with the kill honor.
+     * The old loss default; a config still holding exactly 50 is moved to the new default, once, with the kill honor.
      */
     private static final int OLD_LOSS_HONOR = 50;
 
     private static int lossHonor = DEFAULT_LOSS_HONOR;
 
-    /** {@return the honor for killing a Hunter on ladder rung {@code rung}} */
     /** {@return the honor a player loses when their own Hunter kills them} */
     public static int lossHonor() {
         return lossHonor;
@@ -94,20 +74,19 @@ public final class YautjaHonorConfig {
     /**
      * {@return a player's honor after losing a hunt}
      * <p>
-     * Oct 16 - [stated] "we also want honor to stay locked at a minimum of 150 so they never lose the ability to get
-     * hunted". The floor IS the unlock threshold (150 unless the config says otherwise), so a server that moves the
-     * threshold moves the floor with it. ⚠ A player somehow already below it (a hunt forced by the debug command) is
-     * never pushed below where they were, and never raised either.
+     * Floored at the unlock threshold so a player never loses the ability to be hunted. A player already below it (a
+     * hunt forced by the debug command) is neither pushed lower nor raised.
      */
     public static int honorAfterLoss(int honor) {
         return Math.max(honor - lossHonor, Math.min(honor, unlockThreshold));
     }
 
+    /** {@return the honor for killing a Hunter on ladder rung {@code rung}} */
     public static int killHonor(int rung) {
         return killHonor[rung];
     }
 
-    // Nov 30 - read by the settings screen (/avp predator settings) for its defaults.
+    // Defaults read by the settings screen (/avp predator settings).
 
     /**
      * {@return the built-in honor for killing a Hunter on ladder rung {@code rung}, Youngblood (0) to Clan Leader (4)}
@@ -145,8 +124,8 @@ public final class YautjaHonorConfig {
         return Collections.unmodifiableMap(values);
     }
 
-    // ---------------------------------------------------------------- Nov 8: the worshippers
-    // [stated] "leveling up a villager profession grants honor as do trades all be it slowly".
+    // ---------------------------------------------------------------- The worshippers
+    // Levelling a worshipper and trading with it both grant honor, slowly.
 
     public static final int DEFAULT_TRADES_PER_HONOR = 16;
 
@@ -265,22 +244,21 @@ public final class YautjaHonorConfig {
         put(defaults, "avp_predator:hunt/survive_the_hunt", 50);
         put(defaults, "avp_predator:hunt/hunters_trophy", 50);
         put(defaults, "avp_predator:hunt/veritanium_set", 40);
-        // Nov 23 - the Youngblood Challenge. [stated] "the advancements give an honor boost too since you only get them
-        // once. i say 500 and 100 to match their usual bonus too." ⚠ Above the usual 50 cap on purpose - his numbers.
+        // The Youngblood Challenge advancements: one-time, so above the usual 50 cap.
         put(defaults, "avp_predator:hunt/blood_to_rights", 500);
         put(defaults, "avp_predator:hunt/threes_a_crowd", 100);
         return defaults;
     }
 
-    // ---------------------------------------------------------------- Nov 23: the Youngblood Challenge
+    // ---------------------------------------------------------------- The Youngblood Challenge
 
-    /** My default, put to him Nov 23: a 1 in 20 chance per player per in-game day. 0 turns the event off. */
+    /** A 1 in 20 chance per player per in-game day. 0 turns the event off. */
     public static final int DEFAULT_CHALLENGE_CHANCE = 20;
 
-    /** [stated] 500 bonus honor for winning all three one-on-one. */
+    /** Bonus honor for winning all three one-on-one. */
     public static final int DEFAULT_CHALLENGE_HONORABLE_BONUS = 500;
 
-    /** [stated] 100 bonus honor for beating all three at once (not for a coward). */
+    /** Bonus honor for beating all three at once. */
     public static final int DEFAULT_CHALLENGE_GROUP_BONUS = 100;
 
     /** Advancements added after a config may already exist; they are added to an older file's list once. */
@@ -319,9 +297,9 @@ public final class YautjaHonorConfig {
         return json;
     }
 
-    // ---------------------------------------------------------------- Nov 29: Tracker bounties
+    // ---------------------------------------------------------------- Tracker bounties
 
-    /** [stated] Nov 29 - "id say 5 one game day": bounties a player may take from the Tracker per in-game day. */
+    /** Bounties a player may take from the Tracker per in-game day. */
     public static final int DEFAULT_BOUNTY_DAILY_LIMIT = 5;
 
     /** Menu data is sent as a short (checked in ClientboundContainerSetDataPacket), so honor stays under this. */
@@ -429,8 +407,8 @@ public final class YautjaHonorConfig {
                     }
                 }
 
-                // Nov 23 - an older file's list is the whole list (it replaces the defaults), so the challenge's two
-                // advancements are added to it once; a pack that later deletes them keeps them deleted.
+                // An older file's list replaces the defaults, so the challenge's two advancements are added to it
+                // once; a pack that later deletes them keeps them deleted.
                 var advancements = json.getAsJsonObject("advancements");
                 var added = false;
 
@@ -451,7 +429,7 @@ public final class YautjaHonorConfig {
                 values = read;
             }
 
-            // Nov 23 - the challenge block, on its own like the others.
+            // The challenge block, on its own like the others.
             try {
                 if (json.has("challenge")) {
                     readChallenge(json.getAsJsonObject("challenge"));
@@ -467,7 +445,7 @@ public final class YautjaHonorConfig {
                 Predator.LOGGER.warn("{}: the challenge block could not be read; using defaults ({})", FILE_NAME, exception.getMessage());
             }
 
-            // Nov 29 - the bounties block, on its own like the others; an older file simply gets it added.
+            // The bounties block, on its own like the others; an older file simply gets it added.
             try {
                 if (json.has("bounties")) {
                     readBounties(json.getAsJsonObject("bounties"));
@@ -482,9 +460,8 @@ public final class YautjaHonorConfig {
                 Predator.LOGGER.warn("{}: the bounties block could not be read; using defaults ({})", FILE_NAME, exception.getMessage());
             }
 
-            // Nov 8 - the worshippers block, on its own like the hunters block: a bad value never resets the rest, and
-            // a
-            // file written before it existed simply gets it added.
+            // The worshippers block, on its own like the hunters block: a bad value never resets the rest, and an
+            // older file simply gets it added.
             try {
                 if (json.has("worshippers")) {
                     readWorshippers(json.getAsJsonObject("worshippers"));
@@ -499,14 +476,14 @@ public final class YautjaHonorConfig {
                 Predator.LOGGER.warn("{}: the worshippers block could not be read; using defaults ({})", FILE_NAME, exception.getMessage());
             }
 
-            // ⚠ The hunters block is handled on its own, so a typo in it — or a read-only file that cannot take the
-            // added block — never throws the whole config back to defaults and loses a pack's advancement list.
+            // The hunters block is handled on its own, so a typo in it (or a read-only file) never throws the whole
+            // config back to defaults and loses a pack's advancement list.
             try {
                 if (json.has("hunters")) {
                     var hunters = json.getAsJsonObject("hunters");
 
-                    // Nov 29 - the raised Hunter kill honor. A file whose kill_honor is still exactly the old defaults
-                    // moves to the new ones; a pack that set its own numbers keeps them. Done once (the marker).
+                    // A file whose kill_honor is still exactly the old defaults moves to the new ones; a pack's own
+                    // numbers are kept. Done once (the marker).
                     if (!json.has(KILL_HONOR_MIGRATED)) {
                         if (hunters.has("kill_honor")) {
                             var kills = hunters.getAsJsonObject("kill_honor");
@@ -538,22 +515,20 @@ public final class YautjaHonorConfig {
 
                     readHunters(hunters);
 
-                    // Nov 29 - the ladder's settings no longer do anything: taken out, so no one edits them for
-                    // nothing.
+                    // The ladder settings no longer do anything, so they are taken out.
                     if (stripLadder(hunters)) {
                         Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json));
                         Predator.LOGGER.info("Honor config: removed the old Hunter ladder settings from {}", FILE_NAME);
                     }
 
-                    // Oct 16: a file written before loss_honor existed gets the line added, nothing else touched.
+                    // A file written before loss_honor existed gets the line added, nothing else touched.
                     if (!hunters.has("loss_honor")) {
                         hunters.addProperty("loss_honor", DEFAULT_LOSS_HONOR);
                         Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json));
                         Predator.LOGGER.info("Honor config: added loss_honor to {}", FILE_NAME);
                     }
                 } else {
-                    // A file written before the ladder existed: the block is added with the defaults, and nothing
-                    // else in the file is touched.
+                    // A file written before the hunters block existed gets it with the defaults.
                     json.add("hunters", huntersJson());
                     Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json));
                     Predator.LOGGER.info("Honor config: added the hunters block to {}", FILE_NAME);
@@ -564,12 +539,11 @@ public final class YautjaHonorConfig {
                 Predator.LOGGER.warn("{}: could not read or add the hunters block; using its defaults.", FILE_NAME, exception);
             }
 
-            // Nov 30 - [stated] keep the player's values and add every option they are missing, so an old file never
-            // has to be deleted. Only missing keys are added; the advancement list is the player's own, entry by entry,
-            // so nothing is added inside it (a removed entry stays removed).
+            // Add every option an old file is missing, keeping the player's values. The advancement list is left alone
+            // so a removed entry stays removed.
             com.blib.api.common.settings.v1.JsonFileSettings.fillMissing(path, defaultsJson(), "advancements");
         } catch (Exception exception) {
-            // ⚠ Swallowed on purpose: a typo in a config must not stop the game booting.
+            // Swallowed on purpose: a typo in a config must not stop the game booting.
             values = DEFAULTS;
             unlockThreshold = DEFAULT_UNLOCK_THRESHOLD;
             killHonor = DEFAULT_KILL_HONOR.clone();

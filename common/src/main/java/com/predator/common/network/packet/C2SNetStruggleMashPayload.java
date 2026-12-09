@@ -6,14 +6,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Sent when the player left-clicks while holding a cloaking device. Carries no payload — the server re-checks that the
- * player is actually holding one before acting, so a spoofed packet buys nothing.
- */
-/**
- * One struggle input from a netted player. ⚠ Carries no data — the server already knows who is netted, and a
- * client-supplied target would let anyone free anyone.
- */
+/** One struggle input from a netted player. Carries no data: the server already knows who is netted. */
 public class C2SNetStruggleMashPayload implements CustomPacketPayload {
 
     public static final C2SNetStruggleMashPayload INSTANCE = new C2SNetStruggleMashPayload();

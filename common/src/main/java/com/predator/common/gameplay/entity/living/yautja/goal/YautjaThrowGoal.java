@@ -11,23 +11,9 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Throwing the shuriken or the smart disc at prey it cannot walk to.
- * <h2>His spec</h2> "if theres no path upwards like say they climb a tree and cut the trunk to get up the pred can
- * still damage them."
- * <h2>⚠⚠ NOTHING HAS THROWN EITHER WEAPON SINCE THE GOAP CONVERSION</h2> {@code UseItemGoal} was the only caller of
- * {@code ItemGoalUtil.shootShuriken} and {@code shootSmartDisc}, and it was dropped from the goal selector when
- * movement moved to GOAP. The class is still in the tree and still compiles, so nothing complained — the yautja simply
- * carried a disc it never used. This goal replaces that path deliberately rather than restoring a goal that also wanted
- * to drive movement.
- * <h2>Unreachable, not merely distant</h2> ⚠ The trigger is that walking has FAILED, not that the target is far away. A
- * yautja that can still path to you should close and use its blades — that is the honor code, and a hunter that stood
- * off and threw discs at a reachable target would read as cowardice. Two signals count as unreachable:
- * <ul>
- * <li>the navigator is reporting consecutive path failures, which is the tree-with-no-trunk case exactly, and</li>
- * <li>the target is well above and the yautja is not climbing — it wants to go up and has not found a way.</li>
- * </ul>
- * <h2>No goal flags</h2> Like the caster and the darts, this claims nothing. GOAP owns movement; a throw must not
- * interrupt it.
+ * Throws the shuriken or smart disc at prey it cannot reach, such as up a tree with the trunk cut. Only when walking
+ * has failed (repeated path failures, or the target is well above and it is not climbing); reachable prey gets the
+ * blades. Claims no goal flags, so GOAP keeps movement.
  */
 public class YautjaThrowGoal extends Goal {
 
@@ -44,11 +30,8 @@ public class YautjaThrowGoal extends Goal {
     private static final double MAX_RANGE = 24.0;
 
     /**
-     * Blocks above the yautja before "up there" counts as a reason on its own.
-     * <p>
-     * ⚠ Matches {@code YautjaClimb.MIN_TARGET_HEIGHT}. The two are the same judgement — "that is above me, not up a
-     * step" — and if they drifted apart a yautja could decide to climb and to throw at the same target height, or
-     * neither.
+     * Blocks above the yautja before "up there" counts as a reason on its own. Keep equal to
+     * {@code YautjaClimb.MIN_TARGET_HEIGHT}, or it could both climb and throw at one height, or neither.
      */
     private static final double MIN_TARGET_HEIGHT = 3.0;
 
@@ -81,8 +64,8 @@ public class YautjaThrowGoal extends Goal {
             return;
         }
 
-        // ⚠ A throw winding up: keep facing and keep range, then let go on the release frame — at a live target still
-        // in sight, and only if the throwable is still in hand (the lock or a swap could have changed it).
+        // A throw winding up: keep facing, then release on the release frame if the target is alive and in sight and
+        // the throwable is still in hand.
         if (releaseAtTick >= 0) {
             var mark = yautja.getTarget();
 
@@ -128,10 +111,7 @@ public class YautjaThrowGoal extends Goal {
             return;
         }
 
-        // ⚠⚠ DRAW ONE IF NOTHING THROWABLE IS IN HAND. The spawn roll gives a blade or nothing half the time,
-        // and matchWeaponTo actively swaps a thrown weapon OUT for a sword when the prey carries one. So a
-        // yautja that could not reach its prey was frequently holding an axe and carrying a disc it never
-        // touched. The rack exists precisely so it can change weapons; this is the case that needs it most.
+        // Draw one from the rack if nothing throwable is in hand (matchWeaponTo often swaps throwables out).
         if (!isThrowable(yautja.getMainHandItem())) {
             if (!drawThrowable()) {
                 return;
@@ -140,9 +120,7 @@ public class YautjaThrowGoal extends Goal {
 
         var held = yautja.getMainHandItem();
 
-        // 🚨 BOTH THROWS LEAVE ON THEIR RELEASE FRAME, not frame 0 — the disc or star used to be gone before the arm
-        // had
-        // gone back. Turned to face first, as every attack now is.
+        // Both throws leave on their release frame, not frame 0, after turning to face the target.
         if (held.is(PredatorItems.SMART_DISC.get())) {
             nextThrowTick = yautja.tickCount + COOLDOWN_TICKS;
             com.predator.common.gameplay.entity.living.yautja.ai.YautjaCombat.faceTarget(yautja, target);
@@ -167,15 +145,11 @@ public class YautjaThrowGoal extends Goal {
     }
 
     /**
-     * Swaps a thrown weapon out of the rack and into the hand.
-     * <p>
-     * ⚠ Stows what it is holding FIRST and proves that landed, exactly as {@code Yautja.matchWeaponTo} does. A stow
-     * that silently failed on a full rack would destroy the weapon, which is a bug I have already shipped once.
+     * Swaps a thrown weapon out of the rack and into the hand. Stows the held weapon first and checks it landed, as
+     * {@code Yautja.matchWeaponTo} does; a failed stow on a full rack would destroy it.
      */
     private boolean drawThrowable() {
-        // ⚠⚠ NOT WHILE THE HAND IS LOCKED. This draws a shuriken or disc from the rack straight into the hand, around
-        // matchWeaponTo entirely — so without this a tester's chosen weapon was swapped for a throwable the first time
-        // the yautja wanted to throw.
+        // Not while the hand is locked: this bypasses matchWeaponTo, so it would replace a chosen weapon.
         if (yautja.isWeaponLocked()) {
             return false;
         }
@@ -209,8 +183,8 @@ public class YautjaThrowGoal extends Goal {
     /**
      * {@return whether walking to the target has stopped being an option}
      * <p>
-     * ⚠ Reads the navigator's own failure count rather than re-deriving reachability. BLib already tried to plan a
-     * route and failed; a second opinion here could disagree with the thing actually steering the yautja.
+     * Reads the navigator's own failure count rather than re-deriving reachability, so it can't disagree with the
+     * navigator.
      */
     private boolean isUnreachable() {
         var target = yautja.getTarget();

@@ -13,15 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * The hand caster owns the left click while it is held: vanilla's attack (the swing and the hit) and its held-button
- * block breaking are both switched off, and the trigger is read once a tick. See HandCasterClient.
- * <p>
- * Nov 18 - the shoulder caster too: its trigger and target once a tick, and [stated] middle mouse switches targets and
- * does not pick blocks while it is selected, "so you dont accidentally pick blocks switching targets" - only with the
- * predator helmet on, since without it there are no targets to switch. See ShoulderCasterClient.
- * <p>
- * Nov 20 - while right-click is held on the shoulder caster, vanilla's held-button repeat of the use is skipped, so the
- * gauntlet arm no longer drops and rises every 4 ticks during the charge.
+ * The hand caster owns the left click while held: vanilla's attack and block breaking are off and the trigger is read
+ * once a tick (HandCasterClient). The shoulder caster's trigger and target tick here too; with the helmet on, middle
+ * mouse switches targets instead of picking blocks; and vanilla's held-use repeat is skipped while charging
+ * (ShoulderCasterClient).
  */
 @Mixin(Minecraft.class)
 public abstract class MixinMinecraft_HandCaster {

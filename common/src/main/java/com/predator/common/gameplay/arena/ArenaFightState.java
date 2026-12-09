@@ -7,8 +7,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Nov 8 - who is fighting in an arena right now. The fight engine (phase C) fills it; everything that must behave
- * differently for a fighter (the storage command, containers, death, arena items) asks here.
+ * Who is fighting in an arena right now. The fight engine fills it; anything that must behave differently for a fighter
+ * (the storage command, containers, death, arena items) asks here.
  */
 public final class ArenaFightState {
 

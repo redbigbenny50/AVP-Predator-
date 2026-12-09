@@ -10,8 +10,8 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - a thrown worshipper spear. It flies, hits and sticks exactly like the combi stick; only its entity type (so
- * it draws its own model), its thrown damage and the item it gives back differ.
+ * A thrown worshipper spear: flies, hits and sticks like the combi stick; only its entity type (its own model), thrown
+ * damage and returned item differ.
  */
 public class SpearProjectile extends CombiStickProjectile {
 

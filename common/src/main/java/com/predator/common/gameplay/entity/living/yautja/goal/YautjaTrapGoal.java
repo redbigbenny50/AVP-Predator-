@@ -7,14 +7,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 /**
- * Occasional trap-laying while hunting — pass 3. [agreed] "General trap-setting while hunting ... I'd keep this rare",
- * and [stated] "a hunting type yautja what it can do is set some additional mines for traps".
- * <p>
- * While it has a target at middle distance and is on the ground, now and then it drops a mine where it stands — on its
- * own trail, where prey that follows it will walk. RARE: a roll only every {@link #CHECK_TICKS}, and a long cooldown
- * after each one ({@link #COOLDOWN_TICKS}; the Hunter lays them more than twice as often, with its larger mine cap).
- * Never while an ambush or the mine-and-whip combo is under way (the ambush stands it down); the two-mine cap, clean-up
- * and mobGriefing all apply (YautjaMines).
+ * Rare trap-laying while hunting: with a target at middle distance and on the ground, it sometimes drops a mine where
+ * it stands, on its own trail. A roll every {@link #CHECK_TICKS}, then {@link #COOLDOWN_TICKS} (the Hunter's is
+ * shorter). Never during an ambush or the mine-and-whip combo; YautjaMines' cap, clean-up and mobGriefing rules apply.
  */
 public class YautjaTrapGoal extends Goal {
 

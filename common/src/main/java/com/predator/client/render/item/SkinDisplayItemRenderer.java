@@ -15,16 +15,10 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Nov 8 - a skin display as an item: its frame AND the skin inside it, exactly as the placed block shows them.
- * <p>
- * The skin is painted at draw time from the mob's own vanilla texture (so resource packs change it), which no item
- * model can hold, so a plain item model only ever showed the empty frame. BLib calls {@link #renderByGui} and
- * {@link #renderByItem} where vanilla would call the built-in item renderer: the item model's display transform and
- * vanilla's half-block shift are already applied, so this draws in ordinary block-model space. The frame is the block's
- * own default state (facing north, origin part, which carries the whole frame); the skin is drawn by the block
- * renderer's own {@link DisplayRenderer#drawSkin}, at the same offset the placed block uses.
- * <p>
- * No AzureLib model is drawn: the config only satisfies AzItemRenderer's constructor.
+ * A skin display as an item: its frame and the skin inside it, as the placed block shows them. The skin is painted at
+ * draw time from the mob's vanilla texture, which no item model can hold. BLib has already applied the display
+ * transform, so this draws in block-model space: the block's default state for the frame, then
+ * {@link DisplayRenderer#drawSkin} at the placed block's offset. No AzureLib model is drawn.
  */
 public class SkinDisplayItemRenderer extends AzItemRenderer {
 

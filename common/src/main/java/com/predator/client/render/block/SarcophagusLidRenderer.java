@@ -14,15 +14,9 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 10 - the sarcophagus's sliding lid. [stated] "it should open with a sliding lid", sliding "Sideways, partly off
- * one edge".
- * <p>
- * The lid is not in the sarcophagus's baked models; this draws it from the first block: the two lid cubes of
- * {@code sarcophagus_000} and {@code sarcophagus_001} (0,8,0 to 16,11,16 and the same one block back), with those
- * models' exact UVs on the stone texture and vanilla's own corner order for each face ({@code FaceInfo}), so it looks
- * the same as the baked lid did. It is turned by the facing as the blockstate turns the model, and slid sideways by the
- * lid's openness from {@link WrightStorageBlockEntity#lidOpenness}, eased like vanilla's chest lid. The other storage
- * pieces share this block entity and draw nothing here.
+ * Draws the sarcophagus's sliding lid, which is not in its baked models: the two lid cubes from {@code sarcophagus_000}
+ * and {@code sarcophagus_001} with their exact UVs, turned by the facing and slid sideways by
+ * {@link WrightStorageBlockEntity#lidOpenness}. Other storage pieces share this block entity and draw nothing here.
  */
 public class SarcophagusLidRenderer implements BlockEntityRenderer<WrightStorageBlockEntity> {
 

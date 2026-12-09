@@ -12,26 +12,18 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Supplier;
 
 /**
- * Container menus.
- * <h2>⚠⚠ THIS CLASS DOES NOT CREATE THE MenuType, AND IT CANNOT</h2> {@code MenuType}'s constructor is private in
- * vanilla and its {@code MenuSupplier} is package-private. NeoForge widens the constructor; Fabric does not. Crucially
- * the {@code :common} module compiles against UNPATCHED vanilla, and an access transformer or widener declared here
- * does NOT reach it — that was proven the hard way, by adding both files and watching {@code :common:compileJava} fail
- * identically.
- * <p>
- * So the construction happens in each loader module, where the access actually exists, and is handed in through
- * {@link #registerGauntlet}. Common still owns the registry, the holder and the name, so nothing about the registration
- * is duplicated — only the one {@code new MenuType<>(...)} that common is forbidden from writing.
- * <h2>⚠ Registration order</h2> A loader must call {@link #registerGauntlet} BEFORE {@link #initialize}. Both
- * entrypoints do this in order: {@code registerGauntlet} then {@code Predator.initialize()}.
+ * Container menus. The {@code MenuType} constructor is private in the unpatched vanilla that {@code :common} compiles
+ * against (no access transformer or widener reaches it), so each loader builds the types and hands them in through the
+ * {@code register*} methods. Common still owns the registry, holders and names. Loaders must call these before
+ * {@code Predator.initialize()}.
  */
 public class PredatorMenuTypes {
 
     public static final BLibRegistry<MenuType<?>> REGISTRY = Predator.MOD.registries().create(BuiltInRegistries.MENU);
 
     /**
-     * ⚠ Not final, and null until a loader supplies the factory. {@link GauntletMenu} reads it in its constructor,
-     * which cannot run before registration completes — a menu only exists once its type is registered.
+     * Null until a loader supplies the factory. {@link GauntletMenu} reads it in its constructor, which cannot run
+     * before registration.
      */
     private static @Nullable BLibHolder<MenuType<GauntletMenu>> gauntlet;
 
@@ -43,18 +35,14 @@ public class PredatorMenuTypes {
     }
 
     /**
-     * Called from each loader's entrypoint with a factory that builds the type.
-     * <p>
-     * ⚠ The factory is a plain {@code Supplier<MenuType<GauntletMenu>>} — no vanilla private type appears in this
-     * signature, which is the whole reason this compiles in common.
+     * Called from each loader's entrypoint with a factory that builds the type. The plain {@code Supplier} signature is
+     * what lets this compile in common.
      */
     public static void registerGauntlet(Supplier<MenuType<GauntletMenu>> factory) {
         gauntlet = REGISTRY.createHolder("gauntlet", factory);
     }
 
-    /**
-     * A skinned corpse with more than six rows (see CorpseScrollMenu). Registered by the loader, same as the others.
-     */
+    /** A skinned corpse with more than six rows (see CorpseScrollMenu). Registered by the loader, like the others. */
     private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.menu.CorpseScrollMenu>> corpseScroll;
 
     public static void registerCorpseScroll(Supplier<MenuType<com.predator.common.gameplay.menu.CorpseScrollMenu>> factory) {
@@ -92,9 +80,7 @@ public class PredatorMenuTypes {
     /**
      * {@return the gauntlet menu type}
      *
-     * @throws IllegalStateException if a loader never called {@link #registerGauntlet} — far better than a
-     *                               NullPointerException from inside a menu constructor, which would point at the wrong
-     *                               file entirely.
+     * @throws IllegalStateException if a loader never called {@link #registerGauntlet}
      */
     public static MenuType<GauntletMenu> gauntlet() {
         if (gauntlet == null) {
@@ -107,7 +93,7 @@ public class PredatorMenuTypes {
         return gauntlet.get();
     }
 
-    /** Nov 7 - the Gatherer Station. Registered by the loader, same as the others. */
+    /** The Gatherer Station. Registered by the loader, like the others. */
     private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.gatherer.GathererStationMenu>> gathererStation;
 
     public static void registerGathererStation(Supplier<MenuType<com.predator.common.gameplay.gatherer.GathererStationMenu>> factory) {
@@ -126,7 +112,7 @@ public class PredatorMenuTypes {
         return gathererStation.get();
     }
 
-    /** Nov 7 - the Wright Table. Registered by the loader, same as the others. */
+    /** The Wright Table. Registered by the loader, like the others. */
     private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.wright.WrightTableMenu>> wrightTable;
 
     public static void registerWrightTable(Supplier<MenuType<com.predator.common.gameplay.wright.WrightTableMenu>> factory) {
@@ -145,9 +131,8 @@ public class PredatorMenuTypes {
         return wrightTable.get();
     }
 
-    // ---------------------------------------------------------------- Nov 8 - the worshipper workstations
-    // One call from each loader entrypoint registers all of them (⚠ BEFORE Predator.initialize(), like the others):
-    // vanilla's MenuType constructor is private in the :common compile, so the loader hands over how to build one.
+    // ---------------------------------------------------------------- the worshipper workstations
+    // One call from each loader entrypoint registers all of them, before Predator.initialize(), like the others.
 
     /** Builds a MenuType the loader's way. An interface (not a lambda type) because the method is generic. */
     public interface MenuMaker {
@@ -174,7 +159,7 @@ public class PredatorMenuTypes {
     private static @Nullable BLibHolder<MenuType<com.predator.common.gameplay.arena.menu.ArenaRewardsMenu>> arenaRewards;
 
     public static void registerWorkstations(MenuMaker maker) {
-        // Nov 8 - the arena's three screens.
+        // The arena's three screens.
         arenaAltar = REGISTRY.createHolder("arena_altar", () -> maker.make(com.predator.common.gameplay.arena.menu.ArenaAltarMenu::new));
         arenaLoadout = REGISTRY.createHolder(
             "arena_loadout",

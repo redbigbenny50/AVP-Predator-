@@ -11,19 +11,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * [stated] Oct 30: the hand caster can be enchanted - "no Infiniti or mending" - and "Quickcharge enchantment reduces
- * charge time".
- * <p>
- * It takes bow enchantments (Power, Punch, Flame) through the bow-enchantable tag. Infinity uses that same tag, so it
- * is REFUSED here. Quick Charge is a crossbow enchantment; joining the crossbow tag would also let in Multishot and
- * Piercing, which the caster does not use, so Quick Charge alone is ALLOWED here instead. Both are found by what they
- * DO (Infinity's ammo-use effect, Quick Charge's charge-time effect), not by name, so a datapack that renames them is
- * still caught. Mending needs durability, which the caster has none of.
- * </p>
- * <p>
- * All three checks are hooked: the enchanting table asks isPrimaryItem, the anvil, books and /enchant ask canEnchant
- * (which reads the tag directly), and other code asks isSupportedItem.
- * </p>
+ * Hand caster enchantments: bow enchantments come through the bow tag, but Infinity is refused here, and Quick Charge
+ * alone is allowed (the crossbow tag would add Multishot and Piercing). Both are matched by effect, not name. Mending
+ * can't apply: the caster has no durability. Hooks isPrimaryItem, canEnchant and isSupportedItem.
  */
 @Mixin(Enchantment.class)
 public abstract class MixinEnchantment_HandCasterEnchantments {

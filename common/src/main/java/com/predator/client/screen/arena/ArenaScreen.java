@@ -12,9 +12,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * Nov 8 - the arena screens' shared frame: 320 x 248, village-brick outer frame, dark-plank panel at (7,17)-(313,151),
- * the player inventory below - drawn exactly as the approved mocks and the other workstation screens. Also the mocks'
- * selectable rows (gold when chosen) and their slim scroll bars.
+ * The arena screens' shared frame: 320 x 248, village-brick outer frame, dark-plank panel at (7,17)-(313,151) and the
+ * player inventory below, plus selectable rows (gold when chosen) and slim scroll bars.
  */
 public abstract class ArenaScreen<M extends AbstractContainerMenu> extends com.predator.client.screen.FitContainerScreen<M> {
 
@@ -114,14 +113,14 @@ public abstract class ArenaScreen<M extends AbstractContainerMenu> extends com.p
         g.drawString(font, text, leftPos + x, topPos + y, colour, false);
     }
 
-    /** A mock row: 12 tall, gold frame and dark-brown fill when chosen. The label is trimmed to fit its frame. */
+    /** A selectable row: 12 tall, gold frame and dark-brown fill when chosen. The label is trimmed to fit its frame. */
     protected void row(GuiGraphics g, String label, int x0, int y0, int x1, boolean selected, boolean enabled) {
         frame(g, x0, y0, x1, y0 + 12, selected ? GOLD : MUTED, selected ? DIM : WELL);
         var fitted = font.plainSubstrByWidth(label, x1 - x0 - 5);
         text(g, fitted, x0 + 3, y0 + 2, !enabled ? 0xFF5E574E : selected ? GOLD : MUTED);
     }
 
-    /** The mocks' slim scroll bar: a track and a thumb sized to how much of the list shows. */
+    /** A slim scroll bar: a track and a thumb sized to how much of the list shows. */
     protected void scrollbar(GuiGraphics g, int x, int y0, int y1, int offset, int visible, int total) {
         frame(g, x, y0, x + 6, y1, MUTED, DIM);
 

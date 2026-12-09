@@ -80,8 +80,9 @@ public class EnUsSoundEventProvider {
 
         addSound(builder, PredatorSoundEvents.CORPSE_BREAK, "Corpse is torn apart");
 
-        // ⚠ The hand caster's events point at the shoulder caster's recordings, and a pointing event shows ITS OWN
-        // subtitle, not the one it points at — without these the hand caster played with no subtitle at all.
+        // The hand caster's events point at the shoulder caster's recordings, but a pointing event shows its own
+        // subtitle,
+        // so these need their own.
         addSound(builder, PredatorSoundEvents.HAND_CASTER_CHARGE, "Hand caster charges");
 
         addSound(builder, PredatorSoundEvents.HAND_CASTER_FIRE, "Hand caster fires");

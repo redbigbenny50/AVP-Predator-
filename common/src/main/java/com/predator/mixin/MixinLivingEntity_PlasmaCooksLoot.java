@@ -10,16 +10,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * A mob killed by plasma drops COOKED food. [stated] "if you kill a mob that drops food that can be cooked it needs to
- * drop cooked food. right now it drops raw food despite being on fire."
- * <h2>Why it dropped raw</h2> Vanilla already cooks a drop (furnace_smelt) when the mob "is_on_fire" at death, or when
- * the killer's main-hand item has a #smelts_loot enchantment like Fire Aspect — read from vanilla's cow loot table. The
- * plasma weapons set fire in CODE, and a player's sword does it in hurtEnemy, which vanilla runs AFTER the damage
- * (checked in Player.attack's bytecode). So when the blow that ignites is also the blow that kills, the mob is dead
- * before it burns.
- * <h2>The fix</h2> Just before the loot rolls, a plasma kill makes sure the mob counts as on fire. Vanilla's OWN rule
- * then cooks it — so every cookable drop cooks, other mods' included, exactly as it would for a burning mob.
- * Fire-immune mobs are left alone, as vanilla would.
+ * A mob killed by plasma drops cooked food. Vanilla cooks drops when the mob is on fire at death, but plasma sets fire
+ * after the damage, so a killing blow left it unburnt. Just before the loot rolls, a plasma kill marks the mob as
+ * burning and vanilla's own rule cooks every cookable drop. Fire-immune mobs are left alone.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_PlasmaCooksLoot {

@@ -9,9 +9,9 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Dec 1 - the "your history" numbers on the faction hub's Clan History page: this player's own record with the Jungle
- * Clan, and the Midnight Clan members they have killed; nobody else's. Sent with {@link S2CClanHubDataPayload} when the
- * hub opens.
+ * The "your history" numbers on the faction hub's Clan History page: this player's own record with the Jungle Clan, and
+ * the Midnight Clan members they have killed; nobody else's. Sent with {@link S2CClanHubDataPayload} when the hub
+ * opens.
  */
 public record S2CClanHistoryPayload(
     int huntsLost,

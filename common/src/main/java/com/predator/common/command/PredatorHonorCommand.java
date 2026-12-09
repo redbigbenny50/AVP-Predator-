@@ -14,11 +14,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * {@code /avp_predator honor} — a player's own honor, until the faction work gives it a screen.
- * <p>
- * {@code /avp_predator debug honor <player> set <amount> | reset | rescan} — for testing the unlock without earning 150
- * honor the slow way. {@code rescan} re-runs the retroactive credit (it only ever pays for advancements not yet
- * credited).
+ * {@code /avp_predator honor} shows a player's own honor.
+ * {@code /avp_predator debug honor <player> set <amount> | reset
+ * | rescan} is for testing; {@code rescan} re-runs the retroactive credit for advancements not yet credited.
  */
 public final class PredatorHonorCommand {
 

@@ -7,10 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * No fall damage while grappling, or for a moment after — [stated]. Without the grace the ledge boost at the end of a
- * reel is a death trap: it throws you up a wall and vanilla charges you for the landing.
- */
+/** No fall damage while grappling or for a moment after: the ledge boost at the end of a reel throws you up a wall. */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_WhipFallDamage {
 

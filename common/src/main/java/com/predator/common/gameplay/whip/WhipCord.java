@@ -5,20 +5,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Where the cord is, at any moment, for a lash in flight. ONE definition, used by the server for hit detection and by
- * the client for drawing, so the rope you see is the rope that hits.
- * <p>
- * The lash is not rope physics — it is an arc driven on a curve: out fast, snap, recoil. {@link #tipDistance} is that
- * curve, and {@link #pointAt} bends the cord slightly across the swing so it reads as a lash rather than a pole.
+ * Where a lash's cord is at any moment - one definition for server hit detection and client drawing, so the rope you
+ * see is the rope that hits. Not rope physics: an arc driven on a curve ({@link #tipDistance}), bent across the swing
+ * by {@link #pointAt}.
  */
 public final class WhipCord {
 
     /**
-     * {@return the recorded pitch, nudged up or down}
-     * <p>
-     * ⚠ SYMMETRIC AROUND 1.0, by subtracting two rolls rather than scaling one. {@code 1 + random * spread} only ever
-     * goes UP, which drifts the whole weapon sharp; {@code random - random} is centred, so across many swings the
-     * average is still exactly the pitch he recorded.
+     * {@return the recorded pitch, nudged up or down} Symmetric around 1.0 (random - random), so the average pitch does
+     * not drift sharp.
      */
     public static float variedPitch(net.minecraft.util.RandomSource random, float spread) {
         return 1.0F + (random.nextFloat() - random.nextFloat()) * spread;
@@ -51,16 +46,15 @@ public final class WhipCord {
 
         var back = (progress - WhipTuning.LASH_SNAP_AT) / (1.0F - WhipTuning.LASH_SNAP_AT);
 
-        // ⚠⚠ EASE INTO ZERO, NOT OUT OF FULL EXTENSION. With only three ticks of return, "1 - back^n" curves leave
-        // the cord long until the very last frame and then collapse several blocks in one tick — a teleport, not a
-        // recoil. (1 - back)^2 spends the recoil early, so by the final tick the cord is already short and the
-        // disappearance is invisible.
+        // Ease into zero rather than out of full extension: with three ticks of return, the cord is already short by
+        // the
+        // last tick instead of collapsing several blocks at once.
         var remaining = 1.0D - back;
 
         return reach * remaining * remaining;
     }
 
-    /** {@return true for the instant the tip is fully out — the crack} */
+    /** {@return true for the instant the tip is fully out - the crack} */
     public static boolean isSnapping(float progress) {
         return Math.abs(progress - WhipTuning.LASH_SNAP_AT) < 0.5F / WhipTuning.LASH_TICKS;
     }
@@ -93,11 +87,8 @@ public final class WhipCord {
     public static double HAND_FORWARD = 0.55D;
 
     /**
-     * {@return where the cord leaves the hand}
-     * <p>
-     * ⚠ THE CORD IS DRAWN IN WORLD SPACE, NOT PARENTED TO THE HAND BONE, so this is an approximation of where the grip
-     * is — the three dials above line it up. Raising HAND_DROP moves the cord's root down, HAND_FORWARD pushes it away
-     * from the face, HAND_SIDE moves it toward the holder's right.
+     * {@return where the cord leaves the hand} The cord is drawn in world space, not parented to the hand bone, so this
+     * approximates the grip using the three dials above.
      */
     public static Vec3 handOrigin(LivingEntity owner, float partialTick) {
         var eye = owner.getEyePosition(partialTick);

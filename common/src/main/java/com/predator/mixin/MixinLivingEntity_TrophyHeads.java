@@ -11,14 +11,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Nov 29 - mob heads and Trophy Hunter. The rules live in {@link TrophyHeads}.
- * <p>
- * Runs straight after the mob's own loot ({@code dropCustomDeathLoot}) inside {@code dropAllDeathLoot}, the same call
- * on both loaders (vanilla, and NeoForge's patch, read in its source): so the head only drops when doMobLoot is on, and
- * on NeoForge it is inside the captured drops that LivingDropsEvent hands to other mods. Hooking the call site rather
- * than {@code dropCustomDeathLoot} itself means a mob that overrides that method without calling super still gets its
- * head. Players die through the same method, so their heads come through here too.
- * </p>
+ * Mob heads and Trophy Hunter; the rules live in {@link TrophyHeads}. Runs right after the mob's own loot inside
+ * {@code dropAllDeathLoot} on both loaders, so heads respect doMobLoot, join NeoForge's captured drops, and still drop
+ * for mobs that override {@code dropCustomDeathLoot} without calling super. Players' heads come through here too.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_TrophyHeads {

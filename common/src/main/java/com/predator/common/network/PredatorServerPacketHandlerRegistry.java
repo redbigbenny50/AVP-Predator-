@@ -16,7 +16,7 @@ public class PredatorServerPacketHandlerRegistry {
     private static final BLibNetworkRegistry REGISTRY = Predator.MOD.registries().createNetworkRegistry();
 
     public static void initialize() {
-        // Nov 8 - the arena loadout editor's NAME field.
+        // The arena loadout editor's NAME field.
         REGISTRY.registerPacketHandler(
             new NetworkHandler.FromClient<>(
                 com.predator.common.network.packet.C2SArenaLoadoutNamePayload.TYPE,
@@ -83,7 +83,7 @@ public class PredatorServerPacketHandlerRegistry {
             )
         );
 
-        // Nov 29 - the faction hub's clans page.
+        // The faction hub's clans page.
         REGISTRY.registerPacketHandler(
             new NetworkHandler.FromClient<>(
                 com.predator.common.network.packet.C2SClanHubRequestPayload.TYPE,

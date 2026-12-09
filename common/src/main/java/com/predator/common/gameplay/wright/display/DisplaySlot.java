@@ -1,12 +1,9 @@
 package com.predator.common.gameplay.wright.display;
 
 /**
- * Where one displayed item sits, in model pixels: x and z measured from the CENTRE of the piece's origin block (the
- * same space its model was authored in, facing north), y up from its floor. The rotations (degrees) and scale are
- * applied on top of the item's own FIXED display transform - the item-frame view.
- * <p>
- * ⚠ These are first-pass values set from the concept renders. Every placement lives in {@link DisplayBlocks}, one line
- * per slot, so a nudge after seeing them in game is a one-number change.
+ * Where one displayed item sits, in model pixels: x and z from the centre of the piece's origin block (facing north, as
+ * the model was authored), y up from its floor. Rotations (degrees) and scale apply on top of the item's FIXED display
+ * transform. Every placement lives in {@link DisplayBlocks}, one line per slot.
  */
 public record DisplaySlot(
     float x,

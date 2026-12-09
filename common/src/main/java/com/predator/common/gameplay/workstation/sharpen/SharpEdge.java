@@ -7,7 +7,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
- * Nov 8 - the Metalsmith's edge on a weapon: extra damage for a number of hits.
+ * The Metalsmith's edge on a weapon: extra damage for a number of hits.
  *
  * @param bonus extra damage per hit
  * @param hits  hits left; the edge is gone at 0

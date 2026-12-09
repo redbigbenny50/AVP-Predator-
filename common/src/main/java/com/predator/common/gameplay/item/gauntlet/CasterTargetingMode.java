@@ -3,12 +3,9 @@ package com.predator.common.gameplay.item.gauntlet;
 import java.util.Locale;
 
 /**
- * Nov 21 - the shoulder caster's targeting mode, chosen with the targeting hotkey (X by default) and remembered per
- * gauntlet. [stated] "autofire locks on and auto charges and shoot / auto target just the auto targeting player hits
- * right click to shoot and off". Every mode but OFF needs the predator mask.
- * <p>
- * The hotkey steps through them in his order - auto fire, auto target, off, then round again. A gauntlet with nothing
- * stored is on AUTO_TARGET, what the caster did before the modes existed.
+ * The shoulder caster's targeting mode, chosen with the targeting hotkey (X by default) and remembered per gauntlet.
+ * The hotkey cycles auto fire, auto target, off. Every mode but OFF needs the predator mask; a gauntlet with nothing
+ * stored is on AUTO_TARGET.
  */
 public enum CasterTargetingMode {
 
@@ -18,7 +15,7 @@ public enum CasterTargetingMode {
     /** Locks on; the player charges and fires with right-click. */
     AUTO_TARGET,
 
-    /** No target, no lock, no lasers - the caster follows the look and fires where the player looks. */
+    /** No target, no lock, no lasers: the caster follows the look and fires where the player looks. */
     OFF;
 
     private static final CasterTargetingMode[] VALUES = values();
@@ -31,9 +28,7 @@ public enum CasterTargetingMode {
         return VALUES[(ordinal() + 1) % VALUES.length];
     }
 
-    /**
-     * {@return the name it is stored under on the gauntlet - a string, so reordering the modes never reinterprets one}
-     */
+    /** {@return the name it is stored under on the gauntlet} A string, so reordering the modes never changes one. */
     public String serializedName() {
         return name().toLowerCase(Locale.ROOT);
     }

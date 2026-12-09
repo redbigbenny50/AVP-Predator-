@@ -14,18 +14,10 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - draws a Mason statue from its origin part.
- * <ul>
- * <li>BLib's block renderer translates to the block's bottom centre and turns the model by FACING (checked in
- * {@code AzBlockEntityModelRenderer}); the statue models face NORTH like the skulls.</li>
- * <li>A 2x2 statue's origin is its front-left block, so it is moved half a block to the right and back - to the centre
- * of its four blocks - in world space first.</li>
- * <li>Mirrored: flipped across the statue's own left-right axis, which is world X when it faces north or south and
- * world Z when it faces east or west. ⚠ Drawn with no back-face culling, because a mirror reverses every face's winding
- * and a culled render type would show the statue inside out.</li>
- * <li>The parts carved at another scale (combi-sticks, the queen's head...) get their scale every frame from
- * {@link StatueKind#scales}; the model's cubes stay whole-numbered.</li>
- * </ul>
+ * Draws a Mason statue from its origin part. Models face north; BLib turns them by FACING. A 2x2 statue is first moved
+ * to the centre of its four blocks. Mirrored statues flip across their own left-right axis and draw without back-face
+ * culling, since a mirror reverses face winding. Parts carved at another scale get it each frame from
+ * {@link StatueKind#scales}.
  */
 public class StatueRenderer extends AzBlockEntityRenderer<StatueBlockEntity> {
 
@@ -94,8 +86,7 @@ public class StatueRenderer extends AzBlockEntityRenderer<StatueBlockEntity> {
             poseStack.translate(0.5D * (right.getStepX() + back.getStepX()), 0.0D, 0.5D * (right.getStepZ() + back.getStepZ()));
         }
 
-        // Nov 9 - a diagonal statue turns 45 degrees clockwise about its footprint's centre. Outside the mirror, so a
-        // mirrored statue turns as a whole.
+        // A diagonal statue turns 45 degrees clockwise about its footprint's centre, outside the mirror.
         if (state.getValue(StatueBlock.DIAGONAL)) {
             poseStack.translate(0.5D, 0.0D, 0.5D);
             poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-45.0F));
@@ -119,10 +110,7 @@ public class StatueRenderer extends AzBlockEntityRenderer<StatueBlockEntity> {
         return true;
     }
 
-    /**
-     * Nov 8 perf - vanilla's 64 blocks. A statue drawn off screen is still drawn (it is tall), so the distance is what
-     * bounds the cost of a statue-lined village.
-     */
+    /** Vanilla's 64 blocks. Statues draw even off screen, so this distance is what bounds their cost. */
     @Override
     public int getViewDistance() {
         return 64;

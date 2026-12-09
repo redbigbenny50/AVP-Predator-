@@ -23,8 +23,6 @@ base {
 
 // configureJava
 java {
-    withSourcesJar()
-    withJavadocJar()
     toolchain.languageVersion = JavaLanguageVersion.of(java_version)
 }
 

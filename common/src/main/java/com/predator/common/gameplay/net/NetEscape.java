@@ -8,10 +8,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 
 /**
- * How likely a netted creature is to get out, and what happens when it fails.
- * <h2>His spec (Sep 16)</h2> Small or passive: captured at once, no struggle. Medium (zombie, skeleton) 5%.
- * Medium-large (drone, warrior) 10%. Large (praetorian, ravager) 15%. Anything bigger 20%. A roll every ten seconds;
- * three failures in a row and it is captured for good. A failed roll hurts: "10% or two hearts whichever is less".
+ * How likely a netted creature is to get out, and what a failed try costs. Small or passive: captured at once. Medium
+ * 5%, medium-large 10%, large 15%, anything bigger 20%, rolled every ten seconds; three failures in a row and it is
+ * captured for good. A failed roll costs 10% of max health or two hearts, whichever is less.
  */
 public final class NetEscape {
 
@@ -47,11 +46,8 @@ public final class NetEscape {
     }
 
     /**
-     * {@return the chance per roll, or 0 for anything captured outright}
-     * <p>
-     * ⚠ TAGS FIRST, SIZE SECOND. The four tier tags let a datapack place any mob — modded ones included — exactly where
-     * it belongs; the bounding box is only the fallback so an untagged mod mob still behaves sensibly instead of
-     * defaulting to "escapes like a queen".
+     * {@return the chance per roll, or 0 for anything captured outright} The four tier tags place any mob, modded ones
+     * included; the bounding box is only the fallback for untagged mobs.
      */
     public static float escapeChance(LivingEntity living) {
         var type = living.getType();
@@ -94,11 +90,8 @@ public final class NetEscape {
     }
 
     /**
-     * {@return whether this creature can never fight back, so the net simply holds it}
-     * <p>
-     * [stated] "if its a passive creature like a villager or a cow something that cant become aggressive it also is
-     * captured." A cow and a villager have no attack damage and are not hostile, so they qualify; a wolf, a bee or an
-     * iron golem all carry attack damage and still get their rolls.
+     * {@return whether this creature can never fight back, so the net simply holds it} Not hostile and no attack
+     * damage: a cow or villager qualifies; a wolf, bee or iron golem still gets its rolls.
      */
     public static boolean isHarmless(LivingEntity living) {
         if (living instanceof Enemy) {
@@ -110,7 +103,7 @@ public final class NetEscape {
         return attack == null || attack.getValue() <= 0.0D;
     }
 
-    /** {@return the damage a failed struggle costs} [stated] "10% or two hearts whichever is less". */
+    /** {@return the damage a failed struggle costs}: 10% of max health or two hearts, whichever is less. */
     public static float struggleDamage(LivingEntity living) {
         return Math.min(living.getMaxHealth() * STRUGGLE_DAMAGE_FRACTION, STRUGGLE_DAMAGE_CAP);
     }
@@ -120,7 +113,7 @@ public final class NetEscape {
         return escapeChance(living) <= 0.0F;
     }
 
-    /** {@return whether the mob is one the net can hold at all} Everything living, minus the immune tag. */
+    /** {@return whether the mob is one the net can hold at all}: any {@code Mob}. */
     public static boolean canBeHeld(LivingEntity living) {
         return living instanceof Mob || living instanceof PathfinderMob;
     }

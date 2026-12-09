@@ -6,11 +6,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 /**
- * Uses a healing item the moment the rules allow — see YautjaHealing for every rule and number.
- * <p>
- * ⚠ No goal flags and always running, like the other weapon goals: healing must never block moving or fighting, and a
- * goal that only checked at START would miss the moment the roar ends (canContinueToUse is true for good, so canUse
- * runs once — the lesson from the battleaxe guard).
+ * Uses a healing item as soon as YautjaHealing's rules allow. No goal flags and always running, so it never blocks
+ * moving or fighting and checks every tick rather than only at start.
  */
 public class YautjaHealGoal extends Goal {
 

@@ -13,13 +13,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 23 audit - a yautja CLASS egg used on a monster spawner keeps its class.
- * <p>
- * ⚠ Vanilla only copies the egg's entity TYPE into the spawner (Spawner#setEntityId), and every yautja egg is the same
- * type, so an Elder or Wolf egg turned the spawner into a Blooded spawner. Right after vanilla sets the type, this adds
- * the egg's SpawnClass to the spawner's next spawn, which Yautja#readAdditionalSaveData reads when it spawns one.
- * <p>
- * Only for eggs that carry a SpawnClass, so every other egg (and the classic Blooded egg) behaves exactly as vanilla.
+ * A yautja class egg used on a monster spawner keeps its class. Vanilla copies only the entity type, and every yautja
+ * egg is the same type, so this adds the egg's SpawnClass to the spawner's next spawn (read by
+ * Yautja#readAdditionalSaveData). Eggs without a SpawnClass behave exactly as vanilla.
  */
 @Mixin(SpawnEggItem.class)
 public abstract class MixinSpawnEggItem_SpawnerClass {
@@ -69,7 +65,7 @@ public abstract class MixinSpawnEggItem_SpawnerClass {
         spawnData.put("entity", entity);
         saved.put("SpawnData", spawnData);
 
-        // ⚠ No SpawnPotentials are written by setEntityId, so load() falls back to this SpawnData for every spawn.
+        // setEntityId writes no SpawnPotentials, so load() falls back to this SpawnData for every spawn.
         saved.remove("SpawnPotentials");
         spawner.load(level, pos, saved);
         spawnerEntity.setChanged();

@@ -14,11 +14,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Nov 8 - the Wright Table pieces built on the shared piece block: the stone and ornate sets (Temple, Homes, Village,
- * Ornate) plus Homes I and Lights.
- * <p>
- * ⚠ GENERATED from the piece models (stone_build spec): the part lists, outline and collision boxes below come straight
- * out of the exported block models, so edit the models and re-export rather than hand-editing the numbers.
+ * The Wright Table pieces built on the shared piece block: the stone and ornate sets (Temple, Homes, Village, Ornate)
+ * plus Homes I and Lights. Part lists, outlines and collision boxes are generated from the exported block models, so
+ * re-export the models rather than hand-editing the numbers.
  */
 public final class StonePieces {
 
@@ -64,13 +62,13 @@ public final class StonePieces {
     /** Wooden pieces: mined with an axe. */
     public static final List<BLibHolder<WrightPieceBlock>> MINEABLE_AXE = Collections.unmodifiableList(AXE_LIST);
 
-    /** Cloth pieces (the bead curtain, cushions, the rug): broken by hand, nothing needed. */
+    /** Cloth pieces (the bead curtain, cushions, the rug): broken by hand. */
     public static final List<BLibHolder<WrightPieceBlock>> CLOTH = Collections.unmodifiableList(CLOTH_LIST);
 
-    /** Pieces with storage - the block entity type is valid on these. */
+    /** Pieces with storage: the storage block entity type is valid on these. */
     public static final List<BLibHolder<WrightPieceBlock>> STORAGE = Collections.unmodifiableList(STORAGE_LIST);
 
-    /** Pieces with display spots (the shelves) - the shelf block entity type is valid on these. */
+    /** Pieces with display spots (the shelves): the shelf block entity type is valid on these. */
     public static final List<BLibHolder<WrightPieceBlock>> SHELVES = Collections.unmodifiableList(SHELF_LIST);
 
     /** Pieces a worshipper counts as a bed (#avp_predator:worshipper_beds). */
@@ -234,10 +232,11 @@ public final class StonePieces {
 
     public static final BLibHolder<WrightPieceBlock> STONE_NICHE = piece(
         WrightSet.HOMES,
-        "SHELF NICHE",
+        "WALL NICHE",
         "WALL",
         Material.STONE,
-        "Stone Shelf Niche",
+        // Named "Wall Niche" so it is not confused with the Stone Niche Shelf.
+        "Stone Wall Niche",
         StonePieceSpecsHomes.stoneNiche(),
         new WrightCatalog.Cost(PredatorBlocks.GREY_VILLAGE_POLISHED.base(), 3),
         new WrightCatalog.Cost(PredatorBlocks.RED_VILLAGE_POLISHED.base(), 1)
@@ -1478,7 +1477,7 @@ public final class StonePieces {
         new WrightCatalog.Cost(() -> Items.APPLE, 2)
     );
 
-    // Nov 11 - a member's large fruit crate: one big banded crate of oranges.
+    // One big banded crate of oranges.
     public static final BLibHolder<WrightPieceBlock> LARGE_FRUIT_CRATE = piece(
         WrightSet.WORKSHOP,
         "LARGE CRATE",
@@ -1994,9 +1993,7 @@ public final class StonePieces {
 
     private StonePieces() {}
 
-    /**
-     * {@return the piece block registered as {@code id}} - for the workstations' menus, which check the block is there.
-     */
+    /** {@return the piece block registered as {@code id}} Used by the workstation menus to check the block is there. */
     public static net.minecraft.world.level.block.Block byId(String id) {
         for (var holder : ALL) {
             if (holder.getPath().equals(id)) {
@@ -2018,13 +2015,8 @@ public final class StonePieces {
     ) {
         BLibHolder<WrightPieceBlock> holder = PredatorBlocks.REGISTRY.createHolder(
             spec.id(),
-            // Only storage pieces carry a block entity (see WrightStoragePieceBlock).
-            // Nov 9 fix - the special pieces first. The sarcophagus has storage (27 slots), so behind the storage
-            // branch
-            // it was built as a plain storage piece and SarcophagusBlock never ran. Nov 10 - the sarcophagus is storage
-            // with a sliding lid (SarcophagusBlock keeps the storage); the sacrificial altar binds victims and places
-            // in eight directions.
-            // Nov 29 - the offering altar holds an offered skull until the next day.
+            // Special pieces first: the sarcophagus also has storage and would otherwise be built as a plain storage
+            // piece. Then shelves, storage, dyeable pieces and hearths.
             () -> spec.id().equals("offering_altar")
                 ? new OfferingAltarBlock(properties(material, spec), spec)
                 : spec.id().equals("sarcophagus")
@@ -2035,7 +2027,7 @@ public final class StonePieces {
                             ? new WrightShelfPieceBlock(properties(material, spec), spec)
                             : spec.storage() > 0
                                 ? new WrightStoragePieceBlock(properties(material, spec), spec)
-                                // Nov 8 - the pieces marked dyeable take a colour; the hearths cook.
+                                // Pieces marked dyeable take a colour; the hearths cook.
                                 : DyeablePieces.IDS.contains(spec.id())
                                     ? new DyeablePieceBlock(properties(material, spec), spec)
                                     : spec.id().equals("clay_hearth")

@@ -12,17 +12,10 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A skinned corpse too big for a chest screen — more than 6 rows. [stated] "instead of a weird second corpse cant we
- * have the inventory dynamic in size? adding extra slots if needed."
- * <h2>A window that scrolls over the corpse</h2> The screen always shows 6 rows. Those 54 slots look into the corpse at
- * {@link #scrollRow}, and scrolling moves the window: the SERVER moves it (a menu button click), so the slots' contents
- * are re-sent by the ordinary container sync. Nothing about the slot layout ever changes, which is what lets this use a
- * plain {@code MenuType} with no extra opening data on either loader.
- * <ul>
- * <li>{@link #totalRows} and {@link #scrollRow} ride to the client as data slots, for the scrollbar.</li>
- * <li>Shift-clicking OUT works on whatever is in view; shift-clicking IN finds room anywhere in the corpse, not just
- * the visible rows.</li>
- * </ul>
+ * A skinned corpse with more than 6 rows. The screen always shows 6 rows (54 slots) looking into the corpse at
+ * {@link #scrollRow}; the server moves that window on a menu button click and the normal sync re-sends the contents, so
+ * a plain {@code MenuType} works on both loaders. {@link #totalRows} and {@link #scrollRow} reach the client as data
+ * slots. Shift-clicking in finds room anywhere in the corpse.
  */
 public class CorpseScrollMenu extends AbstractContainerMenu {
 

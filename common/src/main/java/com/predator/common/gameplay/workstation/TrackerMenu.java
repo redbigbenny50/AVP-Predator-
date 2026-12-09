@@ -21,18 +21,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 8 - the Tracker Table: bounties, like an enchanting table. Every position is the approved mock's (176x182).
- * <ul>
- * <li>MAP (15,33): an empty map.</li>
- * <li>Three rows: the offered bounties (quarry, count, honor). Clicking one with a map in the slot turns one empty map
- * into that Bounty Map - in the slot if the map was the only one, otherwise into the player's inventory.</li>
- * <li>RANK shows the hunter's tier, which decides the bounties.</li>
- * </ul>
- * The offers are computed on the server and synced as data slots (quarry, count, honor per row, then the tier, then how
- * many bounties are left today).
- * <p>
- * Nov 29 - the honor is synced because the honor config can change it and a client's own config may differ; the daily
- * limit ([stated] 5 per in-game day) is checked here on the server and shown from the LEFT slot (-1 = no limit).
+ * The Tracker Table: bounties, like an enchanting table (176x182, positions from the approved mock). Clicking an
+ * offered bounty turns one empty map from the MAP slot into that Bounty Map. Offers, honor (the config may differ on
+ * the client), the hunter's tier and how many bounties are left today (-1 = no limit) are synced as data slots; the
+ * daily limit is enforced on the server.
  */
 public class TrackerMenu extends StationMenu {
 
@@ -142,7 +134,7 @@ public class TrackerMenu extends StationMenu {
 
         var bounties = Bounties.get(serverPlayer.server);
 
-        // Nov 29 - the daily limit, checked on the server whatever the client shows.
+        // The daily limit, checked on the server whatever the client shows.
         if (bounties.leftToday(serverPlayer.server, serverPlayer.getUUID()) == 0) {
             return false;
         }

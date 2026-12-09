@@ -2,7 +2,7 @@ package com.predator.common.gameplay.wright.piece;
 
 /**
  * One stone / ornate Wright piece, as exported from its model. Every box is in pixels, in the piece's own cell space
- * (0..16 per block), authored facing NORTH with the front on -z.
+ * (0..16 per block), authored facing north with the front on -z.
  *
  * @param parts      the cells the piece fills, as {x, y, z}: +x is to the right as you face the front, +y up, +z back.
  *                   Cells with nothing in them are left out, so an archway's opening is real air.

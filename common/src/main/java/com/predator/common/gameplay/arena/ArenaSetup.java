@@ -16,16 +16,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Nov 8 - choosing an arena's border, as he described it.
- * <ol>
- * <li>Right-click the altar's RIGHT brazier: it lights orange and "Select boundary totems".</li>
- * <li>Right-click each totem in order: its eyes and candle light orange. Clicking a chosen totem again takes it back
- * out.</li>
- * <li>Right-click the LEFT brazier: "Arena complete", and every flame - braziers and totems - turns green.</li>
- * </ol>
- * Rules: 3 to 16 totems, at most 64 blocks across; the totems must not all stand in one line, belong to another arena,
- * or overlap one. Breaking a totem or the altar undoes a complete arena (never during a fight - nothing of it can break
- * then).
+ * Choosing an arena's border: right-click the altar's right brazier (lights orange), right-click each totem in order
+ * (click again to take one back), then the left brazier ("Arena complete", every flame turns green). Rules:
+ * {@link #MIN_TOTEMS} to {@link #MAX_TOTEMS} totems, at most {@link #MAX_SPAN} blocks across, not all in one line, not
+ * part of or overlapping another arena. Breaking a totem or the altar undoes a complete arena.
  */
 public final class ArenaSetup {
 
@@ -62,7 +56,7 @@ public final class ArenaSetup {
             return;
         }
 
-        // [stated] "No one can edit or change a players placed arena".
+        // Only the owner may edit a placed arena.
         if (!altar.mayEdit(player)) {
             tell(player, "not_owner", ChatFormatting.RED);
             return;
@@ -226,7 +220,7 @@ public final class ArenaSetup {
     /** A totem's lower half is gone: out of any choice in progress, and its complete arena is undone. */
     static void totemRemoved(Level level, BlockPos totem) {
         for (var selection : SELECTING.values()) {
-            // ⚠ isLoaded first: getBlockEntity on an unloaded chunk loads it, synchronously, for every totem removed.
+            // isLoaded first: getBlockEntity on an unloaded chunk loads it synchronously.
             if (
                 selection.dimension() == level.dimension() && level.isLoaded(selection.altar())
                     && level.getBlockEntity(selection.altar()) instanceof ArenaAltarBlockEntity altar

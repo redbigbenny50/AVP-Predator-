@@ -1,23 +1,14 @@
 package com.predator.common.gameplay.entity.living.yautja.animation;
 
 /**
- * Every evasive move the yautja plays, one entry per clip in yautja_jungle.animation.json, and how long each one owns
- * the body.
- * <p>
- * Oct 16 - [stated], on the clips that had sat unused: "evade roll yes we want to keep that"; "dodge backwards ...
- * shoots the yautja backwards ... this animation going backwards for its duration probably at 80% speed"; "dodge left
- * and dodge right are meant to avoid range and melee attacks like the roll does"; "the dodge forward is a lunge
- * attack"; and dodge.attack "is a duplicate of left", so it is deliberately absent.
- * <h2>⚠ The hold length is the clip length at its speed, on BOTH sides</h2> The server holds the body for
- * {@link #ticks()} (Yautja.startEvade), and the client sets the same hold when it sees the clip start, so its
- * locomotion clip cannot cut the evade short. The roll used to be cut off by the jump clip the tick it left the ground,
- * because the client never knew how long a dodge lasted.
- * <h2>⚠ None of these clips move the body</h2> Their root bone only bobs up and down, so every one of them is moved by
- * code (YautjaDodge, YautjaFallBackGoal, YautjaLungeGoal, YautjaSkirmish), timed to the clip's own frames.
+ * Every evasive clip the yautja plays and how long each owns the body. Server and client both hold the body for
+ * {@link #ticks()} (Yautja.startEvade), so locomotion clips cannot cut an evade short. None of the clips move the body;
+ * code does (YautjaDodge, YautjaFallBackGoal, YautjaLungeGoal, YautjaSkirmish), timed to the clip's frames.
+ * {@code dodge.attack} is a duplicate of left, so it is left out.
  */
 public enum YautjaEvadeClip {
 
-    /** Explosions, an inbound rocket, a net. Unchanged. */
+    /** Explosions, an inbound rocket, a net. */
     ROLL("evade.roll", 1.0F, 1.0F),
 
     /** Sidestep a melee or ranged hit, or the ranged weave's hop, to the yautja's own left. */
@@ -26,7 +17,7 @@ public enum YautjaEvadeClip {
     /** The same, to its right. */
     RIGHT("dodge.right", 0.875F, 1.0F),
 
-    /** The fall-back dash away from a crowd. [stated] "probably at 80% speed". */
+    /** The fall-back dash away from a crowd, at 80% speed. */
     BACK("dodge.back", 0.91667F, 0.8F),
 
     /** The lunge: a gap-closer onto a target 5-10 blocks away, striking on arrival. */

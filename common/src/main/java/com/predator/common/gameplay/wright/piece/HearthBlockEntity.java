@@ -25,10 +25,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 /**
- * Nov 8 - what is roasting on a hearth. The clay hearth holds four on its spit, the hearth mantel two on its grate.
- * <p>
- * Cooks exactly like vanilla's campfire, with the campfire's own recipes (so other mods' campfire foods work): each
- * item takes its recipe's time and then pops out in front of the hearth. Ticks only while something is on it.
+ * What is roasting on a hearth: four on the clay hearth's spit, two on the mantel's grate. Cooks like a campfire, with
+ * campfire recipes, popping each item out in front when done. Ticks only while something is on it.
  */
 public class HearthBlockEntity extends BlockEntity {
 

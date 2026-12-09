@@ -17,9 +17,8 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
 
     @Override
     protected void addTags(HolderLookup.Provider wrapperLookup) {
-        // Nov 8 - the arena: extra opponents (the worshippers are not monsters), bosses (only with the arenaBosses
-        // rule),
-        // and mobs never offered (eggs, parasites and their cocoons would carry the fight out of the arena).
+        // The arena: extra opponents (the worshippers are not monsters), bosses (only with the arenaBosses rule), and
+        // mobs never offered (eggs, parasites and cocoons would carry the fight out of the arena).
         getOrCreateTagBuilder(com.predator.common.gameplay.arena.ArenaOpponents.EXTRA)
             .add(com.predator.common.registry.init.PredatorEntityTypes.WORSHIPPER.get())
             .add(com.predator.common.registry.init.PredatorEntityTypes.WORSHIPPER_WARRIOR.get());
@@ -79,9 +78,8 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
             .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:irradiated_carrier"))
             .addOptional(net.minecraft.resources.ResourceLocation.parse("avp_alien:nether_carrier"));
 
-        // ⚠ ESCAPE TIERS. Vanilla mobs placed by hand; avp_alien's castes come from ITS side, where the strain tags
-        // live. Anything untagged falls back to its bounding box (see NetEscape), so a modded mob is never treated as
-        // queen-sized by default.
+        // Net escape tiers: vanilla mobs here; avp_alien's castes come from its side. Untagged mobs fall back to their
+        // bounding box (see NetEscape).
         getOrCreateTagBuilder(PredatorEntityTypeTags.NET_ESCAPE_MEDIUM)
             .add(
                 EntityType.ZOMBIE,
@@ -139,17 +137,13 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
         addSpaceHazardImmunities();
         addGigeresqueHosts();
         addShoulderCasterTargeting();
-        // Nov 8 - the worshipper types.
+        // The worshipper types.
         getOrCreateTagBuilder(PredatorEntityTypeTags.WORSHIPPERS)
             .add(com.predator.common.registry.init.PredatorEntityTypes.WORSHIPPER.get())
             .add(com.predator.common.registry.init.PredatorEntityTypes.WORSHIPPER_WARRIOR.get());
 
-        // Cross-mod tag contributions. NOT GATED ON isLoaded() ANY MORE - THAT GATE WAS THE BUG. The siblings are
-        // blibModCompileOnly in fabric/build.gradle, so at datagen time they are on the compile classpath and NOT the
-        // runtime one: the guard read false and the three files were simply never written on a clean run (the alien
-        // provider had the identical fault, fixed Aug 17). These builders name the tags by string through
-        // siblingEntityTagKey, so nothing from either sibling has to load, the JSON is byte-identical, and the files
-        // generate every run. If a sibling is absent in play the tag is just an unused file.
+        // Cross-mod tags, never gated on isLoaded(): siblings are compile-only at datagen, so the check reads false.
+        // Tags are named by string, so nothing from a sibling has to load.
         addRadiationResistant();
         addHatedByXenomorphs();
         addHosts();
@@ -161,12 +155,8 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
     }
 
     /**
-     * Observers the cloak does not work on.
-     * <p>
-     * The warden is added directly. Every xenomorph is added by referencing AVP-Alien's own aliens tag as an
-     * <em>optional string-built tag</em> rather than importing {@code AlienEntityTypeTags} — the alien mod is
-     * {@code modCompileOnly} here, and a hard class reference inside a datagen provider takes the whole provider down
-     * silently, generating nothing while the build still reports success.
+     * Observers the cloak does not work on: the warden, and avp_alien's aliens tag by string. Never import avp_alien
+     * classes here: a missing class silently stops the whole provider generating.
      */
     private void addCloakImmune() {
         getOrCreateTagBuilder(PredatorEntityTypeTags.CLOAK_IMMUNE)
@@ -174,25 +164,6 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
             .addOptionalTag(siblingEntityTag("avp_alien", "aliens"));
     }
 
-    /**
-     * What a capture net cannot hold.
-     * <h2>⚠⚠ THIS TAG WAS DECLARED AND NEVER POPULATED ON THIS SIDE</h2> {@code PredatorEntityTypeTags.NET_IMMUNE}
-     * existed and the net checked it, but nothing ever put anything in it — so every vanilla boss was netable.
-     * avp_alien contributes its harbingers, queens and empresses from its own provider; the vanilla ones had no home
-     * until now.
-     * <p>
-     * ⚠ The tag FAILS OPEN: an empty tag means everything is catchable, so a missing entry is silent. That is exactly
-     * how this went unnoticed.
-     * <p>
-     * ⚠ A yautja is on the list too. Netting one is possible by design — his ruling — but a HUNTER should not be
-     * trivially disabled by the thing it invented, and the dodge roll already gives it counterplay. Remove this line if
-     * you want yautja-on-yautja netting to work without a dodge.
-     */
-    /**
-     * Humanoids a yautja skins when it kills one unwatched. [stated] "a marine colonist other human like creatures".
-     * avp_human's marine and colonist, and the Villagers Reborn (slimpatch) human variants, are OPTIONAL ids — a plain
-     * string, never an import, so this provider never depends on those mods existing.
-     */
     /** Kills worth a yautja's laugh: avp_alien's heavy castes (optional sibling tags) and the vanilla bosses. */
     private void addTauntWorthyKills() {
         var tag = getOrCreateTagBuilder(PredatorEntityTypeTags.TAUNT_WORTHY_KILLS)
@@ -203,6 +174,10 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
         }
     }
 
+    /**
+     * Humanoids a yautja skins when it kills one unwatched. avp_human's and Villagers Reborn's are optional ids, so
+     * this never depends on those mods.
+     */
     private void addSkinnable() {
         getOrCreateTagBuilder(PredatorEntityTypeTags.SKINNABLE)
             .add(
@@ -225,22 +200,19 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
     }
 
     /**
-     * Nov 29 - Veritanium Shackles. Too large: [stated] "anything praetorian size is too large" - the size rule covers
-     * praetorian height and royal width; these are the rest (the vanilla Ravager, the Giant) and avp_alien's large
-     * castes (the crusher too: "a quad prae"), optional so this needs no avp_alien. The band layouts: [stated] "for
-     * quadrapeds have it wrap around each leg and the torso", the runner and prowler like other four-legged mobs, and
-     * every leg plus the torso for mobs with more legs. Anything not listed is bound round the arms and chest.
+     * Veritanium Shackles: too large (beyond the size rule: Ravager, Giant, avp_alien's large castes), too small, and
+     * the band layouts (quadrupeds round each leg and the torso, and so on). Unlisted mobs are bound round the arms and
+     * chest. avp_alien tags are optional.
      */
     private void addShackleTags() {
         var tooLarge = getOrCreateTagBuilder(PredatorEntityTypeTags.SHACKLE_TOO_LARGE).add(EntityType.RAVAGER, EntityType.GIANT);
 
-        // [stated] "Crushers are a quad prae so they also should not be shackled."
+        // Crushers count as praetorian-sized too.
         for (var caste : new String[] { "praetorians", "predaliens", "crushers", "queens", "harbingers" }) {
             tooLarge.addOptionalTag(siblingEntityTag("avp_alien", caste));
         }
 
-        // Nov 29 - [stated] too small: "ovomorphs chestbursters face huggers chickens adolescents" (babies and anything
-        // under the size rule are refused in code). The xeno stages are optional, so this needs no avp_alien.
+        // Too small: chickens and the small xeno stages (optional). Babies and the size rule are handled in code.
         var tooSmall = getOrCreateTagBuilder(PredatorEntityTypeTags.SHACKLE_TOO_SMALL).add(EntityType.CHICKEN);
 
         for (var stage : new String[] { "ovomorphs", "chestbursters", "facehuggers", "adolescents" }) {
@@ -283,13 +255,17 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
         getOrCreateTagBuilder(PredatorEntityTypeTags.SHACKLE_EIGHT_LEGS).add(EntityType.SPIDER, EntityType.CAVE_SPIDER);
     }
 
+    /**
+     * What a capture net cannot hold: the vanilla bosses and armour stands. avp_alien adds its own. The tag fails open,
+     * so an empty one would make everything catchable.
+     */
     private void addNetImmune() {
         getOrCreateTagBuilder(PredatorEntityTypeTags.NET_IMMUNE)
             .add(EntityType.WITHER)
             .add(EntityType.ENDER_DRAGON)
             .add(EntityType.WARDEN)
             .add(EntityType.ELDER_GUARDIAN)
-            // ⚠ Not a mob you fight — netting a player's own vehicle or a map decoration is noise, not gameplay.
+            // Not a mob you fight.
             .add(EntityType.ARMOR_STAND);
     }
 
@@ -306,27 +282,11 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
     }
 
     /**
-     * Default thermal-vision visibility for vanilla mobs. Decided per-entity from a "would IR detect a meaningful heat
-     * signature" lens:
-     * <ul>
-     * <li><b>Included:</b> warm-blooded mammals, birds, arthropods (have biological mass), undead (game convention),
-     * nether mobs (often hot), most hostile biological mobs, players. Boss mobs (Wither, Ender Dragon, Warden) too.
-     * Slime is gelatinous biological mass — included.</li>
-     * <li><b>Excluded:</b> cold-blooded creatures (fish, axolotl, frog, turtle, squid), purely mechanical/inanimate
-     * entities (iron golem, snow golem, armor stand, shulker, breeze).</li>
-     * </ul>
-     * Modders/datapacks override either way by re-declaring the tag.
+     * Thermal visibility: every heat tier, plus players, creepers and ghasts. Built from the tier tags so the two can't
+     * drift apart, and a data pack adding a mob to a tier makes it visible too.
      */
     private void addThermalVisible() {
-        // ⚠⚠ BUILT FROM THE HEAT TIERS, NOT HAND-LISTED. These were two independent lists and they drifted: every
-        // cold-blooded creature — squid, glow squid, cod, salmon, tropical fish, pufferfish, frog, tadpole, turtle,
-        // axolotl — had a heat tier assigned and was MISSING from here, so it classified as background, never got
-        // entity treatment, and rendered as a flat silhouette in world colour. The tier it had been given was never
-        // used.
-        //
-        // Deriving one from the other makes that impossible: anything with a heat tier is thermally visible by
-        // construction, and a datapack adding a mob to a tier gets visibility for free rather than having to know
-        // about a second tag.
+        // Built from the heat tiers, never hand-listed.
         getOrCreateTagBuilder(PredatorEntityTypeTags.THERMAL_VISIBLE)
             .addTag(PredatorEntityTypeTags.HEAT_WARM_BLOODED_LARGE)
             .addTag(PredatorEntityTypeTags.HEAT_WARM_BLOODED)
@@ -334,9 +294,7 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
             .addTag(PredatorEntityTypeTags.HEAT_COLD_BLOODED)
             .addTag(PredatorEntityTypeTags.HEAT_COLD_BLOODED_AQUATIC)
             .addTag(PredatorEntityTypeTags.HEAT_BURNING)
-            // The player is not in a tier tag — a datapack cannot sensibly remove the player from thermal — so it is
-            // listed directly. Creepers and ghasts are here because they become hot on a state change (swelling,
-            // charging) rather than by tier, and must be visible for that flare to be seen at all.
+            // The player has no tier tag. Creepers and ghasts heat up on a state change rather than by tier.
             .add(
                 EntityType.PLAYER,
                 EntityType.CREEPER,
@@ -344,11 +302,7 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
             );
     }
 
-    /**
-     * Default thermally-hot entities — they read as if fully lit + emissive in IR regardless of ambient lighting.
-     * Includes fire creatures (blaze, magma cube), lava-dwellers (strider), and projectile-fire mobs (ghast). Modders
-     * can override or extend.
-     */
+    /** Thermally hot entities, read as fully lit whatever the light: blaze, ghast, magma cube, strider. */
     private void addThermalHot() {
         getOrCreateTagBuilder(PredatorEntityTypeTags.THERMAL_HOT)
             .add(
@@ -360,16 +314,8 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
     }
 
     /**
-     * Default electromagnetic-vision visibility. Targets end-realm beings — endermen, ender dragon, endermites.
-     * Modders/datapacks override or extend by re-declaring the tag.
-     */
-    /**
-     * Thermal heat tiers. The rule is biology and consequence, not hostility: an illager is as warm as a villager
-     * because it is one, and a zombie is cold because it is dead.
-     * <p>
-     * ⚠ Anything absent reads at ambient, deliberately — the undead, arthropods, golems, slimes and xenomorphs all
-     * belong nowhere in here. Arthropods in particular are meant to be invisible to thermal; they show on
-     * electromagnetic instead, which is the whole reason that mode exists.
+     * Thermal heat tiers, by biology rather than hostility: an illager is as warm as a villager, a zombie is cold. The
+     * undead, arthropods, golems, slimes and xenomorphs are left out on purpose and show on EM instead.
      */
     private void addHeatTiers() {
         getOrCreateTagBuilder(PredatorEntityTypeTags.HEAT_WARM_BLOODED_LARGE)
@@ -427,8 +373,7 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
                 EntityType.ARMADILLO,
                 EntityType.STRIDER
             )
-            // Oct 7 - [stated] Gigeresque's popper, hammerpede, stalker, neoburster, neomorph_adolescent and neomorph
-            // "should show on thermal" - flesh, not xenomorph chitin. Its own group tags, optional.
+            // Gigeresque's neomorph and mutant lines show on thermal: flesh, not chitin. Group tags, optional.
             .addOptionalTag(siblingEntityTag("gigeresque", "gigeresquemutants"))
             .addOptionalTag(siblingEntityTag("gigeresque", "gigeresqueneos"));
 
@@ -471,16 +416,17 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
     }
 
     private void addPredatorHeat() {
-        // A yautja runs hot: they come from a hot world and the mesh is built for cold ones. Cloaking hides them, not
-        // their body temperature — which makes mud a real counter to another hunter's thermal.
+        // A yautja runs hot. Cloaking hides it, not its heat, so mud is a real counter to another hunter's thermal.
         getOrCreateTagBuilder(PredatorEntityTypeTags.HEAT_WARM_BLOODED_LARGE)
             .add(PredatorEntityTypes.YAUTJA.get())
-            // Nov 22 - the worshippers are people (ancestors of villagers and pillagers), so they read as warm as
-            // one. Both types were missing from every heat tier, which left them at ambient on thermal.
+            // The worshippers are people, so they read as warm as a villager.
             .add(PredatorEntityTypes.WORSHIPPER.get())
             .add(PredatorEntityTypes.WORSHIPPER_WARRIOR.get());
     }
 
+    /**
+     * Electromagnetic visibility: arthropods, spirits, End creatures, sculk, armoured and constructed mobs, xenomorphs.
+     */
     private void addEmVisible() {
         getOrCreateTagBuilder(PredatorEntityTypeTags.EM_VISIBLE)
             .add(
@@ -489,8 +435,7 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
                 EntityType.CAVE_SPIDER,
                 EntityType.SILVERFISH,
                 EntityType.SPIDER,
-                // Spirits and small flyers. A ghast is a ghost by every reading except the fireball it is holding, and
-                // on thermal it only appears while charging one — so this is where it belongs the rest of the time.
+                // Spirits and small flyers. A ghast shows on thermal only while charging, so it lives here otherwise.
                 EntityType.ALLAY,
                 EntityType.VEX,
                 EntityType.GHAST,
@@ -498,15 +443,12 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
                 EntityType.ENDERMAN,
                 EntityType.ENDER_DRAGON,
                 EntityType.ENDERMITE,
-                // Sculk. The warden has no metabolism to read on thermal — sculk runs cold, which is why a frog raised
-                // in a deep dark hatches the cold variant — so electromagnetic is the only way to see it coming.
+                // Sculk: the warden runs cold, so EM is the only way to see it coming.
                 EntityType.WARDEN,
-                // Armoured and half-machine in lore. They read faintly on thermal like the water around them, and
-                // plainly here.
+                // Armoured and half-machine: faint on thermal, plain here.
                 EntityType.GUARDIAN,
                 EntityType.ELDER_GUARDIAN,
-                // Constructs and the things they throw. None has a thermal signature worth the name, so this is the
-                // mode that finds them.
+                // Constructs and the things they throw, which have no real thermal signature.
                 EntityType.BREEZE,
                 EntityType.SHULKER,
                 EntityType.SHULKER_BULLET,
@@ -514,11 +456,8 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
                 EntityType.WIND_CHARGE,
                 EntityType.BREEZE_WIND_CHARGE
             )
-            // Oct 7 - Gigeresque's xenomorphs. [stated] "giger creatures shouldnt show up on thermal they should show
-            // on
-            // em ... all the rest are technically xenomorphs so they should show as em" - every Gigeresque creature
-            // except the neomorph and mutant lines (those are warm, see HEAT_WARM_BLOODED). Its own group tags where it
-            // has them, plus the two ids its tags leave out. Optional, so nothing is needed without Gigeresque.
+            // Gigeresque's xenomorphs: every creature except the neomorph and mutant lines (warm, see
+            // HEAT_WARM_BLOODED). Its group tags plus two ids they miss; all optional.
             .addOptionalTag(siblingEntityTag("gigeresque", "gigeresqueclassic"))
             .addOptionalTag(siblingEntityTag("gigeresque", "gigeresqueaqua"))
             .addOptionalTag(siblingEntityTag("gigeresque", "gigeresquerunners"))
@@ -529,16 +468,9 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
     }
 
     /**
-     * The honor code's extension point ({@code YautjaPredicates}): an unarmed mob that is not hated is only ever fought
-     * in self-defence, so a modded hostile the yautja should HUNT has to be named here. Ad Astra's hostile fauna, Sep
-     * 22 - the same set the marines hate, minus the glacian ram, which is an animal.
-     */
-    /**
-     * Nov 21 - the shoulder caster's auto lock blacklist and its opt-in list (see PredatorEntityTypeTags). Animals with
-     * no attack (cows, sheep) are left alone by the targeting itself. The blacklist holds the ones that DO have an
-     * attack but never turn it on a player - measured from vanilla's attributes: allay, axolotl, cat, fox, frog,
-     * ocelot, parrot and rabbit carry attack damage only for hunting or show - plus the snow golem, and the player's
-     * own people: villagers, traders, avp_human's colonists and the worshippers. The opt-in list ships empty.
+     * The shoulder caster's auto-lock blacklist and opt-in list. The blacklist holds mobs with an attack they never
+     * turn on a player, plus the player's own people (villagers, traders, colonists, worshippers). The opt-in list
+     * ships empty.
      */
     private void addShoulderCasterTargeting() {
         getOrCreateTagBuilder(PredatorEntityTypeTags.SHOULDER_CASTER_IGNORED)
@@ -558,6 +490,10 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
         getOrCreateTagBuilder(PredatorEntityTypeTags.SHOULDER_CASTER_TARGETS);
     }
 
+    /**
+     * Modded hostiles the yautja hunts ({@code YautjaPredicates}): unarmed mobs that are not hated are only fought in
+     * self-defence. Ad Astra's hostile fauna, as the marines hate them.
+     */
     private void addHatedEnemies() {
         getOrCreateTagBuilder(PredatorEntityTypeTags.HATED_ENEMIES)
             // Ad Astra. Mirrors the community avp_ad_astra datapack's marine list.
@@ -573,18 +509,9 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
     }
 
     /**
-     * [stated] Sep 22: "predators with their mask on should be able to survive in space without oxygen, they can
-     * survive in the other conditions even radiation. if a yautja loses its mask then it will suffocate."
-     * <p>
-     * Heat, cold, acid rain and radiation are unconditional and go here by tag (names read from the 1.16.26 Ad Astra
-     * and 1.4.25 Stellaris jars). ⚠ OXYGEN IS DELIBERATELY NOT A TAG: a tag is per entity type and cannot see the mask,
-     * so the yautja is left OUT of {@code ad_astra:lives_without_oxygen}, {@code can_survive_in_space} and
-     * {@code stellaris:no_oxygen_needed}; the mask rule lives in {@code Yautja.isInvulnerableTo}, which refuses both
-     * mods' oxygen damage while the mask is on. avp_human's radiation tag is already filled from PREDATORS in
-     * addRadiationResistant.
-     * <p>
-     * Raw ResourceLocations because neither space mod is on the datagen classpath; a tag file for an absent mod is
-     * inert until that mod is installed.
+     * Ad Astra and Stellaris hazard immunities for yautja: heat, cold, acid rain and radiation by tag. Oxygen is not a
+     * tag, since it depends on the mask: {@code Yautja.isInvulnerableTo} handles it. Raw ids, as neither mod is on the
+     * datagen classpath.
      */
     private void addSpaceHazardImmunities() {
         var ad_astra = new String[] { "can_survive_extreme_heat", "can_survive_extreme_cold", "can_survive_in_acid_rain" };
@@ -607,10 +534,8 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
     }
 
     /**
-     * Oct 7 - Gigeresque compatibility: the yautja is a neomorph host ({@code gigeresque:neohost}) and a classic
-     * facehugger host ({@code gigeresque:classicalienhost}), tag names read from Gigeresque 0.8.16. From the PREDATORS
-     * tag, so a future yautja type joins automatically. Merges with Gigeresque's own list ("replace": false); inert
-     * data when Gigeresque is not installed.
+     * Gigeresque hosts: the PREDATORS tag joins {@code gigeresque:neohost} and {@code gigeresque:classicalienhost},
+     * merged with Gigeresque's own lists; inert without Gigeresque.
      */
     private void addGigeresqueHosts() {
         // Neomorph spores, and the classic facehugger.
@@ -637,7 +562,7 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
     private void addHosts() {
         getOrCreateTagBuilder(siblingEntityTagKey("avp_alien", "hosts"))
             .addTag(PredatorEntityTypeTags.PREDATORS)
-            // Nov 8 - [stated] the worshippers join the host lists.
+            // The worshippers join the host lists.
             .addTag(PredatorEntityTypeTags.WORSHIPPERS);
     }
 }

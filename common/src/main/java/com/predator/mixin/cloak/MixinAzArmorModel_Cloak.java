@@ -8,21 +8,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * Routes BLib-rendered armour through the cloak's buffer swap.
- * <p>
- * Needed because {@code AzArmorModel.renderToBuffer} does not use the buffer source it was handed — vanilla's
- * {@code Model#renderToBuffer} passes a {@code VertexConsumer} and no source, so BLib reaches for
- * {@code Minecraft.getInstance().levelRenderer.renderBuffers.bufferSource()} directly. No swap made further up the
- * render chain can reach armour without this.
- * <p>
- * ⚠ NO {@code @Shadow} HERE, deliberately. An earlier version shadowed {@code AzArmorModel}'s private
- * {@code rendererPipeline} field to reach the wearer. Shadowed fields bind against the class as loaded at startup, and
- * hot-swapping a jar underneath a running client left that binding stale — which is why the predator armour rendered as
- * magenta after a jar swap while six other armour sets on the identical BLib path were fine: they are fine because
- * nothing mixes into them. The wearer now comes from a render-thread context set by
- * {@code MixinEntityRenderDispatcher_Cloak}, which touches no BLib internals and has no binding to go stale.
- * <p>
- * {@code remap = false} — this targets a mod class, so there are no mappings to apply.
+ * Routes BLib-rendered armour through the cloak's buffer swap: {@code AzArmorModel.renderToBuffer} ignores the buffer
+ * source it is handed and uses the level's buffer source directly. No {@code @Shadow}: shadowed fields went stale after
+ * a jar hot-swap; the wearer comes from {@code MixinEntityRenderDispatcher_Cloak}'s render-thread context.
+ * {@code remap = false}: this targets a mod class.
  */
 @Mixin(value = AzArmorModel.class, remap = false)
 public abstract class MixinAzArmorModel_Cloak {

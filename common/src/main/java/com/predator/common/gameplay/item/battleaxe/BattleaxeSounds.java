@@ -12,32 +12,14 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Every battleaxe sound, for the player and the yautja alike, and WHEN each one plays.
- * <h2>His recordings</h2> [stated] Oct 10 - "these are the battle axe sounds ... 3 strikes because theres 3 attacks".
- * Equip, put-away, three strikes. The slam's downswing reuses strike 2 at 0.9 pitch (sounds.json), so nothing extra is
- * shipped for it.
- * <h2>⭐ The rule all the timing follows: the loudest moment of the swing lands ON the hit</h2> Each strike is a whoosh
- * that builds to a peak, measured from the files at 25 ms resolution: strike 1 peaks 0.30 s in, strike 2 0.30 s, strike
- * 3 0.18 s (0.33 s for strike 2 slowed to 0.9 pitch). Starting a strike when the clip starts would put that peak on the
- * wind-up of the slower swings and miss the blade entirely, so each is started PEAK-TICKS before the impact frame the
- * combat code already uses ({@link YautjaAttackAnimation#impactTicks()}).
- * <ul>
- * <li>Horizontal: impact tick 11, peak 6 ⇒ starts on tick 5.</li>
- * <li>Left diagonal: impact tick 10, peak 6 ⇒ starts on tick 4.</li>
- * <li>Right diagonal: impact tick 7, peak 4 ⇒ starts on tick 3.</li>
- * <li>Yautja slam: impact tick 17, peak 7 ⇒ starts on tick 10, as the axe tops out overhead.</li>
- * <li>Player slam: the leap lands on tick 12 ⇒ starts on tick 5, one tick before the top of the leap - [stated] "at the
- * height of the axe going into the fall".</li>
- * </ul>
- * ⚠ The strikes play whether or not the blow connects - they are the SWING. The hit itself keeps its own crit sound.
- * <p>
- * [stated] "the strikes might need to be adjusted to have different pitches if needed." The three recordings are
- * already distinct sounds, so each keeps its own pitch and only wobbles by {@link #STRIKE_PITCH_SPREAD} per swing so a
- * repeated combo does not sound canned.
+ * Every battleaxe sound and when it plays. Each strike is started its peak-ticks before the combat code's impact frame
+ * ({@link YautjaAttackAnimation#impactTicks()}), so its loudest moment lands on the hit; the player slam's starts from
+ * the leap's computed landing. Strikes play whether or not the blow connects, and each swing's pitch wobbles by
+ * {@link #STRIKE_PITCH_SPREAD}. The slam downswing reuses strike 2 at 0.9 pitch (sounds.json).
  */
 public final class BattleaxeSounds {
 
-    /** Ticks from the start of each strike file to its loudest point (25 ms envelope of the shipped files). */
+    /** Ticks from the start of each strike file to its loudest point. */
     public static int HORIZONTAL_PEAK_TICKS = 6;
 
     public static int LEFT_PEAK_TICKS = 6;
@@ -47,25 +29,20 @@ public final class BattleaxeSounds {
     /** Strike 2 at 0.9 pitch: 0.30 s / 0.9 = 0.33 s. */
     public static int SLAM_SWING_PEAK_TICKS = 7;
 
-    /** ±5% per swing. Small on purpose - see the class note. */
+    /** Plus or minus 5% per swing, so a repeated combo does not sound canned. */
     public static float STRIKE_PITCH_SPREAD = 0.05F;
 
-    /**
-     * Vanilla's air physics for a living entity (LivingEntity.travel, read from the 1.21.1 jar): gravity, then drag.
-     */
+    /** Vanilla's air physics for a living entity (LivingEntity.travel): gravity, then drag. */
     private static final double GRAVITY = 0.08D;
 
     private static final double AIR_DRAG = 0.98D;
 
     /**
-     * A yautja's strike sound waiting for its start tick, server side.
-     * <p>
-     * ⚠ Weak keys: a yautja that unloads or dies with a swing pending is simply dropped, never kept alive by this map.
-     * The battleaxe cooldown (18 ticks) is longer than any wait here (5 at most), so a yautja never has two pending.
+     * A yautja's strike sound waiting for its start tick, server side. Weak keys. A newer swing replaces an older one.
      */
     private static final Map<Yautja, Pending> PENDING = new WeakHashMap<>();
 
-    /** ⚠ Remembers the WEAPON too, so a yautja that swapped weapons in the wait never plays the old one's swing. */
+    /** Remembers the weapon too, so a yautja that swapped weapons in the wait never plays the old one's swing. */
     private record Pending(
         int tick,
         SoundEvent sound,
@@ -111,9 +88,7 @@ public final class BattleaxeSounds {
 
     /**
      * Queues any yautja weapon swing so its loudest point ({@code peakTicks} into the file) lands on the impact frame
-     * ({@code impactTicks} after the clip starts). Shared: the plasma sword uses it too (PlasmaSwordItem).
-     * <p>
-     * ⚠ One pending swing per yautja - a new one replaces an old one. Every melee cooldown is longer than any wait.
+     * ({@code impactTicks} after the clip starts). The plasma sword uses it too. One pending swing per yautja.
      */
     public static void schedule(Yautja yautja, SoundEvent sound, int impactTicks, int peakTicks) {
         if (yautja.level().isClientSide) {
@@ -141,7 +116,7 @@ public final class BattleaxeSounds {
 
         PENDING.remove(yautja);
 
-        // ⚠ A yautja that died or put the weapon away in the wait does not swing it.
+        // A yautja that died or put the weapon away in the wait does not swing it.
         if (!yautja.isAlive() || !yautja.getMainHandItem().is(pending.weapon())) {
             return;
         }
@@ -155,10 +130,9 @@ public final class BattleaxeSounds {
     }
 
     /**
-     * {@return airborne ticks after a player's slam leap at which the downswing sound begins}
-     * <p>
-     * ⚠ Worked out from {@link BattleaxeItem#LEAP_VELOCITY} with vanilla's own air physics rather than written down, so
-     * retuning the leap keeps the sound on the landing. 0.44 lands on tick 12 ⇒ 5.
+     * {@return airborne ticks after a player's slam leap at which the downswing sound begins} Worked out from
+     * {@link BattleaxeItem#LEAP_VELOCITY} with vanilla's air physics, so retuning the leap keeps the sound on the
+     * landing.
      */
     public static int playerSlamSwingTick() {
         var velocity = BattleaxeItem.LEAP_VELOCITY;
@@ -180,11 +154,8 @@ public final class BattleaxeSounds {
     }
 
     /**
-     * A player's connecting swing: any of the three strikes.
-     * <p>
-     * ⚠ Hits only, the same as vanilla: Player.attack is the only server-side event a swing produces, and vanilla's own
-     * swing sounds (sweep, strong, weak) are hit-only too. A miss reaches the server as a bare arm-swing packet that is
-     * also sent every tick while mining, so hooking it would whoosh on every block chopped.
+     * A player's connecting swing: any of the three strikes. Hits only, like vanilla's swing sounds: a miss only sends
+     * an arm-swing packet, which is also sent while mining.
      */
     public static void playPlayerStrike(LivingEntity player) {
         var sound = switch (player.getRandom().nextInt(3)) {
@@ -210,10 +181,7 @@ public final class BattleaxeSounds {
         return 1.0F + (user.getRandom().nextFloat() - user.getRandom().nextFloat()) * STRIKE_PITCH_SPREAD;
     }
 
-    /**
-     * Server side only; everyone in range hears it from the user's position. ⚠ The entity's own sound source, so a
-     * player's axe follows the Players slider and a yautja's the Hostile one.
-     */
+    /** Server side only; heard from the user's position, on the user's own sound source (Players or Hostile). */
     public static void play(LivingEntity user, SoundEvent sound, float pitch) {
         if (user.level().isClientSide || user.isSilent()) {
             return;

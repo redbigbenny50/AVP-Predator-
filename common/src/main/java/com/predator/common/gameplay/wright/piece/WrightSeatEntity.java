@@ -16,13 +16,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The invisible seat a player rides while sitting on a stone bench, the Jaguar Throne or another Wright seat. It stands
- * exactly at the cushion top: vanilla puts a rider's feet 0.6 below the seat point (the player's vehicle attachment),
- * so the hips land on the seat.
- * <ul>
- * <li>Never saved; it removes itself as soon as nobody sits on it, or when its piece is gone.</li>
- * <li>Standing up puts the player in front of the piece, not on top of it, when that spot is clear.</li>
- * </ul>
+ * The invisible seat a player rides on a Wright bench, throne or other seat, standing at the cushion top so the hips
+ * land on it. Never saved; it removes itself when empty or when its piece is gone. Standing up puts the player in front
+ * of the piece when that spot is clear.
  */
 public class WrightSeatEntity extends Entity {
 

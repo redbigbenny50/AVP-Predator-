@@ -10,16 +10,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 7 - [stated] "kelp, seagrass and other things that can turn flowing into source blocks don't work" in dye.
- * <p>
- * Dye liquid is in the minecraft:water tag, and kelp and seagrass accept ANY water-tag source (verified in their
- * getStateForPlacement bytecode: FluidState.is(FluidTags.WATER) and amount 8). Both always hold a VANILLA water source,
- * so placing one in dye would swap the dye for real water - a way to make sources out of dye. Sea pickles, coral and
- * anything else that carries a fluid of its own are the same risk.
- * <p>
- * Rule: a block that carries its own fluid can't be placed into dye liquid. Solid blocks still replace dye as usual,
- * and waterloggable blocks were never at risk (they check for exactly Fluids.WATER). Natural spread is not affected
- * either: kelp growth and bone-meal sea plants look for the exact water block.
+ * A block that carries its own fluid (kelp, seagrass, sea pickles, coral) cannot be placed into dye liquid. Dye is in
+ * the minecraft:water tag and those blocks hold a vanilla water source, so placing one would turn dye into real water
+ * sources. Solid blocks still replace dye, waterloggable blocks check for exactly Fluids.WATER, and natural spread
+ * looks for the exact water block, so neither is affected.
  */
 @Mixin(BlockItem.class)
 public abstract class MixinBlockItem_DyeLiquidPlacement {

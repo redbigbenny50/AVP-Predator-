@@ -28,35 +28,20 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The hand caster — the plasma caster, handheld, for players.
- * <h2>His rulings</h2>
- * <ul>
- * <li>[stated] "its only a weapon the player has but it works like the plasma caster same bolt same charge."</li>
- * <li>[stated] "the player holds down the left click button and releases to fire the plasma bolt. it fires straight
- * where the players reticle is pointing."</li>
- * <li>[stated] "it has the same charge effect the plasma caster has but it keeps sparkling with effects while you hold
- * down the button" — the caster's own charge particles, at the barrel, every tick held, and still after full
- * charge.</li>
- * <li>[stated] "it uses plasma cores as its ammunition for now give it 64 shots ... it needs to run out of ammo to
- * reload." — 64 shots; only when EMPTY does a press spend one plasma core to refill.</li>
- * <li>[stated] "when it drops it has a full charge" — a stack with no shot count reads as full (see shots()).</li>
- * </ul>
- * <h2>The charge</h2> The plasma caster's 40 ticks. Released early it still fires, weaker — the plasma bow's rule
- * [stated] earlier ("half at min draw, full at max"): half the bolt's damage at the minimum hold, full at a full
- * charge. Released before {@link #MIN_CHARGE_TICKS} it does not fire at all and spends nothing.
- * <p>
- * ⚠ Everything here runs on the SERVER. The client only reports "pressed" and "released" (C2SHandCasterPayload); the
- * server holds the charge, draws the sparks and fires, so every player sees the same thing.
+ * The hand caster: the plasma caster for players, with the same bolt and charge. Hold to charge (sparks the whole
+ * time), release to fire at the reticle; released early it fires weaker, before {@link #MIN_CHARGE_TICKS} not at all.
+ * {@link #MAX_SHOTS} shots; only when empty does a press spend a plasma core to reload. A stack with no shot count is
+ * full. Everything runs on the server; the client only reports press and release (C2SHandCasterPayload).
  */
 public class HandCasterItem extends Item {
 
-    /** [stated] 64 shots per plasma core, "for now". */
+    /** Shots per plasma core. */
     public static final int MAX_SHOTS = 64;
 
     /** The plasma caster's own charge. */
     public static final int CHARGE_TICKS = PlasmaCaster.CHARGE_TICKS;
 
-    /** Released sooner than this, it fizzles — no shot, nothing spent. */
+    /** Released sooner than this, it fizzles: no shot, nothing spent. */
     public static final int MIN_CHARGE_TICKS = 8;
 
     /** Shortest gap between shots. */
@@ -69,11 +54,8 @@ public class HandCasterItem extends Item {
     private static final double AIM_RANGE = 64.0D;
 
     /**
-     * Players charging right now: player -> when the charge began and WHICH caster is charging. Server only.
-     * <p>
-     * ⚠ Oct 14 - the caster is remembered by identity. Before, the charge belonged only to the player, so swapping
-     * straight from one hand caster to another mid-charge carried the charge across and the second one fired at full
-     * power without ever charging. Now any change of caster drops the charge, exactly like putting it away.
+     * Players charging right now: when the charge began and which caster stack is charging. Server only. Any change of
+     * caster drops the charge, so swapping casters mid-charge cannot fire uncharged at full power.
      */
     private static final Map<UUID, Charge> CHARGING = new HashMap<>();
 
@@ -88,25 +70,21 @@ public class HandCasterItem extends Item {
         ItemStack caster
     ) {}
 
-    // ----------------------------------------------------------------------------- Nov 23 - the Wolf's caster
+    // ----------------------------------------------------------------------------- the Wolf's caster
 
     /**
-     * [stated] "instead of wolf having a 2% caster drop its a guarenteed drop and its a special named castor that does
-     * 50% more damage to xenomorphs and half charging time" - and "it also does that extra damage to other mods aliens
-     * so gigeresque and ovomorphis".
-     * <p>
-     * Nov 24 - its own item, {@code avp_predator:wolf_hand_caster} (PredatorItems.WOLF_HAND_CASTER), so the recipe
-     * viewers list it. It renders, reloads, enchants and fires exactly like the plain caster; only the charge time and
-     * the bolt's xeno damage change. ⚠ A hand caster carrying the old marker tag (from a test build) still counts.
+     * Marker tag of the Wolf's caster from a test build; stacks carrying it still count. The real item is
+     * {@code avp_predator:wolf_hand_caster}, with half the charge time and +50% damage to every xenomorph (avp_alien,
+     * Gigeresque, Ovomorphosis).
      */
     public static final String CHAMPION_TAG = "AvpChampionCaster";
 
     public static final String WOLF = "wolf";
 
-    /** [stated] "50% more damage to xenomorphs". On top of the caster's own 2x against avp_alien xenos and bosses. */
+    /** Wolf's caster vs xenomorphs, on top of the caster's own 2x against avp_alien xenos and bosses. */
     public static final float WOLF_XENO_MULTIPLIER = 1.5F;
 
-    /** [stated] "half charging time". */
+    /** Wolf's caster charge time scale. */
     public static final float WOLF_CHARGE_SCALE = 0.5F;
 
     /** {@return true if this stack is the Wolf's caster} */
@@ -129,7 +107,7 @@ public class HandCasterItem extends Item {
         super(properties.stacksTo(1).fireResistant());
     }
 
-    /** {@return shots left} ⚠ No component means FULL — so a fresh or dropped hand caster is fully loaded. */
+    /** {@return shots left} No component means full, so a fresh or dropped hand caster is loaded. */
     public static int shots(ItemStack stack) {
         return stack.getOrDefault(PredatorDataComponents.HAND_CASTER_SHOTS.get(), MAX_SHOTS);
     }
@@ -154,20 +132,19 @@ public class HandCasterItem extends Item {
 
         CHARGING.put(player.getUUID(), new Charge(level.getGameTime(), stack));
         broadcastCharge(player, true);
-        // [stated] "the charge then the hold loop" — two separate sounds, like the plasma bow's draw and hold. This is
-        // the charge (2 s, the length of a full charge); the hold loop starts on each client once it has finished
+        // The charge sound (the length of a full charge); each client starts the hold loop once it ends
         // (CasterChargeLoopSounds).
         level.playSound(null, player.blockPosition(), PredatorSoundEvents.HAND_CASTER_CHARGE.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
     }
 
     /**
-     * The furthest a reported barrel tip may sit from the shooter's eyes. The real one is well under a block and a half
-     * in any view; anything further is not a barrel, and the server's own muzzle is used.
+     * Furthest a reported barrel tip may be from the shooter's eyes. The real one is well under 1.5 blocks; anything
+     * further falls back to the server's own muzzle.
      */
     private static final double MAX_TIP_DISTANCE = 2.5D;
 
     /**
-     * The button came up: fire, as hard as it was charged — from the barrel tip the shooter's client saw, when it sent
+     * The button came up: fire, as hard as it was charged - from the barrel tip the shooter's client saw, when it sent
      * one and it is within {@link #MAX_TIP_DISTANCE} of their eyes (so a modified client cannot fire from elsewhere).
      */
     public static void release(Player player, @org.jetbrains.annotations.Nullable Vec3 reportedTip) {
@@ -184,7 +161,7 @@ public class HandCasterItem extends Item {
         broadcastCharge(player, false);
         var stack = player.getMainHandItem();
 
-        // ⚠ Oct 14 - only the caster that was charged may fire.
+        // Only the caster that was charged may fire.
         if (
             charge == null || charge.caster() != stack || !(stack.getItem() instanceof HandCasterItem)
                 || !(player.level() instanceof ServerLevel level)
@@ -208,15 +185,8 @@ public class HandCasterItem extends Item {
     }
 
     /**
-     * Tells everyone who can see this player that the caster is winding up, or has stopped.
-     * <p>
-     * ⭐ Drives the THIRD-PERSON arm pose. First person is untouched - the gauntlet stays visible there whether or not
-     * it is charging, so you can see you are armed.
-     * </p>
-     * <p>
-     * ⚠ Sent from the three places that write {@code CHARGING} and nowhere else, so the wire state cannot drift from
-     * the server's own. It is two edges per shot, not a per-tick stream.
-     * </p>
+     * Tells everyone who can see this player that the caster started or stopped charging, for the third-person arm
+     * pose. Sent only from the places that write {@code CHARGING}, two edges per shot.
      */
     private static void broadcastCharge(Player player, boolean charging) {
         if (player.level().isClientSide) {
@@ -233,8 +203,8 @@ public class HandCasterItem extends Item {
     // ---------------------------------------------------------------- the server's side of it
 
     /**
-     * [stated] "it needs to run out of ammo to reload" — only ever called on an EMPTY caster. Nov 18 - public, and the
-     * stack is passed in, so the shoulder caster (a hand caster loaded into the gauntlet) reloads the same way.
+     * Reloads an empty caster from a plasma core. Public and stack-based so the shoulder caster (a hand caster in the
+     * gauntlet) reloads the same way.
      *
      * @param player the player, whose inventory supplies the plasma core
      * @param stack  the empty caster
@@ -273,10 +243,8 @@ public class HandCasterItem extends Item {
     }
 
     /**
-     * [stated] Oct 30: "Quickcharge enchantment reduces charge time." The full-charge time for this caster, through
-     * vanilla's own Quick Charge rule (0.25 s off per level, as on a crossbow): 2 s, then 1.75 / 1.5 / 1.25 s at I / II
-     * / III. Never below the minimum hold. Both sides read it - the server for the shot, the client for the sparks and
-     * the charge loop - so they always agree.
+     * The full-charge time for this caster: 2 s, less 0.25 s per Quick Charge level (vanilla's crossbow rule), halved
+     * for the Wolf's caster, never below the minimum hold. Both sides read it, so the shot and the sparks agree.
      */
     public static int chargeTicks(ItemStack stack, net.minecraft.world.entity.LivingEntity holder) {
         var seconds = net.minecraft.world.item.enchantment.EnchantmentHelper.modifyCrossbowChargingTime(
@@ -284,7 +252,7 @@ public class HandCasterItem extends Item {
             holder,
             CHARGE_TICKS / 20.0F
         );
-        // Nov 23 - the Wolf's caster charges in half the time, Quick Charge included.
+        // The Wolf's caster charges in half the time, Quick Charge included.
         if (isWolfCaster(stack)) {
             seconds *= WOLF_CHARGE_SCALE;
         }
@@ -305,9 +273,8 @@ public class HandCasterItem extends Item {
     }
 
     /**
-     * [stated] Oct 30: "Allow it to be enchanted ... no Infiniti or mending." Enchantable like a bow (it is in the
-     * bow-enchantable tag: Power, Punch, Flame) plus Quick Charge; Infinity is refused and Quick Charge allowed by
-     * MixinEnchantment_HandCasterEnchantments, and Mending never applies - the caster has no durability.
+     * Enchantable like a bow (Power, Punch, Flame) plus Quick Charge. MixinEnchantment_HandCasterEnchantments refuses
+     * Infinity and allows Quick Charge; Mending never applies since there is no durability.
      */
     @Override
     public boolean isEnchantable(@org.jetbrains.annotations.NotNull ItemStack stack) {
@@ -330,9 +297,8 @@ public class HandCasterItem extends Item {
     }
 
     /**
-     * Fires one bolt from a caster: the damage, enchantments, sound, flash, shot count, fire time and cooldown of a
-     * hand-caster shot. Nov 18 - split out so the shoulder caster fires exactly the same bolt from its own muzzle, at
-     * its own target. [stated] "Its bolt damage etc is all the same."
+     * Fires one bolt: damage, enchantments, sound, flash, shot count and cooldown of a hand-caster shot. Shared with
+     * the shoulder caster, which fires the same bolt from its own muzzle at its own target.
      *
      * @param level  the level
      * @param player who fires
@@ -344,20 +310,18 @@ public class HandCasterItem extends Item {
     public static void fireBolt(ServerLevel level, Player player, ItemStack stack, float charge, Vec3 muzzle, Vec3 aimAt) {
         var bolt = new PlasmaBoltProjectile(level, player);
 
-        // [stated] "same bolt" — the caster's bolt and speed. Damage scales with the charge: half at the shortest hold,
-        // the caster's full bolt at a full charge.
-        // [stated] Oct 30: enchantable. Power adds 10% per level; Punch and Flame ride the bolt (PlasmaBoltProjectile).
+        // Damage scales from half to the caster's full bolt with the charge; Power adds 10% per level, and Punch and
+        // Flame ride the bolt (PlasmaBoltProjectile).
         var power = enchantmentLevel(level, stack, net.minecraft.world.item.enchantment.Enchantments.POWER);
         bolt.setDamageOverride(PlasmaCaster.BOLT_DAMAGE * (0.5F + 0.5F * charge) * (1.0F + 0.1F * power));
         bolt.setEnchantments(
             enchantmentLevel(level, stack, net.minecraft.world.item.enchantment.Enchantments.PUNCH),
             enchantmentLevel(level, stack, net.minecraft.world.item.enchantment.Enchantments.FLAME)
         );
-        // [stated] "a large explosion effect when it hits a mob and when it hits a block have it destroy 3/4 a tnt
-        // explosion" — the hand caster's bolts only; the yautja's caster still never explodes.
+        // Hand caster bolts explode on hitting a mob or block; the yautja's caster never does.
         bolt.setExplosive(true);
 
-        // Nov 23 - the Wolf's caster: +50% against every xenomorph (avp_alien, Gigeresque, Ovomorphosis).
+        // The Wolf's caster: +50% against every xenomorph (avp_alien, Gigeresque, Ovomorphosis).
         if (isWolfCaster(stack)) {
             bolt.setXenoBonus(WOLF_XENO_MULTIPLIER);
         }
@@ -372,18 +336,15 @@ public class HandCasterItem extends Item {
             stack.set(PredatorDataComponents.HAND_CASTER_SHOTS.get(), shots(stack) - 1);
         }
 
-        // The render side plays "handcaster.fire" when this is recent. ⚠ A TIME, not a counter: when the server changes
-        // a
-        // component the client receives a NEW ItemStack object, so a per-object "last count seen" would never see it
-        // change. A recent fire time is readable from whichever object arrives.
+        // The renderer plays "handcaster.fire" when this is recent. A time, not a counter: a changed component arrives
+        // as a new ItemStack, so a per-object "last count seen" would never change.
         stack.set(PredatorDataComponents.HAND_CASTER_FIRED_AT.get(), level.getGameTime());
         player.getCooldowns().addCooldown(stack.getItem(), FIRE_COOLDOWN_TICKS);
     }
 
     /**
-     * [stated] "it fires straight where the players reticle is pointing." The point under the crosshair — the first
-     * entity or block along the look, out to {@link #AIM_RANGE} — so a bolt leaving the barrel, beside the eye, still
-     * lands on what the reticle covers.
+     * The point under the crosshair (first entity or block out to {@link #AIM_RANGE}), so a bolt leaving the barrel
+     * beside the eye still lands on what the reticle covers.
      */
     public static Vec3 aimPoint(Player player) {
         var eye = player.getEyePosition();
@@ -403,9 +364,8 @@ public class HandCasterItem extends Item {
     }
 
     /**
-     * Roughly where the barrel is as OTHER players see it — in the holder's hand, from the body's facing. Used for the
-     * sparks everyone else sees, and for the bolt when the holder's client sent no tip. The holder's own sparks and
-     * bolt use the exact tip from the renderer (HandCasterClient).
+     * Roughly where the barrel is as other players see it, from the body's facing. Used for others' sparks and when the
+     * holder's client sent no tip; the holder uses the exact tip from the renderer (HandCasterClient).
      */
     public static Vec3 muzzlePosition(Player player) {
         var yaw = Math.toRadians(player.yBodyRot);
@@ -420,8 +380,8 @@ public class HandCasterItem extends Item {
     private static final org.joml.Vector3f CHARGE_BLUE = new org.joml.Vector3f(0.42F, 0.78F, 1.0F);
 
     /**
-     * The plasma caster's charge sparks, sent to EVERY player EXCEPT the holder — the holder draws their own at the
-     * true barrel tip (HandCasterClient), so the server's copy no longer lands in front of their face.
+     * The charge sparks, sent to every player except the holder, who draws their own at the true barrel tip
+     * (HandCasterClient).
      */
     public static void sendChargeSparksToOthers(ServerLevel level, Player holder, Vec3 at, float progress) {
         var spread = 0.16D - (0.16D - 0.05D) * progress;
@@ -467,9 +427,8 @@ public class HandCasterItem extends Item {
     }
 
     /**
-     * [stated] "it keeps sparkling with effects while you hold down the button" — the caster's own charge particles
-     * every tick held, tightening as it charges, and still sparkling once full. Also drops a charge the player walked
-     * away from (switched item, died).
+     * Draws the charge sparks every tick held, tightening as it charges and still sparkling once full. Also drops a
+     * charge the player walked away from (switched item, died).
      */
     @Override
     public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int slot, boolean selected) {
@@ -477,10 +436,8 @@ public class HandCasterItem extends Item {
             return;
         }
 
-        // Oct 10 - ⚠⚠ "selected" IS NOT "IN THE MAIN HAND". Inventory.tick (1.21.1 bytecode) passes selected = (index
-        // == hotbar
-        // slot) for EVERY compartment - main inventory, armour AND offhand - so with hotbar slot 0 chosen, the OFFHAND
-        // item and the boots are also told they are selected. Identity against the main hand is the real test.
+        // "selected" is not "in the main hand": Inventory.tick passes selected for every compartment whose index
+        // matches the hotbar slot (offhand and armour too). Identity against the main hand is the real test.
         selected = selected && player.getMainHandItem() == stack;
 
         playSelectionSound(stack, level, player, selected);
@@ -491,13 +448,8 @@ public class HandCasterItem extends Item {
             return;
         }
 
-        // 🚨 Oct 10 - WAS "if (!selected) cancel". CHARGING is keyed by PLAYER, and EVERY hand caster the player
-        // carries
-        // runs this - so a second caster sitting unselected in the inventory cancelled the held one's charge on every
-        // tick, and a player carrying two could never fire.
-        // Oct 14 - tightened: the charge is dropped as soon as the CHARGING caster is no longer the one in the main
-        // hand
-        // (put away, dropped, or swapped for another caster). Any caster's tick may notice; each only compares.
+        // CHARGING is keyed by player and every carried caster runs this, so don't cancel on !selected; drop the charge
+        // only when the charging caster is no longer the one in the main hand.
         if (player.getMainHandItem() != charge.caster()) {
             cancel(player);
 
@@ -520,12 +472,11 @@ public class HandCasterItem extends Item {
         sendChargeSparksToOthers(serverLevel, player, muzzlePosition(player), progress);
     }
 
-    /** ⚠ Stops a caster in the hotbar announcing itself the moment a player logs in. */
+    /** Stops a caster in the hotbar playing its selection sound the moment a player logs in. */
     private static final int SELECTION_SOUND_GRACE_TICKS = 10;
 
     /**
-     * [stated] the initiation sound is "the noise when you take it out and played in reverse when you put it away" —
-     * the same shape as the plasma bow's equip sound, on the CHANGE of selection rather than every tick.
+     * The selection sound, played forwards when taken out and reversed when put away, on the change of selection.
      */
     private static void playSelectionSound(ItemStack stack, Level level, Player player, boolean selected) {
         var wasSelected = stack.getOrDefault(PredatorDataComponents.HAND_CASTER_WAS_SELECTED.get(), false);

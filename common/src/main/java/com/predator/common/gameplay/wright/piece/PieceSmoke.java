@@ -9,26 +9,11 @@ import net.minecraft.world.level.Level;
 import java.util.Map;
 
 /**
- * Nov 21 - [stated] "unless it does already anything with a flame or something with a smoke based name like incense or
- * smoke needs to have a smoke particle effect", "adjusted for size of course".
+ * Smoke from every flame on a Wright piece, sized to the flame: a wisp for a candle wick, more for small flames, steady
+ * smoke for torch-sized ones and a campfire column for fires. The smoking pit smoulders from each cut of meat.
  * <p>
- * Every flame drawn on a Wright piece smokes, from the top of the flame, by how big it is:
- * <ul>
- * <li>a candle wick (1px): an occasional single wisp, like a vanilla candle;</li>
- * <li>a small flame (up to 3px - candles, lanterns, skull lamp): a thin wisp, a little more often;</li>
- * <li>a torch-sized flame (up to 6px - torches, sconces, lamp post, mantel): steady smoke with the odd thick puff;</li>
- * <li>a fire (wider - braziers, fire bowl, hearth, forge, the arena brazier): a tall campfire column spread across the
- * fire, plus thick smoke.</li>
- * </ul>
- * The smoking pit has no flame drawn - it smoulders: each cut of meat on the grate gives off small-flame smoke. The
- * incense burner and the smoke bowl already had their own smoke (PieceUses.smoke) and are not listed here.
- * <p>
- * ⚠ GENERATED - the emitters come straight from the exported models: each fire sheet pair (the vanilla fire texture)
- * and each orange-tipped candle wick. {x, y, z, width} in piece pixels, facing north, x/z relative to the origin block
- * (other parts sit at 16px steps), y the top of the flame. Re-export rather than hand-editing.
- * <p>
- * Client only in effect: it is called from animateTick, which only runs on the client, and only for the piece's origin
- * block, so a multi-block piece smokes once.
+ * The emitters are generated from the exported models ({x, y, z, width} in piece pixels, facing north, y at the flame
+ * top); re-export rather than hand-edit. Called from animateTick on the client, for the origin block only.
  */
 public final class PieceSmoke {
 

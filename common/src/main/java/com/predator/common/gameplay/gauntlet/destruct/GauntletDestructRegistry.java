@@ -23,14 +23,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Every armed gauntlet in the world, by id, with its deadline and the last place anything saw it.
- * <h2>⚠⚠ THIS IS WHAT MAKES "YOU CAN'T STOP IT BY GETTING RID OF IT" TRUE</h2> The countdown is a DEADLINE on the
- * stack, not a counter, and the block, the inventory tick and the dropped-item tick only refresh "last seen here" and
- * detonate if the deadline has passed. If none of them sees it — a chest, a shulker, an unloaded chunk, a player who
- * logged out with it — this registry detonates it at its last known position when the deadline passes. Stored
- * server-wide in the overworld's saved data so it survives restarts.
- * <p>
- * [stated] "spitting out the item or dropping it into the world shouldnt stop the countdown either. if thats possible."
+ * Every armed gauntlet in the world, by id, with its deadline and last known position. The countdown is a deadline on
+ * the stack; holders only refresh "last seen here". If nothing sees it (a chest, an unloaded chunk, a logged-out
+ * player), this detonates it at its last known position, so getting rid of it never stops the countdown. Saved in the
+ * overworld's data.
  */
 public class GauntletDestructRegistry extends SavedData {
 
@@ -87,7 +83,7 @@ public class GauntletDestructRegistry extends SavedData {
         return entries.containsKey(id);
     }
 
-    /** {@return true the FIRST time this is called for the world} — and records that it was. */
+    /** {@return true the first time this is called for the world}, and records that it was. */
     public boolean markPrednukeDefaulted() {
         if (prednukeDefaulted) {
             return false;
@@ -108,8 +104,8 @@ public class GauntletDestructRegistry extends SavedData {
     }
 
     /**
-     * The backstop. Anything whose deadline passed and which no holder detonated this tick goes off at its last known
-     * position. Loading the chunk is deliberate: the gauntlet is there, and it is going off.
+     * The backstop: anything past its deadline that no holder detonated this tick goes off at its last known position,
+     * loading the chunk if needed.
      */
     public static void tickLevel(Level level) {
         if (!(level instanceof ServerLevel serverLevel)) {

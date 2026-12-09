@@ -23,15 +23,9 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * The lash: the cord in flight during a left-click swing.
- * <p>
- * It is an ENTITY purely so the cord exists on every client without a packet of its own and so the server has an
- * obvious place to sample hits from — it has no collision, no gravity and no hitbox worth the name, and it removes
- * itself when the swing ends.
- * <h2>Hit detection is along the CORD, not at the player</h2> Every tick it walks the same {@link WhipCord#pointAt} the
- * renderer draws and damages anything within {@link WhipTuning#LASH_HIT_RADIUS} of any sample, once per entity per
- * swing. That is what makes it a whip: a line of enemies to your side all take it, and something directly beyond the
- * tip does not.
+ * The lash: the cord in flight during a left-click swing, an entity so every client sees it without extra packets. Each
+ * tick it samples the same {@link WhipCord#pointAt} the renderer draws and damages anything within
+ * {@link WhipTuning#LASH_HIT_RADIUS} of the cord, once per entity per swing. Removes itself when the swing ends.
  */
 public class WhipLashEntity extends Entity {
 
@@ -65,7 +59,7 @@ public class WhipLashEntity extends Entity {
         var owner = owner();
 
         if (owner == null || !owner.isAlive() || tickCount > WhipTuning.LASH_TICKS) {
-            // ⚠ The cord is home: this is the "rewrapping" moment, and only the entity knows when it arrives.
+            // The cord is home: the "rewrapping" moment, which only the entity knows.
             if (!level().isClientSide && tickCount > WhipTuning.LASH_TICKS) {
                 coil();
             }
@@ -118,8 +112,8 @@ public class WhipLashEntity extends Entity {
     }
 
     /**
-     * ⚠ Uses the OWNER's attack damage source and calls doHurtTarget-style enchantment handling, so Sharpness, Fire
-     * Aspect and Looting on the whip all apply — [stated] "let it be enchantable with sword fire enchantment".
+     * Uses the owner's attack damage source and doHurtTarget-style enchantment handling, so sword enchantments such as
+     * Fire Aspect apply.
      */
     private void hit(LivingEntity owner, LivingEntity victim, float alongCord) {
         var damage = WhipTuning.LASH_DAMAGE + WhipTuning.LASH_TIP_BONUS * alongCord;
@@ -137,12 +131,7 @@ public class WhipLashEntity extends Entity {
         level().playSound(null, victim.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.7F, 1.3F);
     }
 
-    /**
-     * The crack at full extension: his sound and a burst of sparks, both at the TIP.
-     * <p>
-     * ⚠ Played at the tip's position, not the player's, so a whip cracked across a room sounds like it happened over
-     * there. [stated] "this is when the tip hits with the particles."
-     */
+    /** The crack at full extension: the sound and a burst of sparks, both at the tip rather than the player. */
     private void crack(Vec3 tip) {
         level()
             .playSound(
@@ -159,10 +148,7 @@ public class WhipLashEntity extends Entity {
     }
 
     /**
-     * The coil at the end of the swing.
-     * <p>
-     * [stated] "it plays when the whip attack ends as it its 'rewrapping' in your hand." ⚠ Fired from the entity's last
-     * tick rather than the item, because only the entity knows when the cord is actually home.
+     * The coil sound at the end of the swing, from the entity's last tick since only it knows when the cord is home.
      */
     private void coil() {
         var owner = owner();
@@ -181,7 +167,7 @@ public class WhipLashEntity extends Entity {
         }
     }
 
-    /** [stated] "add a particle effect orange and white like a spark." */
+    /** Orange and white spark particles. */
     private void sparks(Vec3 at, int count) {
         if (level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, count, 0.15, 0.15, 0.15, 0.12);

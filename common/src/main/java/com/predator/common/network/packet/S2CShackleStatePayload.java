@@ -9,8 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 29 - tells a client a mob is bound in Veritanium Shackles (or freed), so it draws the bands. The same shape as
- * the net's payload, for the same reason: shackles bind any mob, from any mod.
+ * Tells a client a mob is bound in Veritanium Shackles (or freed), so it draws the bands. Shaped like the net's
+ * payload: shackles bind any mob, from any mod.
  */
 public record S2CShackleStatePayload(
     int entityId,

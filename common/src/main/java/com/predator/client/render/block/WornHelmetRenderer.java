@@ -11,17 +11,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * Nov 8 - a helmet on a display or shelf shown as it looks WORN, not as its inventory icon ([stated] "the bionask stand
- * is supposed to show the model not a 2d image").
+ * Draws a helmet on a display or shelf as it looks worn rather than as its flat item icon. An invisible armor stand
+ * wears it, so the armor layer draws vanilla, AzureLib and other mods' helmets exactly as worn on both loaders.
  * <p>
- * A helmet's real 3D shape is its armor model, drawn on a head; its item model is usually a flat icon (the yautja
- * biomask's is). So the helmet is worn by an invisible armor stand: vanilla's armor layer still draws armor on an
- * invisible stand (only the body is skipped, base plate included), and it is where both loaders draw AzureLib armor -
- * NeoForge through its armor-model extension, Fabric through BLib's armor-layer mixin - so vanilla, AzureLib and other
- * mods' helmets all look exactly as worn. Skulls are not ArmorItems and stay on the item path: they are 3D already.
- * <p>
- * The pose's origin is where the helmet's BASE rests (a peg top, a shelf surface), facing north: the front faces -z,
- * the frame both the display and shelf renderers draw in.
+ * The pose's origin is where the helmet's base rests (a peg top, a shelf surface), facing north (front toward -z).
  */
 public final class WornHelmetRenderer {
 
@@ -29,9 +22,8 @@ public final class WornHelmetRenderer {
     private static final double HEAD_BOTTOM = 24.0D / 16.0D;
 
     /**
-     * Nov 9 - held weakly. The stand keeps the level it was made in; a strong static field kept that whole client level
-     * (chunks included) alive after leaving a world, until a helmet was drawn in the next one. Weak, it is freed with
-     * the level and simply rebuilt the next time a helmet is drawn.
+     * Held weakly: the stand references its level, so a strong field would keep the old client level alive after
+     * leaving a world. It is rebuilt the next time a helmet is drawn.
      */
     private static java.lang.ref.WeakReference<ArmorStand> wearerRef = new java.lang.ref.WeakReference<>(null);
 

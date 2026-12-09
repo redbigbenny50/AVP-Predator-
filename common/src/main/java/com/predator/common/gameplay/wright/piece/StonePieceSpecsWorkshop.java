@@ -1,9 +1,9 @@
 package com.predator.common.gameplay.wright.piece;
 
 /**
- * ⚠ GENERATED - the part lists, outline and collision boxes of the Workshop pieces, straight out of their exported
- * models. Kept in their own class, one method per piece, so no single static initialiser outgrows the JVM's 64 KB
- * method limit. Edit the models and re-export rather than hand-editing the numbers.
+ * Generated: part lists, outline and collision boxes of the Workshop pieces, from their exported models. One method per
+ * piece in its own class keeps each static initialiser under the JVM's 64 KB method limit. Re-export the models rather
+ * than hand-editing the numbers.
  */
 final class StonePieceSpecsWorkshop {
 
@@ -394,9 +394,8 @@ final class StonePieceSpecsWorkshop {
         return new WrightPieceSpec(
             "butcher_block",
             new int[][] { { 0, 0, 0 } },
-            // Nov 20 - his updated butcher block: the full block (top raised to 16, as on the herb table), then its
-            // props
-            // - meat, cutting board, cleaver, shakers - which stand above it.
+            // The butcher block: the full block (top at 16, as on the herb table), then its props (meat, cutting board,
+            // cleaver, shakers) standing above it.
             new double[][][] {
                 {
                     { 0.0, 0.0, 0.0, 16.0, 16.0, 16.0 },
@@ -496,8 +495,7 @@ final class StonePieceSpecsWorkshop {
         );
     }
 
-    // Nov 11 - a member's rework: three crates on the floor (apples and oranges at the back, limes in front), no
-    // stacked crate - 8 px tall.
+    // Three crates on the floor (apples and oranges at the back, limes in front), 8 px tall.
     static WrightPieceSpec fruitCrates() {
         return new WrightPieceSpec(
             "fruit_crates",
@@ -519,7 +517,7 @@ final class StonePieceSpecsWorkshop {
         );
     }
 
-    // Nov 11 - a member's large fruit crate: one banded 10x10x10 crate of oranges, centred.
+    // One banded 10x10x10 crate of oranges, centred.
     static WrightPieceSpec largeFruitCrate() {
         return new WrightPieceSpec(
             "large_fruit_crate",
@@ -562,8 +560,8 @@ final class StonePieceSpecsWorkshop {
         return new WrightPieceSpec(
             "herb_table",
             new int[][] { { 0, 0, 0 } },
-            // Nov 9 - his updated herb table: the full block (top raised to 16), then its props - mortar bowls, cutting
-            // board and spice pots - which stand 1 to 2 px above it.
+            // The herb table: the full block (top at 16), then its props (mortar bowls, cutting board, spice pots) 1 to
+            // 2 px above.
             new double[][][] {
                 {
                     { 0.0, 0.0, 0.0, 16.0, 16.0, 16.0 },

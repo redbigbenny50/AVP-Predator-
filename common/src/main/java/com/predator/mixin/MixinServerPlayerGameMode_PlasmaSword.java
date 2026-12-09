@@ -15,9 +15,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * [stated] "plasma sword lights blocks by hitting it". ⚠ Here because the server does NOT call Item.canAttackBlock when
- * a player starts hitting a block (checked in the 1.21.1 jar). This is the moment it does see — and the action carries
- * the struck FACE, which is where the fire goes. The guards live in PlasmaSwordItem.igniteBlock.
+ * The plasma sword lights blocks it hits. Hooked here because the server does not call Item.canAttackBlock when a
+ * player starts hitting a block, and this action carries the struck face. The guards live in
+ * PlasmaSwordItem.igniteBlock.
  */
 @Mixin(ServerPlayerGameMode.class)
 public abstract class MixinServerPlayerGameMode_PlasmaSword {

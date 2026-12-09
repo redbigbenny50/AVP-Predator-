@@ -26,13 +26,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 8 - the Arena Altar: 3 wide, 1 deep, placed with its front (the steps) facing the area that becomes the arena.
- * <ul>
- * <li>Part 0 carries the RIGHT brazier (on your right as you face the altar): right-click it to start choosing the
- * border. Part 2 carries the LEFT brazier: right-click it to finish. Part 1, the centre, holds the block entity.</li>
- * <li>Unbreakable while its arena's fight runs; otherwise breaking any part breaks the altar (it drops once) and undoes
- * its arena.</li>
- * </ul>
+ * The Arena Altar: 3 wide, 1 deep, its front (the steps) facing the area that becomes the arena. Part 0 carries the
+ * right brazier (start choosing the border), part 2 the left (finish), part 1 the centre and the block entity.
+ * Unbreakable while its arena's fight runs; otherwise breaking any part breaks the altar (one drop) and undoes its
+ * arena.
  */
 public class ArenaAltarBlock extends HorizontalDirectionalBlock implements EntityBlock {
 
@@ -71,8 +68,8 @@ public class ArenaAltarBlock extends HorizontalDirectionalBlock implements Entit
     }
 
     /**
-     * Nov 21 - [stated] anything with a flame smokes: the right-hand brazier burns orange while the border is being
-     * chosen, so it smokes like a fire (the green glow once complete has no flame).
+     * The right-hand brazier smokes while its orange flame burns (choosing the border); the green glow once complete
+     * has no flame.
      */
     @Override
     public void animateTick(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull RandomSource random) {
@@ -122,7 +119,7 @@ public class ArenaAltarBlock extends HorizontalDirectionalBlock implements Entit
         super.setPlacedBy(level, pos, state, placer, stack);
 
         if (!level.isClientSide) {
-            // Nov 8 - the player who places an altar owns it.
+            // The player who places an altar owns it.
             if (placer instanceof Player player && level.getBlockEntity(pos) instanceof ArenaAltarBlockEntity altar) {
                 altar.setOwner(player.getUUID());
             }

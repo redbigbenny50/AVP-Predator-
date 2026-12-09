@@ -4,7 +4,7 @@ import com.predator.common.gameplay.entity.projectile.FirePelletProjectile;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 
-/** A ghast fireball's renderer at half size: the item sprite as a camera-facing billboard, full-bright. */
+/** Drawn like a ghast fireball (the item sprite as a camera-facing billboard, full-bright), at half item size. */
 public class FirePelletRenderer extends ThrownItemRenderer<FirePelletProjectile> {
 
     public FirePelletRenderer(EntityRendererProvider.Context context) {

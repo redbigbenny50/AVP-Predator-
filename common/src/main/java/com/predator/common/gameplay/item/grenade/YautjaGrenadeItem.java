@@ -11,10 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * A yautja grenade. Thrown on use like a snowball, a little harder, with a one-second cooldown so they cannot be
- * sprayed.
- */
+/** A yautja grenade, thrown on use like a snowball with a one-second cooldown so they cannot be sprayed. */
 public class YautjaGrenadeItem extends Item {
 
     /** Throw speed; a snowball is 1.5. */

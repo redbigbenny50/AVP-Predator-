@@ -11,13 +11,9 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Nov 21 - sends the predMaskHud game rule to each player: a game rule lives on the server and is not sent to clients
- * on its own, and the mask HUD is drawn on the client.
- * <p>
- * Checked every tick against what each player was last sent - a map lookup per player - so a player gets it the first
- * tick they are in a level after joining and again the tick the rule is changed, with no login hook needed. Keyed
- * weakly, so a player who leaves is forgotten with their object. (Entities compare by id, and a respawned player keeps
- * its id, so a respawn is not sent again - the client still holds the value.)
+ * Sends the predMaskHud game rule to each player, since game rules are not synced and the HUD is client-side. Each tick
+ * compares against what each player was last sent, so joins and rule changes need no hooks. Keyed weakly, so a player
+ * who leaves is forgotten.
  */
 public final class MaskHudSync {
 

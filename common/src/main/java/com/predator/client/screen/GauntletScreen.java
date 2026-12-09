@@ -15,16 +15,14 @@ import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The wrist gauntlet screen.
- * <h2>⚠ The texture is a 256x256 sheet with a 176x166 panel at its top-left</h2> That is the vanilla container
- * convention, which is why {@link GauntletMenu} could use vanilla inventory coordinates unchanged — the artwork was
- * built to that grid rather than the grid being bent to the artwork.
+ * The wrist gauntlet screen. The texture is a 256x256 sheet with a 176x166 panel at its top-left, the vanilla container
+ * layout, so {@link GauntletMenu} uses vanilla inventory coordinates unchanged.
  */
 public class GauntletScreen extends AbstractContainerScreen<GauntletMenu> {
 
     private static final ResourceLocation TEXTURE = PredatorResources.location("textures/gui/wrist_gui.png");
 
-    /** The four self-destruct panels, measured off his GUI art: 16x22 each, y 40, x 48 / 68 / 88 / 108. */
+    /** The four self-destruct panels on the GUI art: 16x22 each, y 40, x 48 / 68 / 88 / 108. */
     private static final int[] PANEL_X = { 48, 68, 88, 108 };
 
     private static final int PANEL_Y = 40;
@@ -62,8 +60,7 @@ public class GauntletScreen extends AbstractContainerScreen<GauntletMenu> {
         imageWidth = 176;
         imageHeight = 166;
 
-        // ⚠ The inventory label sits at 72, not vanilla's 93: everything above the seam is the bracer's screen and
-        // the player's inventory starts higher than a chest's does.
+        // The inventory label at 72, the vanilla spot for a 166-high panel.
         inventoryLabelY = imageHeight - 94;
 
         var armed = GauntletSelfDestruct.isArmed(menu.getGauntlet());
@@ -72,10 +69,8 @@ public class GauntletScreen extends AbstractContainerScreen<GauntletMenu> {
     }
 
     /**
-     * ⚠⚠ THE ARMING PANELS. [stated] "the player clicks on those 4 panel areas one at a time and it starts at 9 each
-     * press so you do 9 9 9 9 and it arms the destruct". A click on a blank panel sets it to 9; when all four read 9
-     * the server is asked to arm and the message tells you to place it. A click on any panel while armed blanks it and
-     * asks the server to cancel. The countdown itself never runs while worn.
+     * The arming panels: each click sets a panel to 9, and when all four read 9 the server is asked to arm. A click
+     * while armed blanks them all and asks the server to cancel. Ignored while the countdown runs.
      */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -136,29 +131,23 @@ public class GauntletScreen extends AbstractContainerScreen<GauntletMenu> {
         }
     }
 
-    /** ⚠ The wrist door opens WITH the screen — his ruling, "open close plays on the gui, thats correct." */
-    // ⚠ open/close are no longer dispatched from the screen. The SERVER sends them (PredatorServerListener on open,
-    // GauntletMenu.removed on close) so every player around sees the wrist door, not just the one using the GUI.
-    // A client-side dispatch here as well would replay over the synced one and restart the clip.
+    // The wrist door's open/close clips are sent by the server (PredatorServerListener on open, GauntletMenu.removed
+    // on close) so nearby players see them. Dispatching here too would restart the synced clip.
 
-    /** ⚠ And closes with it, including on escape rather than only on clicking away. */
     @Override
     public void onClose() {
         super.onClose();
     }
 
     /**
-     * ⚠ G closes the screen as well as opening it. While a screen is up, key presses go to the screen, not to the
-     * keybind tick — so the toggle has to live here. Checked before super so the container's own inventory-key handling
-     * (which also closes) does not race it.
+     * The gauntlet key also closes the screen. Key presses go to the open screen, not the keybind tick, so the toggle
+     * lives here, checked before super's inventory-key handling.
      */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (PredatorKeybindingRegistry.OPEN_GAUNTLET.get().v1().matches(keyCode, scanCode)) {
-            // ⚠⚠ ARM THE SUPPRESSION BEFORE CLOSING. Vanilla's KeyboardHandler calls this method FIRST and only
-            // afterwards checks "is a screen open?" to decide whether the press reaches the KeyMapping — so once
-            // onClose() nulls the screen, this same press marks G as down, BLib's tick poll reports a PRESS next
-            // tick, and the handler would reopen the GUI: [stated] "it opens and closes at the same time".
+            // Set before closing: once onClose() clears the screen, vanilla also passes this press to the key
+            // mapping, and the open handler would reopen the GUI next tick.
             suppressNextOpen = true;
             onClose();
 
@@ -177,19 +166,14 @@ public class GauntletScreen extends AbstractContainerScreen<GauntletMenu> {
         }
     }
 
-    /**
-     * ⚠ Only the title is drawn, positioned over the plate rather than at vanilla's 6,6 where it would sit on top of
-     * the ammunition rail. The inventory label keeps its own position from the constructor.
-     */
+    /** The title and inventory label in the bracer's grey, plus the armed warning to the left of the window. */
     @Override
     protected void renderLabels(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, titleLabelX, titleLabelY, 0xB4B4BA, false);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xB4B4BA, false);
 
         if (GauntletSelfDestruct.isArmed(menu.getGauntlet())) {
-            // ⚠ OUTSIDE THE WINDOW, TO THE LEFT. Inside it the wrapped message sat over the panels, the inventory and
-            // the slot counts ([stated] "the text covers everything please place it to the left of the gui window").
-            // These are GUI-local coords, so a negative x is off the panel's left edge.
+            // Left of the window so it covers nothing; GUI-local coords, so a negative x is off the left edge.
             graphics.drawWordWrap(
                 font,
                 Component.translatable("gauntlet.avp_predator.destruct.armed"),

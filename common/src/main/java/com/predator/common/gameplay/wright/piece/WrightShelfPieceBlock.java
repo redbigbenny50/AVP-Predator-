@@ -17,16 +17,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A shelf: a Wright piece with display spots ([stated] Nov 8: shelves stay filled with their own pots, codices and
- * idols, and right-clicking a spot with an item replaces that spot's group with the item).
- * <ul>
- * <li>Right-click a spot holding something: the item goes there and that spot's default group disappears. If the spot
- * already holds an item, the old one comes back to you (a swap).</li>
- * <li>Right-click a spot with an empty hand: you take the item back and the default group returns.</li>
- * <li>Sneak-click places blocks against the shelf as normal (vanilla skips the shelf when sneaking with an item).</li>
- * <li>Breaking the shelf drops what was put on it, never the default groups.</li>
- * </ul>
- * The spot is the one whose default group is nearest the click, so clicking a pot picks that pot's spot.
+ * A Wright piece with display spots, each showing its default group (pots, codices, idols) until filled. Right-click a
+ * spot with an item to place or swap it; with an empty hand to take it back. Sneak-click places blocks as normal.
+ * Breaking drops only what was put on it. The spot used is the one whose default group is nearest the click.
  */
 public class WrightShelfPieceBlock extends WrightPieceBlock implements EntityBlock {
 
@@ -124,7 +117,7 @@ public class WrightShelfPieceBlock extends WrightPieceBlock implements EntityBlo
         @NotNull Player player,
         @NotNull BlockHitResult hit
     ) {
-        // ⚠ Empty hand only - vanilla also arrives here with an item still held after a PASS above.
+        // Empty hand only: vanilla also arrives here with an item held after a PASS above.
         if (!player.getMainHandItem().isEmpty()) {
             return InteractionResult.PASS;
         }

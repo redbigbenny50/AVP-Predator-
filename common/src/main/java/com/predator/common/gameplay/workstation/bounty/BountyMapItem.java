@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-/** Nov 8 - a Tracker bounty in hand: its quarry, progress and reward. Carry it while hunting; any kill counts. */
+/** A Tracker bounty in hand: its quarry, progress and reward. Carry it while hunting; any kill counts. */
 public class BountyMapItem extends Item {
 
     public BountyMapItem(Properties properties) {

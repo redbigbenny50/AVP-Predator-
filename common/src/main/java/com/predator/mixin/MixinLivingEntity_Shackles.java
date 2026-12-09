@@ -10,13 +10,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Nov 29 - Veritanium Shackles on LivingEntity: the shackles drop when a bound mob dies, and bound legs stay still. */
+/** Veritanium Shackles on LivingEntity: the shackles drop when a bound mob dies, and bound legs stay still. */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_Shackles {
 
-    /**
-     * At the start of the death drops, so the shackles drop whatever the doMobLoot rule says - they are the player's.
-     */
+    /** At the start of the death drops, so the shackles drop whatever doMobLoot says: they are the player's. */
     @Inject(method = "dropAllDeathLoot", at = @At("HEAD"))
     private void avp_predator$dropShackles(ServerLevel level, DamageSource source, CallbackInfo callback) {
         if ((Object) this instanceof Mob mob) {

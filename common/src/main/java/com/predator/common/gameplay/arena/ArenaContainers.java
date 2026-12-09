@@ -12,13 +12,10 @@ import net.minecraft.world.inventory.HopperMenu;
 import net.minecraft.world.inventory.ShulkerBoxMenu;
 
 /**
- * Nov 8 - the arena's "no storage while fighting" rule, shared by both loaders: the vanilla openMenu hook
- * (MixinServerPlayer_ArenaContainers) and NeoForge's PlayerContainerEvent.Open listener both call {@link #check}.
- * <p>
- * A fighter cannot put arena-only gear away anywhere it would outlive the fight: an item-storage container (chests,
- * barrels, ender chests, shulker boxes, hoppers, droppers, dispensers, furnaces, brewing stands, crafters) is closed
- * again the moment it opens. Other screens (the gauntlet, a crafting table) are left alone. Calling it twice is safe:
- * once closed, the open menu is the player's own inventory, which never matches.
+ * The arena's "no storage while fighting" rule, shared by both loaders: the vanilla openMenu hook
+ * (MixinServerPlayer_ArenaContainers) and NeoForge's PlayerContainerEvent.Open listener both call {@link #check}. An
+ * item-storage container a fighter opens is closed again at once, so arena-only gear cannot outlive the fight; other
+ * screens are left alone. Calling it twice is safe.
  */
 public final class ArenaContainers {
 

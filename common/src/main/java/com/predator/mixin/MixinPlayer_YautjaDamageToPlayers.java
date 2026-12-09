@@ -8,17 +8,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * Yautja hit PLAYERS 20% softer than they hit anything else.
- * <p>
- * [stated] "i dont want to lower their damage more since they should be stronger against other mobs but when it comes
- * to players i think all the yautja attacks should do 20% less damage but only when fighting players."
- * <h2>⚠ WHY ONE HOOK COVERS EVERY WEAPON</h2> Every way a yautja hurts a player ends in Player.hurt, and the damage
- * source's ENTITY is the yautja whether it swung the blow or threw the projectile — for arrows, bolts, darts, shuriken,
- * the disc and the combi stick, getEntity() is the thrower and getDirectEntity() the projectile. So the one check here
- * reaches melee, thrown and fired damage alike, and a new yautja weapon added later is covered without touching this.
- * <p>
- * ⚠ Applied at the HEAD of hurt, so it comes before vanilla's own difficulty scaling and before armour — the same place
- * the damage number enters, as if the yautja had simply dealt less.
+ * Yautja hit players 20% softer than anything else. Every yautja damage to a player ends in Player.hurt with the yautja
+ * as the source entity (thrown and fired projectiles included), so this one check covers every weapon. Applied at the
+ * head of hurt, before difficulty scaling and armour.
  */
 @Mixin(Player.class)
 public abstract class MixinPlayer_YautjaDamageToPlayers {

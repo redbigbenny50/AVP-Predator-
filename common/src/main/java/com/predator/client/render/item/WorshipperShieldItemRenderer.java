@@ -5,9 +5,8 @@ import com.blib.api.client.render.v1.item.AzItemRendererConfig;
 import com.predator.PredatorResources;
 
 /**
- * Nov 8 - the worshipper shields in hand: their own Blockbench model on AzItemRenderer (the standing rule for every new
- * item), {@code useNewOffset(true)} so the posed display values land as authored. Both share the drone head shield's
- * model frame, so the held/blocking displays posed for it carry over.
+ * Renders the worshipper shields from their own geo models. {@code useNewOffset(true)} keeps the posed display values
+ * as authored; they share the drone head shield's model frame, so its held and blocking displays carry over.
  */
 public class WorshipperShieldItemRenderer extends AzItemRenderer {
 

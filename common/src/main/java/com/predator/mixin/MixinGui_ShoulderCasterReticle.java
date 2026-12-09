@@ -9,9 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Nov 18 - the shoulder caster's first-person reticle, over the rest of the HUD. See ShoulderCasterReticle.
- */
+/** The shoulder caster's first-person reticle, over the rest of the HUD. See ShoulderCasterReticle. */
 @Mixin(Gui.class)
 public abstract class MixinGui_ShoulderCasterReticle {
 

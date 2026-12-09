@@ -5,11 +5,7 @@ import com.blib.api.client.render.v1.item.AzItemRendererConfig;
 import com.predator.PredatorResources;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * The battleaxe, drawn from its geo model.
- * <p>
- * ⚠ No animator: the axe has no item clips of its own — its swings are the WIELDER's animations, not the axe's.
- */
+/** The battleaxe, drawn from its geo model. No animator: its swings are the wielder's animations. */
 public class BattleaxeItemRenderer extends AzItemRenderer {
 
     public static final String NAME = "battleaxe";

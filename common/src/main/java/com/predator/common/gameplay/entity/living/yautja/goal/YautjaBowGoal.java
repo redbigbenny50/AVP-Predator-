@@ -16,37 +16,30 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Shooting a bow, for whichever of the two the yautja is holding.
- * <p>
- * Modelled on {@link YautjaDartGoal} — same range gates, same "not at contact range" rule — but it drives the three
- * clips he supplied: raise, loose, lower.
- * <h2>⚠ The animation is the point of this goal</h2> [stated] "i have no idea how it looks using the whip", and the
- * same went for the bows. The clips are dispatched around the shot rather than fired blind: READY as soon as a target
- * is in range and holds, SHOOT on each loose, PUTAWAY once there is nothing to shoot at.
+ * Shooting whichever bow the yautja holds. Modelled on {@link YautjaDartGoal} (same range gates, never at contact
+ * range), but it drives the bow clips around the shot: ready when a target is in range, shoot on each loose, putaway
+ * once there is nothing to shoot at.
  */
 public class YautjaBowGoal extends Goal {
 
     /** Ticks between arrows. Slower than the dart: a bow is drawn, not flicked. */
     private static final int COOLDOWN_TICKS = 45;
 
-    /** Ticks the raise takes before the first arrow can leave — matches attack.bow.ready's 0.5 s. */
+    /** Ticks the raise takes before the first arrow can leave; matches attack.bow.ready's 0.5 s. */
     private static final int READY_TICKS = 10;
 
     /** How long it holds the raised bow, aiming, before the first shot. Three quarters of a second. */
     private static final int AIM_TICKS = 15;
 
     /**
-     * Ticks from the start of attack.bow.shoot to the loose. The clip snaps at 0.25 s, which is tick 5. ⚠ Read from the
-     * clip's own keyframes — change the clip and this must follow.
+     * Ticks from the start of attack.bow.shoot to the loose: the clip snaps at 0.25 s. Read from the clip's keyframes;
+     * change the clip and this must follow.
      */
     private static final int RELEASE_TICKS = 5;
 
     private static final double MAX_RANGE = 28.0;
 
-    /**
-     * How long each refresh of the range hold lasts. Short on purpose: it is renewed every tick while there is a shot,
-     * so it only needs to outlive one tick, and a short hold lets the approach resume promptly when the shot is gone.
-     */
+    /** How long each refresh of the range hold lasts. Only needs to outlive one tick; short so the approach resumes. */
     private static final int RANGE_HOLD_TICKS = 3;
 
     private static final float VELOCITY = 2.6F;
@@ -90,8 +83,8 @@ public class YautjaBowGoal extends Goal {
         }
 
         var held = yautja.getMainHandItem();
-        // ⚠ [stated] "if the veritanium bow is chosen it also needs arrows" — never spent, but required, like every
-        // other yautja ammunition (Yautja.hasAmmo). The plasma bow needs nothing.
+        // The veritanium bow needs arrows (never spent, but required, like all yautja ammo). The plasma bow needs
+        // nothing.
         var isBow = held.is(PredatorItems.VERITANIUM_BOW.get())
             && (yautja.hasAmmo(net.minecraft.world.item.Items.ARROW) || yautja.hasAmmo(PredatorItems.VERITANIUM_ARROW.get()))
             || held.is(PredatorItems.PLASMA_BOW.get());
@@ -103,8 +96,8 @@ public class YautjaBowGoal extends Goal {
             && yautja.distanceToSqr(target) > YautjaSensors.meleeReachSqr(yautja)
             && yautja.hasLineOfSight(target);
 
-        // A draw that reaches its release frame is loosed — at a live target still in sight. ⚠ Checked BEFORE the
-        // lowering below, so a draw that is due fires on the same tick the shot would otherwise be lost.
+        // A draw that reaches its release frame is loosed at a live target still in sight. Checked before the lowering
+        // below, so a due draw still fires.
         if (releaseAtTick >= 0 && yautja.tickCount >= releaseAtTick) {
             releaseAtTick = -1;
 
@@ -114,12 +107,11 @@ public class YautjaBowGoal extends Goal {
         }
 
         if (!isBow || !inRange) {
-            // ⚠ Lower it ONCE, not every tick — the command is idempotent but the state flag keeps the intent clear.
+            // Lower it once, not every tick.
             if (raised) {
                 raised = false;
 
-                // ⚠ A LOWERED BOW CANCELS THE DRAW. Otherwise the pending release would loose an arrow from a bow
-                // already on its way down.
+                // A lowered bow cancels the draw, or the pending release would loose from a bow on its way down.
                 releaseAtTick = -1;
                 yautja.getAnimationDispatcher().bowPutaway();
             }
@@ -127,21 +119,10 @@ public class YautjaBowGoal extends Goal {
             return;
         }
 
-        // 🚨🚨 HOLD RANGE WHILE THERE IS A SHOT. [stated] "im trying to get the predator to use the bows ... but it
-        // just
-        // melee attacks what i throw at it." The approach is a GOAP action, MOVE_TO_TARGET, and the only thing that
-        // stops it is IS_HOLDING_RANGE — which nothing but the fall-back leap ever set. So a yautja with a bow closed
-        // in at chase speed, and the half-second raise meant it was inside melee reach before the first arrow could
-        // leave; at melee reach this goal refuses by design, so it swung instead. Refreshed every tick while a shot
-        // exists, and allowed to lapse the moment it does not — out of range, no line of sight, or prey inside reach —
-        // so the ordinary approach and melee take over exactly when they should.
-        //
-        // 🚨 Oct 16 - THAT HOLD WAS RENEWED EVERY TICK A SHOT EXISTED, through the aim AND the 45-tick wait between
-        // arrows, so at range the yautja planted its feet and never closed: [stated] tester, "they really only use
-        // ranged attacks while standing still". It now plants ONLY for the release - from the draw starting to the
-        // arrow leaving - and weaves in (YautjaSkirmish) through the aim and the wait. The original problem (charging
-        // into melee before the first arrow) stays solved: the weave closes slower than the chase and stops short of
-        // melee reach, and this goal still refuses at melee reach so the swap to a melee weapon takes over there.
+        // Hold range only during the draw (from draw start to the arrow leaving): without it the GOAP approach
+        // (MOVE_TO_TARGET) runs into melee reach before the arrow leaves. Through the aim and the wait between arrows
+        // it
+        // weaves in instead (YautjaSkirmish), so it does not stand still at range.
         if (releaseAtTick >= 0) {
             yautja.setRangedHoldUntil(yautja.tickCount + RANGE_HOLD_TICKS);
         }
@@ -151,16 +132,14 @@ public class YautjaBowGoal extends Goal {
 
         if (!raised) {
             raised = true;
-            // ⚠ Raise, then HOLD the aim — [stated] "maybe we can have a small delay when it shoots a bow so we can see
-            // it aim and fire."
+            // Raise, then hold the aim briefly so the shot reads.
             readyAtTick = yautja.tickCount + READY_TICKS + AIM_TICKS;
             yautja.getAnimationDispatcher().bowReady();
 
             return;
         }
 
-        // ⚠ The raise, THEN the aim, have to finish before the first arrow, and no shot may start while one is still
-        // being drawn.
+        // The raise and the aim must finish before the first arrow, and no shot may start while one is being drawn.
         if (yautja.tickCount < readyAtTick || yautja.tickCount < nextShotTick || releaseAtTick >= 0) {
             return;
         }
@@ -168,14 +147,11 @@ public class YautjaBowGoal extends Goal {
         nextShotTick = yautja.tickCount + COOLDOWN_TICKS;
         yautja.getAnimationDispatcher().bowShoot();
 
-        // 🚨 THE ARROW LEAVES ON THE CLIP'S RELEASE FRAME, NOT ITS FIRST. [stated] "it seems to shoot it so fast i
-        // cant tell". attack.bow.shoot holds the drawn pose for 0.25 s and then SNAPS — the right arm jerks from -36 to
-        // -13.5 degrees and the left recoils — between 0.25 and 0.29 s. That snap is the loose. The arrow used to
-        // spawn on frame 0, before the draw-hold had even played, so it read as instant.
+        // The arrow leaves on the clip's release frame (the snap at 0.25 s), not on frame 0.
         releaseAtTick = yautja.tickCount + RELEASE_TICKS;
     }
 
-    /** Looses the arrow or bolt, aimed at where the target is NOW — it may have moved during the draw. */
+    /** Looses the arrow or bolt, aimed at where the target is now: it may have moved during the draw. */
     private void loose(ItemStack held, LivingEntity target) {
         var plasma = held.is(PredatorItems.PLASMA_BOW.get());
         var projectile = plasma ? new PlasmaBoltArrowProjectile(yautja.level(), yautja) : veritaniumArrow();
@@ -186,7 +162,7 @@ public class YautjaBowGoal extends Goal {
         projectile.shoot(dx, dy, dz, VELOCITY, INACCURACY);
         yautja.level().addFreshEntity(projectile);
 
-        // ⚠ A yautja's plasma bow uses his fire clip, the same as a player's. It used to play the vanilla arrow.
+        // A yautja's plasma bow plays its fire sound, the same as a player's.
         yautja.level()
             .playSound(
                 null,
@@ -198,7 +174,7 @@ public class YautjaBowGoal extends Goal {
             );
     }
 
-    /** ⚠ A real arrow, so the veritanium bow's 1.3x and the tier's thrown multiplier both apply through the item. */
+    /** A real arrow, so the veritanium bow's 1.3x and the tier's thrown multiplier both apply through the item. */
     private AbstractArrow veritaniumArrow() {
         // Veritanium arrows when it carries them (the 50/50 at spawn), vanilla ones otherwise.
         AbstractArrow arrow = yautja.hasAmmo(PredatorItems.VERITANIUM_ARROW.get())

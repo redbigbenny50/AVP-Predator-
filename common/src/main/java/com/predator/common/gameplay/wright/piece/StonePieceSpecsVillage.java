@@ -1,9 +1,9 @@
 package com.predator.common.gameplay.wright.piece;
 
 /**
- * ⚠ GENERATED - the part lists, outline and collision boxes of the Village pieces, straight out of their exported
- * models. Kept in their own class, one method per piece, so no single static initialiser outgrows the JVM's 64 KB
- * method limit. Edit the models and re-export rather than hand-editing the numbers.
+ * Generated: part lists, outline and collision boxes of the Village pieces, from their exported models. One method per
+ * piece in its own class keeps each static initialiser under the JVM's 64 KB method limit. Re-export the models rather
+ * than hand-editing the numbers.
  */
 final class StonePieceSpecsVillage {
 
@@ -898,7 +898,7 @@ final class StonePieceSpecsVillage {
         return new WrightPieceSpec(
             "firewood_stack",
             new int[][] { { 0, 0, 0 } },
-            // Nov 26 - his v2 firewood stack: the base board and its three rows of logs.
+            // The firewood stack: the base board and its three rows of logs.
             new double[][][] {
                 {
                     { 1.6, 0.0, 0.0, 14.6, 2.0, 16.0 },

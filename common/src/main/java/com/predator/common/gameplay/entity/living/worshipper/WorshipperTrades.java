@@ -29,13 +29,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Nov 8 - the starter trades, as approved ("looks fine"), priced in GOLD: [stated] "yes gold" - nuggets for small
- * trades, ingots for big ones. Two trades a level, vanilla's five levels. The Worshipper, the Chosen and warriors do
- * not trade; spears, shields and xeno skulls are never sold (they stay warrior drops / cooking only).
- * <p>
- * Items are named by id so a piece that is not registered (a Wright piece renamed later) simply drops out of the list
- * instead of breaking the villager.
- * </p>
+ * The worshippers' trades, priced in gold (nuggets for small trades, ingots for big ones). Two trades a level, five
+ * levels. The Worshipper, the Chosen and warriors do not trade; spears, shields and xeno skulls are never sold. Items
+ * are named by id, so an unregistered piece drops out of the list instead of breaking the villager.
  */
 public final class WorshipperTrades {
 
@@ -155,9 +151,8 @@ public final class WorshipperTrades {
     }
 
     /**
-     * [stated] Dec 3 - "anything traded in a bucket returns the bucket". Called once per trade from the worshipper's
-     * notifyTrade: every cost paid in a filled container (a bucket of anything, by its crafting remainder or by being a
-     * bucket item) hands the empty container back to the player - into the inventory, or at their feet when it is full.
+     * Called once per trade from the worshipper's notifyTrade: every cost paid in a filled container (by crafting
+     * remainder, or as a bucket item) hands the empty container back - into the inventory, or at the player's feet.
      */
     public static void returnContainers(net.minecraft.world.entity.player.Player player, MerchantOffer offer) {
         giveBack(player, offer.getItemCostA());
@@ -165,10 +160,8 @@ public final class WorshipperTrades {
     }
 
     /**
-     * Brings a SAVED trade list up to date with fixes to trades that could never be completed. [stated] Dec 3 - the
-     * metalsmith asked for 2 lava buckets, which can never fit the single trade slot (buckets do not stack); it now
-     * asks for 1 and pays 5 gold nuggets. Uses, demand, XP and the restock limit carry over, so nothing else about the
-     * worshipper changes.
+     * Brings a saved trade list up to date with fixes to trades that could never be completed (the metalsmith's 2 lava
+     * buckets, which do not stack, are now 1 for 5 gold nuggets). Uses, demand, XP and the restock limit carry over.
      */
     public static void repairSavedOffers(net.minecraft.world.item.trading.MerchantOffers offers) {
         for (var index = 0; index < offers.size(); index++) {
@@ -267,8 +260,7 @@ public final class WorshipperTrades {
                 new T(1, I, 1, "iron_sword", 1, 8),
                 new T(2, "iron_ingot", 4, N, 5, 12),
                 new T(2, I, 1, "iron_axe", 1, 8),
-                // [stated] Dec 3 - one bucket (two never fit the trade slot: buckets do not stack), and the bucket
-                // comes back.
+                // One bucket (two never fit the trade slot: buckets do not stack), and the bucket comes back.
                 new T(3, "lava_bucket", 1, N, 5, 8),
                 new T(3, N, 6, "chain", 4, 12),
                 new T(4, I, 3, "iron_sword", 1, 4, (level, trader) -> enchanted(level, trader, Items.IRON_SWORD)),

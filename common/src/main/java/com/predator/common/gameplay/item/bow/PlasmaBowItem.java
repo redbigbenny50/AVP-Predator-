@@ -20,33 +20,22 @@ import org.jetbrains.annotations.NotNull;
 import java.util.function.Predicate;
 
 /**
- * A plasma bow: draws like a bow, needs no arrows, fires a bolt that bursts.
- * <p>
- * [stated] "plasma bow doesnt use arrows it shoots red bolts ... it doesnt lodge the bolts into objects they burst
- * against them and enemies in red particles", and "unlimited ammo for players too yes its like built in infiniti".
- * <h2>⚠ IT STILL EXTENDS BowItem</h2> Not for the ammo — for everything else: the draw timing, the use animation, the
- * pull-stage model predicates and {@code getPowerForTime}. His three pull sprites say it charges rather than firing
- * instantly, and all of that comes free from the parent.
- * <h2>⚠⚠ BUT use() AND releaseUsing() ARE OURS</h2> Vanilla's both consult {@code Player.getProjectile}, which is empty
- * with no arrows in the bag — so inheriting them would mean a bow that refuses to draw and refuses to fire, the exact
- * opposite of built-in Infinity. They are reimplemented here WITHOUT the ammo checks and without ever consuming a
- * stack.
+ * A plasma bow: draws like a bow, needs no arrows, fires a bolt that bursts in red particles. Extends BowItem for the
+ * draw timing, use animation, pull-stage predicates and {@code getPowerForTime}, but has its own use() and
+ * releaseUsing(): vanilla's consult {@code Player.getProjectile} and would refuse to draw or fire with no arrows.
  */
 public class PlasmaBowItem extends BowItem {
 
-    /** Ticks before it can be drawn again. Unlimited ammo needs SOME limit or it is a machine gun. */
+    /** Ticks before it can be drawn again. Unlimited ammo needs some limit or it is a machine gun. */
     public static int COOLDOWN_TICKS = 12;
 
-    /** ⚠ Tougher than the veritanium bow: it costs no arrows, so durability is its only real limit. */
+    /** Tougher than the veritanium bow: it costs no arrows, so durability is its only real limit. */
     private static final int DURABILITY = 768;
 
-    /** ⚠ Stops a bow in the hotbar announcing itself the moment a player logs in. */
+    /** Stops a bow in the hotbar announcing itself the moment a player logs in. */
     private static final int EQUIP_SOUND_GRACE_TICKS = 10;
 
-    /**
-     * ⚠⚠ ON THE CHANGE, NOT EVERY TICK — the same shape the whip, disc and shuriken use, for the same reason:
-     * inventoryTick runs twenty times a second for every stack a player carries.
-     */
+    /** Acts on a change, not every tick: inventoryTick runs twenty times a second for every stack a player carries. */
     @Override
     public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, level, entity, slot, selected);
@@ -55,10 +44,8 @@ public class PlasmaBowItem extends BowItem {
             return;
         }
 
-        // Oct 10 - ⚠⚠ "selected" IS NOT "IN THE MAIN HAND". Inventory.tick (1.21.1 bytecode) passes selected = (index
-        // == hotbar
-        // slot) for EVERY compartment - main inventory, armour AND offhand - so with hotbar slot 0 chosen, the OFFHAND
-        // item and the boots are also told they are selected. Identity against the main hand is the real test.
+        // "selected" is not "in the main hand": Inventory.tick passes selected = (index == hotbar slot) for every
+        // compartment, offhand and armour included. Identity against the main hand is the real test.
         selected = selected && player.getMainHandItem() == stack;
 
         var wasSelected = stack.getOrDefault(PredatorDataComponents.PLASMA_BOW_WAS_SELECTED.get(), false);
@@ -81,7 +68,7 @@ public class PlasmaBowItem extends BowItem {
         }
     }
 
-    /** Ticks to a full draw. ⚠ The hold loop begins here, once the draw clip has finished. */
+    /** Ticks to a full draw. The hold loop begins here, once the draw sound has finished. */
     private static final int DRAW_TICKS = 18;
 
     /** Below this draw fraction the shot is refused, as vanilla does. */
@@ -91,13 +78,13 @@ public class PlasmaBowItem extends BowItem {
         super(new Properties().stacksTo(1).durability(DURABILITY));
     }
 
-    /** ⚠ Never consulted for ammo (see the class note); this only keeps the parent's contract honest. */
+    /** Never consulted for ammo (see the class note); this only keeps the parent's contract honest. */
     @Override
     public @NotNull Predicate<ItemStack> getAllSupportedProjectiles() {
         return stack -> stack.is(Items.ARROW);
     }
 
-    /** Always draws — there is no ammo to check. */
+    /** Always draws: there is no ammo to check. */
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
         var stack = player.getItemInHand(hand);
@@ -108,20 +95,15 @@ public class PlasmaBowItem extends BowItem {
 
         player.startUsingItem(hand);
 
-        // [stated] "draw plays when drawing the the bow back". One shot, at the start.
+        // The draw sound, once, at the start.
         level.playSound(null, player.blockPosition(), PredatorSoundEvents.PLASMA_BOW_DRAW.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
 
         return InteractionResultHolder.consume(stack);
     }
 
     /**
-     * Starts the hold loop once the draw is complete.
-     * <p>
-     * ⚠⚠ AFTER THE DRAW CLIP, NOT AT THE START. [stated] "hold plays on loop while its drawn back being held" — the
-     * draw sound is 0.90 s and a full draw is 20 ticks, so beginning the loop at DRAW_TICKS lets one finish before the
-     * other begins instead of stacking two plasma sounds on top of each other.
-     * <p>
-     * ⚠ CLIENT ONLY. The loop is a client sound instance because it must be able to STOP; see PlasmaBowHoldSound.
+     * Starts the hold loop at {@link #DRAW_TICKS}, when the 0.9 s draw sound ends, so the two do not overlap. Client
+     * only: the loop is a client sound instance because it must be able to stop (see PlasmaBowHoldSound).
      */
     @Override
     public void onUseTick(@NotNull Level level, @NotNull LivingEntity entity, @NotNull ItemStack stack, int remaining) {
@@ -156,9 +138,7 @@ public class PlasmaBowItem extends BowItem {
                 shooter.getXRot(),
                 shooter.getYRot(),
                 0.0F,
-                // ⚠⚠ CONSTANT SPEED. [stated] "if its not fully charged it moves slow. Lets make the bolt travel
-                // the same speed regardless of charge but the damage changes." A plasma bolt is FIRED, not thrown:
-                // its velocity comes from the weapon, so a weak charge means a weaker bolt, not a slower one.
+                // Constant speed: a plasma bolt is fired, so a weak charge means less damage, not a slower bolt.
                 PlasmaBoltArrowProjectile.LAUNCH_SPEED,
                 1.0F
             );
@@ -177,7 +157,7 @@ public class PlasmaBowItem extends BowItem {
             PredatorSoundEvents.PLASMA_BOW_FIRE.get(),
             SoundSource.PLAYERS,
             1.0F,
-            // ⚠ Still rises slightly with draw power, as vanilla's bow does — a full charge should sound like one.
+            // Pitch still rises slightly with draw power, as vanilla's bow does.
             0.92F + power * 0.16F
         );
 

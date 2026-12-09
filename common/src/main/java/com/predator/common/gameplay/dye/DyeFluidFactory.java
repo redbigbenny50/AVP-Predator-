@@ -6,8 +6,8 @@ import net.minecraft.world.level.material.Fluid;
 import java.util.function.Function;
 
 /**
- * Builds the dye fluids. Common code uses plain {@link DyeFluid}s; NeoForge installs a factory that returns its own
- * subclasses carrying a FluidType, and must do so BEFORE the registries flush.
+ * Builds the dye fluids. Common code uses plain {@link DyeFluid}s; NeoForge installs a factory returning subclasses
+ * with a FluidType, and must do so before the registries flush.
  */
 public final class DyeFluidFactory {
 

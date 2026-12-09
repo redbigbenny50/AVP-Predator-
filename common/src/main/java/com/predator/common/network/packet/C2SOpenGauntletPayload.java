@@ -7,14 +7,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Sent when the player left-clicks while holding a cloaking device. Carries no payload — the server re-checks that the
- * player is actually holding one before acting, so a spoofed packet buys nothing.
- */
-/**
- * Asks the server to open the gauntlet menu.\r\n *
- * <p>
- * \r\n * ⚠ Carries nothing. The server finds the offhand gauntlet itself — a client-supplied stack or slot index
- * would\r\n * let a player open a container they are not holding.
+ * Asks the server to open the gauntlet menu. Carries nothing: the server finds the offhand gauntlet itself, so a client
+ * can't open a container it isn't holding.
  */
 public class C2SOpenGauntletPayload implements CustomPacketPayload {
 

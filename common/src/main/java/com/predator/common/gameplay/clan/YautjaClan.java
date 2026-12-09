@@ -8,9 +8,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
 
 /**
- * Nov 29 - the yautja clans. [stated] "clans each have their own rep". Only the Jungle clan is in the game - every
- * yautja and every worshipper belongs to it - but all six keep their own reputation now, so a gain "with every clan" is
- * already there for each when the others arrive.
+ * The yautja clans, each with its own reputation. Only the Jungle clan is in the game (every yautja and worshipper
+ * belongs to it), but all clans keep their own reputation for when the others arrive.
  */
 public enum YautjaClan {
 
@@ -19,16 +18,9 @@ public enum YautjaClan {
     WARLORD("Warlord Clan", 1.0F, 1.0F, false),
     RONIN("Ronin Clan", 1.0F, 1.0F, false),
     /**
-     * [stated] Dec 1 - renamed from the Pyro Clan: "they dont dodge as much and are tanky so they absorb more damage.
-     * they prefer melee weapons and fighting so will always opt to get in close." Then: "make it 15 also they wouldnt
-     * use the whip its to girly for them they would use battleaxe, axe, and sword. they wouldnt use the plasma ones and
-     * they would only use a smart disc or castor if they couldnt reach the enemy. they would probably use the net so
-     * they could try to close the distance but they wouldnt use it when they are close up."
-     * <p>
-     * So: dodges come 2.5x less often, every hit that lands does 15% less, it never falls back, it carries a battleaxe,
-     * axe or sword (never a plasma weapon, combistick or whip), its only ranged weapons are the smart disc and the
-     * caster and both wait for prey it cannot reach, and it nets prey from range to close in. Saved reputation under
-     * the old "pyro" id carries over.
+     * Formerly the Pyro Clan. A tanky melee clan: dodges come 2.5x less often, landed hits do 15% less, it never falls
+     * back, and it carries a battleaxe, axe or sword (never a plasma weapon, combistick or whip). Smart disc and caster
+     * are only for prey it cannot reach; it nets prey from range to close in. Saved "pyro" reputation carries over.
      */
     MIDNIGHT("Midnight Clan", 2.5F, 0.85F, true, "pyro"),
     PRIMAL("Primal Clan", 1.0F, 1.0F, false);

@@ -11,19 +11,9 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 
 /**
- * {@code /avp_predator debug hunt <player> moon | phase1 | stop | click | glimpse | attack | return | warp | escape | status}
- * — drives a hunt by hand, so it can be tested without waiting for a full moon.
- * <ul>
- * <li>{@code moon} — the Hunter's Moon rises for them now (then sleep, or {@code /time set day}, for phase 1).</li>
- * <li>{@code phase1} — straight into phase 1, calling card not yet placed.</li>
- * <li>{@code stop} — ends their hunt.</li>
- * <li>{@code click} — one click, to hear it.</li>
- * <li>{@code glimpse} — one glimpse ahead of them, to see it.</li>
- * <li>{@code attack} — the Hunter arrives now (its tier from their Jungle Clan rank), whatever the time.</li>
- * <li>{@code return} — the phase-3 return now: same tier, +10%.</li>
- * <li>{@code warp} — the Hunter that is out warps in behind them now, skipping the 60-second wait.</li>
- * <li>{@code escape} — the phase-2 Hunter drops to 10% and flees now: smoke bomb, blood trail, the 5-minute wait.</li>
- * </ul>
+ * {@code /avp_predator debug hunt <player> ...}: drives a hunt by hand for testing. moon (Hunter's Moon now), phase1
+ * (calling card reset), stop, click, glimpse, attack (Hunter arrives now), return (the phase-3 return), warp (Hunter
+ * warps in behind them), escape (phase-2 Hunter flees) and status.
  */
 public final class PredatorHuntCommand {
 
@@ -110,7 +100,7 @@ public final class PredatorHuntCommand {
                         + (entry.callingCardPlaced() ? "placed" : "not placed") + ", home "
                         + (home == null ? "unknown" : home.getX() + " " + home.getY() + " " + home.getZ())
                         + ", hunts faced " + entry.huntsFaced() + ", hunts won " + entry.huntsWon()
-                        // Nov 29 - the Hunter's tier now follows the Jungle Clan rank, not the old honor ladder.
+                        // The Hunter's tier follows the Jungle Clan rank.
                         + ", clan rank " + com.predator.common.gameplay.clan.ClanReputation.rank(
                             player,
                             com.predator.common.gameplay.clan.YautjaClan.JUNGLE

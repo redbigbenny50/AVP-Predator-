@@ -4,11 +4,8 @@ import com.predator.common.gameplay.entity.projectile.SmartDiscProjectile;
 import net.minecraft.client.Minecraft;
 
 /**
- * Client entry point for the disc's flight hum.
- * <p>
- * ⚠ A one-method class so the projectile — which runs on BOTH sides — never names {@code Minecraft} directly. Common
- * code that mentions a client class loads fine on a client and explodes on a dedicated server, and it is the kind of
- * mistake that only ever shows up in someone else's crash report.
+ * Client entry point for the disc's flight hum. Kept separate so the projectile, which runs on both sides, never names
+ * {@code Minecraft} directly and cannot crash a dedicated server.
  */
 public final class SmartDiscClientSounds {
 

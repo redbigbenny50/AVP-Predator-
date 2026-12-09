@@ -15,24 +15,16 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Runs the shoulder plasma caster.
- * <h2>Why it holds no goal flags</h2> ⚠ This goal claims neither {@code MOVE} nor {@code LOOK} nor {@code TARGET}, and
- * that is the whole feature. His rule was "in a case where they are fighting close quarters or melee the caster could
- * also be shooting other targets in the same go" — so the caster must never be able to interrupt the melee goal, steal
- * the walk, or turn the head. It sits alongside everything else and only ever writes caster state.
- * <p>
- * It also keeps its own target, separate from {@code Mob#getTarget}. The yautja can be stabbing one thing while the
- * caster burns another.
- * <h2>The cloak cycle</h2> "would decloak to charge and fire it then cloak again after. This gives the party its
- * attacking a chance to attack it back." That is implemented by holding open the same free reveal window a melee hit
- * opens — no overload, no 60s cooldown, and it lapses on its own about two seconds after the caster stows, which
- * re-cloaks the hunter without any code here having to ask.
+ * Runs the shoulder plasma caster. It claims no goal flags (no MOVE, LOOK or TARGET) and keeps its own target, separate
+ * from {@code Mob#getTarget}, so it never interrupts melee or steals the walk: the yautja can stab one thing while the
+ * caster burns another. While the caster is up it holds open the same free reveal window a melee hit opens (no overload
+ * or cooldown), which lapses on its own after the caster stows.
  */
 public class YautjaPlasmaCasterGoal extends Goal {
 
     /**
-     * How long each refresh holds the cloak down for. Longer than the refresh interval below, so the window never
-     * flickers shut between refreshes, and short enough that stowing the caster re-cloaks promptly.
+     * How long each refresh holds the cloak down. Longer than the refresh interval so the window never flickers shut,
+     * short enough that stowing re-cloaks promptly.
      */
     private static final int REVEAL_HOLD_TICKS = 40;
 
@@ -54,7 +46,7 @@ public class YautjaPlasmaCasterGoal extends Goal {
     private int stateTicks;
 
     /**
-     * Where the firing cycle is. Negative is barrel recovery after a shot, zero upward is charging, and reaching
+     * Where the firing cycle is: negative is barrel recovery, zero upward is charging, and reaching
      * {@link PlasmaCaster#CHARGE_TICKS} fires.
      */
     private int cycleTicks;
@@ -107,9 +99,7 @@ public class YautjaPlasmaCasterGoal extends Goal {
         }
     }
 
-    // ---------------------------------------------------------------------------------------------------------------
     // States
-    // ---------------------------------------------------------------------------------------------------------------
 
     private void tickStowed() {
         if (scanCooldown > 0) {
@@ -119,11 +109,9 @@ public class YautjaPlasmaCasterGoal extends Goal {
 
         scanCooldown = PlasmaCaster.SCAN_INTERVAL_TICKS;
 
-        // The honor rule first, the target second. A yautja that can see a lone armed marine it is already beating
-        // does not answer with the caster, so there is no point picking a target before the fight qualifies.
-        // ⚠ Test mode suspends the honor gate ONLY. Everything downstream — the charge, the particles, the cloak
-        // window, the arc, the bolt — runs exactly as it normally does, so what a tester watches is the real weapon.
-        // Oct 8: a siege (prey above it that it failed to climb to) deploys the caster on its own.
+        // The honor rule first, the target second. Test mode suspends only the honor gate; charge, particles, cloak
+        // window,
+        // arc and bolt run as normal. A siege (prey above it that it failed to reach) deploys the caster on its own.
         var sieging = com.predator.common.gameplay.entity.living.yautja.YautjaSiege.siegeTarget(yautja) != null;
 
         if (!sieging && !PredatorCasterTestMode.isEnabled() && !PlasmaCaster.shouldDeploy(yautja)) {
@@ -220,13 +208,11 @@ public class YautjaPlasmaCasterGoal extends Goal {
         enter(CasterState.STOWED);
     }
 
-    // ---------------------------------------------------------------------------------------------------------------
     // Actions
-    // ---------------------------------------------------------------------------------------------------------------
 
     /**
-     * Velocity from position, smoothed over a few ticks. ⚠ Not getDeltaMovement(): a player's motion happens on their
-     * own client, so the server's delta is not their real speed — their position change is.
+     * Velocity from position, smoothed over a few ticks. Not getDeltaMovement(): a player's server-side delta is not
+     * their real speed.
      */
     private void trackTargetMotion() {
         if (casterTarget == null || casterTarget != trackedTarget) {
@@ -246,12 +232,11 @@ public class YautjaPlasmaCasterGoal extends Goal {
     }
 
     /**
-     * Where to send the bolt. A target on the ground is shot where it stands, as always. A flyer out of reach is LED —
-     * [stated] "very accurate shots": the bolt flies straight at a fixed speed, so it aims where the target will be
-     * when the bolt arrives, refined twice so the lead itself is allowed for.
+     * Where to send the bolt. A target on the ground is shot where it stands; a flyer out of reach is led - aimed where
+     * it will be when the bolt arrives, refined twice.
      */
     private net.minecraft.world.phys.Vec3 aimPoint(net.minecraft.world.phys.Vec3 muzzle) {
-        // Oct 8: a siege aims at the floor under the prey, not the prey.
+        // A siege aims at the floor under the prey.
         if (com.predator.common.gameplay.entity.living.yautja.YautjaSiege.siegeTarget(yautja) == casterTarget) {
             var siegePoint = com.predator.common.gameplay.entity.living.yautja.YautjaSiege.aimPoint(yautja);
 
@@ -288,7 +273,7 @@ public class YautjaPlasmaCasterGoal extends Goal {
 
         bolt.setPos(muzzle.x, muzzle.y, muzzle.z);
 
-        // Oct 8: a siege bolt burns through up to two blocks of floor to reach the prey standing on it.
+        // A siege bolt burns through up to two blocks of floor to reach the prey standing on it.
         if (com.predator.common.gameplay.entity.living.yautja.YautjaSiege.siegeTarget(yautja) == casterTarget) {
             bolt.setSiegeBreaks(2);
         }
@@ -310,11 +295,8 @@ public class YautjaPlasmaCasterGoal extends Goal {
     }
 
     /**
-     * Holds the free reveal window open for as long as the caster is up.
-     * <p>
-     * ⚠ Refreshed rather than set once, because the window is a deadline and a long engagement would outlive a single
-     * one. Deliberately the same mechanism a melee hit uses — it costs no overload, so a yautja that fights this way
-     * all afternoon is never left with a burnt-out cloak.
+     * Holds the free reveal window open while the caster is up. Refreshed, since the window is a deadline; it is the
+     * melee-hit mechanism, so it costs no overload.
      */
     private void holdCloakOpen() {
         if (revealCooldown > 0) {
@@ -341,26 +323,21 @@ public class YautjaPlasmaCasterGoal extends Goal {
         yautja.setCasterState(state);
         stateTicks = 0;
 
-        // [stated] the initiation sound "played in reverse when you put it away".
+        // The deploy sound, reversed, when it is put away.
         if (state == CasterState.DISARMING) {
             yautja.level()
                 .playSound(null, yautja.blockPosition(), PredatorSoundEvents.CASTER_RETRACT.get(), SoundSource.HOSTILE, 0.8F, 1.0F);
         }
     }
 
-    // ---------------------------------------------------------------------------------------------------------------
     // Targeting
-    // ---------------------------------------------------------------------------------------------------------------
 
     /**
-     * {@return whether the fight still calls for the caster}
-     * <p>
-     * Two ways out, both his: the odds have evened up, or the enemy has closed the distance and it is time for the
-     * wrist blades. The second is checked against the caster's own target rather than the melee target, since those are
-     * allowed to differ.
+     * {@return whether the fight still calls for the caster} Not when the odds have evened up or the caster's own
+     * target has closed to melee range.
      */
     private boolean isStillWorthFiring() {
-        // Oct 8: a siege keeps the caster out even without a crowd or a flyer to justify it.
+        // A siege keeps the caster out even without a crowd or a flyer to justify it.
         if (com.predator.common.gameplay.entity.living.yautja.YautjaSiege.siegeTarget(yautja) != null) {
             return true;
         }
@@ -374,16 +351,15 @@ public class YautjaPlasmaCasterGoal extends Goal {
     }
 
     /**
-     * Picks what the caster shoots, independently of what the yautja is fighting.
-     * <p>
-     * Preference order: whoever is carrying the weapon that justified bringing the caster out, then the biggest thing
-     * present, then the nearest. Anything inside {@link PlasmaCaster#DISENGAGE_RANGE} is excluded — that is a melee
-     * problem, not a caster one.
+     * Picks what the caster shoots, independently of what the yautja is fighting. Preference: a flyer out of reach,
+     * then whoever carries a heavy weapon (or a sentry turret), then the biggest, then the nearest. Anything inside
+     * {@link PlasmaCaster#DISENGAGE_RANGE} is left to melee, except flyers and in test mode.
      */
     @Nullable
     private LivingEntity selectTarget() {
-        // Oct 8: prey it could not climb to is shot through the floor (YautjaSiege) - out of sight, so the ordinary
-        // sight and arc rules below would never pick it.
+        // Prey it could not climb to is shot through the floor (YautjaSiege); it is out of sight, so the sight and arc
+        // rules
+        // below would never pick it.
         var siege = com.predator.common.gameplay.entity.living.yautja.YautjaSiege.siegeTarget(yautja);
 
         if (siege != null) {
@@ -407,16 +383,14 @@ public class YautjaPlasmaCasterGoal extends Goal {
                 continue;
             }
 
-            // ⚠ The minimum range is the other thing that stops it firing at a lone tester: a player standing in
-            // front of it is inside melee reach, which normally means stow the caster and close. Suspended too.
-            // [stated] in whip range a flyer, or anything above it, is grappled "instead of shooting".
+            // A flyer or anything above it in whip range is grappled instead of shot.
             if (PlasmaCaster.isWhipTarget(yautja, candidate)) {
                 continue;
             }
 
             var airborne = PlasmaCaster.isOutOfReach(candidate);
 
-            // ⚠ Not for a flyer: one hanging overhead is close, but nothing in melee reaches it.
+            // The minimum range does not apply to a flyer (nothing in melee reaches it) or in test mode.
             if (
                 !PredatorCasterTestMode.isEnabled()
                     && !airborne

@@ -36,33 +36,15 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Nov 18 - the shoulder caster on the shooter's own client: its target, its lock, its trigger, and middle mouse.
- * <h2>The target</h2> [stated] it "locks onto the nearest target automatically" and "the player can change targets
- * manually" with middle mouse. Within 32 blocks, in sight and in front of the player - never the player's own tamed
- * animals or teammates. Nov 21, [stated] "autolock on should target monsters and potential threats like marines or
- * creatures that can attack you back" (see {@link #isPotentialThreat}) - never passive mobs like cows or villagers, so
- * it "wont target a cow over an attacking enemy". Mobs ATTACKING the player (the server's list, {@link #onThreats})
- * come first: the auto lock takes the nearest attacker before the nearest anything else, and leaves a calm target it
- * picked for an attacker as soon as one shows up. A target is otherwise kept while it stays valid, so the lock does not
- * jump between two mobs standing at the same distance. Middle mouse steps to the next one by how close it is to the
- * crosshair, and a target picked that way is kept.
- * <h2>Middle mouse while charging</h2> Nov 21, [stated] "The manual charging and target change is the signal 'hey I
- * want to shoot this' so they can shoot a block or a creature they are looking at." While the player holds a charge of
- * their own, middle mouse does not step through the targets: it locks onto whatever living thing is under the crosshair
- * - a cow, a villager, anything, the blacklist included - or, if the crosshair is on a block or the sky, drops the lock
- * so the bolt goes where they look, and nothing is picked up again until the shot is gone ({@link #aimAtCrosshair}).
- * Either way it never fires at the target the lock had before.
- * <h2>The lock</h2> [stated] about a second for the triangle to close; the lock sound plays as it does. Only a LOCKED
- * target is fired at - before that a shot goes where the player is looking.
- * <h2>The helmet</h2> [stated] Nov 18: the targeting is only for a player wearing the predator helmet. Without it there
- * is no target, no lock and no lasers, middle mouse picks blocks as normal, and the shot goes where the player looks
- * when the button is let go.
- * <h2>The trigger</h2> [stated] hold right-click to charge, let go to fire. The worn gauntlet's right-click arms it -
- * that click only reaches the gauntlet once the main hand has passed on it - and the button is then followed here.
+ * The shoulder caster on the shooter's own client: target, lock, trigger and middle mouse. Targeting needs the predator
+ * helmet. The auto lock picks threats within 32 blocks, in sight and in front, attackers first, and keeps a target
+ * while it stays valid; middle mouse steps targets, or during a charge locks whatever is under the crosshair (or
+ * nothing, to shoot where the player looks). The lock closes in {@code ShoulderCaster.LOCK_TICKS}; only a locked target
+ * is fired at. Hold right-click to charge, let go to fire.
  */
 public final class ShoulderCasterClient {
 
-    /** [stated] in front of the player: how far off the crosshair a mob may be and still be picked up, degrees. */
+    /** How far off the crosshair a mob may be and still be picked up, degrees. */
     private static final double ACQUIRE_HALF_ANGLE = 60.0D;
 
     /** A target already held is kept out to here, so turning a little does not drop it, degrees. */
@@ -86,10 +68,10 @@ public final class ShoulderCasterClient {
 
     private static int chargeTicks;
 
-    /** Nov 21 - the current charge was started by auto fire, not the button. */
+    /** The current charge was started by auto fire, not the button. */
     private static boolean autoCharge;
 
-    /** Nov 21 - ticks auto fire waits after a shot before it may press again. */
+    /** Ticks auto fire waits after a shot before it may press again. */
     private static int autoPause;
 
     /** Long enough for the server's fire cooldown to reach the client first. */
@@ -97,28 +79,27 @@ public final class ShoulderCasterClient {
 
     private static @Nullable ClientLevel lastLevel;
 
-    /** Nov 21 - the locking-on sound while the triangle closes, kept so it can be cut if the target is lost first. */
+    /** The locking-on sound while the triangle closes, kept so it can be cut if the target is lost first. */
     private static @Nullable SoundInstance lockingSound;
 
     /**
-     * Nov 21 - the target was picked by middle mouse during a charge (see {@link #aimAtCrosshair}): it is kept whatever
-     * it is, while it lives and stays in range, until the charge ends.
+     * The target was picked by middle mouse during a charge (see {@link #aimAtCrosshair}): kept whatever it is, while
+     * it lives and stays in range, until the charge ends.
      */
     private static boolean forced;
 
     /**
-     * Nov 21 - middle mouse during a charge found no creature under the crosshair: no target at all until the charge
-     * ends, so the bolt goes where the player looks.
+     * Middle mouse during a charge found no creature: no target until the charge ends, so the bolt follows the look.
      */
     private static boolean lookShot;
 
-    /** Nov 21 - how often the lock looks for a target while it has none, ticks. */
+    /** How often the lock looks for a target while it has none, ticks. */
     private static final int EMPTY_LOOK_TICKS = 3;
 
-    /** Nov 21 - how often a held calm target is checked against a newly arrived attacker, ticks. */
+    /** How often a held calm target is checked against a newly arrived attacker, ticks. */
     private static final int ATTACKER_LOOK_TICKS = 5;
 
-    /** Nov 21 - the entities attacking the player, from the server (see {@link #onThreats}). */
+    /** The entities attacking the player, from the server (see {@link #onThreats}). */
     private static final Set<Integer> THREATS = new HashSet<>();
 
     private ShoulderCasterClient() {
@@ -137,10 +118,8 @@ public final class ShoulderCasterClient {
     }
 
     /**
-     * Nov 20 - whether right-click is held on the shoulder caster. While it is, vanilla's own held-button repeat must
-     * not use the gauntlet again: every repeat (each 4 ticks) re-ran the item's use and vanilla's {@code itemUsed}
-     * dropped and raised the gauntlet arm, so holding to charge made it [stated] "geek as if pressed multiple times".
-     * MixinMinecraft_HandCaster skips the repeat while this is true; letting go clears it.
+     * Whether right-click is held on the shoulder caster. MixinMinecraft_HandCaster skips vanilla's held-button repeat
+     * while this is true, or each repeat re-uses the gauntlet and jerks its arm.
      *
      * @param player the player, or null
      * @return true from the click that arms the charge until the button is let go
@@ -237,8 +216,8 @@ public final class ShoulderCasterClient {
     }
 
     /**
-     * Nov 21 - the server's list of who is attacking the player (ShoulderCaster#threats): what the auto lock puts first
-     * and the only thing auto fire shoots at.
+     * The server's list of who is attacking the player: what the auto lock puts first and the only thing auto fire
+     * shoots at.
      *
      * @param entityIds the attackers
      */
@@ -261,7 +240,7 @@ public final class ShoulderCasterClient {
             return;
         }
 
-        // Nov 21 - [stated] during the player's own charge, middle mouse means "I want to shoot THIS".
+        // During the player's own charge, middle mouse means "shoot this".
         if (charging && !autoCharge) {
             aimAtCrosshair(player);
             return;
@@ -293,10 +272,9 @@ public final class ShoulderCasterClient {
     }
 
     /**
-     * Nov 21 - middle mouse during the player's own charge (see the class notes): the living thing under the crosshair,
-     * within reach and in front of the first block in the way, becomes the target - kept whatever it is until the
-     * charge ends. Nothing there - a block, the sky - and the lock is dropped for the rest of the charge, so the bolt
-     * goes where the player looks. Picking the target already locked keeps its lock.
+     * Middle mouse during the player's own charge: the living thing under the crosshair becomes the target until the
+     * charge ends. On a block or the sky the lock is dropped for the rest of the charge. Re-picking the locked target
+     * keeps its lock.
      */
     private static void aimAtCrosshair(Player player) {
         var eye = player.getEyePosition();
@@ -332,21 +310,21 @@ public final class ShoulderCasterClient {
         report();
     }
 
-    /** Nov 21 - the charge is over: a middle-mouse pick made during it lasts no longer than the shot. */
+    /** The charge is over: a middle-mouse pick made during it lasts no longer than the shot. */
     private static void endAim() {
         forced = false;
         lookShot = false;
     }
 
     private static void updateTarget(Minecraft minecraft, Player player) {
-        // [stated] no helmet, no targeting.
+        // No helmet, no targeting.
         if (!ShoulderCaster.hasTargeting(player)) {
             endAim();
             setTarget(-1, false);
             return;
         }
 
-        // Nov 21 - the player pointed at a block or the sky mid-charge: nothing is locked until the shot is gone.
+        // The player pointed at a block or the sky mid-charge: nothing is locked until the shot is gone.
         if (lookShot) {
             setTarget(-1, false);
             return;
@@ -354,8 +332,7 @@ public final class ShoulderCasterClient {
 
         var current = targetId >= 0 && minecraft.level.getEntity(targetId) instanceof LivingEntity living ? living : null;
 
-        // Nov 21 - a target picked mid-charge is kept whatever it is - a cow, a villager - while it lives and is in
-        // reach.
+        // A target picked mid-charge is kept whatever it is, while it lives and is in reach.
         var keep = forced
             ? current != null && current.isAlive()
                 && current.distanceToSqr(player) <= ShoulderCaster.TARGET_RANGE * ShoulderCaster.TARGET_RANGE
@@ -366,15 +343,12 @@ public final class ShoulderCasterClient {
             current = null;
         }
 
-        // Nov 21 - [stated] auto lock "wont target a cow over an attacking enemy": a calm target the lock picked by
-        // itself gives way to an attacker as soon as one is in reach. One the player picked with middle mouse is kept.
-        // (Check pass: that look - every mob in reach, each with a sight line - runs every 5th tick while a calm target
-        // is held, not every tick; the attacker list itself only changes 4 times a second.)
+        // A calm target the lock picked itself gives way to an attacker in reach; one picked with middle mouse is
+        // kept. The look is costly (a sight line per mob), so it runs every ATTACKER_LOOK_TICKS.
         var lookAgain = current == null
             || !manual && !isAttacking(current.getId()) && !THREATS.isEmpty() && player.tickCount % ATTACKER_LOOK_TICKS == 0;
 
-        // Nov 21 (check pass) - with nothing locked, the look for a target - every mob in reach, each with a sight line
-        // - runs every 3rd tick rather than every tick; a lock just lost still looks again straight away.
+        // With nothing locked, look only every EMPTY_LOOK_TICKS; a lock just lost still looks again straight away.
         if (current == null && targetId < 0 && player.tickCount % EMPTY_LOOK_TICKS != 0) {
             return;
         }
@@ -405,8 +379,7 @@ public final class ShoulderCasterClient {
         }
 
         if (lockTicks < ShoulderCaster.LOCK_TICKS) {
-            // Nov 21 - [stated] "locking on is when the triangle is coming together": his locking sound starts as the
-            // triangle starts closing, and "Lock on is when its successful": the lock sound as it closes.
+            // The locking sound plays while the triangle closes; the lock sound once it has closed.
             if (lockTicks == 0) {
                 stopLockingSound();
                 lockingSound = SimpleSoundInstance.forUI(PredatorSoundEvents.SHOULDER_CASTER_LOCKING.get(), 1.0F);
@@ -480,8 +453,8 @@ public final class ShoulderCasterClient {
             return false;
         }
 
-        // ⚠ Nov 21 - mob.getTarget() was checked here before. It is always null on a client - a mob's target is never
-        // synced - so it never counted for anything; attackers now come from the server's list.
+        // Not mob.getTarget(): a mob's target is never synced, so it is always null here. Attackers come from the
+        // server.
         if (!isAttacking(entity.getId()) && !isPotentialThreat(entity)) {
             return false;
         }
@@ -493,13 +466,11 @@ public final class ShoulderCasterClient {
     }
 
     /**
-     * Nov 21 - [stated] "monsters and potential threats like marines or creatures that can attack you back": monsters;
-     * neutral mobs (wolves, endermen, iron golems, bees); anything that can shoot or has an attack (marines, goats,
-     * pandas, llamas); and other players not in creative. Not animals with no attack (cows, sheep, pigs), and not the
-     * blacklist - mobs whose attack is never used on a player, and the player's own people (villagers, colonists,
-     * worshippers). A pack can add to either side: {@link PredatorEntityTypeTags#SHOULDER_CASTER_IGNORED} and
-     * {@link PredatorEntityTypeTags#SHOULDER_CASTER_TARGETS}. Whether one is actually ATTACKING is a separate question,
-     * answered by the server ({@link #isAttacking}).
+     * Whether the auto lock may pick this: monsters, neutral mobs, anything with a ranged or melee attack, and players
+     * not in creative. Never harmless animals or the blacklist. Packs extend either side with
+     * {@link PredatorEntityTypeTags#SHOULDER_CASTER_IGNORED} and
+     * {@link PredatorEntityTypeTags#SHOULDER_CASTER_TARGETS}. Whether it is actually attacking is the server's call
+     * ({@link #isAttacking}).
      *
      * @param entity the entity
      */
@@ -518,8 +489,8 @@ public final class ShoulderCasterClient {
             return false;
         }
 
-        // The attack damage attribute is part of every entity's attribute map on the client too - the defaults come
-        // from the type, not from the server - and it is what any mob that can hit needs to hit at all.
+        // The attack damage attribute exists client-side too (defaults come from the type), and any mob that hits has
+        // it.
         return entity instanceof Enemy || entity instanceof NeutralMob || entity instanceof RangedAttackMob
             || entity instanceof Mob && entity.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE);
     }
@@ -535,13 +506,9 @@ public final class ShoulderCasterClient {
         var caster = ShoulderCaster.loadedCaster(gauntlet);
         var ready = HandCasterItem.shots(caster) > 0 && !player.getCooldowns().isOnCooldown(caster.getItem());
 
-        // Nov 21 - [stated] auto fire "locks on and auto charges and shoot": while locked, with the mask on, it presses
-        // the trigger itself, holds it to a full charge, and lets go - the same PRESS/RELEASE the button sends, so the
-        // server checks it like any shot. A short pause after each shot lets the server's cooldown reach this client
-        // before the next press, so it never charges a shot the server would refuse. [stated] it fires "onto enemies
-        // actively attacking you so like for example ghasts. This way you dont start fights with marines accidentally":
-        // only a locked target the server says is attacking the player is fired on. A calm one stays locked for the
-        // player to fire at, or not.
+        // Auto fire: while locked on a target the server says is attacking, press, hold to full charge and release,
+        // the same packets as the button. A short pause after each shot lets the server's cooldown arrive first. Calm
+        // targets stay locked but are never auto-fired on.
         var auto = ShoulderCaster.mode(gauntlet) == CasterTargetingMode.AUTO_FIRE && ShoulderCaster.hasTargeting(player)
             && isLocked() && isAttacking(targetId) && minecraft.screen == null;
 

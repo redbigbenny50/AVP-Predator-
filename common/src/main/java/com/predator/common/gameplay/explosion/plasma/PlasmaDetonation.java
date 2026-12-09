@@ -31,14 +31,10 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The gauntlet self-destruct's blast. avp_human's nuke, rebuilt inside avp_predator on the same BLib {@code Explosion}
- * engine, minus everything he ruled out: no fallout biome, no radiation, no irradiated strain, no crater drainer. What
- * remains: a resumable multi-cycle carve of a 3x3-chunk sphere, an outright kill of everything inside it credited to
- * the wearer, the cloud, and lightning through it.
- * <h2>His spec</h2> [stated] "blow up a 3x3 chunk area ... mushroom cloud like the nuke ... more on the blue side with
- * lightning effects coursing through it ... kills outright, the crater isnt as deep, fire in the crater, no fall off no
- * radiation ... nukes blast sound ... 'atomized by heated plasma'".
- * <h2>⚠ Dials are non-final statics</h2>
+ * The gauntlet self-destruct's blast, built on the same BLib {@code Explosion} engine as avp_human's nuke but without
+ * fallout, radiation or a crater drainer: a resumable multi-cycle carve of a 3x3-chunk sphere, an outright kill of
+ * everything inside credited to the wearer, fire in the crater, and a blue cloud with lightning. Dials are non-final
+ * statics.
  */
 public final class PlasmaDetonation {
 
@@ -48,12 +44,12 @@ public final class PlasmaDetonation {
     /** How high the sphere reaches. */
     public static int RADIUS_UP = 14;
 
-    /** How deep the crater goes — [stated] not as deep as the nuke (whose is 32). */
+    /** How deep the crater goes (shallower than the nuke's). */
     public static int RADIUS_DOWN = 8;
 
     public static int MAX_KNOCKBACK = 5;
 
-    /** [stated] the nuke's 40 s "lingered for too long"; 15 s. */
+    /** How long the cloud lasts: 15 s. */
     public static int CLOUD_DURATION_TICKS = 20 * 15;
 
     /** Visual-only lightning bolts spawned inside the cloud, spread over the first {@link #LIGHTNING_SECONDS}. */
@@ -112,20 +108,19 @@ public final class PlasmaDetonation {
         return explosion;
     }
 
-    /** ⚠ Outright, no falloff — [stated]. The damage type carries the death message and bypasses armour. */
+    /** Outright, no falloff. The damage type carries the death message and bypasses armour. */
     private static void killEverythingInside(ServerLevel level, Vec3 center, int radius, int maxKnockback, @Nullable UUID armer) {
         var credited = armer == null ? null : level.getServer().getPlayerList().getPlayer(armer);
-        // ⚠ Not DamageSources.source(key, entity): that overload is PRIVATE in vanilla and only looks public through
-        // NeoForge's access transformer, so it compiles in a NeoForge harness and fails in :common. The public
-        // constructor with a holder is the same thing.
+        // Not DamageSources.source(key, entity): it is private in vanilla (public only via NeoForge's access
+        // transformer), so it fails in :common. The public constructor with a holder is the same thing.
         var source = new DamageSource(
             level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(PredatorDamageTypes.PLASMA_DETONATION),
             credited
         );
 
         for (var entity : ExplosionUtil.getEntitiesInRadius(level, center, radius)) {
-            // ⚠ The damage type bypasses invulnerability so nothing can SOAK it — which also strips creative mode's
-            // protection, like /kill. A creative or spectator player is not a target ("it killed me in creative").
+            // The damage type bypasses invulnerability, which also strips creative protection, so skip creative and
+            // spectators.
             if (entity instanceof Player player && (player.isCreative() || player.isSpectator())) {
                 continue;
             }
@@ -143,10 +138,7 @@ public final class PlasmaDetonation {
     /** Shake intensity 0..1. Zero disables the shake for everyone. */
     public static float SHAKE_INTENSITY = 0.6F;
 
-    /**
-     * How far the flash and shake reach, as a multiple of the blast radius. [stated] 4.5x — a smaller device than the
-     * nuke (108 blocks for the gauntlet).
-     */
+    /** How far the flash and shake reach, as a multiple of the blast radius (108 blocks for the gauntlet). */
     public static double EFFECT_RANGE_SCALE = 4.5D;
 
     /** One packet per player within EFFECT_RANGE_SCALE x radius. */
@@ -172,8 +164,8 @@ public final class PlasmaDetonation {
     }
 
     /**
-     * Lightning through the cloud: visual-only bolts (no fire, no damage — the blast already did that) at random points
-     * inside the column, spread across the first seconds so the cloud crackles as it rises.
+     * Visual-only lightning (no fire, no damage) at random points in the column, spread across the first seconds so the
+     * cloud crackles as it rises.
      */
     private static void spawnLightning(ServerLevel level, Vec3 center, int radius) {
         var random = level.getRandom();
@@ -201,7 +193,7 @@ public final class PlasmaDetonation {
         }
     }
 
-    /** Picks an interrupted detonation back up after a restart — registered on {@code postLevelTick}. */
+    /** Picks an interrupted detonation back up after a restart - registered on {@code postLevelTick}. */
     public static void resumeUnfinished(Level level) {
         if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
             return;
@@ -236,7 +228,7 @@ public final class PlasmaDetonation {
         }
     }
 
-    /** {@return the sphere's centre for a placed gauntlet} — the block's own centre. */
+    /** {@return the sphere's centre for a placed gauntlet: the block's own centre} */
     public static Vec3 centerOf(BlockPos pos) {
         return Vec3.atCenterOf(pos);
     }

@@ -23,15 +23,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The grapple hook: flies out, bites something, then holds while the pull runs.
- * <h2>The one flag that decides everything</h2> Chain of Souls' trick, kept: {@code ANCHORED_ENTITY} being set means "I
- * have a mob" and the mob comes to you; unset means "I have a block" and you go to it. [stated] "enemies would be
- * pulled toward you ... when used on blocks it would pull you toward it ... if it could also lift you up."
- * <p>
- * ⚠ Extends {@code ThrowableItemProjectile}, NOT {@code Projectile}: vanilla's {@code Projectile} constructor is
- * package-private and only looks accessible through NeoForge's access transformer, so extending it compiles in a
- * NeoForge harness and fails in {@code :common}. Every other projectile in this mod extends the throwable for the same
- * reason. Gravity is zeroed below; once anchored it stops dead and holds position so the cord has something to draw to.
+ * The grapple hook: flies out, bites, then holds while the pull runs. {@code ANCHORED_ENTITY} set means it has a mob
+ * and the mob comes to you; unset means a block and you go to it. Extends {@code ThrowableItemProjectile}, not
+ * {@code Projectile}, whose constructor is only accessible through NeoForge's access transformer and fails in
+ * {@code :common}. No gravity; once anchored it holds still so the cord has something to draw to.
  */
 public class WhipHookEntity extends ThrowableItemProjectile {
 
@@ -58,7 +53,7 @@ public class WhipHookEntity extends ThrowableItemProjectile {
         return com.predator.common.registry.init.item.PredatorItems.WHIP.get();
     }
 
-    /** ⚠ The hook flies flat: it is a thrown line, not a lobbed object. */
+    /** The hook flies flat: a thrown line, not a lobbed object. */
     @Override
     protected double getDefaultGravity() {
         return 0.0D;
@@ -98,7 +93,7 @@ public class WhipHookEntity extends ThrowableItemProjectile {
             return;
         }
 
-        // ⚠ Client-side the owner may not have resolved on the very first tick; do not discard over it.
+        // Client-side the owner may not have resolved on the first tick; do not discard over it.
         if (isAnchored()) {
             var hooked = anchoredEntity();
 
@@ -121,14 +116,8 @@ public class WhipHookEntity extends ThrowableItemProjectile {
             return;
         }
 
-        // ⚠⚠ NO HIT SCAN AND NO MOVE HERE. super.tick() (ThrowableProjectile) already sweeps for a hit, dispatches
-        // onHitBlock/onHitEntity and moves the entity. Doing it again ran the hook at double speed and hit twice.
-        //
-        // 🚨🚨 AND THE RANGE CHECK IS SERVER-ONLY. `origin` is assigned in the SERVER constructor; on the client the
-        // entity is built through the (type, level) factory, so origin stays (0,0,0) — and "further than 32 blocks
-        // from the world origin" is true almost everywhere, so THE CLIENT DISCARDED THE HOOK ON ITS FIRST TICK.
-        // The server kept reeling and the client had no entity to draw a cord from: [stated] "grapple has no chain
-        // at all", while the pull itself worked.
+        // No hit scan or move here: super.tick() already does both. The range check is server-only: origin is set only
+        // in the server constructor, so on the client it is (0,0,0) and the hook would be discarded on its first tick.
         if (!level().isClientSide && origin.distanceToSqr(position()) > WhipTuning.GRAPPLE_RANGE * WhipTuning.GRAPPLE_RANGE) {
             discard();
         }
@@ -166,12 +155,12 @@ public class WhipHookEntity extends ThrowableItemProjectile {
         entityData.set(ANCHORED, true);
         entityData.set(ANCHORED_ENTITY, 0);
         sparks(position(), 8);
-        // ⚠ No bite sound: GRAPPLE_CHAIN_DEPLOY is already playing and covers the whole journey.
+        // No bite sound: GRAPPLE_CHAIN_DEPLOY is already playing for the whole journey.
     }
 
     /**
-     * ⚠ HEAVY THINGS PULL YOU. A queen or a harbinger will not be dragged anywhere; rather than the hook simply
-     * failing, the anchor holds and the reel treats it like a block — you get pulled toward IT. A hazard, not a bug.
+     * Hooks a mob. One too heavy to drag (a queen, a harbinger) still holds the anchor, and the reel pulls you toward
+     * it as if it were a block.
      */
     private void anchorTo(LivingEntity victim) {
         var resistance = victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
@@ -195,9 +184,8 @@ public class WhipHookEntity extends ThrowableItemProjectile {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
-        // ⚠⚠ SUPER FIRST, ALWAYS. ThrowableItemProjectile defines its own synched value (the item stack, id 8);
-        // overriding this without calling super left that one undefined and vanilla refused to build the entity —
-        // "has not defined synched data value 8" — so the hook never spawned and only the lash's sparks showed.
+        // Super first: ThrowableItemProjectile defines its own synched item value, and without it vanilla refuses to
+        // build the entity.
         super.defineSynchedData(builder);
 
         builder.define(ANCHORED, false);

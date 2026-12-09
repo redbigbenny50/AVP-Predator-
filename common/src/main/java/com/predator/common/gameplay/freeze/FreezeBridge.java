@@ -16,16 +16,10 @@ import org.jetbrains.annotations.Nullable;
 import java.lang.reflect.Method;
 
 /**
- * Freezing SOLID from avp_predator's side. The rule is avp_human's ({@code FrozenSolid}): [stated] "anything that drops
- * to 10% health, or any passive mob, becomes frozen with the cryochamber frost effect layer; frozen mobs stay frozen 5
- * minutes unless lit on fire", owned there and shared by all three mods, the same arrangement as radiation.
- * <ul>
- * <li><b>avp_human installed</b> — its entry point is called by name, so the mob gets avp_human's effect, its AI stop,
- * its immunities and its frost overlay. No compile dependency on avp_human.</li>
- * <li><b>avp_human absent</b> — a stand-in: this mod's own Frozen Solid effect with the same rule (players never;
- * vanilla's freeze-immune mobs, the Ender Dragon and the Wither never), the AI stop, and frost particles in place of
- * the overlay, which is avp_human's art.</li>
- * </ul>
+ * Freezing solid from avp_predator's side, using avp_human's shared rule ({@code FrozenSolid}): hostiles at 10% health,
+ * passive mobs at any health, frozen 5 minutes unless lit. With avp_human installed its entry point is called by name
+ * (no compile dependency); without it a stand-in effect applies the same rule, minus the overlay art. Players, vanilla
+ * freeze-immune mobs, the Ender Dragon and the Wither never freeze.
  */
 public final class FreezeBridge {
 
@@ -67,9 +61,8 @@ public final class FreezeBridge {
     }
 
     /**
-     * [stated] Oct 19 - the freeze grenade freezes anything solid at ANY health. avp_human's {@code forceFreeze} by
-     * name (its freeze sound included); an older avp_human without it gets the ordinary freeze, and without avp_human
-     * the stand-in does the same at any health. Players and cold-immune mobs never. {@return whether it is frozen}
+     * The freeze grenade: freezes solid at any health via avp_human's {@code forceFreeze} (an older avp_human gets the
+     * ordinary freeze; without it the stand-in). Players and cold-immune mobs never. {@return whether it is frozen}
      */
     public static boolean forceFreezeSolid(LivingEntity target) {
         if (target.level().isClientSide || !target.isAlive()) {
@@ -135,7 +128,7 @@ public final class FreezeBridge {
             return false;
         }
 
-        // Nov 30 - a yautja freezes at 15% (BLib's freeze rules); everything else at the usual 10%.
+        // A yautja freezes at 15% (BLib's freeze rules); everything else at the usual 10%.
         var fraction = com.blib.api.common.capture.v1.FreezeRules.healthFraction(target, HEALTH_FRACTION);
 
         if (!anyHealth && isHostile(target) && target.getHealth() > target.getMaxHealth() * fraction) {
@@ -153,10 +146,7 @@ public final class FreezeBridge {
         return true;
     }
 
-    /**
-     * avp_human's {@code soldiers} tag: the marine and every soldier type split out of it (Oct 13 - the tactical marine
-     * and the Weyland-Yutani units). A tag, so no compile dependency and future soldier types need no change here.
-     */
+    /** avp_human's {@code soldiers} tag (marines and every soldier type); a tag, so no compile dependency. */
     private static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> AVP_HUMAN_SOLDIERS =
         net.minecraft.tags.TagKey.create(
             net.minecraft.core.registries.Registries.ENTITY_TYPE,
@@ -164,10 +154,8 @@ public final class FreezeBridge {
         );
 
     /**
-     * Vanilla hostiles, and avp_human's soldiers ([stated] "marines are hostile and should follow the 10%") - matched
-     * without a compile dependency on avp_human. Every soldier type is a marine underneath, so all of them follow it;
-     * the marine dog is not a soldier and is not caught. The plain {@code avp_human:marine} id stays as a fallback for
-     * an avp_human from before the soldiers tag existed.
+     * Vanilla hostiles and avp_human's soldiers, which follow the 10% rule; the marine dog is not caught. The plain
+     * {@code avp_human:marine} id is a fallback for an avp_human from before the soldiers tag.
      */
     private static boolean isHostile(LivingEntity target) {
         if (target instanceof Enemy) {
@@ -183,10 +171,7 @@ public final class FreezeBridge {
         return "avp_human".equals(key.getNamespace()) && "marine".equals(key.getPath());
     }
 
-    /**
-     * [stated] Oct 19 - as avp_human: a real attack has a 70% chance to break a frozen mob out; a heavy fall always
-     * does.
-     */
+    /** As avp_human: a real attack has a 70% chance to break a frozen mob out; a heavy fall always does. */
     private static final float BREAK_ATTACK_DAMAGE = 2.0F;
 
     private static final float BREAK_FALL_DAMAGE = 4.0F;
@@ -194,10 +179,8 @@ public final class FreezeBridge {
     private static final float BREAK_ATTACK_CHANCE = 0.70F;
 
     /**
-     * The stand-in's breakout, after a mob has actually taken damage (MixinLivingEntity_StandInIceBreak). Only when
-     * avp_human is NOT installed - with it, avp_human's own rule handles its own frozen mobs. Same rule as avp_human's:
-     * a hit from a mob or player, or an explosion, of 2 or more - a 70% chance; a fall of 4 or more - always; never
-     * cold, never damage with no attacker. Thaws the mob and plays the ice-break sound.
+     * The stand-in's breakout after real damage (MixinLivingEntity_StandInIceBreak), only without avp_human: a hit with
+     * an attacker or an explosion of 2+ breaks it 70% of the time, a fall of 4+ always, freezing damage never.
      */
     public static void onHurtStandIn(LivingEntity target, net.minecraft.world.damagesource.DamageSource source, float amount) {
         if (target.level().isClientSide || !target.isAlive() || !isStandInFrozen(target) || BLibAPI.isModLoaded("avp_human")) {
@@ -241,7 +224,7 @@ public final class FreezeBridge {
             );
     }
 
-    /** {@return whether this mob is frozen solid by the stand-in} — for the stand-in's AI stop. */
+    /** {@return whether this mob is frozen solid by the stand-in}, for the stand-in's AI stop. */
     public static boolean isStandInFrozen(LivingEntity target) {
         return target.hasEffect(PredatorMobEffects.getFrozenSolidHolder());
     }

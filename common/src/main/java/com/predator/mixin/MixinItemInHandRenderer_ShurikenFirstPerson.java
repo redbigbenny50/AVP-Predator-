@@ -17,27 +17,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Poses the first-person shuriken wind-up exactly where a CHARGED BOW sits.
- * <h2>⚠⚠ WHY A NUDGE COULD NOT WORK, AND WHY THIS REPLACES THE POSE INSTEAD</h2> The first attempt hooked the TAIL of
- * {@code applyItemArmTransform} and offset from there. That can never fix the height, because vanilla's SPEAR branch
- * calls {@code applyItemArmTransform} FIRST and then applies its own transforms on top:
- *
- * <pre>
- * poseStack.translate(k * -0.5F, 0.7F, 0.1F); // +0.7 on Y - the trident hoist
- * </pre>
- *
- * Every offset added at the earlier hook was simply overwritten a few lines later. [stated] Sep 25: "this is still way
- * to high and it doesnt seem to launch from the hand throwing it."
- * <p>
- * ⭐ So this cancels vanilla's whole hand render for a winding-up shuriken and rebuilds it with the BOW numbers, which
- * is what he asked for - "this needs to be in the same location as the bow being charged". They are vanilla's own
- * constants, copied from the bow branch of {@code renderArmWithItem}, including the draw shake and the slight push
- * along Z as the charge builds.
- * </p>
- * <p>
- * ⚠ FIRST PERSON ONLY. {@code ShurikenItem.getUseAnimation} still returns SPEAR, which is what gives THIRD person the
- * cocked arm that holds - and third person is correct already. Nothing here touches it.
- * </p>
+ * Poses the first-person shuriken wind-up where a charged bow sits. It cancels vanilla's hand render and rebuilds it
+ * with the bow branch's constants (draw shake and Z push included), since vanilla's spear branch re-applies its own
+ * +0.7 Y hoist after any earlier offset. First person only: third person keeps the SPEAR use animation's cocked arm.
  */
 @Mixin(ItemInHandRenderer.class)
 public abstract class MixinItemInHandRenderer_ShurikenFirstPerson {

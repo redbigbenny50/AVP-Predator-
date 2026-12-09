@@ -17,10 +17,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Set;
 
-/** Nov 8 - recolouring the dyeable furniture pieces, placed or as items. */
+/** Recolouring the dyeable furniture pieces, placed or as items. */
 public final class DyeablePieces {
 
-    /** The pieces the approved furniture list marked dyeable. */
+    /** The dyeable pieces. */
     public static final Set<String> IDS = Set.of(
         "woven_rug",
         "prayer_mat",
@@ -87,9 +87,8 @@ public final class DyeablePieces {
     }
 
     /**
-     * [stated] "wash it in a water cauldron": a dyed piece's item goes back to its natural colours and the water drops
-     * a level, as vanilla washes dyed leather and banners. Added once, after the items exist (from the dyeables
-     * reload).
+     * Washing a dyed piece's item in a water cauldron restores its natural colours and drops the water a level, like
+     * dyed leather. Registered once, after the items exist.
      */
     public static void registerWashing() {
         if (washingRegistered) {

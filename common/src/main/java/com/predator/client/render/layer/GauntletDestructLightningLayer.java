@@ -15,23 +15,13 @@ import net.minecraft.world.item.ItemStack;
 import java.util.UUID;
 
 /**
- * The charged-creeper lightning over an ARMED gauntlet, growing as the countdown runs.
+ * The charged-creeper lightning over an armed gauntlet, growing from 1x at arming to {@link #MAX_SCALE} at zero, about
+ * the gauntlet's centre. Re-renders the gauntlet geo with {@code energySwirl}, so it shows everywhere the stack is
+ * drawn.
  * <p>
- * Vanilla's {@code energySwirl} render type over his 64x32 lightning sheet, scrolling with time, re-rendering the
- * gauntlet geo through the pipeline's own {@code reRender} (the glow layer's pattern). Because it lives on the item
- * pipeline it appears everywhere the stack is drawn: worn, held, dropped, and on the placed block.
- * <p>
- * [stated] "the gauntlet itself would have the lightning creeper effect and it would grow overtime as it counts down.
- * To about 3x its size not the gauntlet but its lightning effect." Scale 1x from arming, 3x at zero, about the
- * gauntlet's centre so the gauntlet itself does not move.
- * <h2>⚠ Restores the context's render type</h2> Same rule as the net overlay: BLib draws held items from the context's
- * render type and the context outlives the frame.
- * <h2>⚠⚠ THE RE-RENDER RUNS WITH THE TRANSFORM TYPE SET TO NONE</h2> In a first-person pass BLib's item model renderer
- * draws the SKIN ARM for the arm bones — by bone name, in every pass including a layer's re-render. The arm asks the
- * immediate buffer source for its own render type, which ENDS the swirl batch, and the gauntlet bones that follow write
- * into a closed builder: crash-2026-09-10 {@code IllegalStateException: Not building!}. (A 3x-scaled duplicate arm
- * would have been wrong even if it had not crashed.) NONE is not a hand context, so the arm rule cannot fire; the
- * gauntlet bones still draw because they are ordinary bones. Put back afterwards — the context outlives the frame.
+ * Hand contexts re-render as {@code NONE}: in a hand pass BLib draws the skin arm, whose own buffer request ends the
+ * swirl batch ("Not building!"). The context's render type and transform are restored afterwards; it outlives the
+ * frame.
  */
 public class GauntletDestructLightningLayer implements AzRenderLayer<UUID, ItemStack> {
 
@@ -70,11 +60,8 @@ public class GauntletDestructLightningLayer implements AzRenderLayer<UUID, ItemS
         var itemContext = (AzItemRendererPipelineContext) context;
         var previousTransform = itemContext.getTransformType();
 
-        // ⚠⚠ SCALE ABOUT THE GAUNTLET, NOT ABOUT THE ITEM'S UNIT CUBE. When a layer runs, BLib's (0.5, 0, 0.5) offset
-        // is
-        // already on the stack, so the gauntlet sits near this frame's ORIGIN; scaling about (0.5, 0.5, 0.5) here
-        // slid the copy half a block per unit of scale ("shifts to the lower right until it is on a different
-        // block"). The root bone's pivot + animated position is the gauntlet's centre in every context, worn included.
+        // Scale about the gauntlet (root bone pivot plus animated position), not the unit cube: BLib's (0.5, 0, 0.5)
+        // offset is already on the stack, so scaling about the cube centre slid the copy sideways.
         var centre = rootCentre(context);
 
         poseStack.pushPose();
@@ -82,11 +69,8 @@ public class GauntletDestructLightningLayer implements AzRenderLayer<UUID, ItemS
         poseStack.scale(scale, scale, scale);
         poseStack.translate(-centre[0], -centre[1], -centre[2]);
 
-        // ⚠⚠ NONE ONLY FOR THE HANDS. NONE is an ANIMATED context; GUI, GROUND and FIXED are frozen at rest. Running
-        // the
-        // re-render as NONE everywhere put the swirl at the ready pose (root shoved 5.8 units, arm rotated) over an
-        // icon or a placed block that sits at rest — the lightning drew beside the gauntlet, not on it. Hand contexts
-        // switch to NONE (animated, but the skin-arm rule cannot fire); every other context keeps its own transform.
+        // NONE only for hand contexts. NONE is animated, while GUI, GROUND and FIXED are at rest, so using it there
+        // drew the lightning beside the gauntlet instead of on it.
         itemContext.setTransformType(isHand(previousTransform) ? ItemDisplayContext.NONE : previousTransform);
         context.setRenderType(type);
         context.setVertexConsumer(context.multiBufferSource().getBuffer(type));

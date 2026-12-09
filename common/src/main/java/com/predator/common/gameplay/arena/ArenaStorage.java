@@ -19,12 +19,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Nov 8 - each player's gear while they fight with a loadout: [stated] "your gear is stored in a virtual storage".
- * Saved with the world (the overworld's data, so one storage per world whatever dimension the arena is in), so a crash
- * or a disconnect mid-fight never costs anyone their gear - and {@code /avp arena storage} can always hand it back.
- * <p>
- * Each stored stack remembers the inventory slot it came from (vanilla's numbering: 0-35 the main inventory, 36-39
- * armour, 40 the offhand), so a restore puts everything back where it was.
+ * Each player's real gear while they fight with an arena loadout. Saved in the overworld's data, so a crash or
+ * disconnect mid-fight never loses it and {@code /avp arena storage} can hand it back. Each stack remembers its vanilla
+ * slot (0-35 main, 36-39 armour, 40 offhand) so a restore puts it back in place.
  */
 public final class ArenaStorage extends SavedData {
 
@@ -39,9 +36,8 @@ public final class ArenaStorage extends SavedData {
     private final Map<UUID, List<Stored>> stored = new HashMap<>();
 
     /**
-     * Each fighter's experience when the fight began (level, progress, total). Whatever they gain or spend inside -
-     * fishing, a grindstone, a bottle o' enchanting copied from a loadout - is set back to this when they leave, so no
-     * experience is ever made from infinite arena gear.
+     * Each fighter's experience when the fight began (level, progress, total), restored when they leave so arena gear
+     * can never be turned into experience.
      */
     private final Map<UUID, float[]> experience = new HashMap<>();
 
@@ -142,14 +138,9 @@ public final class ArenaStorage extends SavedData {
     }
 
     /**
-     * Puts the stored gear back: into its own slot when free, else anywhere free. Whatever finds no room stays stored
-     * for {@code /avp arena storage}. {@return whether everything came back}
-     * <p>
-     * ⚠ A fighter's whole inventory is wiped first, not just the arena-marked items: their real gear was all stored
-     * when the fight began, so everything they hold now came from the arena - including anything CRAFTED from arena
-     * gear (the 2x2 grid, a crafting table), which carries no mark. Wiping only marked items let a loadout of blaze
-     * rods become real blaze powder. {@code wipe} is false for the plain stranded-gear sweep of someone not leaving a
-     * fight.
+     * {@return whether everything came back} Puts stored gear back into its own slot when free, else anywhere free;
+     * what does not fit stays stored. With {@code wipe}, the whole inventory is cleared first, since anything crafted
+     * from arena gear carries no mark. The stranded-gear sweep passes false.
      */
     public boolean restore(ServerPlayer player, boolean wipe) {
         if (wipe) {
@@ -305,7 +296,7 @@ public final class ArenaStorage extends SavedData {
         return tag;
     }
 
-    /** Vanilla's inventory size, for callers that check slot numbers. */
+    /** Slots in the stored numbering: main inventory, armour and offhand (41). */
     public static int inventorySize() {
         return Inventory.INVENTORY_SIZE + 5;
     }

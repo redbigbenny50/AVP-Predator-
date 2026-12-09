@@ -18,32 +18,18 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * Two-part hook into {@code LivingEntityRenderer.render}, gated on any non-regular vision mode being active. The
- * current vision mode (read from the equipped predator helmet) supplies the visible/hot tags that drive how each entity
- * is processed. Classification is delegated to {@link PredatorVisionClassification}.
- * <p>
- * <b>Why HEAD records its decisions on a stack instead of recomputing at RETURN:</b> the classify result depends on
- * {@link com.predator.client.vision.PredatorVisionTransition#isActive()} and the helmet's current mode, both of which
- * can change between HEAD and RETURN (a transition ending mid-render, a server packet updating the helmet, etc.). If
- * RETURN recomputed and got a different answer, the pops wouldn't match the pushes — leaking the BLib lane depths
- * across renders and corrupting every subsequent entity's mask.g. The stack guarantees pushes and pops are always
- * symmetric regardless of intervening state changes.
- * <p>
- * <b>Why this mixin force-flushes the buffer source around background entities:</b> {@code LivingEntityRenderer.render}
- * only queues vertices into the level's {@code MultiBufferSource} — the actual GL draw and {@code ShaderInstance.apply}
- * (which is when the {@code BlibBackgroundEntity}* uniforms get pushed to the GPU) doesn't happen until the level
- * renderer flushes the whole entity batch later. Without forcing flushes at the visible↔background boundary, every
- * entity in the same batch ends up sampling whatever flag state happened to be active at flush time — usually whichever
- * entity rendered last — so the color of any given entity drifts based on render order. Calling
- * {@code BufferSource.endBatch()} at the boundary ensures each entity's vertices flush under the uniform values that
- * were set when its render was called.
+ * Hooks {@code LivingEntityRenderer.render} while a non-regular vision mode is active;
+ * {@link PredatorVisionClassification} decides how each entity is drawn. HEAD records what it pushed on a stack so
+ * RETURN pops exactly that, even if the mode or transition changes mid-render (a mismatch would leak BLib lane depths
+ * into later entities). The buffer is flushed at background boundaries because uniforms are only applied when the batch
+ * draws; otherwise every entity in a batch would take the last one's flags.
  */
 @Mixin(LivingEntityRenderer.class)
 public abstract class MixinLivingEntityRenderer_VisionPerBoneLight {
 
     /**
-     * Per-render frame: {@code [pushedLaneA, pushedLaneB, pushedPerBoneLight, pushedMaterialId]} as 0/1 ints. A stack
-     * so re-entrant renders (passenger drawn inside its mount's render, etc.) compose correctly. Render-thread only.
+     * Per render: {@code [pushedLaneA, pushedLaneB, pushedPerBoneLight, pushedMaterialId]} as 0/1. A stack so nested
+     * renders (a passenger inside its mount's render) compose. Render thread only.
      */
     private static final ThreadLocal<Deque<int[]>> FRAME_STACK = ThreadLocal.withInitial(ArrayDeque::new);
 
@@ -57,13 +43,12 @@ public abstract class MixinLivingEntityRenderer_VisionPerBoneLight {
         int packedLight,
         CallbackInfo ci
     ) {
-        // Always push a frame even if we're going to bail — RETURN pops unconditionally so push/pop must be paired.
+        // Always push a frame, even when bailing: RETURN pops unconditionally.
         var frame = new int[4];
         FRAME_STACK.get().push(frame);
 
-        // ⚠ A SHADER PACK NO LONGER MEANS "DO NOTHING". BLib's classification pass is the one point under a pack
-        // where this per-entity work IS wanted — it draws into BLib's own private framebuffer, which the vision then
-        // samples. Bail for the pack's own passes; take part in ours.
+        // With a shader mod active, skip the pack's own passes but take part in BLib's classification pass, which
+        // draws into BLib's private framebuffer that the vision samples.
         if (
             BLibPostEffectFramework.isShaderModActive()
                 && !BLibPostEffectFramework.isClassificationPassActive()
@@ -94,9 +79,8 @@ public abstract class MixinLivingEntityRenderer_VisionPerBoneLight {
             }
         }
 
-        // Warm-blooded tagging is independent of visibility: an animal reads warm in thermal whether or not the mode
-        // treats it as a foreground entity. Flushing the batch is what makes it per-entity rather than per-batch —
-        // without it every creature in a batch samples whichever ID was current when the flush happened.
+        // Warm-blooded tagging is independent of visibility. Flushing first makes the material id per entity rather
+        // than per batch.
         var materialId = PredatorHeatMaterials.materialIdFor(entity);
 
         if (materialId != 0) {
@@ -122,9 +106,8 @@ public abstract class MixinLivingEntityRenderer_VisionPerBoneLight {
         var hot = hotTag != null && entity.getType().is(hotTag);
         var blockLightFloor = hot ? 14 : 7;
 
-        // avp_human's Cold-Blooded gene: the creature reads cooler - down to half as bright as its kind at 100%. Read
-        // from avp_human's synced gene flags through BLib's registry, so this needs no avp_human dependency (absent
-        // mod = no key = no change).
+        // avp_human's Cold-Blooded gene reads the creature cooler, down to half as bright at 100%. Read through BLib's
+        // registry, so no avp_human dependency (absent mod = no change).
         var coldBlooded = predator$coldBlooded(entity);
         if (coldBlooded > 0) {
             blockLightFloor = Math.max(1, blockLightFloor - (int) Math.round(blockLightFloor * 0.5 * coldBlooded));

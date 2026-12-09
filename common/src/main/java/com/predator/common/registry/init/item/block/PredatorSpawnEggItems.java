@@ -19,22 +19,16 @@ public class PredatorSpawnEggItems {
     public static final BLibRegistry<Item> REGISTRY = Predator.MOD.registries().create(BuiltInRegistries.ITEM);
 
     /**
-     * ⚠ The path here is the ENTITY name, not the item name — {@link #create} appends {@code _spawn_egg}. It must track
-     * the entity type id: the entity became {@code yautja_jungle} but this was left as {@code yautja}, so the item
-     * stayed {@code avp_predator:yautja_spawn_egg} while the migration rewrote saved stacks to
-     * {@code yautja_jungle_spawn_egg} — an id nothing registered. The model generator iterates this registry, so it
-     * kept emitting the old name and the egg rendered as a missing texture, creative tab icon included.
+     * The path is the entity name, not the item name ({@link #create} appends {@code _spawn_egg}), and must track the
+     * entity type id: saved stacks were migrated to {@code yautja_jungle_spawn_egg}.
      */
     public static final BLibHolder<SpawnEggItem> YAUTJA_SPAWN_EGG =
         create("yautja_jungle", PredatorEntityTypes.YAUTJA);
 
     /**
-     * Nov 23 - one egg per yautja class. [stated] "the eggs should have place holders for now i would say tint them
-     * different colors for now" - each uses a tinted copy of the Jungle egg's face until the real art is made.
-     * <p>
-     * ⚠ The classic {@link #YAUTJA_SPAWN_EGG} above stays the BLOODED egg, unchanged, so stacks players already hold
-     * keep working. These all spawn the same entity type; the egg's entity data carries {@code SpawnClass}, which the
-     * yautja reads after it spawns (Yautja#readAdditionalSaveData) and becomes that class.
+     * One egg per yautja class, each a tinted copy of the Jungle egg's face for now. They all spawn the same entity;
+     * {@code SpawnClass} in the egg's entity data sets the class after spawning. The classic {@link #YAUTJA_SPAWN_EGG}
+     * stays the Blooded egg, so existing stacks keep working.
      */
     public static final BLibHolder<SpawnEggItem> YAUTJA_UNBLOODED_SPAWN_EGG = createYautja(YautjaClass.UNBLOODED);
 
@@ -48,10 +42,10 @@ public class PredatorSpawnEggItems {
 
     public static final BLibHolder<SpawnEggItem> YAUTJA_ANCIENT_SPAWN_EGG = createYautja(YautjaClass.ANCIENT);
 
-    /** The first Champion. [stated] "named with their own spawn eggs". */
+    /** The first Champion. */
     public static final BLibHolder<SpawnEggItem> YAUTJA_WOLF_SPAWN_EGG = createYautja(YautjaClass.WOLF);
 
-    /** Nov 8 - [stated] spawn eggs drawn as faces: the bare worshipper face, and the masked warrior. */
+    /** Spawn eggs drawn as faces: the bare worshipper face, and the masked warrior. */
     public static final BLibHolder<SpawnEggItem> WORSHIPPER_SPAWN_EGG = create("worshipper", PredatorEntityTypes.WORSHIPPER);
 
     public static final BLibHolder<SpawnEggItem> WARRIOR_SPAWN_EGG = create("worshipper_warrior", PredatorEntityTypes.WORSHIPPER_WARRIOR);
@@ -67,8 +61,7 @@ public class PredatorSpawnEggItems {
     private static BLibHolder<SpawnEggItem> createYautja(YautjaClass yautjaClass) {
         var data = new CompoundTag();
 
-        // ⚠ The id is required: the item's entity_data component is written with an id, and a spawn egg reads it to
-        // decide what to spawn. It names the same yautja entity the classic egg spawns.
+        // The id is required: a spawn egg reads it from entity_data to decide what to spawn (the same yautja entity).
         data.putString("id", "avp_predator:yautja_jungle");
         data.putString("SpawnClass", yautjaClass.serializedName());
 

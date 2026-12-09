@@ -12,8 +12,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Nov 8 - [stated] "Hunter feast using different" meats: each cooked meat on the platter adds its own buff (the
- * approved table). Up to three different meats per feast; every buff lasts 5 minutes.
+ * The Hunter feast's meats: each cooked meat on the platter adds its own buff. Up to three different meats per feast;
+ * every buff lasts 5 minutes.
  */
 public enum FeastMeat {
 

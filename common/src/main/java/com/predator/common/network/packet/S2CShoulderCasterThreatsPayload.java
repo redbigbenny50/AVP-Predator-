@@ -11,9 +11,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * Nov 21 - to a shoulder caster's shooter only: the entities near them that are attacking them right now. A mob's
- * target lives on the server alone (the client never hears who a mob is after), so the server works this out and the
- * shooter's client uses it to put attackers first in the auto lock, and as the only thing auto fire shoots at.
+ * To a shoulder caster's shooter only: the entities attacking them right now. Mob targets live only on the server, so
+ * the server works this out; the client puts attackers first in the auto lock and auto fire shoots only at them.
  *
  * @param entityIds the attackers' entity ids, sorted; empty when there are none or the targeting is off
  */

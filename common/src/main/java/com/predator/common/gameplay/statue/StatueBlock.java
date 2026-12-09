@@ -31,15 +31,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 8 - a Mason statue. One block per statue kind, made of parts: 1x1 or 2x2 across, 1 to 4 blocks tall.
- * <ul>
- * <li>Placed facing the player; the parts grow to the statue's right ({@code part_x}), up ({@code part_y}) and back
- * ({@code part_z}). Placement fails if any part's space is taken - never half a statue.</li>
- * <li>Only the ORIGIN part has a block entity and draws the statue (every part's model is empty); the others are there
- * for collision and so it cannot be built into. Breaking any part breaks the whole statue, which drops once.</li>
- * <li>[stated] "if you right click a statue it should mirror. So you can have one on each side of the doorway" - an
- * empty hand flips {@code mirrored} on every part.</li>
- * </ul>
+ * A Mason statue: one block per kind, in parts 1x1 or 2x2 across and 1 to 4 tall, growing right ({@code part_x}), up
+ * ({@code part_y}) and back ({@code part_z}) from the placed origin. Placement fails if any part's space is taken. Only
+ * the origin has a block entity and draws the statue; breaking any part breaks the whole, dropping once. An empty-hand
+ * right click flips {@code mirrored}, for a pair either side of a doorway.
  */
 public class StatueBlock extends HorizontalDirectionalBlock implements EntityBlock {
 
@@ -54,9 +49,8 @@ public class StatueBlock extends HorizontalDirectionalBlock implements EntityBlo
     public static final BooleanProperty MIRRORED = BooleanProperty.create("mirrored");
 
     /**
-     * Nov 9 - eight directions ([stated] "The statues need to be able to place diagnolly"): when set, the statue faces
-     * 45 degrees clockwise of {@link #FACING}. Only the model turns - the statue keeps its blocks, so its base corners
-     * overhang them by 3 px (1x1) to 7 px (2x2), as he chose.
+     * When set, the statue faces 45 degrees clockwise of {@link #FACING}. Only the model turns, so its base overhangs
+     * the blocks by 3 px (1x1) to 7 px (2x2).
      */
     public static final BooleanProperty DIAGONAL = BooleanProperty.create("diagonal");
 
@@ -126,7 +120,7 @@ public class StatueBlock extends HorizontalDirectionalBlock implements EntityBlo
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        // Nov 9 - the nearest of eight directions, facing the player. A diagonal keeps the cardinal it sits 45 degrees
+        // The nearest of eight directions, facing the player. A diagonal keeps the cardinal it sits 45 degrees
         // clockwise of (yaw grows clockwise: south 0, west 90, north 180, east 270).
         var toPlayer = context.getRotation() + 180.0F;
         var diagonal = Math.floorMod(Math.round(toPlayer / 45.0F), 8) % 2 == 1;

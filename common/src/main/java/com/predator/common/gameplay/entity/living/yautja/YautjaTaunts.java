@@ -19,22 +19,10 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
- * The yautja's taunting laugh. [stated] It plays "when they use the smoke bomb and also when they kill a hard enemy
- * something with alot of health and defense ... praetorians predaliens crushers queens empress harbinger. anyone using
- * a high dps weapon sniper gatling gun smart gun high hitting pred weapons or if anyone dies to a trip mine."
- * <h2>What counts</h2>
- * <ul>
- * <li>A kill by a yautja (directly or by its projectile) of anything in {@code #avp_predator:taunt_worthy_kills} —
- * avp_alien's praetorian, predalien, crusher, queen, empress and harbinger tags, plus the vanilla bosses.</li>
- * <li>…or of anything big and armoured that the tag does not know about: {@link #HARD_HEALTH} max health AND
- * {@link #HARD_ARMOR} armour, so a modded boss counts without being listed.</li>
- * <li>…or of anyone holding a weapon in {@code #avp_predator:taunt_worthy_weapons} — the sniper, Old Painless, the
- * smartgun, and the heavy predator weapons.</li>
- * <li>Any death to a trip mine a YAUTJA laid. The owning yautja laughs if it is still nearby; if it is gone, the laugh
- * comes from where the mine was. A player's own mine does not set it off — there is no predator to laugh.</li>
- * <li>The smoke bomb, when the Hunter escapes (pass 3 calls {@link #taunt}).</li>
- * </ul>
- * One laugh per yautja per {@link #COOLDOWN_TICKS}, so a fight with several kills is not a laugh track.
+ * The yautja's taunting laugh. It plays for a yautja's kill of anything in {@code #avp_predator:taunt_worthy_kills},
+ * anything with at least {@link #HARD_HEALTH} max health and {@link #HARD_ARMOR} armour, or anyone holding a weapon in
+ * {@code #avp_predator:taunt_worthy_weapons}; for any death to a yautja-laid trip mine (from the owner if nearby, else
+ * from the mine); and when a Hunter escapes with a smoke bomb. One laugh per yautja per {@link #COOLDOWN_TICKS}.
  */
 public final class YautjaTaunts {
 

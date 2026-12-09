@@ -9,9 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 18 - the shoulder caster's trigger and target, from the shooter's client: pressed, released, abandoned, or a new
- * target (an entity id, -1 for none, and whether its lock has closed). The server decides what any of it means
- * (ShoulderCaster).
+ * The shoulder caster's trigger and target, from the shooter's client: pressed, released, abandoned, a new target
+ * (entity id or -1, and whether its lock closed) or a hotkey. The server decides what it means (ShoulderCaster).
  *
  * @param action   {@link #PRESS}, {@link #RELEASE}, {@link #CANCEL}, {@link #TARGET}, {@link #TOGGLE_TARGETING} or
  *                 {@link #STAND_DOWN}
@@ -36,10 +35,10 @@ public record C2SShoulderCasterPayload(
     /** The target changed, or its lock closed. */
     public static final int TARGET = 3;
 
-    /** Nov 21 - the auto-targeting hotkey. */
+    /** The auto-targeting hotkey. */
     public static final int TOGGLE_TARGETING = 4;
 
-    /** Nov 21 - the stand down hotkey. */
+    /** The stand down hotkey. */
     public static final int STAND_DOWN = 5;
 
     /** The payload's id. */

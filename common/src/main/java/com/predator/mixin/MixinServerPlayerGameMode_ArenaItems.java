@@ -16,9 +16,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 8 - a fighter cannot use an arena-only item on a block that keeps items (a decorated pot, a chiseled bookshelf, a
- * lectern, a jukebox, a campfire, any modded block entity): it would outlive the fight there. Using it on plain blocks,
- * and using ordinary items, is untouched.
+ * A fighter cannot use any held item on a block that keeps items (a decorated pot, lectern, jukebox, campfire, any
+ * modded block entity): it would outlive the fight there. Plain blocks are untouched.
  */
 @Mixin(ServerPlayerGameMode.class)
 public abstract class MixinServerPlayerGameMode_ArenaItems {

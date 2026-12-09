@@ -55,12 +55,8 @@ public class ItemModelProvider extends FabricModelProvider {
         generateStandardItem(generators, PredatorItems.VERITANIUM_SHARD);
         generateStandardItem(generators, PredatorItems.NET);
 
-        // ⚠ COMBI_STICK and GAUNTLET are NOT generated. They ship hand-written models with
-        // "parent": "builtin/entity", which tells vanilla to build NOTHING and hand rendering to the registered
-        // item renderer. generateStandardItem would overwrite them with item/generated sprite models, and then
-        // vanilla's baked sprite AND the geo model both draw — which is the jumbled mess.
-        // ⚠ NOT generated — the gauntlet ships a hand-written models/item/gauntlet.json carrying only display
-        // transforms, because its geometry comes from the geo models and datagen would overwrite it with a sprite.
+        // COMBI_STICK and GAUNTLET are not generated: they ship hand-written "builtin/entity" models with display
+        // transforms, and a generated sprite model would draw on top of the geo model.
         generateStandardItem(generators, PredatorItems.VERITANIUM_DART);
         generateStandardItem(generators, PredatorItems.FIRE_PELLET);
 

@@ -13,24 +13,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Nov 18 - the shoulder caster's first-person reticle: [stated] a red triangle whose three sides "come in from the
- * sides and lock onto the target".
+ * The shoulder caster's first-person reticle: a red triangle whose sides slide in from outside and close, fully opaque,
+ * at lock. Projected with the last frame's camera so it stays on the target's middle even with view bobbing.
  * <p>
- * Each side starts well out along its own outward direction and slides in as the lock closes, easing to a stop - closed
- * and fully opaque at the moment of lock, when the lock sound plays. Drawn over the target's middle, projected with the
- * camera of the frame just drawn, so it sits on the target even with view bobbing; nothing is drawn when the target is
- * behind the camera.
- * <p>
- * Nov 21 - and the caster's status readout, [stated] "we can add them to the hud like we did the smart gun": two lines
- * with an accent rule, shown while the caster is selected and the mask is on ([stated] "without the mask theres no
- * hud") - the targeting mode (AUTO FIRE / AUTO TARGET / TARGET OFF) and ready / stood down, each with the key that
- * changes it. Same font and size as everything else; the key names are the player's actual bindings. [stated] moved "to
- * the lower right side of the screen in the area above the hotbars level so other mod icons cant block it and its not
- * center of your screen": right-aligned to the screen's right edge, its bottom just above the top of the hotbar.
+ * Also the caster's two-line status readout (targeting mode and ready / stood down, each with its key), shown lower
+ * right above the hotbar while the caster is selected and the mask is worn.
  */
 public final class ShoulderCasterReticle {
 
-    /** [stated] red - the same red as the lasers. */
+    /** The same red as the lasers. */
     private static final int RED = 0xE81E25;
 
     /** The closed triangle's corner distance from its middle, GUI pixels. */
@@ -44,13 +35,13 @@ public final class ShoulderCasterReticle {
 
     private static final int THICKNESS = 2;
 
-    /** Nov 21 - how far in from the screen's right edge the readout's accent rule sits, GUI pixels. */
+    /** How far in from the screen's right edge the readout's accent rule sits, GUI pixels. */
     private static final int STATUS_EDGE = 4;
 
-    /** Nov 21 - vanilla's hotbar height: the readout sits above it, clear of anything drawn at hotbar level. */
+    /** Vanilla's hotbar height: the readout sits above it, clear of anything drawn at hotbar level. */
     private static final int HOTBAR_HEIGHT = 22;
 
-    /** Nov 21 - the gap between the readout and the top of the hotbar, GUI pixels. */
+    /** The gap between the readout and the top of the hotbar, GUI pixels. */
     private static final int STATUS_LIFT = 4;
 
     private ShoulderCasterReticle() {
@@ -120,7 +111,7 @@ public final class ShoulderCasterReticle {
         }
     }
 
-    /** Nov 21 - the two status lines, while the caster is selected in the worn gauntlet (up or stood down). */
+    /** The two status lines, while the caster is selected in the worn gauntlet and the mask is on. */
     private static void status(GuiGraphics graphics, Minecraft minecraft, Player player) {
         var gauntlet = GauntletItem.equipped(player);
 
@@ -143,8 +134,7 @@ public final class ShoulderCasterReticle {
         var stance = Component.translatable("gauntlet.avp_predator.caster.hud." + (down ? "stood_down" : "ready")).getString()
             + " [" + standKey + "]";
 
-        // Nov 21 - lower right, above the hotbar's top edge: the rule at the right edge, the lines right-aligned to it.
-        // With the mask's HUD frame showing, it moves in from the frame's honeycomb and up above its corner slashes.
+        // Lower right, above the hotbar, right-aligned. With the mask's HUD frame showing it moves inside the frame.
         var right = graphics.guiWidth() - STATUS_EDGE - 4;
         var bottom = graphics.guiHeight() - HOTBAR_HEIGHT - STATUS_LIFT;
 
@@ -154,8 +144,7 @@ public final class ShoulderCasterReticle {
         }
 
         var top = bottom - (font.lineHeight * 2 + 2);
-        // Nov 21 - the readout takes the mask HUD's colour: red, or green in EM vision. The lock triangle stays red,
-        // as the lasers do.
+        // The readout takes the mask HUD's colour (red, or green in EM vision); the lock triangle stays red.
         var colour = com.predator.client.hud.MaskHud.color();
         var lit = 0xFF000000 | colour;
         var dim = 0x8C000000 | colour;

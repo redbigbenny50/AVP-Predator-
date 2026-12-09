@@ -8,8 +8,8 @@ import java.util.function.Consumer;
 public class EnUsAdvancementProvider {
 
     /**
-     * The yautja honor tab. ⚠ The advancement JSONs themselves are hand-written under resources/data (this mod has no
-     * advancement datagen), so only their titles and descriptions come from here.
+     * The yautja honor tab. The advancement JSONs are hand-written under resources/data, so only their titles and
+     * descriptions come from here.
      */
     public static final Consumer<FabricLanguageProvider.TranslationBuilder> CONSUMER = builder -> {
         builder.add("advancements.avp_predator.hunt.root.title", "Yautja Honor");
@@ -34,7 +34,7 @@ public class EnUsAdvancementProvider {
         builder.add("advancements.avp_predator.hunt.survive_the_hunt.description", "Live through all three nights of a hunt");
         builder.add("advancements.avp_predator.hunt.hunters_trophy.title", "Hunter's Trophy");
         builder.add("advancements.avp_predator.hunt.hunters_trophy.description", "Kill a Hunter");
-        // Nov 23 - the Youngblood Challenge.
+        // The Youngblood Challenge.
         builder.add("advancements.avp_predator.hunt.blood_to_rights.title", "Blood to Rights");
         builder.add("advancements.avp_predator.hunt.blood_to_rights.description", "Beat all three young yautja of a challenge, one on one");
         builder.add("advancements.avp_predator.hunt.threes_a_crowd.title", "Three's a Crowd");

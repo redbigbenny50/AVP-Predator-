@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-/** The hand caster's two clips — [stated] "idle which is its normal mode and fire when it fires the shot." */
+/** The hand caster's two clips: idle, and fire when it shoots. */
 public class HandCasterAnimator extends AzItemAnimator {
 
     public static final String NAME = "hand_caster";

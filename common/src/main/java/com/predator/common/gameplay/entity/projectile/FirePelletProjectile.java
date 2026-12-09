@@ -21,29 +21,19 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
 /**
- * The gauntlet's fire pellet: a ghast fireball's little cousin. Flies dead straight at full-arrow speed, then drops;
- * ignites whatever it touches.
- * <h2>His spec</h2> [stated] "you fire them out of the gauntlet like bullets and they ignite whatever it touches so
- * trees leaves mobs etc. anything thats ignitable ... surrounded in particles of orange, yellow, and white and has a
- * small trail ... flys straight for a good distance before falling to the ground. think like a fully charged arrow but
- * its a straight trajectory." Physical reference: a ghast fireball, much smaller.
- * <h2>Damage, as he settled it</h2> An IMPACT hit of {@link #IMPACT_DAMAGE} as ordinary thrown-projectile damage —
- * which is the part that still lands on a fire-resistant player, since Fire Resistance only cancels fire-type damage —
- * plus vanilla's own burning for {@link #BURN_SECONDS}. [stated] "i didnt want to make a new damage type i was saying
- * the impact would hurt fire resistant players still and lets have it burn for only 3 seconds." No custom damage type,
- * no mob effect, nothing rides the target: hit, burst, gone.
- * <h2>⚠ Dials are non-final statics</h2> A {@code static final} primitive is inlined by javac and cannot be
- * hot-swapped.
+ * The gauntlet's fire pellet, a small ghast fireball: flies straight, then drops, and ignites whatever it touches.
+ * Deals {@link #IMPACT_DAMAGE} as thrown-projectile damage (which still hurts fire-resistant targets) plus vanilla
+ * burning for {@link #BURN_SECONDS}. The dials are non-final so they can be hot-swapped.
  */
 public class FirePelletProjectile extends ThrowableItemProjectile {
 
-    /** Ticks of zero-gravity flight before it starts to drop. 40 ticks at 3.0 is roughly a hundred blocks. */
+    /** Ticks of zero-gravity flight before it starts to drop. */
     public static int STRAIGHT_TICKS = 40;
 
     /** Gravity once it starts to fall; vanilla's arrow uses 0.05. */
     public static double FALL_GRAVITY = 0.05;
 
-    /** On contact, as thrown-projectile damage. A bit under the dart's 4 (base 1.5 x speed 2.6, ceiled). */
+    /** On contact, as thrown-projectile damage. */
     public static float IMPACT_DAMAGE = 3.0F;
 
     /** Vanilla burning, which is 1 damage per second for ordinary targets. */
@@ -71,7 +61,7 @@ public class FirePelletProjectile extends ThrowableItemProjectile {
         return PredatorItems.FIRE_PELLET.get();
     }
 
-    /** ⚠ Straight first, then a normal fall. ThrowableProjectile's own 0.99 air drag still applies throughout. */
+    /** Straight first, then a normal fall. ThrowableProjectile's 0.99 air drag applies throughout. */
     @Override
     protected double getDefaultGravity() {
         return tickCount < STRAIGHT_TICKS ? 0.0 : FALL_GRAVITY;
@@ -106,10 +96,10 @@ public class FirePelletProjectile extends ThrowableItemProjectile {
 
         var entity = result.getEntity();
 
-        // ⚠ TECH, not thrown: the gauntlet fires it — see YautjaTier.techDamage. A player's pellet is unchanged.
+        // Tech damage, not thrown: the gauntlet fires it (see YautjaTier.techDamage). A player's pellet is unchanged.
         entity.hurt(damageSources().thrown(this, getOwner()), YautjaTier.scaleTech(getOwner(), IMPACT_DAMAGE));
 
-        // ⚠ Fire-immune mobs (blazes and kin) take the impact and nothing more.
+        // Fire-immune mobs take the impact and nothing more.
         if (!entity.fireImmune()) {
             entity.igniteForSeconds(BURN_SECONDS);
         }
@@ -126,7 +116,7 @@ public class FirePelletProjectile extends ThrowableItemProjectile {
             return;
         }
 
-        // ⚠ "Anything ignitable": vanilla's own rule for where fire may exist — flammable neighbour, or a solid top.
+        // Vanilla's own rule for where fire may exist: a flammable neighbour, or a solid top.
         var firePos = result.getBlockPos().relative(result.getDirection());
 
         if (BaseFireBlock.canBePlacedAt(level(), firePos, result.getDirection())) {

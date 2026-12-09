@@ -13,18 +13,11 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Renders the trip mine geo, turned to sit on whatever surface it is mounted to.
- * <h2>⚠⚠ THE ROTATION IS OURS, NOT BLib's</h2> BLib rotates any block carrying vanilla's {@code facing} property, on
- * the assumption the model faces NORTH. This geo is authored on the FLOOR (pointing UP), and the block's property is
- * named {@code mount} precisely so BLib leaves it alone — see {@link TripMineBlock}.
- * <h2>⚠⚠ ABOVE THE PIPELINE, NOT IN preRenderEntry</h2> The first version rotated in {@code preRenderEntry}. BLib runs
- * that hook for the main pass AND AGAIN for every render layer's re-render, on a pose stack that still carries the main
- * pass's transform — so the glow layer was rotated twice and drew off the mine. Rotating here, before
- * {@code super.render}, the main pass and every layer inherit one rotation. Rotating about the block CENTRE means
- * BLib's own bottom-centre translate then lands on the centre of the mounting face, so the geo's base sits flush
- * against a wall or ceiling exactly as it sits on a floor.
- * <p>
- * ⚠ The six rotations are the same table as {@code TripMineBlock.rotateFromUp}. Change both or neither.
+ * Renders the trip mine geo, turned to sit on the surface it is mounted to. The geo is authored on the floor, and the
+ * property is named {@code mount} so BLib's own {@code facing} rotation leaves it alone (see {@link TripMineBlock}).
+ * The turn is applied here, before {@code super.render}, not in {@code preRenderEntry}: BLib runs that hook again for
+ * each render layer on a pose that already has it, so layers would rotate twice. The six rotations match
+ * {@code TripMineBlock.rotateFromUp}; change both or neither.
  */
 public class TripMineRenderer extends AzBlockEntityRenderer<TripMineBlockEntity> {
 

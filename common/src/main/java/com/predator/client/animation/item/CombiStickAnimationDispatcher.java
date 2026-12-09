@@ -12,32 +12,19 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Plays the combi stick's own open, loop and close on the ITEM model.
- * <h2>⚠⚠ THIS IS THE HALF THE YAUTJA DOES NOT DO</h2> The yautja plays {@code attack.spear.open} on its body; this
- * plays {@code combi.open} on the stick, telescoping the segments out. Neither knows about the other — they stay in
- * step because both read the same state on the stack.
+ * Plays the combi stick's open, loop and close clips on the item model. The yautja's body clips are separate; both stay
+ * in step by reading the same state on the stack, so this works for players too.
  * <p>
- * That is also why it works for a PLAYER with no yautja involved at all: his spec is that equipping it opens it,
- * holding it loops, and putting it away closes it. Nothing here is predator-specific.
- * <h2>Why a per-stack memory</h2> ⚠ A dispatch has to fire ON THE TRANSITION, not every tick the state holds. Without
- * remembering what was last played, {@code combi.open} would restart every frame and the segments would never visibly
- * extend.
- * <p>
- * ⚠ Weak keys, so a stack that is dropped, destroyed or garbage collected does not pin an entry forever.
+ * Dispatches only on a state change (remembered per stack, weak keys), otherwise {@code combi.open} would restart every
+ * frame and never visibly extend.
  */
 public final class CombiStickAnimationDispatcher {
 
     private static final Map<ItemStack, CombiStickState> LAST_PLAYED = new WeakHashMap<>();
 
     /**
-     * Holds the stick shut.
-     * <p>
-     * ⚠⚠ WITHOUT THIS THE SPEAR SHOWS FULLY EXTENDED THE MOMENT IT IS EQUIPPED. COLLAPSED used to play nothing, so the
-     * model sat at its BIND POSE — and the geo is authored EXTENDED, because that is the shape everything else animates
-     * away from. The open clip then started from closed, which is the flash he saw: extended, blink, closed, open.
-     * <p>
-     * ⚠ A held pose is the only fix. There is no "play nothing" that lands on closed, because the bind pose is not
-     * closed.
+     * Holds the stick shut. The geo's bind pose is extended, so without a held pose the stick flashes fully open when
+     * first equipped.
      */
     private static final AzCommand<ItemStack> SHUT = AzCommand.<ItemStack>idempotent()
         .play(AzTarget.track(CombiStickAnimator.TRACK), "combi.shut", AzPlayBehaviors.HOLD_ON_LAST_FRAME)
@@ -47,7 +34,7 @@ public final class CombiStickAnimationDispatcher {
         .play(AzTarget.track(CombiStickAnimator.TRACK), "combi.open", AzPlayBehaviors.PLAY_ONCE)
         .build();
 
-    /** ⚠ Idempotent: the loop must NOT restart every tick or the stick would jitter in the hand. */
+    /** Idempotent so the loop does not restart every tick and jitter in the hand. */
     private static final AzCommand<ItemStack> LOOP = AzCommand.<ItemStack>idempotent()
         .play(AzTarget.track(CombiStickAnimator.TRACK), "combi.loop", AzPlayBehaviors.LOOP)
         .build();
@@ -60,10 +47,9 @@ public final class CombiStickAnimationDispatcher {
         throw new UnsupportedOperationException();
     }
 
-    /** Called from the renderer each frame; dispatches only when the state has actually changed. */
     /**
-     * ⚠ Needs the HOLDER, not just the stack: BLib keys an item animator by the entity carrying it, so the same stack
-     * in two different hands animates independently. Passing null would silently animate nothing.
+     * Called from the renderer each frame; dispatches only when the state has changed. Needs the holder because BLib
+     * keys item animators by the carrying entity; a null holder animates nothing.
      */
     public static void update(Entity holder, ItemStack stack) {
         if (holder == null || !(stack.getItem() instanceof CombiStickItem)) {
@@ -84,9 +70,7 @@ public final class CombiStickAnimationDispatcher {
             case EXTENDED -> LOOP.dispatchForItem(holder, stack);
             case CLOSING -> CLOSE.dispatchForItem(holder, stack);
 
-            // ⚠ COLLAPSED holds combi.shut. It used to play nothing, on the assumption that the bind pose WAS
-            // the closed shape — it is not, the geo is authored extended, so the spear appeared fully open until
-            // the first clip fired.
+            // Hold combi.shut: the bind pose is extended, not closed.
             case COLLAPSED -> SHUT.dispatchForItem(holder, stack);
         }
     }

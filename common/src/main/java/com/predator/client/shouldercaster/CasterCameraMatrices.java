@@ -6,11 +6,8 @@ import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 /**
- * Nov 18 - the world camera, captured at the top of each world render, so the shoulder caster's reticle can put the
- * triangle where the target is on screen.
- * <p>
- * ⚠ Captured, not rebuilt: the field of view moves with sprinting, speed effects and other mods, and by the time the
- * HUD draws the projection has been swapped for the GUI's flat one. Positions are camera-relative.
+ * The world camera, captured at the top of each world render so the shoulder caster's reticle can find the target on
+ * screen. Captured, not rebuilt: FOV changes with sprinting and effects, and by HUD time the projection is the GUI's.
  */
 public final class CasterCameraMatrices {
 
@@ -82,7 +79,7 @@ public final class CasterCameraMatrices {
         vector.mul(FRUSTUM);
         vector.mul(PROJECTION);
 
-        // ⚠ Behind the camera w is negative, and dividing by it would put the triangle MIRRORED in front of the player.
+        // Behind the camera w is negative; dividing by it would mirror the triangle in front of the player.
         if (vector.w <= 0.0F) {
             return null;
         }

@@ -19,23 +19,11 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Runs each player's hunt through its stages. Pass 2: the Hunter's Moon and phase 1. Pass 3 adds the attack.
- * <h2>The timeline, as he ruled it</h2>
- * <ol>
- * <li><b>Worthy</b> — honor reached the threshold (see {@link YautjaHonor}). Nothing visible happens.</li>
- * <li><b>The Hunter's Moon</b> — the next full-moon night: [stated] "The hunters moon shines a foreboding presence".
- * Sleeping through it is allowed: [stated] "they will hear the clicking as they fade out and when they wake up the
- * corpse is at the closest open spot near their bed."</li>
- * <li><b>Phase 1</b> — "the following sunrise": clicks, glimpses, and the calling-card corpse outside the player's door
- * or wherever they spend the most time.</li>
- * <li><b>Awaiting the attack</b> — phase 2 comes the following night. [stated] Sleep is refused on attack nights.</li>
- * </ol>
- * <h2>The hunt waits, it is never skipped</h2> [stated] "dimension the yautja will wait same as if they die or log out.
- * you cant skip the hunt." Everything here only advances while the player is in the overworld and alive, and each stage
- * needs its OWN conditions met with the player present — so someone who spends phase 1's day in the Nether comes back
- * to a phase 1 that has not happened yet, rather than to a hunt that ran on without them.
- * <h2>Time</h2> Read from the overworld clock: day = {@code dayTime / 24000}, daylight is ticks 0-12000 of that day,
- * night 13000-23000. The full moon is vanilla's moon phase 0 — every 8th night.
+ * Runs each player's hunt through its stages: worthy (honor reached, see {@link YautjaHonor}), the Hunter's Moon on the
+ * next full-moon night, phase 1 the following day (clicks, glimpses, the calling-card corpse), then the attack the
+ * night after (sleep is refused on attack nights). The hunt waits, never skips: it only advances while the player is
+ * alive in the overworld. Time is the overworld clock: day = {@code dayTime / 24000}, daylight 0-12000, night
+ * 13000-23000; the full moon is moon phase 0.
  */
 public final class HuntDirector {
 
@@ -70,7 +58,7 @@ public final class HuntDirector {
 
     private static final int GLIMPSE_MAX_TICKS = 3000;
 
-    /** "At the edge of your distance": far enough to be a shape, not a mob in your face. */
+    /** Far enough to be a shape at the edge of view, not a mob in your face. */
     private static final double GLIMPSE_MIN_DISTANCE = 40.0;
 
     private static final double GLIMPSE_MAX_DISTANCE = 56.0;
@@ -90,12 +78,12 @@ public final class HuntDirector {
         var huntLedger = HuntLedger.get(serverLevel.getServer());
         var honorLedger = HonorLedger.get(serverLevel.getServer());
 
-        // Oct 16 - [stated] the game rule switches the hunting off entirely: nothing begins, and anything running ends.
+        // The game rule switches hunting off entirely: nothing begins, and anything running ends.
         var disabled = com.predator.common.registry.init.PredatorGameRules.areYautjaHuntsDisabled(serverLevel);
 
-        // ⚠ OFFLINE players' hunts too, not just those online below. Their Hunter only removes itself once its hunt is
-        // gone from the ledger (Yautja checks isCurrentHunter every 100 ticks), so a hunt left in the ledger kept its
-        // Hunter waiting by an empty base until that player logged back in. Once a second is plenty for a switch.
+        // Offline players' hunts too: their Hunter only removes itself once its hunt is gone from the ledger. Once a
+        // second
+        // is plenty for a switch.
         if (disabled && gameTime % 20 == 0) {
             for (var running : huntLedger.runningHunts()) {
                 withdraw(serverLevel, huntLedger, running, HuntLedger.Stage.NONE);
@@ -105,8 +93,9 @@ public final class HuntDirector {
         for (var player : serverLevel.players()) {
             var entry = huntLedger.entry(player.getUUID());
 
-            // ⚠ BEFORE the alive/spectator skip: a dead or spectating player's running hunt still has to end. Only
-            // ever withdraws a hunt that exists, so an idle player costs one field read.
+            // Before the alive/spectator skip: a dead or spectating player's running hunt still has to end. An idle
+            // player
+            // costs one field read.
             if (disabled || entry.exempt) {
                 if (entry.stage != HuntLedger.Stage.NONE) {
                     withdraw(serverLevel, huntLedger, entry, HuntLedger.Stage.NONE);
@@ -143,9 +132,9 @@ public final class HuntDirector {
 
         switch (entry.stage) {
             case NONE -> {
-                // ⚠ Not the same moon a hunt just ended under (a debug stop, or a hunt over before dawn): the next one.
-                // Nov 29 - a player the Jungle Clan is at war with is hunted on the moon whether worthy or not.
-                // Read only on a full-moon night, not every tick.
+                // Not the same moon a hunt just ended under. A player the Jungle Clan is at war with is hunted whether
+                // worthy or
+                // not. Read only on a full-moon night.
                 if (
                     isNight && level.getMoonPhase() == 0 && day != entry.moonDay && (worthy && entry.autoHunt
                         || com.predator.common.gameplay.clan.ClanReputation.rank(
@@ -153,7 +142,7 @@ public final class HuntDirector {
                             com.predator.common.gameplay.clan.YautjaClan.JUNGLE
                         ).hostile())
                 ) {
-                    // Oct 16 - the breather after a lost hunt: this moon passes them by, and the next one is a hunt.
+                    // The breather after a lost hunt: this moon passes them by, and the next one is a hunt.
                     if (entry.skipNextMoon) {
                         ledger.skipMoon(entry, day);
                         player.sendSystemMessage(
@@ -175,8 +164,9 @@ public final class HuntDirector {
                     playClick(player, level);
                 }
 
-                // Dec 4 - "a different day", not "a later day": with the clock set back (/time set) the day number is
-                // lower than the moon's, and the hunt stood still until the clock caught up - hundreds of days.
+                // "A different day", not "a later day": with the clock set back (/time set) the day number can be lower
+                // than the
+                // moon's.
                 if (
                     isDaylight && day != entry.moonDay
                         && com.predator.common.gameplay.clan.ClanReputation.rank(
@@ -184,8 +174,8 @@ public final class HuntDirector {
                             com.predator.common.gameplay.clan.YautjaClan.JUNGLE
                         ).hostile()
                 ) {
-                    // Nov 29 - [stated] a death squad skips the observation: no clicks, glimpses or calling card,
-                    // it comes the next night.
+                    // A death squad skips the observation (no clicks, glimpses or calling card): it comes the next
+                    // night.
                     ledger.setStage(entry, HuntLedger.Stage.AWAITING_ATTACK);
                 } else if (isDaylight && day != entry.moonDay) {
                     ledger.setStage(entry, HuntLedger.Stage.PHASE_ONE);
@@ -210,13 +200,13 @@ public final class HuntDirector {
                             .nextInt(GLIMPSE_MAX_TICKS - GLIMPSE_MIN_TICKS);
                     }
 
-                    // ⚠ Every five seconds, not every tick: a try that finds no room scans the whole door search area.
+                    // Every five seconds, not every tick: a try that finds no room scans the whole door search area.
                     if (!entry.callingCardPlaced && (gameTime % CALLING_CARD_RETRY_TICKS == 0 || timeOfDay >= CALLING_CARD_DEADLINE)) {
                         tryPlaceCallingCardAtHome(level, player, ledger, entry, timeOfDay >= CALLING_CARD_DEADLINE);
                     }
                 } else if (isNight && entry.callingCardPlaced) {
-                    // ⚠ Only once the calling card has actually been left — a player who was away all day comes
-                    // back to a phase 1 still waiting for them.
+                    // Only once the calling card has been left: a player who was away all day comes back to phase 1
+                    // still waiting.
                     ledger.setStage(entry, HuntLedger.Stage.AWAITING_ATTACK);
                 }
             }
@@ -272,9 +262,9 @@ public final class HuntDirector {
         }
     }
 
-    // ---------------------------------------------------------------- the attack (pass 3a)
+    // ---------------------------------------------------------------- the attack
 
-    /** An hour after nightfall — the night has settled before it comes. */
+    /** An hour after nightfall, once the night has settled. */
     private static final int ARRIVAL_TIME = 14000;
 
     /** The Hunter's judgement and targeting are re-run every second. */
@@ -315,10 +305,8 @@ public final class HuntDirector {
             return false;
         }
 
-        // ⚠ A return, or a REPLACEMENT for a Hunter that went missing, keeps the tier already rolled.
-        // Nov 29 - a challenge calls the tier the player chose (set on the entry when it was issued).
-        // Nov 24 - a first arrival uses the rank its glimpses already showed, so the shimmer and the Hunter match.
-        // (Nov 30 merge: both rules kept; the glimpse's own rank is rolled by clan rep, as an arrival's is.)
+        // A return, or a replacement for a missing Hunter, keeps the tier already rolled; a challenge uses the tier the
+        // player chose. A first arrival uses the rank its glimpses already showed, so the shimmer and the Hunter match.
         var challenged = !entry.challengeClass.isEmpty();
         var tier = (returning || replacement || challenged) && !entry.hunterTier.isEmpty()
             ? com.predator.common.gameplay.entity.living.yautja.YautjaTier.byName(entry.hunterTier)
@@ -335,14 +323,14 @@ public final class HuntDirector {
         hunter.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, facing, 0.0F);
         hunter.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), net.minecraft.world.entity.MobSpawnType.EVENT, null);
 
-        // ⚠ Order matters. The hunted player and the return flag are read by applyTierAttributes, so they are set
-        // before setTier, which applies the attributes and heals to the new maximum.
+        // Order matters: the hunted player and the return flag are read by applyTierAttributes, so they are set before
+        // setTier, which applies the attributes and heals to the new maximum.
         hunter.setHuntedPlayer(player.getUUID());
         hunter.setHuntReturn(returning);
         hunter.setHunter(true);
         hunter.setTier(tier);
 
-        // Nov 29 - a champion challenge: the champion itself (Wolf), with its own look, kit and champion bonus.
+        // A champion challenge: the champion itself (Wolf), with its own look, kit and champion bonus.
         var called = com.predator.common.gameplay.entity.living.yautja.YautjaClass.byName(entry.challengeClass);
 
         if (challenged && called.isChampion()) {
@@ -352,7 +340,7 @@ public final class HuntDirector {
             hunter.rollLoadout();
         }
 
-        // The Hunter's grenades: two explosives for walls and a combat kind — re-rolled now the tier is known.
+        // The Hunter's grenades: two explosives for walls and a combat kind, re-rolled now the tier is known.
         hunter.stockGrenades();
         hunter.setPersistenceRequired();
         hunter.setHuntBareHanded(HunterJudgement.isUnarmed(player));
@@ -360,7 +348,7 @@ public final class HuntDirector {
         level.addFreshEntity(hunter);
         hunter.setTarget(player);
 
-        // Nov 29 - a Blood Feud or War Enemy: the rest of the death squad, Blooded, sent once a night.
+        // A Blood Feud or War Enemy: the rest of the death squad, Blooded, sent once a night.
         if (!replacement) {
             sendSquad(
                 level,
@@ -393,7 +381,7 @@ public final class HuntDirector {
 
     /**
      * The Hunter's squad: ordinary (not Hunter) Blooded yautja beside it, set on the player. They count as a return
-     * attack (no escape), and they leave with the hunt - {@link #isCurrentHunter} keeps them only while it fights.
+     * attack (no escape) and leave with the hunt ({@link #isCurrentHunter} keeps them only while it fights).
      */
     private static void sendSquad(ServerLevel level, ServerPlayer player, BlockPos spot, float facing, int count) {
         for (var i = 0; i < count; i++) {
@@ -418,8 +406,8 @@ public final class HuntDirector {
     }
 
     /**
-     * Behind the player — more than 90 degrees from where they are looking — 32-40 blocks out, on open ground within 16
-     * blocks of their height, and preferably with no line of sight to them. Falls back to any ground spot behind them.
+     * Behind the player (more than 90 degrees from where they look), 32-40 blocks out, on open ground within 16 blocks
+     * of their height, preferably out of their sight. Falls back to any ground spot behind them.
      */
     private static @Nullable BlockPos findArrivalSpot(ServerLevel level, ServerPlayer player) {
         var random = player.getRandom();
@@ -448,7 +436,7 @@ public final class HuntDirector {
 
             var feet = new BlockPos(column.getX(), groundY, column.getZ());
 
-            // Dec 5 - the highest block that is not a leaf is, on a tree, a branch up in its crown.
+            // The highest non-leaf block on a tree is a branch in its crown.
             if (com.predator.common.gameplay.entity.living.yautja.YautjaSpawning.isInTree(level, feet)) {
                 continue;
             }
@@ -484,8 +472,7 @@ public final class HuntDirector {
 
     /**
      * Once a second while the Hunter is out: judge the prey's hotbar, deal with base defences first, then the player.
-     * Also replaces a Hunter that has gone missing (its chunk unloaded, or it was lost) — the stale one removes itself
-     * if it ever comes back, since it is no longer the current Hunter.
+     * Also replaces a Hunter that has gone missing; the stale one removes itself if it comes back.
      */
     private static void tickHunter(ServerLevel level, ServerPlayer player, HuntLedger ledger, HuntLedger.Entry entry) {
         var hunter = entry.hunterId == null
@@ -497,8 +484,8 @@ public final class HuntDirector {
 
             if (entry.hunterMissingTicks >= HUNTER_MISSING_LIMIT) {
                 if (entry.stage == HuntLedger.Stage.FINAL) {
-                    // ⚠ A wounded Hunter lost from its final fight is not re-sent at full health tonight: it returns
-                    // tomorrow, as one that was never found would.
+                    // A wounded Hunter lost from its final fight is not re-sent at full health tonight: it returns
+                    // tomorrow.
                     ledger.markHunterGone(entry, HuntLedger.Stage.AWAITING_RETURN);
                 } else {
                     sendHunter(level, player, ledger, entry, entry.stage == HuntLedger.Stage.RETURN_ATTACK, true);
@@ -511,7 +498,7 @@ public final class HuntDirector {
         entry.hunterMissingTicks = 0;
         hunter.setHuntBareHanded(HunterJudgement.isUnarmed(player));
 
-        // [stated] it has "noted" the base's defences — sentry guns, guards — and takes them out first.
+        // Base defences (sentry guns, guards) are taken out first.
         var current = hunter.getTarget();
 
         if (current != null && current.isAlive() && current != player && isDefence(current, player)) {
@@ -520,8 +507,7 @@ public final class HuntDirector {
 
         var defence = nearestDefence(level, player, hunter);
 
-        // Dec 1 - [stated] a Hunter loses track of a player caked in mud, and the hunt waits: it is not pointed back
-        // at them, and it does not warp to them, until the mud wears off (YautjaMudSense).
+        // A Hunter loses a muddy player and the hunt waits: no retarget and no warp until the mud wears off.
         if (defence == null && com.predator.common.gameplay.entity.living.yautja.YautjaMudSense.hidden(hunter, player)) {
             if (hunter.getTarget() == player) {
                 hunter.setTarget(null);
@@ -539,7 +525,7 @@ public final class HuntDirector {
 
     // ---------------------------------------------------------------- the warp in
 
-    /** [stated] it warps in "if they refuse to come out and face it" — after this long getting nowhere. */
+    /** It warps in to a player who will not come out, after this long getting nowhere. */
     private static final int WARP_AFTER_TICKS = 1200;
 
     /** Within this it is in the fight, not stalled. */
@@ -553,11 +539,8 @@ public final class HuntDirector {
     private static final double WARP_MAX_DISTANCE = 8.0;
 
     /**
-     * [stated] "The hunters are able to infiltrate bases by warping to the player if they refuse to come out and face
-     * it." Counts how long the Hunter has failed to reach a player it cannot see. It only counts while there is no line
-     * of sight between them, so a Hunter fighting at range — caster, bow, spear throws — is never mistaken for a stuck
-     * one. Breaking blocks is part of getting closer: every block it digs through that brings it nearer resets the
-     * count.
+     * Counts how long the Hunter has failed to reach a player it cannot see, for the warp. Only counts without line of
+     * sight, so a ranged fight is never taken for a stall; digging closer resets it.
      */
     private static void checkStall(
         ServerLevel level,
@@ -581,7 +564,7 @@ public final class HuntDirector {
 
         entry.stallTicks += BRAIN_INTERVAL;
 
-        // Before warping in, it tries the wall: [stated] "it will also use grenades to get past walls if it needs too".
+        // Before warping in, it tries grenading the wall.
         if (entry.stallTicks >= BREACH_AFTER_TICKS && level.getGameTime() >= entry.nextBreachTick && throwBreach(level, player, hunter)) {
             entry.nextBreachTick = level.getGameTime() + BREACH_COOLDOWN_TICKS;
         }
@@ -595,17 +578,16 @@ public final class HuntDirector {
     /** Stuck this long, it grenades the wall; the warp still comes at 60 s if that did not open a way. */
     private static final int BREACH_AFTER_TICKS = 300;
 
-    /** [proposed, agreed] at most one breaching grenade every 10 seconds, so it does not level the base. */
+    /** At most one breaching grenade every 10 seconds, so it does not level the base. */
     private static final int BREACH_COOLDOWN_TICKS = 200;
 
     /** Closer than this, it digs or waits for the warp instead of throwing. */
     private static final double BREACH_MIN_DISTANCE = 5.0;
 
     /**
-     * The first block between the Hunter and its prey, if it is one the Hunter cannot dig through — on the break
-     * blacklist (metal, avp_human's industrial walls, the {@code yautja_unbreakable} tag) or past its 4.5 hardness
-     * window — gets an explosive grenade marked as a breach (see YautjaGrenadeProjectile). Anything it CAN dig through
-     * it simply digs. {@return whether one was thrown}
+     * The first block between the Hunter and its prey, if the Hunter cannot dig it (break blacklist, the
+     * {@code yautja_unbreakable} tag, or past its 4.5 hardness window), gets an explosive grenade marked as a breach
+     * (see YautjaGrenadeProjectile). {@return whether one was thrown}
      */
     private static boolean throwBreach(
         ServerLevel level,
@@ -623,7 +605,7 @@ public final class HuntDirector {
             )
         );
 
-        // ⚠ Real grenades from its rack: no explosive left, no breach — the warp is what remains.
+        // Real grenades from its rack: no explosive left, no breach; the warp is what remains.
         var explosive = com.predator.common.registry.init.item.PredatorItems.PRED_GRENADE_EXPLOSIVE.get();
 
         if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK || !hunter.getInventory().hasItem(explosive)) {
@@ -642,7 +624,7 @@ public final class HuntDirector {
 
         var target = hit.getLocation();
 
-        // ⚠ Never at a wall it is standing against: a TNT-strength blast at arm's length would maul the Hunter itself.
+        // Never at a wall it stands against: the blast would maul the Hunter itself.
         if (target.distanceToSqr(eye) < BREACH_MIN_DISTANCE * BREACH_MIN_DISTANCE) {
             return false;
         }
@@ -679,9 +661,8 @@ public final class HuntDirector {
     private static final int WARP_SECOND_CLICK = 15;
 
     /**
-     * Starts a warp: the landing spot is chosen now and the player hears the first click FROM it — [stated] "play the
-     * clicking sound close to the player before it appears then the smokebomb when it does warp in". A second click
-     * follows, then {@link #tickPendingWarp} brings it in. {@return whether a spot was found}
+     * Starts a warp: the landing spot is chosen now and the player hears the first click from it; a second click
+     * follows, then {@link #tickPendingWarp} brings it in with the smoke bomb. {@return whether a spot was found}
      */
     static boolean beginWarp(
         ServerLevel level,
@@ -728,8 +709,9 @@ public final class HuntDirector {
             ) instanceof com.predator.common.gameplay.entity.living.yautja.Yautja hunter
                 && hunter.isAlive()
         ) {
-            // ⚠ The spot is re-checked: the player had a second and a half to build, or a door to shut. If it is no
-            // longer good a fresh one is found; if there is none, the warp is simply lost for tonight.
+            // The spot is re-checked (the player had time to build or shut a door); if it is no longer good a fresh one
+            // is
+            // found, and if there is none the warp is lost for tonight.
             var landing = hunter.level().noCollision(hunter, hunter.getDimensions(hunter.getPose()).makeBoundingBox(spot))
                 ? spot
                 : findWarpSpot(level, player, hunter);
@@ -783,7 +765,7 @@ public final class HuntDirector {
         level.playSound(null, BlockPos.containing(spot), PredatorSoundEvents.YAUTJA_SMOKE_BOMB.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
     }
 
-    /** One click from a given spot, heard only by this player — the same private click as phase 1, placed by hand. */
+    /** One click from a given spot, heard only by this player: the same private click as phase 1, placed by hand. */
     private static void playClickAt(ServerPlayer player, net.minecraft.world.phys.Vec3 at) {
         var random = player.getRandom();
 
@@ -803,8 +785,7 @@ public final class HuntDirector {
 
     /**
      * Behind the player (more than 90 degrees from where they look), 4-8 blocks away, on solid ground with three blocks
-     * of headroom (a yautja is 2.48 tall), and with an unbroken line from its eyes to the player — so it lands in the
-     * same room, not in the wall or on the far side of it.
+     * of headroom, with a clear line from its eyes to the player, so it lands in the same room.
      */
     private static @Nullable net.minecraft.world.phys.Vec3 findWarpSpot(
         ServerLevel level,
@@ -849,7 +830,7 @@ public final class HuntDirector {
     }
 
     private static boolean isStandable(ServerLevel level, BlockPos feet) {
-        // Dec 5 - never in a tree: see YautjaSpawning.isInTree.
+        // Never in a tree: see YautjaSpawning.isInTree.
         return !com.predator.common.gameplay.entity.living.yautja.YautjaSpawning.isInTree(level, feet)
             && level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), net.minecraft.core.Direction.UP)
             && level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
@@ -885,8 +866,8 @@ public final class HuntDirector {
     }
 
     /**
-     * {@return whether this stands guard over the player} — a sentry turret, an iron golem, a wolf (or other pet) the
-     * player tamed, or an avp_human marine. Matched without a compile dependency on avp_human.
+     * {@return whether this stands guard over the player}: a sentry turret, an iron golem, a pet the player tamed, or
+     * an avp_human marine. Matched without a compile dependency on avp_human.
      */
     private static boolean isDefence(net.minecraft.world.entity.LivingEntity candidate, ServerPlayer player) {
         if (candidate instanceof net.minecraft.world.entity.player.Player) {
@@ -911,9 +892,8 @@ public final class HuntDirector {
     }
 
     /**
-     * The Hunter leaves: a burst of smoke where it stood, the smoke-bomb sound, a laugh, and it is gone. Used when the
-     * night ends with it alive, and by the debug stop. Pass 3b's wounded escape (blood trail, waiting spot) builds on
-     * this.
+     * The Hunter leaves: smoke where it stood, the smoke-bomb sound, a taunt, and it is gone. Used when the night ends
+     * with it alive, and by the debug stop.
      */
     static void withdraw(ServerLevel level, HuntLedger ledger, HuntLedger.Entry entry, HuntLedger.Stage next) {
         var hunter = entry.hunterId == null
@@ -944,23 +924,20 @@ public final class HuntDirector {
         }
     }
 
-    // ---------------------------------------------------------------- the escape (pass 3b)
+    // ---------------------------------------------------------------- the escape
 
-    /** [stated] it waits "5 minutes" at the end of the trail. */
+    /** It waits 5 minutes at the end of the trail. */
     private static final int WAIT_TICKS = 6000;
 
-    /** It flees about this far from the player — [stated] "warps 32 blocks from the player". */
+    /** It flees about this far from the player (28-36 blocks). */
     private static final double ESCAPE_MIN_DISTANCE = 28.0;
 
     private static final double ESCAPE_MAX_DISTANCE = 36.0;
 
-    /** Coming this close to it — with it in sight — ends the wait and starts the final fight. */
+    /** Coming this close to it with it in sight ends the wait and starts the final fight. */
     private static final double FOUND_DISTANCE = 12.0;
 
-    /**
-     * {@return whether this Hunter may flee right now} — only during phase 2's attack ([stated] phase 3 has no escape),
-     * and only once.
-     */
+    /** {@return whether this Hunter may flee right now}: only during phase 2's attack, and only once. */
     public static boolean mayEscape(ServerLevel level, com.predator.common.gameplay.entity.living.yautja.Yautja hunter) {
         var playerId = hunter.getHuntedPlayer();
 
@@ -974,12 +951,9 @@ public final class HuntDirector {
     }
 
     /**
-     * Wounded near death, it flees. [stated] "smoke bomb at its feet filling the area with smoke, then it warps ~32
-     * blocks from the player, preferably outside under open sky" and leaves a trail of its glowing blood "from where it
-     * fled to where it is", where it waits 5 minutes.
-     * <p>
-     * ⚠ If there is nowhere to go it simply fights on, and the escape is spent — the clamp that kept it at 10% is
-     * lifted, so it can die.
+     * Wounded near death, it flees: a smoke bomb at its feet, a warp about 32 blocks away (open sky if possible), and a
+     * trail of its glowing blood to where it waits 5 minutes. With nowhere to go it fights on, the escape is spent, and
+     * the clamp that kept it at 10% is lifted.
      */
     public static void escape(ServerLevel level, com.predator.common.gameplay.entity.living.yautja.Yautja hunter) {
         hunter.setHuntEscaped(true);
@@ -1000,7 +974,7 @@ public final class HuntDirector {
         var entry = ledger.entry(player.getUUID());
         var from = hunter.position();
 
-        // The smoke bomb, at its feet: a thick cloud, the sound, and the laugh.
+        // The smoke bomb at its feet: a thick cloud, the sound, and a taunt.
         level.sendParticles(
             net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE,
             from.x,
@@ -1016,18 +990,16 @@ public final class HuntDirector {
         level.playSound(null, hunter.blockPosition(), PredatorSoundEvents.YAUTJA_SMOKE_BOMB.get(), SoundSource.HOSTILE, 1.2F, 1.0F);
         com.predator.common.gameplay.entity.living.yautja.YautjaTaunts.taunt(hunter);
 
-        // ⚠ The trail is laid BEFORE the move: the walking route is planned from where it stands.
+        // The trail is laid before the move: the walking route is planned from where it stands.
         YautjaBloodTrail.lay(level, hunter, destination);
 
         hunter.teleportTo(destination.x, destination.y, destination.z);
         hunter.setTarget(null);
         hunter.setNoAi(true);
 
-        // 🚨 Forget the blow that drove it off. The wait ends early if the player STRIKES it, read as "hurt by them in
-        // the last second" — and the hit that dropped it to 10% was, every time, less than a second ago. So the first
-        // check after the escape (half a second later) counted the escape's own wound as being found, and the Hunter
-        // turned straight round and came back ([tester] "preds actually just run back at you making it kinda
-        // pointless"). Cleared here, only a NEW hit at the end of the trail counts.
+        // Forget the blow that drove it off: being struck in the last second ends the wait, and that hit always
+        // qualifies,
+        // so the Hunter would turn straight back. Only a new hit at the end of the trail counts.
         hunter.setLastHurtByMob(null);
 
         entry.waitUntil = level.getGameTime() + WAIT_TICKS;
@@ -1035,9 +1007,8 @@ public final class HuntDirector {
     }
 
     /**
-     * Waiting at the end of the trail. Found — the player comes within {@link #FOUND_DISTANCE} with it in sight, or
-     * strikes it — and the last fight begins, there and then. Not found in 5 minutes, and it is gone: the trail ends at
-     * an empty spot, and it returns the next night.
+     * Waiting at the end of the trail. Found (the player comes within {@link #FOUND_DISTANCE} with it in sight, or
+     * strikes it) and the last fight begins there. Not found in 5 minutes, and it leaves and returns the next night.
      */
     private static void tickWaiting(ServerLevel level, ServerPlayer player, HuntLedger ledger, HuntLedger.Entry entry, long gameTime) {
         var hunter = entry.hunterId == null
@@ -1059,7 +1030,7 @@ public final class HuntDirector {
         }
 
         var struck = hunter.getLastHurtByMob() == player && hunter.tickCount - hunter.getLastHurtByMobTimestamp() < 20;
-        // Dec 1 - a player caked in mud is not found by sight (YautjaMudSense); striking it still is.
+        // A muddy player is not found by sight (YautjaMudSense); striking it still counts.
         var found = hunter.distanceToSqr(player) <= FOUND_DISTANCE * FOUND_DISTANCE
             && hunter.hasLineOfSight(player)
             && !com.predator.common.gameplay.entity.living.yautja.YautjaMudSense.hidden(hunter, player);
@@ -1073,8 +1044,7 @@ public final class HuntDirector {
     }
 
     /**
-     * About 32 blocks from the player, on open ground — under open sky if at all possible — with room for its height
-     * and no water underfoot.
+     * 28-36 blocks from the player, under open sky if at all possible, with room for its height and no water underfoot.
      */
     private static @Nullable net.minecraft.world.phys.Vec3 findEscapeSpot(
         ServerLevel level,
@@ -1143,7 +1113,7 @@ public final class HuntDirector {
             || entry.stage == HuntLedger.Stage.WAITING
             || entry.stage == HuntLedger.Stage.FINAL;
 
-        // Nov 29 - a death squad yautja stays while its hunt fights, and leaves with it.
+        // A death squad yautja stays while its hunt fights, and leaves with it.
         if (yautja.getTags().contains(DEATH_SQUAD_TAG)) {
             return fighting;
         }
@@ -1152,8 +1122,8 @@ public final class HuntDirector {
     }
 
     /**
-     * The Hunter is dead — the hunt is won. Honor and rep for the kill by its tier, the two post-hunt advancements, and
-     * the hunt is over until the next full moon.
+     * The Hunter is dead and the hunt is won: honor and rep by its tier, the post-hunt advancements, and no hunt until
+     * the next full moon.
      */
     public static void onHunterKilled(
         ServerLevel level,
@@ -1174,9 +1144,9 @@ public final class HuntDirector {
             return;
         }
 
-        // ⚠ Only the player's OWN kill is a won hunt. A Hunter that falls into the void, burns, or is torn apart by
-        // xenos ends the hunt — the player survived it — but earns no kill honor, no trophy and no climb up the
-        // ladder. The killer is read through projectiles and grenades to whoever threw or fired them.
+        // Only the player's own kill (including through projectiles and grenades) is a won hunt. Any other death ends
+        // the
+        // hunt with no kill honor, trophy or ladder climb.
         var killedByPlayer = source.getEntity() != null && playerId.equals(source.getEntity().getUUID());
         var player = server.getPlayerList().getPlayer(playerId);
 
@@ -1189,10 +1159,10 @@ public final class HuntDirector {
             if (player != null) {
                 YautjaHonor.awardWorthyIfDue(player);
             }
-            // Nov 29 - counted for the faction hub.
+            // Counted for the faction hub.
             ledger.countWin(entry);
 
-            // Nov 29 - and clan reputation by the Hunter's tier; a challenge pays its stake back and its own rep.
+            // Clan reputation by the Hunter's tier; a challenge pays its stake back and its own rep.
             if (player != null) {
                 if (entry.challengeStake > 0) {
                     HuntChallenges.onWon(player, entry);
@@ -1214,8 +1184,8 @@ public final class HuntDirector {
     }
 
     /**
-     * Any death. If the Hunter has killed its prey, the hunt is over — it leaves. (Pass 3c leaves the skinned corpse in
-     * place of the player's drops.) A player who dies to anything else is simply paused, as always: the Hunter waits.
+     * Any death. If the Hunter killed its prey, the hunt is lost and over and it leaves. A player who dies to anything
+     * else is only paused: the Hunter waits.
      */
     public static void onDeath(
         ServerLevel level,
@@ -1237,7 +1207,7 @@ public final class HuntDirector {
             return;
         }
 
-        // Nov 29 - a lost challenge: the stake was the price, so no further honor is taken.
+        // A lost challenge: the stake was the price, so no further honor is taken.
         if (entry.challengeStake > 0) {
             HuntChallenges.onLost(player, entry);
             ledger.markLost(entry);
@@ -1245,10 +1215,10 @@ public final class HuntDirector {
             return;
         }
 
-        // Oct 16 - killed by their own Hunter is the one way a hunt is LOST, so it earns the breather.
+        // Killed by their own Hunter is the one way a hunt is lost, so it earns the breather.
         ledger.markLost(entry);
 
-        // Oct 16 - and costs honor ([stated] 50), floored at the unlock threshold so they always stay huntable.
+        // It costs honor (loss_honor in the config), floored at the unlock threshold so they stay huntable.
         var honorLedger = HonorLedger.get(level.getServer());
         var before = honorLedger.entry(player.getUUID()).honor();
         var after = com.predator.common.config.YautjaHonorConfig.honorAfterLoss(before);
@@ -1257,16 +1227,15 @@ public final class HuntDirector {
             honorLedger.setHonor(player.getUUID(), after, com.predator.common.config.YautjaHonorConfig.unlockThreshold());
         }
 
-        // [stated] "you should also get a chat message stating you lost honor". Sent in the same tick as the death;
-        // chat still reaches a player on the death screen. It names what was actually taken, which the floor can make
-        // less than loss_honor, and says the honor HOLDS when the floor took nothing at all.
+        // Tell them in chat what was actually taken (the floor can make it less than loss_honor), or that their honor
+        // holds.
         var lost = before - after;
         var message = lost > 0
             ? "Your Hunter has claimed you. You lost " + lost + " honor (" + after + " remaining)."
             : "Your Hunter has claimed you, but your honor holds at " + after + ".";
 
         player.sendSystemMessage(Component.literal(message).withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
-        // Nov 29 - [stated] "losing a hunt should lower your rep some".
+        // Losing a hunt lowers clan rep.
         com.predator.common.gameplay.clan.ClanRepEvents.onHuntLost(player);
         withdraw(level, ledger, entry, HuntLedger.Stage.NONE);
     }
@@ -1306,7 +1275,7 @@ public final class HuntDirector {
         return beginWarp(level, player, entry, hunter);
     }
 
-    /** {@return whether this death is the player's own Hunter killing them} — read before the hunt is ended. */
+    /** {@return whether this death is the player's own Hunter killing them}, read before the hunt is ended. */
     public static boolean isOwnHunterKill(ServerLevel level, ServerPlayer player, net.minecraft.world.damagesource.DamageSource source) {
         if (
             !(source.getEntity() instanceof com.predator.common.gameplay.entity.living.yautja.Yautja killer)
@@ -1319,10 +1288,8 @@ public final class HuntDirector {
     }
 
     /**
-     * Oct 16 - [stated] "a command ops can use to exempt a player from hunts". Exempting a player mid-hunt ends it now,
-     * online or not: a loaded Hunter leaves in its smoke bomb, and one in an unloaded chunk removes itself when next
-     * loaded, because its hunt is gone from the ledger. Their honor is untouched. {@return whether the exemption
-     * changed}
+     * Exempting a player mid-hunt ends it now, online or not; a Hunter in an unloaded chunk removes itself when next
+     * loaded. Their honor is untouched. {@return whether the exemption changed}
      */
     public static boolean setExempt(net.minecraft.server.MinecraftServer server, java.util.UUID player, boolean exempt) {
         var ledger = HuntLedger.get(server);
@@ -1362,8 +1329,8 @@ public final class HuntDirector {
     // ---------------------------------------------------------------- sleep
 
     /**
-     * {@return whether this player may not sleep} [stated] sleep is refused on the nights the Hunter attacks, so an
-     * attack can never be slept through. Every other night — the Hunter's Moon included — is fine.
+     * {@return whether this player may not sleep}: refused on the nights the Hunter attacks, so an attack is never
+     * slept through. The Hunter's Moon itself is fine.
      */
     public static boolean refusesSleep(ServerPlayer player) {
         var stage = HuntLedger.get(player.server).entry(player.getUUID()).stage;
@@ -1378,10 +1345,7 @@ public final class HuntDirector {
 
     // ---------------------------------------------------------------- clicks
 
-    /**
-     * One click, heard only by the hunted player, from somewhere behind them 10-16 blocks out. Sent as a packet to that
-     * player alone, so nobody else nearby hears a thing.
-     */
+    /** One click from 10-16 blocks behind the hunted player, sent to that player alone so nobody else hears it. */
     public static void playClick(ServerPlayer player, ServerLevel level) {
         var random = player.getRandom();
         var yaw = (player.getYRot() + 180.0F + (random.nextFloat() - 0.5F) * 120.0F) * Mth.DEG_TO_RAD;
@@ -1405,9 +1369,8 @@ public final class HuntDirector {
     }
 
     /**
-     * Shows the hunted player a cloaked yautja standing somewhere ahead of them, 40-56 blocks out, facing them. It is a
-     * client-only picture (see {@code HunterGlimpseClient}) — sent to this one player, nothing spawned on the server.
-     * Skipped silently if no spot ahead has ground to stand on.
+     * Shows the hunted player a cloaked yautja 40-56 blocks ahead, facing them: a client-only picture
+     * ({@code HunterGlimpseClient}), nothing spawned. Skipped if no spot ahead has ground to stand on.
      */
     public static void showGlimpse(ServerPlayer player, ServerLevel level) {
         showGlimpse(level, player);
@@ -1416,9 +1379,9 @@ public final class HuntDirector {
     private static void showGlimpse(ServerLevel level, ServerPlayer player) {
         var random = player.getRandom();
 
-        // Nov 24 - the rank the glimpse shows: the Hunter already out (a return), else the one rolled for this hunt at
-        // its first glimpse, kept until the Hunter arrives (spawnHunter uses it). The client dresses the glimpse as a
-        // yautja of that rank - a Youngblood glimpse is a Brute in Youngblood skin, not the classic Blooded.
+        // The rank the glimpse shows: the Hunter already out, else the one rolled at the first glimpse and kept until
+        // the
+        // Hunter arrives. The client dresses the glimpse as a yautja of that rank.
         var entry = HuntLedger.get(level.getServer()).entry(player.getUUID());
 
         if (entry.hunterTier.isEmpty() && entry.glimpseTier.isEmpty()) {
@@ -1453,7 +1416,7 @@ public final class HuntDirector {
 
             var feet = new BlockPos(column.getX(), groundY, column.getZ());
 
-            // Dec 5 - not on a branch in a tree's crown.
+            // Not on a branch in a tree's crown.
             if (com.predator.common.gameplay.entity.living.yautja.YautjaSpawning.isInTree(level, feet)) {
                 continue;
             }
@@ -1493,8 +1456,7 @@ public final class HuntDirector {
     private static void placeCallingCardByBed(ServerLevel level, ServerPlayer player, HuntLedger ledger, HuntLedger.Entry entry) {
         var bed = player.getRespawnPosition();
 
-        // ⚠ And only a LOADED bed: reading blocks round an unloaded one would load (or generate) its chunks on the
-        // spot.
+        // Only a loaded bed: reading blocks round an unloaded one would load or generate its chunks.
         if (bed == null || player.getRespawnDimension() != Level.OVERWORLD || !level.isLoaded(bed)) {
             // No bed to wake beside: fall back to the usual spot during the day.
             return;
@@ -1504,9 +1466,8 @@ public final class HuntDirector {
     }
 
     /**
-     * Leaves the calling card at the player's home: outside the door nearest their most-visited spot, or at that spot
-     * if there is no door. Waits until they are well away from it so it is never placed in front of them, unless
-     * {@code force} (late in the day).
+     * Leaves the calling card outside the door nearest the player's most-visited spot, or at that spot with no door.
+     * Waits until they are well away so it is never placed in view, unless {@code force} (late in the day).
      */
     private static void tryPlaceCallingCardAtHome(
         ServerLevel level,
@@ -1540,13 +1501,13 @@ public final class HuntDirector {
             placed = SkinnedCorpses.placeCallingCard(level, home);
         }
 
-        // ⚠ Marked placed even when nowhere would take it, so a hunt can never stall on a spot with no room.
+        // Marked placed even when nowhere would take it, so a hunt never stalls on a spot with no room.
         if (placed.isPresent() || force) {
             ledger.markCallingCardPlaced(entry);
         }
     }
 
-    /** {@return the block just outside the door nearest {@code home} — the side open to the sky — or null if none} */
+    /** {@return the block just outside the door nearest {@code home} (the side open to the sky), or null if none} */
     private static @Nullable BlockPos findOutsideOfDoor(ServerLevel level, BlockPos home) {
         BlockPos nearest = null;
         var nearestDistance = Double.MAX_VALUE;

@@ -27,22 +27,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Nov 10 - the sacrificial altar, where victims are bound. [stated] "theres a thing called the sacrificial altar lets
- * have that be what they are bound to and the sorcoughogus just be a stone storage thing", and "the altar is what needs
- * to be placeable diagnol". A worshipper, the Chosen or a villager led here on a lead is laid along the altar's slab,
- * bound (see {@link SacrificeBinding}).
- * <p>
- * <b>Layout.</b> Two blocks side by side: the second is to the right of the first as you face the altar's front, so it
- * lies across the player's view. A bound victim lies along it, head on the second block.
- * <p>
- * <b>Diagonal.</b> With {@link #DIAGONAL} set it is turned 45 degrees: its second block is the diagonal neighbour
- * (right and back of the first), the first block draws the whole altar turned 45 degrees about the corner the two share
- * ({@code sacrificial_altar_diag}) and the second is an invisible part. The parent's part logic is static and
- * axis-aligned, so every method that finds, places or removes parts is overridden here for the diagonal case; straight
- * altars go through the parent exactly as before.
- * <p>
- * <b>Use.</b> Right-click with a worshipper or villager on your lead to bind it (the lead comes back); sneak and
- * right-click with an empty hand to release whoever is bound. Breaking the altar releases them too.
+ * The sacrificial altar: a worshipper, the Chosen or a villager led here on a lead is laid along it, bound (see
+ * {@link SacrificeBinding}). Two blocks side by side, the second to the right of the first as you face the front; the
+ * head rests on the second. With {@link #DIAGONAL} it is turned 45 degrees: the second block is the diagonal neighbour,
+ * the first draws the whole altar and the second is invisible; the parent's part logic is axis-aligned, so part
+ * handling is overridden here for that case. Right-click with a leashed victim to bind; sneak-right-click empty-handed,
+ * or break the altar, to release.
  */
 public class SacrificialAltarBlock extends WrightPieceBlock {
 
@@ -63,9 +53,7 @@ public class SacrificialAltarBlock extends WrightPieceBlock {
         builder.add(DIAGONAL);
     }
 
-    // ---------------------------------------------------------------------------------------------------------------
     // Geometry
-    // ---------------------------------------------------------------------------------------------------------------
 
     /**
      * Whether an altar state is turned diagonally.
@@ -132,9 +120,7 @@ public class SacrificialAltarBlock extends WrightPieceBlock {
         return List.of(origin, diagonalPart(origin, state.getValue(FACING)));
     }
 
-    // ---------------------------------------------------------------------------------------------------------------
     // Shapes
-    // ---------------------------------------------------------------------------------------------------------------
 
     @Override
     protected @NotNull VoxelShape getShape(
@@ -156,9 +142,7 @@ public class SacrificialAltarBlock extends WrightPieceBlock {
         return isDiagonal(state) ? DIAGONAL_SHAPE : super.getCollisionShape(state, level, pos, context);
     }
 
-    // ---------------------------------------------------------------------------------------------------------------
     // Placement and removal
-    // ---------------------------------------------------------------------------------------------------------------
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -233,8 +217,9 @@ public class SacrificialAltarBlock extends WrightPieceBlock {
             }
         }
 
-        // The parent's own part lookup is axis-aligned: show it this block as a first block so it skips it, and runs
-        // only vanilla's breaking (particles, sounds, game event).
+        // The parent's part lookup is axis-aligned: show it this block as a first block so it only runs vanilla's
+        // breaking
+        // (particles, sounds, game event).
         return super.playerWillDestroy(level, pos, withPart(state, 0, partY(state), partZ(state)), player);
     }
 
@@ -255,8 +240,9 @@ public class SacrificialAltarBlock extends WrightPieceBlock {
             return;
         }
 
-        // Diagonal: the parent's part lookup is axis-aligned and would hit the wrong block - possibly a neighbouring
-        // altar - so the other part is removed here instead. The altar has no block entity, so nothing else is left.
+        // Diagonal: the parent's axis-aligned part lookup would hit the wrong block, possibly a neighbouring altar, so
+        // the
+        // other part is removed here. The altar has no block entity.
         if (!state.is(newState.getBlock())) {
             for (var other : partPositions(pos, state)) {
                 if (!other.equals(pos) && level.getBlockState(other).is(this)) {
@@ -266,9 +252,7 @@ public class SacrificialAltarBlock extends WrightPieceBlock {
         }
     }
 
-    // ---------------------------------------------------------------------------------------------------------------
     // Binding
-    // ---------------------------------------------------------------------------------------------------------------
 
     @Override
     protected @NotNull ItemInteractionResult useItemOn(

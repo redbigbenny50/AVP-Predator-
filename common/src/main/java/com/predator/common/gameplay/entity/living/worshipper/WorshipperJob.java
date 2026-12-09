@@ -9,13 +9,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 8 - what a worshipper does, and so what it wears.
- * <p>
- * [stated] Like the colonists: one base worshipper model, and every job is an outfit worn over it that nobody can take
- * off or obtain. The jobless worshipper wears only the shared tunic and no mask; the Chosen never take a job (like
- * nitwits) and wear a headdress, not a mask; warriors are their own job with their own spawn egg; the eight professions
- * each take a workstation.
- * </p>
+ * What a worshipper does, and so what it wears: one base model, each job an outfit over it that cannot be removed or
+ * obtained. The jobless wear the shared tunic and no mask; the Chosen never take a job and wear a headdress; warriors
+ * are their own job with their own spawn egg; the eight professions each take a workstation.
  */
 public enum WorshipperJob {
 

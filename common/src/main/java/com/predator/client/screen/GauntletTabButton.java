@@ -11,9 +11,8 @@ import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The tab hanging off the left of the inventory screen that opens the gauntlet.
- * <h2>⚠ Draws itself rather than using a texture</h2> A tab is four rectangles and an item icon. Adding another sheet
- * for it would mean a second file to keep in step with the GUI's palette every time that changes.
+ * The tab on the left of the inventory screen that opens the gauntlet. Drawn in code (four rectangles and an icon) so
+ * there is no extra texture to keep in step with the GUI palette.
  */
 public class GauntletTabButton extends Button {
 
@@ -51,8 +50,7 @@ public class GauntletTabButton extends Button {
         graphics.fill(getX() + width - 1, getY() + 1, getX() + width, getY() + height, EDGE_DARK);
         graphics.fill(getX() + 1, getY() + height - 1, getX() + width, getY() + height, EDGE_DARK);
 
-        // ⚠ The gauntlet's own icon, so the tab is self-explanatory without a label. Falls back to a plain item if
-        // the registry lookup somehow misses, rather than drawing nothing and looking broken.
+        // The gauntlet's own icon makes the tab self-explanatory; falls back to a plain item if the lookup misses.
         var icon = new ItemStack(
             com.predator.common.registry.init.item.PredatorItems.GAUNTLET.get() == null
                 ? Items.IRON_INGOT

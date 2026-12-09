@@ -27,23 +27,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The gauntlet self-destruct's cloud: avp_human's mushroom-cloud renderer ported verbatim, with a BLUE palette. The
- * cloud is thousands of billboarded cloudlets over one 8x8 sprite; colour is computed per cloudlet as it rises and
- * cools (white-hot core, electric blue body, deep blue smoke). The lightning inside it is not drawn here — it is
- * visual-only LightningBolt entities spawned by PlasmaDetonation for the first seconds.
+ * The gauntlet self-destruct's cloud: avp_human's mushroom-cloud renderer with a blue palette. Thousands of billboarded
+ * cloudlets over one sprite, each coloured as it rises and cools. The lightning is not drawn here; it is visual-only
+ * lightning bolts spawned by {@code PlasmaDetonation}.
  */
 public class PlasmaCloudRenderer extends EntityRenderer<PlasmaCloudEntity> {
 
     private static final double MIN_RENDER_DISTANCE = 1200.0D;
 
-    /**
-     * Hard ceiling on cloudlets, matching the clamp the config exposes.
-     * <p>
-     * The per-effect budget itself is READ FROM CONFIG ({@code blocks.nuke.cloud_particle_budget}) rather than fixed
-     * here - the property existed but nothing consulted it, so the knob did nothing.
-     * </p>
-     */
-    /** Cloudlet budget per cloud; the nuke reads this from config, the plasma cloud is a fixed dial. */
+    /** Cloudlet budget per cloud; the nuke reads this from config, the plasma cloud uses this fixed dial. */
     private static final int CLOUD_PARTICLE_BUDGET = 12_000;
 
     private static final int MAX_CLOUDLETS_PER_EFFECT = 20_000;
@@ -85,11 +77,8 @@ public class PlasmaCloudRenderer extends EntityRenderer<PlasmaCloudEntity> {
             var left = camera.getLeftVector();
             var up = camera.getUpVector();
 
-            // ⚠⚠ THE WHOLE CLOUD FADES OUT OVER ITS LAST STRETCH. Each cloudlet fades on its OWN lifetime, and stem/cap
-            // cloudlets are still being emitted at 80% of the entity's life with lifetimes that outrun it — so when
-            // the entity discarded, whatever was still mid-life vanished in one frame: [stated] "it stays mostly
-            // solid then just goes poof." A global multiplier over the final END_FADE fraction of the entity's
-            // duration takes the entire cloud to zero before the entity is gone.
+            // Fade the whole cloud over the last END_FADE of the entity's life: late cloudlets outlive the entity,
+            // and would otherwise all vanish in one frame when it is discarded.
             var endFade = cloudlets.endFade(entity, partialTick);
 
             for (var cloudlet : cloudlets.cloudlets) {
@@ -111,9 +100,7 @@ public class PlasmaCloudRenderer extends EntityRenderer<PlasmaCloudEntity> {
         return CLOUDLET_TEXTURE;
     }
 
-    /**
-     * Reads the configured cloudlet budget, clamped to the same range the config schema documents.
-     */
+    /** The cloudlet budget, clamped to the supported range. */
     private static int cloudletBudget() {
         return Mth.clamp(
             CLOUD_PARTICLE_BUDGET,
@@ -123,16 +110,8 @@ public class PlasmaCloudRenderer extends EntityRenderer<PlasmaCloudEntity> {
     }
 
     /**
-     * Drops cached cloudlet sets whose cloud no longer exists.
-     * <p>
-     * WITHOUT THIS THE CACHE LEAKS FOR THE WHOLE SESSION. It is keyed on entity id and nothing ever removed from it, so
-     * every detonation left its set - up to a full budget of Cloudlet objects each - retained until the renderer itself
-     * was discarded. A handful of nukes over a long session is real memory held for nothing.
-     * </p>
-     * <p>
-     * Swept once a second rather than per frame, and only when something is actually cached; at most a couple of clouds
-     * are ever live at once, so the walk is trivial.
-     * </p>
+     * Drops cached cloudlet sets whose cloud no longer exists; without this the id-keyed cache leaks for the session.
+     * Swept once a second, and only when something is cached.
      */
     private void pruneCloudletCache(PlasmaCloudEntity entity) {
         if (cloudletCache.isEmpty()) {
@@ -613,8 +592,7 @@ public class PlasmaCloudRenderer extends EntityRenderer<PlasmaCloudEntity> {
                 return Mth.lerp(Mth.clamp(life * 1.35F, 0.0F, 1.0F), hot, cool);
             }
             if (type == CloudletType.SHOCK) {
-                // The ground ring. [stated] "grey, can we make it like a blue white color": white-hot at the front,
-                // cooling to electric blue rather than to smoke.
+                // The ground ring: white-hot at the front, cooling to electric blue rather than to smoke.
                 var hot = switch (channel) {
                     case 0 -> 0.90F;
                     case 1 -> 0.97F;

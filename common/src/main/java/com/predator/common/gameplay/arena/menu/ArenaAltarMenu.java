@@ -23,11 +23,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Nov 8 - the Arena Altar's fight screen (approved mock: arena_altar_gui.png): opponents by mod, rounds, loadout, the
- * offering, START, and the owner's EDIT / REWARDS.
- * <p>
- * The server holds every choice; the client only shows them (data slots) and sends button presses. The lists (mods,
- * their mobs, the loadout names) go to the client once, in a payload, the first time the menu syncs.
+ * The Arena Altar's fight screen: opponents by mod, rounds, loadout, offering, START, and the owner's EDIT / REWARDS.
+ * The server holds every choice; the client shows data slots and sends button presses. The lists go to the client once,
+ * in a payload, on the first sync.
  */
 public class ArenaAltarMenu extends AbstractContainerMenu {
 

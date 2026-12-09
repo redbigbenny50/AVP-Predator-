@@ -9,34 +9,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * A yautja healing itself once its mask is gone.
- * <h2>His rulings</h2>
- * <ul>
- * <li>[stated] "the yautja would use the items once their mask breaks and they do their roar attack ... at once under
- * 50% health and after it does the roar attack following its mask breaking."</li>
- * <li>[stated] "After it heals back over 50% it doesnt regain its mask that stays broken." — nothing here touches the
- * helmet; the mask break is one-way already.</li>
- * <li>[stated] "the healing items have a 30s cooldown before a yautja will use them again."</li>
- * <li>[stated] "for the healing yes scale it" — see below.</li>
- * </ul>
- * <h2>⚠⚠ SCALED TO SHARE OF HEALTH, NOT VANILLA'S FLAT NUMBERS</h2> Vanilla's numbers are sized for a 20-health player;
- * a Blooded has 150, so used as-is Healing II restored 5% and two items could not lift it back over half. Each item
- * restores the same SHARE of the yautja's health it gives a player. Read from the 1.21.1 jar:
- * <ul>
- * <li>Healing II — instant heal 8 of 20 = <b>40%</b>, at once.</li>
- * </ul>
- * [stated] Oct 25 - "i said remove regen items from pred you kept the golden apples remove those too please": no
- * regeneration of any kind - neither the Regeneration II potion nor the enchanted golden apple is a healing item now.
- * Healing II is the only one. An item a data pack adds to the healing tag heals the same instant 40%. ⚠ Healing over
- * time is done here rather than through vanilla's Regeneration effect, which heals a FIXED 1 point per interval
- * whatever the maximum — it cannot be scaled.
+ * A yautja healing itself once its mask is gone and its roar is over: below half health, every 30 seconds, one item
+ * heals 40% of its maximum (Healing II's 8 of a player's 20), so it scales with yautja health. Healing II, or anything
+ * a data pack adds to the healing tag, is the only healing item; there is no regeneration. The mask stays broken.
  */
 public final class YautjaHealing {
 
-    /** [stated] 30 seconds between uses. */
+    /** 30 seconds between uses. */
     public static final int COOLDOWN_TICKS = 20 * 30;
 
-    /** The same threshold the mask break uses: at or below half. */
+    /** The same threshold the mask break uses: below half. */
     public static final float HEAL_BELOW = 0.5F;
 
     private static final float HEALING_II_SHARE = 8.0F / 20.0F;
@@ -75,15 +57,14 @@ public final class YautjaHealing {
         var used = stack.copyWithCount(1);
         var max = yautja.getMaxHealth();
 
-        // ⚠ CONSUMED. His loadout is two per yautja; unlike ammunition, healing is spent.
+        // Consumed: unlike ammunition, healing is spent.
         stack.shrink(1);
 
         if (slot != Yautja.HAND_HEALING_SLOT) {
             yautja.getInventory().setItemStack(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
         }
 
-        // [stated] Oct 24/25 - no regeneration items at all: Healing II (or anything a data pack adds to the healing
-        // tag) heals its share at once.
+        // No regeneration: every healing item heals its share at once.
         yautja.heal(max * HEALING_II_SHARE);
         level.playSound(
             null,
@@ -116,7 +97,7 @@ public final class YautjaHealing {
                 cap.removeModifier(ABSORPTION_CAP_ID);
             }
 
-            // ⚠ Clamp to the restored cap, exactly as vanilla does when its own absorption effect ends.
+            // Clamp to the restored cap, as vanilla does when its own absorption effect ends.
             yautja.setAbsorptionAmount(Math.min(yautja.getAbsorptionAmount(), yautja.getMaxAbsorption()));
         }
     }

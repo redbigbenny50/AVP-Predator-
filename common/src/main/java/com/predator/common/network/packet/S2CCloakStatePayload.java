@@ -9,15 +9,9 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Broadcast to every client tracking {@code entityId} whenever that entity's cloak field goes up or down, and sent
- * directly to a client that has just started tracking an already-cloaked entity.
- * <p>
- * This is the data path a cloak needs and the vision never did: the vision runs on the wearer's own screen, but a cloak
- * has to be absent from <em>everyone else's</em>. Mob effects cannot carry this — vanilla only sends effect packets to
- * an entity's passengers.
- * <p>
- * Water/rain is deliberately not in this payload: both sides can read {@code isInWaterOrRain()} off the entity, so
- * putting it on the wire would just be a second source of truth that can disagree.
+ * Sent to every client tracking {@code entityId} when its cloak goes up or down, and to a client that starts tracking
+ * an already-cloaked entity. Mob effects cannot carry this: vanilla does not send them to other clients. Water and rain
+ * are not included, since both sides can read {@code isInWaterOrRain()}.
  */
 public record S2CCloakStatePayload(
     int entityId,

@@ -8,28 +8,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The dodge roll — a yautja throwing itself clear of a blast or a swing.
- * <h2>His spec</h2> "if an explosion happens near the yautja or a rocket is heading toward it then it will do a dodge
- * which is a roll. when it does this it absorbs 60% of the explosion damage and when fighting melee it will dodge out
- * of the way and disorient the player and not count that hit. it has a 10s cool down."
- * <h2>⚠⚠ WHY THIS EXISTS AT ALL — the rocket is the ONE weapon the hurt window cannot touch</h2> Every automatic weapon
- * was tamed by the 5-tick window because the window limits RATE. An explosion is a single hit event of 87 raw damage,
- * so it takes no reduction from that rule whatsoever, and the M6B kills a Clan Leader in 24 seconds against a sword's
- * 74. The dodge is the answer to per-hit damage that the window is structurally unable to give.
- * <h2>The two halves are deliberately unequal</h2> ⚠ Melee is negated ENTIRELY and an explosion is only reduced to 40%.
- * A yautja can sidestep a sword; it cannot sidestep a ten-block blast radius, and pretending otherwise would make the
- * rocket useless rather than costly.
+ * A yautja's dodges: a roll clear of a blast, rocket or heavy blow, and a sidestep from melee and ranged hits. A dodged
+ * hit is negated, except an explosion, which is only cut to 40%. The roll answers big single hits that the hurt window
+ * (which limits rate) cannot.
  */
 public final class YautjaDodge {
 
-    /**
-     * The dodge cooldown: a random 3 to 6 seconds, re-rolled after every dodge.
-     * <p>
-     * Oct 16 - [stated] "the idea is the yautja is a mobile agile target so it does these dodges to actually avoid
-     * getting hit ... a short cooldown on a random timer so its harder to predict ... based on the movies where people
-     * will shoot at the predator but it somehow avoids being shot most of the time." He chose 3-6 s. WAS a fixed 8 s. ⚠
-     * Random on purpose: a fixed cooldown can be counted, and shooting on the beat after a dodge would beat it.
-     */
+    /** The dodge cooldown: a random 3 to 6 seconds, re-rolled after every dodge so it cannot be timed. */
     public static final int MIN_COOLDOWN_TICKS = 60;
 
     public static final int MAX_COOLDOWN_TICKS = 120;
@@ -42,16 +27,10 @@ public final class YautjaDodge {
     /** How long the roll owns the body. Matches the 1 second {@code evade.roll} clip. */
     public static final int ROLL_TICKS = 20;
 
-    /** What survives a dodged explosion — his 60% absorbed. */
+    /** The share of a dodged explosion's damage still taken (60% absorbed). */
     public static final float EXPLOSION_DAMAGE_TAKEN = 0.4F;
 
-    /**
-     * Blocks the yautja displaces sideways.
-     * <p>
-     * ⚠ THIS IS THE DISORIENTATION, and it needs no effect to achieve it. The player swings, the hit does not land, and
-     * the target is suddenly beside or behind them. Applying nausea on top would be a second, worse version of the same
-     * idea — one the player reads as a debuff rather than as being outplayed.
-     */
+    /** How far the roll throws the yautja sideways. The sudden shift is the disorientation; no effect is applied. */
     private static final double ROLL_DISTANCE = 2.2;
 
     /** Upward component, so the roll clears low obstacles instead of scraping into them. */
@@ -64,24 +43,13 @@ public final class YautjaDodge {
         throw new UnsupportedOperationException();
     }
 
-    /**
-     * {@return whether this damage is something a yautja can roll away from}
-     * <p>
-     * ⚠ Melee is identified the same way the close-quarters bonus identifies it — a player attack whose direct entity
-     * IS the attacker, which excludes arrows. One definition of "melee" across both rules, so a bow can never get the
-     * damage bonus and can never be dodged either.
-     */
+    /** {@return whether this damage is something a yautja can roll away from: an explosion or a melee hit} */
     public static boolean isDodgeable(Yautja yautja, DamageSource source) {
         if (source.is(DamageTypeTags.IS_EXPLOSION)) {
             return true;
         }
 
-        // 🚨 Oct 17 - MELEE FROM ANYONE, NOT JUST PLAYERS. This was IS_PLAYER_ATTACK, a tag holding exactly one damage
-        // type (minecraft:player_attack), so every mob's melee - xenomorph claws, zombies, a marine's knife - could
-        // never be dodged: [stated] "i watched one pretty much get swarmed and didnt seem to try to avoid the ones
-        // attacking it only the one it was actively targeting". His ruling has no player limit: the side dodges "avoid
-        // range and melee attacks". A melee hit is now any blow struck directly by a living attacker, whatever damage
-        // type its mod uses. ⚠ Thorns excluded: that is its own swing reflected off armour, not an attack it can see.
+        // Melee from any living attacker, player or mob, whatever damage type its mod uses (see isMeleeHit).
         if (isMeleeHit(source)) {
             return true;
         }
@@ -90,17 +58,14 @@ public final class YautjaDodge {
     }
 
     /**
-     * Raw damage at which a single hit counts as HEAVY and is rolled from rather than sidestepped. Six hearts: a
-     * battleaxe swing, a sniper round, a big crit.
-     * <p>
-     * Oct 16 - [stated] "the evade roll ... was dodging a heavy attack these would avoid the lighter stuff and also for
-     * its general movement". He set heavy as "any single hit of 12+ damage" and explosions.
+     * Raw damage at which a single hit counts as heavy and is rolled from rather than sidestepped. Six hearts: a
+     * battleaxe swing, a sniper round, a big crit. Explosions always count.
      */
     public static final float HEAVY_HIT_DAMAGE = 12.0F;
 
     /**
-     * {@return whether this hit is heavy enough to roll from} ⚠ Judged on the RAW amount, before armour, caliber and
-     * the hunter's hide - it is the weight of the blow the yautja sees coming, not what would have got through.
+     * {@return whether this hit is heavy enough to roll from} Judged on the raw amount, before armour and other
+     * reductions: the weight of the blow it sees coming.
      */
     public static boolean isHeavy(DamageSource source, float amount) {
         return source.is(DamageTypeTags.IS_EXPLOSION) || amount >= HEAVY_HIT_DAMAGE;
@@ -117,17 +82,13 @@ public final class YautjaDodge {
             && !source.is(DamageTypeTags.IS_EXPLOSION);
     }
 
-    /** avp_human's bullet damage type - the key YautjaHonor already reads, so the two cannot disagree on a gun. */
+    /** avp_human's bullet damage type, the same key YautjaHonor reads. */
     private static final net.minecraft.resources.ResourceLocation HUMAN_BULLET =
         net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("avp_human", "bullet");
 
     /**
-     * {@return whether this is a ranged hit a yautja can sidestep}
-     * <p>
-     * Oct 16 - [stated] "any hit that lands: arrows, bolts and gun bullets are dodged like melee". Three ways in: a
-     * projectile (arrows, bolts, thrown weapons, plasma bolts - from anyone, mob or player); avp_human's hitscan
-     * bullets, which have no projectile at all; and TACZ / Point Blank gunfire, recognised exactly as the gun-balancing
-     * rule recognises it. ⚠ Needs someone behind it - a stray arrow from a dispenser has nobody to dodge.
+     * {@return whether this is a ranged hit a yautja can sidestep} Any projectile, avp_human's hitscan bullets, or TACZ
+     * / Point Blank gunfire, but only with an attacker behind it (a dispenser arrow has nobody to dodge).
      */
     public static boolean isRangedHit(Yautja yautja, DamageSource source) {
         if (source.getEntity() == null || source.is(DamageTypeTags.IS_EXPLOSION)) {
@@ -145,17 +106,15 @@ public final class YautjaDodge {
         return com.predator.compatibility.guns.GunDamageParity.isThirdPartyGunfire(yautja, source);
     }
 
-    /** Blocks the sidestep carries the yautja; about two, enough to clear a swing or a shot line. */
+    /** Sideways speed of the sidestep; carries the yautja about two blocks, clear of a swing or a shot line. */
     private static final double SIDESTEP_PUSH = 0.62D;
 
     private static final double SIDESTEP_LIFT = 0.12D;
 
     /**
-     * Sidesteps a melee or ranged hit and {@return the clip that matches the side it went} - dodge.left or dodge.right,
-     * judged against the yautja's OWN facing, so the clip and the movement always agree.
-     * <p>
-     * ⚠ The side with room wins: it probes two blocks each way at feet and head height, and only when both are open (or
-     * both blocked) does it fall back to the side it was already moving toward, as the roll always did.
+     * {@return the dodge.left or dodge.right clip for the side it went} Sidesteps a melee or ranged hit, judged against
+     * the yautja's own facing. The side with room wins; if both or neither are clear, the side it was already moving
+     * toward.
      */
     public static com.predator.common.gameplay.entity.living.yautja.animation.YautjaEvadeClip sidestep(Yautja yautja, Entity threat) {
         var away = yautja.position().subtract(threat.position());
@@ -217,10 +176,7 @@ public final class YautjaDodge {
     }
 
     /**
-     * Throws the yautja clear, perpendicular to whatever is threatening it.
-     * <p>
-     * ⚠ SIDEWAYS, NOT BACKWARDS. Rolling away from an attacker is a retreat and puts the yautja out of its own melee
-     * range, which turns a defensive move into a disengage it never wanted. Perpendicular keeps it in the fight.
+     * Throws the yautja clear, sideways to the threat rather than backwards, so it stays in melee range.
      */
     public static void roll(Yautja yautja, Entity threat) {
         var away = yautja.position().subtract(threat.position());
@@ -242,33 +198,22 @@ public final class YautjaDodge {
     }
 
     /**
-     * {@return whether a rocket is inbound and close enough to be worth rolling from}
-     * <p>
-     * ⚠ Identified by REGISTRY KEY, not by class. avp_human is an optional dependency, so naming its {@code Rocket}
-     * type here would not compile without it.
-     * <p>
-     * ⚠ Requires the rocket to actually be CLOSING. A rocket that has already passed is not a threat, and a yautja that
-     * rolled away from one flying off into the distance would look broken rather than alert.
+     * {@return the nearby explosive or capture net worth rolling from, or null} It must be closing on the yautja; a
+     * live explosive that has settled close by also counts.
      */
     public static Entity incomingThreat(Yautja yautja, double radius) {
         for (var entity : yautja.level().getEntities(yautja, yautja.getBoundingBox().inflate(radius))) {
             var explosive = isExplosive(entity);
 
-            // ⚠⚠ A NET COUNTS AS A THREAT TOO — his ruling that a yautja caught by another yautja's net "is
-            // another thing they would use the evade roll for". Rolling aside physically moves it out of the
-            // projectile's path, so the miss is emergent rather than a special case that cancels the capture.
+            // A net counts too: rolling aside moves it out of the net's path, so the miss needs no special case.
             if (!explosive && !isNet(entity)) {
                 continue;
             }
 
             var toYautja = yautja.position().subtract(entity.position());
 
-            // ⚠⚠ A THROWN GRENADE THAT HAS COME TO REST IS STILL A THREAT, unlike a rocket that has flown past.
-            // A rocket only matters while it is closing; a live grenade sitting at the yautja's feet is the most
-            // dangerous thing on the field and has almost no velocity at all. So: closing, OR already close.
-            // ⚠ The settled-and-still-dangerous rule is for EXPLOSIVES only. A live grenade at the yautja's
-            // feet is the most dangerous thing on the field; a net that has stopped moving has already hit
-            // something and is gone.
+            // Closing, or (explosives only) already close: a grenade at rest at its feet is still a threat, a net
+            // that has stopped is not.
             var closing = entity.getDeltaMovement().dot(toYautja) > 0.0;
 
             if (closing || (explosive && toYautja.lengthSqr() <= SETTLED_EXPLOSIVE_RADIUS_SQR)) {
@@ -287,11 +232,8 @@ public final class YautjaDodge {
     }
 
     /**
-     * {@return whether this entity is something that is about to go off}
-     * <p>
-     * ⚠ By REGISTRY KEY, not class — avp_human is optional and naming its types would not compile without it. ⚠ Vanilla
-     * TNT is included deliberately: a yautja that dodges a grenade but stands in a TNT blast would look broken, and the
-     * player has no way of knowing the two are handled by different code.
+     * {@return whether this entity is about to go off} Checked by registry key, since avp_human is optional. Vanilla
+     * TNT and wind charges count too.
      */
     private static boolean isExplosive(Entity entity) {
         var key = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());

@@ -9,8 +9,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Nov 8 - a Mason statue in the inventory, in hand and on the ground: the statue's own model (a flat 16px icon could
- * not read at that size), sized per statue by the display transforms in {@code models/item/<statue>.json}.
+ * A Mason statue as an item, drawn with the statue's own model, sized per statue by the display transforms in
+ * {@code models/item/<statue>.json}.
  */
 public class StatueItemRenderer extends AzItemRenderer {
 

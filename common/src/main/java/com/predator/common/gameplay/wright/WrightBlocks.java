@@ -10,13 +10,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The Wright Table and the furniture it makes.
- * <p>
- * Registered through {@link PredatorBlocks#REGISTRY}, so they flush with every other block. ⚠ This class must be loaded
- * before {@code PredatorBlocks.initialize()} runs, which {@code PredatorBlocks} guarantees by referencing
- * {@link #WRIGHT_TABLE} in a static field.
- * <p>
- * Every bounding box below is the exported model's, authored facing north, in pixels.
+ * The Wright Table and the furniture it makes, registered through {@link PredatorBlocks#REGISTRY}. This class must load
+ * before {@code PredatorBlocks.initialize()} runs, which {@code PredatorBlocks} ensures via a static field. Bounding
+ * boxes are the exported models', facing north, in pixels.
  */
 public final class WrightBlocks {
 
@@ -51,17 +47,13 @@ public final class WrightBlocks {
         () -> new WrightTableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS).strength(2.5F, 6.0F).noOcclusion())
     );
 
-    /**
-     * Nov 8 - the Mason, Metalsmith and Armorer workstations (his Nov 7 models): the job sites that give a worshipper
-     * those professions. Their own GUIs come later; for now they are the workstation. Not in the Wright catalog.
-     */
-    /** Nov 8 - a catalog table for the 40 statues, [stated] "Mason ... is for statues only". */
+    /** The Mason Table: the catalog table for statues, and the Mason's job site. */
     public static final BLibHolder<WrightDecorBlock> MASON_TABLE = workstation(
         "mason_table",
         () -> new com.predator.common.gameplay.workstation.CatalogStationBlock(stone(), 22)
-    ); // Nov 9 - his remade table: props reach 22
+    );
 
-    /** Nov 8 - sharpening: [stated] "Sharpening weapons i like". Opens the Metalsmith screen; stores nothing. */
+    /** The Metalsmith Table: sharpening. Opens the Metalsmith screen; stores nothing. */
     public static final BLibHolder<WrightDecorBlock> METALSMITH_TABLE = workstation(
         "metalsmith_table",
         () -> new com.predator.common.gameplay.workstation.MenuStationBlock(
@@ -71,11 +63,11 @@ public final class WrightBlocks {
         )
     );
 
-    /** Nov 8 - a catalog table for horse and dog armour, like the Wright Table (same store, outputs and queue). */
+    /** The Armorer Table: a catalog table for horse and dog armour, like the Wright Table. */
     public static final BLibHolder<WrightDecorBlock> ARMORER_TABLE = workstation(
         "armorer_table",
         () -> new com.predator.common.gameplay.workstation.CatalogStationBlock(stone(), 22)
-    ); // Nov 9 - his remade table: props reach 21.4
+    );
 
     public static final BLibHolder<WrightDecorBlock> SPINE_TROPHY = decor("spine_trophy", Material.STONE, true, 4, 1, 8, 12, 16, 16);
 

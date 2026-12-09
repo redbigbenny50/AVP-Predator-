@@ -9,12 +9,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Brackets a player's WHOLE death, so a player killed by their own Hunter is left as a skinned corpse holding
- * everything they dropped — [stated] "any kind of inventory on the player has to be stored".
- * <p>
- * ⚠ The whole of {@code die}, not just {@code dropAllDeathLoot}: accessory and backpack mods drop their own slots from
- * their death handlers, some of which run outside the vanilla drop step (NeoForge's death event fires at the head of
- * {@code die}). Head to return catches all of them, on both loaders.
+ * Brackets a player's whole death, so a player killed by their own Hunter is left as a skinned corpse holding
+ * everything they dropped. All of {@code die}, not just {@code dropAllDeathLoot}: accessory and backpack mods drop
+ * their slots from death handlers that run outside the vanilla drop step.
  */
 @Mixin(ServerPlayer.class)
 public abstract class MixinServerPlayer_HunterCorpse {

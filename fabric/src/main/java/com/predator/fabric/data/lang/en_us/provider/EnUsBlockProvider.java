@@ -20,15 +20,15 @@ public class EnUsBlockProvider {
         addBlock(builder, PredatorBlocks.SKINNED_CORPSE, "Skinned Corpse");
         addBlock(builder, PredatorBlocks.YAUTJA_BLOOD, "Yautja Blood");
 
-        // Nov 7 - the Wright Table and its furniture.
+        // The Wright Table and its furniture.
         addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.WRIGHT_TABLE, "Wright Table");
         addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.MASON_TABLE, "Mason Table");
         addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.METALSMITH_TABLE, "Metalsmith Table");
         addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.ARMORER_TABLE, "Armorer Table");
         addBlock(builder, com.predator.common.gameplay.gatherer.GathererBlocks.GATHERER_STATION, "Gatherer Station");
-        // Nov 10 - the ovomorph pedestal.
+        // The ovomorph pedestal.
         addBlock(builder, com.predator.common.gameplay.pedestal.PedestalBlocks.OVOMORPH_PEDESTAL, "Ovomorph Pedestal");
-        // Nov 8 - the Mason's 40 statues.
+        // The Mason's 40 statues.
         addBlock(
             builder,
             com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.GUARDIAN_STATUE),
@@ -229,10 +229,10 @@ public class EnUsBlockProvider {
             com.predator.common.gameplay.statue.StatueBlocks.get(com.predator.common.gameplay.statue.StatueKind.VILLAGER_STATUE),
             "Villager Statue"
         );
-        // Nov 8 - the arena.
+        // The arena.
         addBlock(builder, com.predator.common.gameplay.arena.ArenaBlocks.ARENA_ALTAR, "Arena Altar");
         addBlock(builder, com.predator.common.gameplay.arena.ArenaBlocks.ARENA_TOTEM, "Arena Totem");
-        // Nov 8 - the Butcher's feast platter.
+        // The Butcher's feast platter.
         addBlock(builder, com.predator.common.gameplay.workstation.WorkstationBlocks.HUNTERS_FEAST, "Hunter's Feast");
         addBlock(builder, com.predator.common.gameplay.wright.display.DisplayBlocks.SKULL_RACK, "Head Rack");
         addBlock(builder, com.predator.common.gameplay.wright.display.DisplayBlocks.BIOMASK_STAND, "Biomask Stand");
@@ -245,7 +245,7 @@ public class EnUsBlockProvider {
             addBlock(builder, com.predator.common.gameplay.wright.display.DisplayBlocks.skin(skin), skin.displayName());
         }
 
-        // Nov 7 - the dye liquids and dye cauldrons.
+        // The dye liquids and dye cauldrons.
         for (var color : net.minecraft.world.item.DyeColor.values()) {
             var name = java.util.Arrays.stream(color.getName().split("_"))
                 .map(word -> word.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + word.substring(1))
@@ -254,7 +254,7 @@ public class EnUsBlockProvider {
             addBlock(builder, com.predator.common.gameplay.dye.DyeBlocks.cauldron(color), name + " Dye Cauldron");
         }
 
-        // Nov 7 - xeno skull trophies (the wall skull shares the floor skull's name) and their stands.
+        // Xeno skull trophies (the wall skull shares the floor skull's name) and their stands.
         for (var caste : com.predator.common.gameplay.wright.skull.XenoSkullCaste.values()) {
             addBlock(builder, com.predator.common.gameplay.wright.skull.XenoSkulls.floor(caste), caste.fullName());
             addBlock(builder, com.predator.common.gameplay.wright.skull.XenoSkulls.wall(caste), caste.fullName());
@@ -276,7 +276,7 @@ public class EnUsBlockProvider {
         addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.CHAMPIONS_PEDESTAL, "Champion's Pedestal");
         addBlock(builder, com.predator.common.gameplay.wright.WrightBlocks.NECKLACE_STAND, "Necklace Stand");
 
-        // Oct 11 - the village stone set.
+        // The village stone set.
         addFamily(builder, PredatorBlocks.RED_VILLAGE_STONE, "Red Village Stone", "Red Village Stone");
         addFamily(builder, PredatorBlocks.RED_VILLAGE_BRICKS, "Red Village Bricks", "Red Village Brick");
         addFamily(builder, PredatorBlocks.RED_VILLAGE_SMALL_BRICKS, "Red Village Small Bricks", "Red Village Small Brick");

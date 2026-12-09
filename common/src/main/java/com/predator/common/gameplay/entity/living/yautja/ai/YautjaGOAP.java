@@ -7,15 +7,9 @@ import com.just.ai.goap.plan.ReplanPolicies;
 import com.predator.common.gameplay.entity.living.yautja.Yautja;
 
 /**
- * The yautja's GOAP graph.
- * <h2>Wiring, for the record</h2> ⭐ BLib mixes into {@code LivingEntity} itself: {@code MixinLivingEntity_GOAPUser}
- * gives EVERY living entity an agent and ticks it server-side, doing nothing while {@code blib$getGOAPGraphOrNull}
- * returns null. So converting a mob is implementing {@code GOAPUser} and handing back a graph — there is no agent to
- * construct and no tick to write.
- * <h2>⚠⚠ The sensors package is not optional</h2> {@link #applyAgentProperties} replans on health dropping and on
- * catching fire, which READS {@code GOAPSensors.HEALTH_RATIO} and {@code IS_ON_FIRE}. A graph carrying that policy
- * without {@link #addSensorsPackage} logs "no sensor exists for key" and the replan silently never fires. That warning
- * is the tell for any dead behaviour here.
+ * The yautja's GOAP graph. BLib's {@code MixinLivingEntity_GOAPUser} gives every living entity an agent and ticks it
+ * server-side, so a mob only implements {@code GOAPUser} and returns a graph. A key with no registered sensor logs "no
+ * sensor exists for key" and silently never fires - that warning is the tell for dead behaviour here.
  */
 public final class YautjaGOAP {
 
@@ -25,7 +19,7 @@ public final class YautjaGOAP {
         .apply(YautjaGOAP::addIdlePackage)
         .build();
 
-    /** The three the replan policy depends on, plus ground contact. */
+    /** Ground, fire and health sensors. */
     public static Graph.Builder<Yautja> addSensorsPackage(Graph.Builder<Yautja> builder) {
         return builder
             .addSensor(GOAPSensors.IS_ON_GROUND)
@@ -34,10 +28,8 @@ public final class YautjaGOAP {
     }
 
     /**
-     * Hunt and kill.
-     * <p>
-     * The three BLib compose sensors chain off {@link YautjaSensors#NEARBY_ATTACKABLE_TARGETS}, so supplying that one
-     * list is what makes "has a target" and "nearest target" exist at all.
+     * Hunt and kill. BLib's compose sensors chain off {@link YautjaSensors#NEARBY_ATTACKABLE_TARGETS}, so that one list
+     * is what makes "has a target" and "nearest target" exist.
      */
     public static Graph.Builder<Yautja> addCombatPackage(Graph.Builder<Yautja> builder) {
         return builder
@@ -49,8 +41,7 @@ public final class YautjaGOAP {
             .addSensor(GOAPSensors.NEAREST_ATTACKABLE_TARGET)
             .addSensor(GOAPSensors.HAS_ATTACK_TARGET)
             .addSensor(YautjaSensors.IS_TARGET_IN_MELEE_RANGE)
-            // ⚠ MOVE_TO_TARGET reads this, so it MUST be registered here — a policy carrying a key with no sensor logs
-            // "no sensor exists for key" and the replan silently never fires. Exactly the trap this class warns about.
+            // MOVE_TO_TARGET reads this, so it must be registered here.
             .addSensor(YautjaSensors.IS_HOLDING_RANGE);
     }
 
@@ -63,23 +54,26 @@ public final class YautjaGOAP {
     }
 
     /**
-     * When the agent throws its plan away and thinks again.
-     * <p>
-     * ⚠ The 20-tick interval matters more than it looks. A GOAP action is just {@code perform()} every tick, so a
-     * replan that fires too often is how avp_alien's idle wander ended up re-pathing 28 times per tick and eating a
-     * tenth of the server's time. Anything added here must be idempotent per tick.
+     * Replan when there is no active plan, every 20 ticks, on the tick it is hurt (so health and a new attacker are
+     * read at once), and every 5 ticks while on fire. Keep this cheap: a replan that fires too often re-paths every
+     * tick (avp_alien's idle wander once did so 28 times per tick).
      */
     public static Agent.Builder<Yautja> applyAgentProperties(Agent.Builder<Yautja> builder) {
-        // ⚠ No plan executor is set, deliberately — LivingEntityAgent already installs a ConcurrentPlanExecutor
-        // with BLib's ActionMaskPlanResolver. avp_alien's applyBaseAgentProperties sets ONLY the replan policy for
-        // the same reason; overriding the executor here would throw away the mask-based concurrency the caster
-        // depends on.
+        // No plan executor set: LivingEntityAgent already installs a ConcurrentPlanExecutor with BLib's
+        // ActionMaskPlanResolver, and the caster depends on that mask-based concurrency.
         return builder
             .withReplanPolicy(
                 ReplanPolicies.anyOf(
                     ReplanPolicies.ifNoActivePlans(),
                     ReplanPolicies.custom(context -> context.agent().getActor().tickCount % 20 == 0),
-                    ReplanPolicies.custom(context -> context.agent().getActor().isOnFire())
+                    // hurtTime is set to hurtDuration on the hit and counts down, so this is true once per hit.
+                    ReplanPolicies.custom(context -> {
+                        var actor = context.agent().getActor();
+                        return actor.hurtTime > 0 && actor.hurtTime == actor.hurtDuration;
+                    }),
+                    ReplanPolicies.custom(
+                        context -> context.agent().getActor().isOnFire() && context.agent().getActor().tickCount % 5 == 0
+                    )
                 )
             );
     }

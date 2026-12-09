@@ -7,17 +7,9 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
- * Oct 8 - A PLAYER WHO STRIKES A YAUTJA STAYS ITS PREY.
- * <p>
- * [stated] "if the player struck first it would keep chasing it longer". The honour code makes an unarmed player prey
- * only while he is the yautja's LAST ATTACKER - and vanilla forgets the last attacker 5 seconds after the hit
- * (LivingEntity.baseTick, 100 ticks). A tester who struck one, put the weapon away and climbed a pillar was dropped
- * mid-chase: the path-debug log showed it looking at him with no attack target in its AI ("stood and stared",
- * "forgetting about the player"), and with no valid target nothing else - grenades included - would act either.
- * <p>
- * Now the striker stays prey for {@value #PROVOKED_TICKS} ticks after his LAST hit (each hit refreshes it), unless he
- * gets more than {@value #ESCAPE_DISTANCE} blocks away - then he has escaped and the hunt ends. Creative and spectator
- * players never provoke. An unarmed player who never touched it is still left alone.
+ * A player who strikes a yautja stays its prey for {@value #PROVOKED_TICKS} ticks after the last hit, unless they get
+ * further than the grudge's escape distance away. Vanilla forgets the last attacker after 100 ticks, which let an
+ * unarmed striker who backed off be dropped mid-chase.
  */
 public final class YautjaProvocation {
 
@@ -27,9 +19,7 @@ public final class YautjaProvocation {
     /** Further than this and the provoker has escaped. */
     public static final double ESCAPE_DISTANCE = 64.0;
 
-    /**
-     * Oct 16: each grudge carries its own escape distance - 64 for a strike, 128 for being aimed at (YautjaAimSense).
-     */
+    /** Each grudge has its own escape distance: 64 for a strike, YautjaAimSense's range for being aimed at. */
     private record Grudge(
         UUID player,
         long until,
@@ -47,15 +37,14 @@ public final class YautjaProvocation {
     }
 
     /**
-     * Oct 16: records (or refreshes) a player who held a weapon on it long enough to be noticed. Same 60 s as a strike,
-     * but the escape distance is {@code escapeDistance} - a sniper picked it out from far beyond 64 blocks, and must
-     * not have "escaped" the moment it noticed him. See YautjaAimSense.
+     * Records (or refreshes) a player who held a weapon on it long enough to be noticed (YautjaAimSense). Same 60 s as
+     * a strike, with a longer escape distance so a distant sniper has not already "escaped".
      */
     public static void aimedAtBy(Yautja yautja, Player player, double escapeDistance) {
         GRUDGES.put(yautja, new Grudge(player.getUUID(), yautja.level().getGameTime() + PROVOKED_TICKS, escapeDistance));
     }
 
-    /** Dec 1: forgets this player's grudge - it has given up the fight (YautjaMudSense). */
+    /** Forgets this player's grudge, as when it loses them in mud (YautjaMudSense). */
     public static void forget(Yautja yautja, Player player) {
         var grudge = GRUDGES.get(yautja);
 
@@ -64,7 +53,7 @@ public final class YautjaProvocation {
         }
     }
 
-    /** {@return whether this player struck the yautja recently enough, and is still near enough, to be hunted} */
+    /** {@return whether this player has a live grudge with the yautja and is still near enough to be hunted} */
     public static boolean isProvokedBy(Yautja yautja, Player player) {
         var grudge = GRUDGES.get(yautja);
 

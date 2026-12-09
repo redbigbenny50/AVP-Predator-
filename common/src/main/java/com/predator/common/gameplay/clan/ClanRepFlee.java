@@ -14,18 +14,11 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
- * Nov 29 - running from a yautja (the team doc's ruling of Nov 28).
- * <ul>
- * <li>"its for only you innitiating it and then running": a player who attacks a yautja that was ignoring them, or
- * fighting something else, and then gets away loses 150 with its clan.</li>
- * <li>"If it innitiates the attack it deems you worthy and if you run and lose it then you lose the lower amount": 50,
- * and "the running from a pred should only count if you escape".</li>
- * <li>"the rep loss is only waived if the yautja started it" and you got away in mud.</li>
- * </ul>
- * Getting away means getting further than the yautja's own escape distance (YautjaProvocation: 64 blocks) or out of its
- * dimension. A player who logs off, dies or kills it has not fled. Hunters (the hunt has its own rules), arena and
- * Youngblood Challenge yautja are not counted. Checked once a second from the yautja's own tick; nothing is kept for a
- * yautja nobody is fighting.
+ * Reputation lost for running from a yautja. A player who started the fight and gets away loses 150 with its clan; one
+ * the yautja attacked first loses 50, waived if they got away in mud. Getting away means passing
+ * {@code YautjaProvocation.ESCAPE_DISTANCE} (64 blocks) or leaving its dimension; logging off, dying or killing it is
+ * not fleeing. Hunters, death squads, arena and Youngblood Challenge yautja do not count. Checked once a second from
+ * the yautja's tick.
  */
 public final class ClanRepFlee {
 
@@ -99,7 +92,7 @@ public final class ClanRepFlee {
     }
 
     private static boolean counts(Yautja yautja) {
-        // Nov 29 - a death squad is part of a hunt, like its Hunter: surviving it is not running from a fight.
+        // A death squad is part of a hunt, like its Hunter: surviving it is not running from a fight.
         return !yautja.isHunter() && !ArenaFights.isArenaMob(yautja) && !yautja.getTags().contains(YoungbloodChallenge.MEMBER_TAG)
             && !yautja.getTags().contains(com.predator.common.gameplay.hunt.HuntDirector.DEATH_SQUAD_TAG);
     }

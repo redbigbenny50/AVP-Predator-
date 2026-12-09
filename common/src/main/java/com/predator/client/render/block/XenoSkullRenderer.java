@@ -15,17 +15,9 @@ import net.minecraft.world.level.block.state.properties.RotationSegment;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Draws a placed xeno skull from its caste's head model.
- * <p>
- * BLib's block model renderer (verified in its bytecode) translates to the block's bottom centre, then turns the model
- * by {@code HorizontalDirectionalBlock.FACING} when the state has it (SOUTH 180, WEST 90, NORTH 0, EAST 270), else not
- * at all. The skull models face NORTH (-Z), so:
- * <ul>
- * <li>Wall skull: BLib does the turn from FACING; this only slides the skull back onto its wall and lifts it to the
- * middle of the block, both in world space before BLib's own transforms.</li>
- * <li>Floor skull: there is no FACING, so the 16-step ROTATION is applied here about the block centre, the same angle
- * sense vanilla heads use (step 0 faces SOUTH).</li>
- * </ul>
+ * Draws a placed xeno skull from its caste's head model (models face north, -Z). BLib's block renderer already turns by
+ * {@code FACING}, so a wall skull is only slid onto its wall and lifted; a floor skull has no FACING, so its 16-step
+ * ROTATION is applied here like a vanilla head (step 0 faces south).
  */
 public class XenoSkullRenderer extends AzBlockEntityRenderer<XenoSkullBlockEntity> {
 
@@ -68,8 +60,8 @@ public class XenoSkullRenderer extends AzBlockEntityRenderer<XenoSkullBlockEntit
             var facing = state.getValue(XenoWallSkullBlock.FACING);
             // The back of the skull to the wall: the wall is on the side opposite FACING, half a block from the centre.
             var slide = 0.5D - caste.back() / 16.0D;
-            // Hung at mid-height, or from the top of the block for a skull taller than one.
-            // Nov 29 - plus the model's own lift (a boss head reaching below its base).
+            // Hung at mid-height, or from the top of the block for a skull taller than one, plus the model's own
+            // lift (a boss head reaching below its base).
             var lift = Math.max(0.0D, (16.0D - caste.height()) / 32.0D) + caste.lift() / 16.0D;
             poseStack.translate(-facing.getStepX() * slide, lift, -facing.getStepZ() * slide);
         } else if (state.getBlock() instanceof XenoSkullBlock && state.hasProperty(XenoSkullBlock.ROTATION)) {
@@ -78,7 +70,7 @@ public class XenoSkullRenderer extends AzBlockEntityRenderer<XenoSkullBlockEntit
             // The model looks NORTH; a vanilla head at this step looks along yaw (0 = SOUTH): turn by 180 - yaw.
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
             poseStack.translate(-0.5D, 0.0D, -0.5D);
-            // Nov 29 - a boss head reaching below its base is raised to sit on the block.
+            // A boss head reaching below its base is raised to sit on the block.
             poseStack.translate(0.0D, caste.lift() / 16.0D, 0.0D);
         }
 
@@ -88,8 +80,8 @@ public class XenoSkullRenderer extends AzBlockEntityRenderer<XenoSkullBlockEntit
     }
 
     /**
-     * Nov 8 - a caste's own size (the queen 90%, the empress 115%), about the model's base centre: BLib's block
-     * renderer draws the model from the block's bottom centre, so scaling about that point keeps the skull seated.
+     * Scales to the caste's size (queen 90%, empress 115%) about the block's bottom centre, where BLib draws the model
+     * from, so the skull stays seated.
      */
     public static void scaleAboutBase(PoseStack poseStack, XenoSkullCaste caste) {
         if (caste == null) {

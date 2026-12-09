@@ -15,14 +15,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 
 /**
- * Nov 2 - the avp_predator information pages from the approved recipe-viewer draft
- * (recipe_viewer_info_pages_DRAFT.txt), shown in JEI, REI and EMI through BLib's shared viewer pages. [stated] Oct 24:
- * "whenever we add new blocks items or whatever we build them to be recognized by these mods".
+ * The avp_predator information pages shown in JEI, REI and EMI through BLib's shared viewer pages.
  * <p>
- * Each page names its items by selector, resolved against the item registry when the viewer asks - an exact id,
- * {@code prefix*} / {@code *suffix}, {@code @id} for an item and its W-Y / USCM editions, {@code !id} to leave one out.
- * An item that does not exist is skipped, never an error, and a page that finds none shows nothing.
- * </p>
+ * Items are named by selector, resolved when the viewer asks: an exact id, {@code prefix*} / {@code *suffix},
+ * {@code @id} for an item and its W-Y / USCM editions, {@code !id} to leave one out. Missing items are skipped.
  */
 public final class PredatorInfoPages {
 

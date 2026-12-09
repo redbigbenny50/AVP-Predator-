@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-/** Nov 8 - the Arena Altar's fight screen, at the approved mock's exact positions (arena_altar_gui.png). */
+/** The Arena Altar's fight screen, at the approved mock's exact positions (arena_altar_gui.png). */
 public class ArenaAltarScreen extends ArenaScreen<ArenaAltarMenu> {
 
     private static final int MOD_ROWS = 4;

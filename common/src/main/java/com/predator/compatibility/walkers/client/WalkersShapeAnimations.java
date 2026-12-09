@@ -12,22 +12,10 @@ import net.minecraft.world.entity.player.Player;
 import java.lang.reflect.Proxy;
 
 /**
- * Makes the yautja animate when a player is morphed into one with ReMorphed / Walkers.
- * <p>
- * [stated] Oct 23 - morphs into our models did not animate; "add the remorph fixes as well". The same hook as
- * avp_alien's own copy of this class, registered for avp_predator's entity types, so each mod works on its own.
- * </p>
- * <p>
- * Walkers draws a morph as a client-side COPY of the mob and never ticks it. The yautja picks its body clip in its own
- * client tick, so the copy never picked one. Walkers' {@code EntityUpdater} hook is called on the copy every frame,
- * right after Walkers copies the player onto it and right before it is drawn; we use it to run the yautja's own clip
- * choice from the player ({@link Yautja#tickAsMorph}). Walkers only ever hands this hook its morph copies, so a real
- * yautja is never touched.
- * </p>
- * <p>
- * ⚠ SOFT DEPENDENCY BY REFLECTION: avp_predator does not compile against Walkers and touches none of its classes unless
- * Walkers is installed. A failure is logged once and morphs simply look as they did before.
- * </p>
+ * Makes the yautja animate when a player is morphed into one with ReMorphed / Walkers. Walkers draws a morph as a
+ * client-side copy it never ticks, so the copy never picks a clip; its {@code EntityUpdater} hook runs on the copy each
+ * frame, and we use it to run {@link Yautja#tickAsMorph}. Soft dependency by reflection: nothing of Walkers is touched
+ * unless it is installed, and a failure is logged once.
  */
 public final class WalkersShapeAnimations {
 
@@ -48,14 +36,8 @@ public final class WalkersShapeAnimations {
     private static boolean pending;
 
     /**
-     * Call once from client setup. Does nothing when Walkers is not installed.
-     * <p>
-     * 🚨 Oct 23 - [stated] "still animations not working per tester." His log said it outright: "Walkers detected:
-     * morph animations hooked for 0 avp_predator entity types". On NeoForge this runs while mods are being CONSTRUCTED,
-     * before any entity type is registered, so the registry walk found nothing of ours and nothing was hooked (Fabric
-     * runs client setup after registration, which is why it compiled and looked right). Now this only resolves the
-     * hook; the types are handed over by {@link #retryIfPending} on the first client tick that can see them.
-     * </p>
+     * Call once from client setup; does nothing without Walkers. Only resolves the hook: on NeoForge this runs before
+     * entity types are registered, so {@link #retryIfPending} hands them over on the first client tick that sees them.
      */
     public static void register() {
         if (!MOD.isLoaded()) {
@@ -136,7 +118,7 @@ public final class WalkersShapeAnimations {
         Predator.LOGGER.info("Walkers detected: morph animations hooked for {} avp_predator entity types", registered);
     }
 
-    /** One frame of a morphed player's copy. Only ever handed a Walkers copy - never a real mob. */
+    /** One frame of a morphed player's copy. Only ever handed a Walkers copy, never a real mob. */
     private static void update(Player player, LivingEntity shape) {
         if (shape instanceof Yautja yautja) {
             yautja.tickAsMorph(player);

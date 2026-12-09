@@ -17,22 +17,14 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The plasma sword.
- * <ul>
- * <li>[stated] "the plasma sword deals more damage than the regular sword" — 11 against the veritanium sword's 9, on
- * the same veritanium tier: 1 (hand) + 5 (tier) + 5.</li>
- * <li>[stated] "it also sets things on fire" — every landed hit sets the target alight.</li>
- * <li>[stated] "plasma sword lights blocks by hitting it right click has no function." — hitting a flammable block
- * (wood, leaves, wool — anything lava could ignite) sets fire on the face you struck. See igniteBlock.</li>
- * </ul>
- * ⚠⚠ THE BLOCK HALF CANNOT LIVE ON THE ITEM. I checked the 1.21.1 jar: the server does NOT call Item.canAttackBlock
- * when a player starts hitting a block, so no item hook sees that moment. It is caught where the server DOES see it —
- * ServerPlayerGameMode.handleBlockBreakAction, whose start-hitting action carries the struck FACE, exactly what placing
- * the fire needs (MixinServerPlayerGameMode_PlasmaSword).
+ * The plasma sword: 11 damage (veritanium sword is 9), and every landed hit sets the target alight. Hitting a flammable
+ * block sets fire on the struck face ({@link #igniteBlock}). The server never calls an item hook when a player starts
+ * hitting a block, so that half is caught in ServerPlayerGameMode.handleBlockBreakAction
+ * (MixinServerPlayerGameMode_PlasmaSword), which carries the face.
  */
 public class PlasmaSwordItem extends SwordItem {
 
-    /** 5 on top of the veritanium tier's 5 and the hand's 1: 11. */
+    /** On top of the veritanium tier's 5 and the hand's 1: 11. */
     public static final int ATTACK_DAMAGE_BONUS = 5;
 
     public static final float ATTACK_SPEED = -2.4F;
@@ -46,30 +38,19 @@ public class PlasmaSwordItem extends SwordItem {
         );
     }
 
-    /** ⚠ Stops a sword already in the hand announcing itself the moment a player logs in. */
+    /** Stops a sword already in hand announcing itself the moment a player logs in. */
     private static final int SELECTION_SOUND_GRACE_TICKS = 10;
 
     /**
-     * Player -> the last game tick a plasma sword was in their main hand. Server side.
-     * <p>
-     * ⚠ Oct 14 - WEAK keys on the player OBJECT, not a map by UUID: the UUID map never forgot anyone (a player who
-     * logged out holding the sword stayed in it for the life of the server). A player who leaves or respawns is a new
-     * object, so the old entry is collected on its own; the respawned player's first draw still ignites after the grace
-     * ticks.
-     * <p>
-     * ⚠⚠ DELIBERATELY NOT A DATA COMPONENT, unlike the older weapons' WAS_SELECTED flags. Writing a component changes
-     * the held stack, and the client's ItemInHandRenderer lowers and re-raises the hand whenever the held stack stops
-     * matching - so a flag written just after the switch can dip the sword a second time mid-draw. The battleaxe is
-     * protected from that by MixinItemInHandRenderer_MainHandKeep; the sword is not, and this needs nothing synced.
+     * Player to the last game tick a plasma sword was in their main hand. Server side. Weak keys on the player object,
+     * so logged-out and respawned players are collected. Not a data component: changing the held stack makes the client
+     * re-raise the hand mid-draw.
      */
     private static final java.util.Map<Player, Long> HELD_AT = new java.util.WeakHashMap<>();
 
     /**
-     * Oct 10 - his ignite sound on taking the sword out, his shut-off sound on putting it away.
-     * <p>
-     * Switching straight from one plasma sword to another plays neither: the blade never went out. A sword DROPPED from
-     * the hand plays no shut-off (nothing ticks it any more); the next draw still ignites, because the stale entry is
-     * more than a tick old.
+     * Ignite sound on drawing the sword, shut-off sound on putting it away. Switching straight to another plasma sword
+     * plays neither; a sword dropped from the hand plays no shut-off.
      */
     @Override
     public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int slot, boolean selected) {
@@ -79,9 +60,9 @@ public class PlasmaSwordItem extends SwordItem {
             return;
         }
 
-        // ⚠⚠ "selected" IS NOT "IN THE MAIN HAND". Inventory.tick (1.21.1 bytecode) passes selected = (index == hotbar
-        // slot) for EVERY compartment - main inventory, armour AND offhand - so with hotbar slot 0 chosen, the OFFHAND
-        // item and the boots are also told they are selected. Identity against the main hand is the real test.
+        // Inventory.tick passes selected = (index == hotbar slot) for every compartment, so the offhand and armour are
+        // also
+        // "selected". Identity against the main hand is the real test.
         var held = selected && player.getMainHandItem() == stack;
         var now = level.getGameTime();
 
@@ -97,8 +78,9 @@ public class PlasmaSwordItem extends SwordItem {
 
         var previous = HELD_AT.get(player);
 
-        // ⚠ Exactly last tick, and nothing plasma in the hand now - every unselected sword in the inventory runs this,
-        // and only the switch away from a held one counts.
+        // Exactly last tick, and nothing plasma in hand now: every unselected sword runs this, and only the switch away
+        // from
+        // a held one counts.
         if (previous != null && previous == now - 1 && !(player.getMainHandItem().getItem() instanceof PlasmaSwordItem)) {
             HELD_AT.remove(player);
             playEquip(player, false);
@@ -127,17 +109,16 @@ public class PlasmaSwordItem extends SwordItem {
     }
 
     /**
-     * Oct 11 - ticks from the start of each of his swing files to its loudest point, measured at 25 ms: attack 1 builds
-     * slowly to 0.35 s, attack 2 is up almost at once and peaks around 0.20 s.
+     * Ticks from the start of each swing sound to its loudest point: attack 1 builds to 0.35 s, attack 2 peaks around
+     * 0.20 s.
      */
     public static int ATTACK_1_PEAK_TICKS = 7;
 
     public static int ATTACK_2_PEAK_TICKS = 4;
 
     /**
-     * A yautja swinging the sword: either of his two swings, timed so its peak lands on the weapon clip's impact frame
-     * (attack.melee.weapon connects on tick 10 at the yautja's heavy-attack speed, so attack 1 starts on tick 3 and
-     * attack 2 on tick 6). Called from YautjaCombat when an armed step starts.
+     * A yautja swinging the sword: either swing sound, started so its peak lands on the weapon clip's impact frame.
+     * Called from YautjaCombat when an armed step starts.
      */
     public static void scheduleYautjaSwing(com.predator.common.gameplay.entity.living.yautja.Yautja yautja, int impactTicks) {
         var first = yautja.getRandom().nextBoolean();
@@ -153,8 +134,8 @@ public class PlasmaSwordItem extends SwordItem {
     }
 
     /**
-     * Oct 11 - either of his two swings on every connecting hit. ⚠ Hits only, like the battleaxe and like vanilla's own
-     * swing sounds - the server sees nothing for a miss but an arm-swing packet that also fires every tick of mining.
+     * A swing sound on every connecting hit. Hits only, like the battleaxe and vanilla: the server sees nothing for a
+     * miss but an arm-swing packet that also fires while mining.
      */
     @Override
     public boolean hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
@@ -174,8 +155,8 @@ public class PlasmaSwordItem extends SwordItem {
     }
 
     /**
-     * Sets fire on the struck face of a flammable block. ⚠ Guards: the player must be able to interact with that block
-     * and position (reach, spawn protection, adventure mode) — this runs before vanilla's own checks on the action.
+     * Sets fire on the struck face of a flammable block. The player must be able to interact with that block and
+     * position (reach, spawn protection, adventure mode): this runs before vanilla's own checks.
      */
     public static void igniteBlock(ServerLevel level, ServerPlayer player, BlockPos pos, Direction face) {
         if (player.isSpectator() || !player.canInteractWithBlock(pos, 1.0D) || !level.mayInteract(player, pos)) {

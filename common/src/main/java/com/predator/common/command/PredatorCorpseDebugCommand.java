@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
 /**
- * {@code /avp_predator debug corpse} — leaves the Hunter's calling card (iron sword + dog tags) next to the caller, so
+ * {@code /avp_predator debug corpse} - leaves the Hunter's calling card (iron sword + dog tags) next to the caller, so
  * the corpse, its pose rules and its contents can be checked without staging a hunt.
  */
 public final class PredatorCorpseDebugCommand {

@@ -11,14 +11,8 @@ import net.minecraft.client.renderer.RenderType;
 import java.util.UUID;
 
 /**
- * Nov 8 - the job's outfit, worn over the body: [stated] like the colonists, the profession is clothing nobody can
- * take.
- * <p>
- * Drawn with BLib's {@code reRenderWithBakedModel}: the outfit model shares the body's bone names, so every shared bone
- * copies the body's animated pose - the outfit walks, swings and stabs with it without a second animator. The mask's
- * cubes live in the outfit's {@code gMask} bone, hidden while the mask is broken (a facehugger broke it; a new one
- * grows back after a day).
- * </p>
+ * The worshipper job's outfit, worn over the body and never removable. Drawn with {@code reRenderWithBakedModel}: the
+ * outfit shares the body's bone names, so it follows the body's animated pose without a second animator.
  */
 public class WorshipperOutfitLayer implements AzRenderLayer<UUID, WorshipperEntity> {
 
@@ -34,9 +28,8 @@ public class WorshipperOutfitLayer implements AzRenderLayer<UUID, WorshipperEnti
             return;
         }
 
-        // A broken mask: the same outfit without its mask bones (outfit_<x>_bare). ⚠ It must be a separate model, not a
-        // hidden bone: BLib poses each overlay on a per-entity deep copy made once, so hiding a bone on the shared
-        // template would never reach it.
+        // A broken mask uses a separate model (outfit_<x>_bare), not a hidden bone: BLib poses overlays on a per-entity
+        // copy, so hiding a bone on the shared template would never reach it.
         var bare = worshipper.isMaskBroken() && job.masked() ? "_bare" : "";
         var model = AzBakedModelCache.getInstance()
             .getOrNull(PredatorResources.location("geo/entity/worshipper/outfit_" + job.outfitModel() + bare + ".geo.json"));

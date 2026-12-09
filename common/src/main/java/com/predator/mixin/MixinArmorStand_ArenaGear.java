@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 8 - a fighter cannot dress an armour stand in arena-only gear (or take a stand's gear into the fight). Armour
- * stands are reached through their own "interact at" path, not the one the capture rule watches, so they need this.
+ * A fighter cannot dress an armour stand in arena-only gear (or take a stand's gear into the fight). Armour stands use
+ * their own "interact at" path, which the capture rule does not watch.
  */
 @Mixin(ArmorStand.class)
 public abstract class MixinArmorStand_ArenaGear {

@@ -32,13 +32,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A Wright Table display piece: a holder players put real items on (skull rack, biomask stand, weapon rack) or a relic
- * that always shows its own (crossed combisticks, gauntlet relic, battleaxe stand, hand caster shrine).
- * <p>
- * Pieces bigger than one block are built from parts, like a bed: {@link #PART_X} counts blocks to the piece's right (as
- * you face its front) and {@link #PART_Y} blocks up. Part 0,0 - the ORIGIN - draws the whole model, holds the block
- * entity and is the only part that drops the item; the others are invisible fillers that pass clicks to the origin.
- * Breaking any part breaks the whole piece, and it drops exactly once.
+ * A Wright Table display piece: a holder players put items on (skull rack, biomask stand, weapon rack) or a relic that
+ * shows its own (crossed combisticks, gauntlet relic, battleaxe stand, hand caster shrine). Bigger pieces are built
+ * from parts like a bed ({@link #PART_X} to the right, {@link #PART_Y} up); only the origin part draws, holds the block
+ * entity and drops the item. Breaking any part breaks the whole piece, dropping once.
  */
 public class DisplayBlock extends BaseEntityBlock {
 
@@ -106,8 +103,8 @@ public class DisplayBlock extends BaseEntityBlock {
         var origin = context.getClickedPos();
         var level = context.getLevel();
         var player = context.getPlayer();
-        // Every extra part gets the checks vanilla's BlockItem runs on the clicked block: in the world, replaceable,
-        // and not inside a player or mob.
+        // Every extra part gets the checks vanilla's BlockItem runs on the clicked block: loaded, replaceable, not
+        // inside a player or mob.
         var collision = player == null ? CollisionContext.empty() : CollisionContext.of(player);
 
         for (int x = 0; x < layout.width(); x++) {
@@ -165,8 +162,8 @@ public class DisplayBlock extends BaseEntityBlock {
         @NotNull BlockState state,
         @NotNull Player player
     ) {
-        // A non-origin part broken by hand: the ORIGIN's drop is what the player should get, so drop it here (not in
-        // creative), then the origin goes without dropping again.
+        // A non-origin part broken by hand: drop the origin's item here (not in creative), then the origin goes without
+        // dropping again.
         if (!level.isClientSide && !isOrigin(state)) {
             var origin = originOf(pos, state);
             var originState = level.getBlockState(origin);
@@ -268,7 +265,7 @@ public class DisplayBlock extends BaseEntityBlock {
         @NotNull Player player,
         @NotNull BlockHitResult hit
     ) {
-        // ⚠ Empty hand only - vanilla falls through to here with the item still held after a PASS above.
+        // Empty hand only: vanilla falls through to here with the item still held after a PASS above.
         if (layout.isRelic() || !player.getMainHandItem().isEmpty()) {
             return InteractionResult.PASS;
         }
@@ -304,8 +301,8 @@ public class DisplayBlock extends BaseEntityBlock {
 
     @Override
     protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
-        // The origin draws the whole multi-block model; the other parts draw nothing (their blockstate points at an
-        // empty model too).
+        // The origin draws the whole model; the other parts draw nothing (their blockstate points at an empty model
+        // too).
         return isOrigin(state) ? RenderShape.MODEL : RenderShape.INVISIBLE;
     }
 

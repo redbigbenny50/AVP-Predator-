@@ -7,18 +7,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
- * The stun left behind by a yautja's roar.
- * <h2>Why an attribute modifier rather than a movement lock</h2> ⭐ The same shape avp_alien's
- * {@code ImmovableStatusEffect} uses — a {@code MobEffect} that carries an attribute modifier and nothing else. There
- * is no tick handler to get wrong, it comes off cleanly when the duration expires even if the game is reloaded
- * mid-effect, and it works identically on players and mobs.
- * <p>
- * ⚠ {@code ADD_MULTIPLIED_TOTAL} at -1.0, so movement speed is scaled to exactly zero regardless of what the victim's
- * base speed or other modifiers are. A flat {@code ADD_VALUE} would have to guess at a magnitude and would leave a
- * speed-potioned player still walking.
- * <p>
- * ⚠ Movement only. It does NOT blind, silence or stop attacking — being frozen in place while a predator closes is
- * already the punishment, and taking the camera as well reads as a bug rather than a mechanic.
+ * The stun left behind by a yautja's roar: an attribute modifier only (like avp_alien's {@code ImmovableStatusEffect}),
+ * so there is no tick handler and it comes off cleanly on expiry, even across a reload. {@code ADD_MULTIPLIED_TOTAL} at
+ * -1.0 zeroes movement speed whatever other modifiers apply. Movement only: no blinding or silencing.
  */
 public class RoarStunEffect extends MobEffect {
 

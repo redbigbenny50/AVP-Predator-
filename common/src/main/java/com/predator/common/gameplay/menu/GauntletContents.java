@@ -12,18 +12,9 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The gauntlet's six slots, backed by the item stack itself.
- * <h2>⚠⚠ NO CACHED COPY. THIS IS THE ANTI-DUPLICATION DESIGN.</h2> The obvious implementation reads the component into
- * a {@code NonNullList} once and writes it back on change. That is exactly how a stack-backed container duplicates:
- * FIVE places build one of these — the menu, the launcher, the ammo cycler, the cloaking device and the open handler —
- * and each would hold its own snapshot. Whichever saved last would win, and the other's change would either vanish or
- * come back after a reopen. That is the shape of the bug he hit in the old mod.
- * <p>
- * Instead every read parses the component and every write serialises it immediately, so the STACK is the single source
- * of truth and two live instances cannot disagree. It costs a small parse per access, which is nothing against six
- * slots and correctness that cannot silently drift.
- * <h2>Layout</h2> Slots 0-4 are the ammunition strip along the top of the GUI; slot 5 is the cloak housing beside the
- * glyphs.
+ * The gauntlet's six slots, backed by the item stack itself: slots 0-4 are the ammunition strip, slot 5 the cloak
+ * housing. There is no cached copy: every read parses the component and every write saves it at once, so the several
+ * instances built over one stack (menu, launcher, ammo cycler, cloak, open handler) can never disagree or duplicate.
  */
 public class GauntletContents implements Container {
 
@@ -39,7 +30,7 @@ public class GauntletContents implements Container {
         this.gauntlet = gauntlet;
     }
 
-    /** ⚠ Fresh every call. Never cache the result — that is the whole point of this class. */
+    /** Fresh every call. Never cache the result. */
     private NonNullList<ItemStack> read() {
         var items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         var stored = gauntlet.get(PredatorDataComponents.GAUNTLET_CONTENTS.get());
@@ -66,10 +57,8 @@ public class GauntletContents implements Container {
     }
 
     /**
-     * ⚠⚠ RETURNS A LIVE-LOOKING STACK THAT IS ACTUALLY A COPY, and callers must not rely on mutating it. Vanilla's slot
-     * code does {@code getItem().shrink(n)} then {@code setChanged()} — with a parsed copy the shrink would be thrown
-     * away, so {@link #setChanged()} is overridden below to be a no-op rather than re-saving stale data. Every real
-     * mutation goes through {@link #setItem} or {@link #removeItem}, which vanilla also calls.
+     * Returns a parsed copy, so mutating it does nothing. Every real change goes through {@link #setItem} or
+     * {@link #removeItem}, and {@link #setChanged()} is a no-op so it cannot re-save stale data.
      */
     @Override
     public @NotNull ItemStack getItem(int slot) {
@@ -106,14 +95,11 @@ public class GauntletContents implements Container {
         write(items);
     }
 
-    /**
-     * ⚠ Deliberately a NO-OP. With no cached list there is nothing pending to flush, and re-writing here would
-     * serialise whatever {@link #read()} last returned — potentially undoing a change another instance just made.
-     */
+    /** A no-op: nothing is pending, and re-writing could undo a change another instance just made. */
     @Override
     public void setChanged() {}
 
-    /** ⚠ Always true: the container lives on a stack in the player's own hand, so there is no distance to check. */
+    /** Always true: the container lives on a stack in the player's own hand. */
     @Override
     public boolean stillValid(@NotNull Player player) {
         return true;
@@ -124,11 +110,7 @@ public class GauntletContents implements Container {
         write(NonNullList.withSize(SIZE, ItemStack.EMPTY));
     }
 
-    /**
-     * {@return how many rounds of this type are loaded across the ammunition strip}
-     * <p>
-     * ⚠ The STRIP only — a cloaking device in its housing must never read as ammunition.
-     */
+    /** {@return how many rounds of this type are loaded in the ammunition strip (never the cloak housing)} */
     public int countOf(GauntletAmmo ammo) {
         if (ammo.itemPath() == null) {
             return 0;
@@ -160,13 +142,8 @@ public class GauntletContents implements Container {
     }
 
     /**
-     * ⚠ By registry path, so the ammo enum never has to import the item registry.
-     * <p>
-     * Dec 6 - EXCEPT THE CASTER, WHICH IS BY KIND. Tester: "Wolf's plasma caster is not recognised by the gauntlet" and
-     * "not shown on the player's character either". The Wolf's caster became its own item on Nov 24
-     * ({@code wolf_hand_caster}); the slot took it (the ammunition tag lists it) but this test knew only the path
-     * {@code hand_caster}, so the gauntlet counted nothing loaded: no shoulder caster to select, fire or draw. Any hand
-     * caster counts now, so a caster added later cannot fall into the same gap.
+     * By registry path, so the ammo enum never imports the item registry. The caster matches by kind instead, so any
+     * hand caster (including {@code wolf_hand_caster}) counts.
      */
     public static boolean matches(ItemStack stack, GauntletAmmo ammo) {
         if (stack.isEmpty() || ammo.itemPath() == null) {

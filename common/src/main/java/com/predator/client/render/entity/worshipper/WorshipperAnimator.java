@@ -11,8 +11,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - the worshipper clips: the body's loop on one track, the attacks over it on another. The head follows where
- * the worshipper looks; a masked worshipper's nose is hidden (it would poke through the mask).
+ * The worshipper clips: the body's loop on one track, attacks over it on another. The head follows the look; a masked
+ * worshipper's nose is hidden so it doesn't poke through the mask.
  */
 public class WorshipperAnimator extends AzEntityAnimator<WorshipperEntity> {
 

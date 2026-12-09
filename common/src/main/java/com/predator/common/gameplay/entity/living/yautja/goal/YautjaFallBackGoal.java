@@ -15,34 +15,25 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumSet;
 
 /**
- * The fall-back leap: one hop backwards to buy shooting room, then hold there long enough for the ranged goals to use
- * it.
- * <h2>Why this exists</h2> [stated] "the predator already uses the caster if its outnumbered it just doesnt move to use
- * it." {@code YautjaPlasmaCasterGoal} refuses anything inside {@code PlasmaCaster.DISENGAGE_RANGE} (7 blocks) as a
- * melee problem, while the GOAP graph drives MOVE_TO_TARGET — so a swarmed yautja stands in the crowd holding a weapon
- * it will not fire. This leap puts it past that line. [stated] "it wouldnt flee or try to escape it would be trying to
- * give itself distance. and a jump distance backwards would be the quickest way."
- * <h2>⚠ It never turns its back</h2> The leap is backwards along the threat's bearing and the yautja keeps looking at
- * the target throughout, so it reads as a fighting withdrawal rather than a rout.
+ * The fall-back: a backward dash (or a backpedal) to buy shooting room, then a hold so the ranged goals can use it.
+ * {@code YautjaPlasmaCasterGoal} refuses targets inside {@code PlasmaCaster.DISENGAGE_RANGE} (7 blocks), so without
+ * this a swarmed yautja would stand in the crowd not firing. It keeps facing the threat throughout.
  */
 public class YautjaFallBackGoal extends Goal {
 
-    // 🚨 Oct 16 - THE LEAP IS NOW THE dodge.back DASH. [stated] "dodge backwards this is supposed to be the one that
-    // shoots the yautja backwards right now you have some kind of backwards jump thrown together instead it would be
-    // this animation going backwards for its duration probably at 80% speed." The old ballistic leap (one velocity
-    // impulse, LEAP_POWER 1.15 / LEAP_LIFT 0.42) is gone: the clip plays at 80% and the yautja is driven backwards
-    // between the clip's own push-off and landing frames, fastest at the start and easing to a stop. Same 10 blocks
-    // the landing probe checks, past the caster's 7-block cut-off.
+    // The leap is the dodge.back clip at 80% speed: the yautja is driven backwards between the clip's push-off and
+    // landing frames, easing to a stop, over the 10 blocks the landing probe checks (past the caster's 7-block
+    // cut-off).
 
     /**
-     * Seconds into dodge.back AS AUTHORED where it pushes off: the crouch bottoms out at 0.08, the body rises by 0.17.
+     * Seconds into dodge.back as authored where it pushes off: the crouch bottoms out at 0.08, the body rises by 0.17.
      */
     private static final float DASH_PUSH_OFF = 0.17F;
 
-    /** Seconds into dodge.back AS AUTHORED where it lands: the second crouch, at 0.708. */
+    /** Seconds into dodge.back as authored where it lands: the second crouch, at 0.708. */
     private static final float DASH_LANDING = 0.708F;
 
-    /** Only leap if the threat is this close — further than this and the ranged goals already work. */
+    /** Only leap if the threat is this close; further than this the ranged goals already work. */
     public static double TRIGGER_RANGE = 6.0D;
 
     /** Ticks MOVE_TO_TARGET is suppressed after landing, so the caster gets its shot off. */
@@ -51,23 +42,16 @@ public class YautjaFallBackGoal extends Goal {
     /** Ticks before this goal may fire again. */
     public static int COOLDOWN_TICKS = 100;
 
-    /** Shorter retry when terrain blocked every bearing — it may be clear again in a moment. */
+    /** Shorter retry when terrain blocked every bearing; it may be clear again in a moment. */
     public static int BLOCKED_RETRY_TICKS = 20;
 
     /** Bearings tried, in degrees off straight-back, before giving up. */
     private static final float[] BEARING_SPREAD = { 0.0F, 25.0F, -25.0F, 50.0F, -50.0F };
 
     /*
-     * ⭐ Oct 7 - SWARMED BY A GROUP AT RANGE. [tester, via him] a yautja swarmed by marines "doesnt seem to jump back
-     * ... or try to distance themselves from the group they just stand there". Two reasons in the code: the leap only
-     * fired with its own target inside TRIGGER_RANGE (6 blocks) - riflemen shoot from 8-12 - and Elite and above never
-     * gave ground for numbers at all. Now: - being outnumbered (3+ fighting it within CROWD_RADIUS) is a trigger on its
-     * own, as long as one of them is within SWARM_TRIGGER_RANGE; no need for the target to be close; - it gives ground
-     * away from the MIDDLE OF THE GROUP, not just from its target; - [stated]
-     * "i would say they dont leap but the do try to distance themselves by backpeddling" - tiers that do not fall back
-     * when outnumbered (Elite, Elder, Clan Leader) BACKPEDAL instead: walk backwards facing the group until the nearest
-     * of them is BACKPEDAL_CLEAR_RANGE away or the hold runs out. Losing health fast still makes every tier leap, as
-     * before.
+     * Outnumbered (3+ fighting it within CROWD_RADIUS, one of them within SWARM_TRIGGER_RANGE) is a trigger on its own,
+     * and it gives ground away from the middle of the group. Tiers that do not fall back when outnumbered (Elite and
+     * up) backpedal instead, until the nearest is BACKPEDAL_CLEAR_RANGE away. Losing health fast makes every tier leap.
      */
 
     /** Outnumbered counts as a trigger once any of the crowd is this close. */
@@ -92,7 +76,7 @@ public class YautjaFallBackGoal extends Goal {
 
     public YautjaFallBackGoal(Yautja yautja) {
         this.yautja = yautja;
-        // ⚠ MOVE only. Taking LOOK would fight the combat goals' facing, and taking JUMP would block the dodge roll.
+        // Move only: taking LOOK would fight the combat goals' facing, and JUMP would block the dodge roll.
         setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 
@@ -102,7 +86,7 @@ public class YautjaFallBackGoal extends Goal {
             return false;
         }
 
-        // Dec 1 - [stated] the Midnight Clan "will always opt to get in close": it never backs off to buy distance.
+        // The Midnight Clan always closes in: it never backs off.
         if (com.predator.common.gameplay.clan.YautjaClan.ofYautja(yautja).closesIn()) {
             return false;
         }
@@ -119,8 +103,8 @@ public class YautjaFallBackGoal extends Goal {
         var targetClose = yautja.distanceToSqr(target) <= TRIGGER_RANGE * TRIGGER_RANGE;
         var swarmed = outnumbered && nearestDistanceSqr(crowd) <= SWARM_TRIGGER_RANGE * SWARM_TRIGGER_RANGE;
 
-        // Losing health fast: any tier leaps, with the threat close (unchanged).
-        // Outnumbered: the young leap, the hardened backpedal (Oct 7), from a group anywhere near - not only melee.
+        // Losing health fast: any tier leaps, with the threat close.
+        // Outnumbered: the young leap, the hardened backpedal, from a group anywhere near.
         boolean leap;
 
         if (bleeding && targetClose) {
@@ -131,7 +115,7 @@ public class YautjaFallBackGoal extends Goal {
             return false;
         }
 
-        // [stated] "retarget to the weakest enemy so it can clear adds before refocusing on the bigger target."
+        // Retarget the weakest enemy to clear adds before refocusing on the bigger target.
         if (outnumbered) {
             var weakest = YautjaThreatAssessment.weakest(crowd);
 
@@ -175,7 +159,7 @@ public class YautjaFallBackGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        // ⚠ Mid-dash it carries on whatever happens to the threat: stopping would leave the yautja frozen mid-clip.
+        // Mid-dash it carries on whatever happens to the threat: stopping would freeze it mid-clip.
         if (isDashing()) {
             return true;
         }
@@ -184,7 +168,7 @@ public class YautjaFallBackGoal extends Goal {
             return false;
         }
 
-        // Oct 7 - a backpedal stops once the group is far enough off; refreshed every tick (shared crowd cache).
+        // A backpedal stops once the group is far enough off; refreshed every tick (shared crowd cache).
         if (backpedalling) {
             var crowd = YautjaThreatAssessment.crowd(yautja);
 
@@ -192,8 +176,7 @@ public class YautjaFallBackGoal extends Goal {
                 && nearestDistanceSqr(crowd) < BACKPEDAL_CLEAR_RANGE * BACKPEDAL_CLEAR_RANGE;
         }
 
-        // [stated] the window "ends early" once the distance is bought: past the caster's cut-off the ranged goals
-        // work on their own and there is no reason to keep the yautja from closing again.
+        // End early once the distance is bought: past this the ranged goals work on their own.
         return yautja.distanceToSqr(threat) < TRIGGER_RANGE * TRIGGER_RANGE * 4.0D;
     }
 
@@ -206,8 +189,9 @@ public class YautjaFallBackGoal extends Goal {
         var bearing = chooseBearing(threat);
 
         if (backpedalling) {
-            // Oct 7 - no leap: it walks backwards, facing the group, for up to HOLD_TICKS. The bearing check above
-            // still decides whether there is room behind it at all.
+            // No leap: it walks backwards, facing the group, for up to HOLD_TICKS. The bearing check above still
+            // decides
+            // whether there is room behind it.
             if (bearing == null) {
                 holdUntil = yautja.tickCount;
                 yautja.setFallBackCooldown(BLOCKED_RETRY_TICKS);
@@ -229,16 +213,16 @@ public class YautjaFallBackGoal extends Goal {
         }
 
         if (bearing == null) {
-            // ⚠ Nowhere safe to land. No leap and NO cooldown burnt, so it retries — but a short one stops it probing
-            // five bearings every tick against a wall it will never clear.
+            // Nowhere safe to land: no leap and no full cooldown, but a short retry so it does not probe a wall every
+            // tick.
             holdUntil = yautja.tickCount;
             yautja.setFallBackCooldown(BLOCKED_RETRY_TICKS);
             PredatorPathDiagnostics.onFallBackBlocked(yautja);
             return;
         }
 
-        // The dash: the clip, and the bearing tick() drives it along. ⚠ Both navigators stopped, or a path it was
-        // following steers it straight back toward what it is leaving.
+        // The dash: the clip, and the bearing tick() drives it along. Both navigators are stopped, or a path it was
+        // following would steer it back toward what it is leaving.
         yautja.getNavigation().stop();
 
         if (yautja instanceof com.blib.api.common.pathfinding.v1.navigator.PathNavigatorUser navigatorUser) {
@@ -247,7 +231,7 @@ public class YautjaFallBackGoal extends Goal {
 
         dashBearing = bearing;
         dashStartTick = yautja.tickCount;
-        // Immune for the dash: [stated] Oct 16, the backward dash protects it like the sidestep and the roll.
+        // Immune for the dash, like the sidestep and the roll.
         yautja.startEvade(com.predator.common.gameplay.entity.living.yautja.animation.YautjaEvadeClip.BACK, true);
         yautja.getLookControl().setLookAt(threat, 60.0F, 60.0F);
         yautja.level().playSound(null, yautja.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 0.7F, 0.7F);
@@ -259,9 +243,8 @@ public class YautjaFallBackGoal extends Goal {
     }
 
     /**
-     * ⚠ Every tick, not every other. Vanilla ticks a running goal only on alternate ticks unless it asks
-     * (GoalSelector.tickRunningGoals, verified in the bytecode): the dash sets its speed each tick, and on the skipped
-     * ones friction alone would carry it, so it fell well short of its 10 blocks.
+     * Every tick: vanilla ticks a running goal only on alternate ticks unless asked, and the dash sets its speed each
+     * tick.
      */
     @Override
     public boolean requiresUpdateEveryTick() {
@@ -305,10 +288,8 @@ public class YautjaFallBackGoal extends Goal {
     }
 
     /**
-     * Drives the dash. Between push-off and landing the speed falls in a straight line from twice the average to
-     * nothing, so the whole window covers exactly FALL_BACK_DISTANCE and the yautja arrives as the clip lands it. ⚠
-     * Horizontal only: it keeps whatever it is doing vertically, so it follows the ground and falls off a ledge the
-     * probe already judged safe. A wall simply stops it there.
+     * Drives the dash. Between push-off and landing the speed falls linearly from twice the average to nothing,
+     * covering FALL_BACK_DISTANCE as the clip lands. Horizontal only, so it follows the ground; a wall simply stops it.
      */
     private void tickDash() {
         if (dashBearing == null) {
@@ -359,13 +340,13 @@ public class YautjaFallBackGoal extends Goal {
 
     /** {@return a unit direction away from the threat with a clear landing, or null} */
     private @Nullable Vec3 chooseBearing(LivingEntity target) {
-        // Oct 7 - away from the middle of the group when swarmed, otherwise from the threat, as before.
+        // Away from the middle of the group when swarmed, otherwise from the threat.
         return awayFrom != null
             ? clearBearingAwayFrom(yautja, awayFrom, FALL_BACK_DISTANCE)
             : clearBearingAway(yautja, target, FALL_BACK_DISTANCE);
     }
 
-    /** How far the fall-back's own leap carries — the distance its landing is checked at. */
+    /** How far the fall-back's own leap carries: the distance its landing is checked at. */
     private static final double FALL_BACK_DISTANCE = 10.0D;
 
     /**
@@ -377,7 +358,7 @@ public class YautjaFallBackGoal extends Goal {
         return clearBearingAwayFrom(yautja, threat.position(), distance);
     }
 
-    /** Oct 7 - the same probe, away from any point (the middle of a crowd). */
+    /** The same probe, away from any point (the middle of a crowd). */
     public static @Nullable Vec3 clearBearingAwayFrom(Yautja yautja, Vec3 from, double distance) {
         var away = yautja.position().subtract(from);
         var flat = new Vec3(away.x, 0.0D, away.z);
@@ -400,8 +381,8 @@ public class YautjaFallBackGoal extends Goal {
     }
 
     /**
-     * ⚠ Probes the whole arc, not just the landing square: a leap that clips a wall at head height dumps the yautja at
-     * the attacker's feet, which is worse than not leaping at all. Also refuses lava and a drop that would hurt.
+     * Probes the whole arc, not just the landing: a leap that clips a wall at head height dumps the yautja at the
+     * attacker's feet. Also refuses lava and a drop that would hurt.
      */
     private static boolean isLandingClear(Yautja yautja, Vec3 direction, double distance) {
         var level = yautja.level();

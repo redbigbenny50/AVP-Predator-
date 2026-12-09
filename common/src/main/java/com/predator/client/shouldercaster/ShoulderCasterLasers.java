@@ -22,29 +22,15 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
- * Nov 18 - the three laser sights, drawn in the world: from the shoulder caster's barrel to the target, each ending in
- * a red dot - the three dots making a triangle on the target that closes as the lock does.
- * <p>
- * [stated] seen in third person and by everyone else - the shooter in first person gets the reticle instead
- * ({@link ShoulderCasterReticle}); the target sees the dots on itself; shown while the shooter is cloaked; [stated] "It
- * also shows in all vision modes" - red in thermal and EM as in normal sight. Only a shooter wearing the predator
- * helmet has a target, so only they have lasers.
- * <h2>Two ways of drawing</h2>
- * <ul>
- * <li><b>Normal sight</b> - in the world pass, after the entities ({@link #renderInWorld}): vanilla's lightning type
- * (position and colour, blended by adding), so the world's own depth hides a laser behind a wall. ⚠ The type culls back
- * faces, so every quad goes out in both windings.</li>
- * <li><b>A vision mode running</b> - after the vision has coloured the frame ({@link #renderOverVision}). Drawn in the
- * world pass, the lasers would be coloured with everything else: thermal would turn them into whatever heat the shader
- * reads off red. ⚠ But by then vanilla has cleared the depth for the held item, so there is no world depth left to hide
- * them with. Walls are found instead by tracing from the camera along each beam, and only the parts in clear view are
- * drawn - the same picture the depth gives, at a cost of a few dozen block traces per shooter per frame, and only while
- * a vision mode is on.</li>
- * </ul>
+ * The shoulder caster's three laser sights, barrel to target, whose red dots form a triangle that closes with the lock.
+ * The shooter in first person sees {@link ShoulderCasterReticle} instead. Normally drawn in the world pass with
+ * vanilla's lightning type ({@link #renderInWorld}); while a vision mode runs, drawn after it
+ * ({@link #renderOverVision}) so they stay red. The depth is gone by then, so walls are found by block traces from the
+ * camera along each beam.
  */
 public final class ShoulderCasterLasers {
 
-    /** [stated] red. */
+    /** Red. */
     private static final int RED = 255;
 
     private static final int GREEN = 30;
@@ -100,7 +86,7 @@ public final class ShoulderCasterLasers {
         var camera = CasterCameraMatrices.cameraPosition();
 
         drawAll(minecraft, minecraft.level, partialTick, false, (a, b, c, d, alpha) -> {
-            // ⚠ Both windings: the type culls.
+            // Both windings: the type culls.
             vertex(consumer, camera, a, alpha);
             vertex(consumer, camera, b, alpha);
             vertex(consumer, camera, c, alpha);
@@ -132,7 +118,7 @@ public final class ShoulderCasterLasers {
         var camera = CasterCameraMatrices.cameraPosition();
         var builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
-        // ⚠ One winding: culling is off here, and two would add the same light twice.
+        // One winding: culling is off here, and two would add the same light twice.
         drawAll(minecraft, minecraft.level, partialTick, true, (a, b, c, d, alpha) -> {
             vertex(builder, camera, a, alpha);
             vertex(builder, camera, b, alpha);

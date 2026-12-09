@@ -19,12 +19,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * Nov 8 - one of the Armorer Table's mount armours ({@link MountArmor}).
- * <p>
- * ⚠ Its own textures. Vanilla names a body armour's texture from its MATERIAL, and for dogs uses one fixed path per
- * namespace ({@code textures/entity/wolf/wolf_armor}), so every dog armour in this mod would otherwise share a single
- * texture. Both {@code getTexture} and {@code getOverlayTexture} are what vanilla's wolf and horse armour layers draw
- * (checked in their bytecode), so overriding them is enough.
+ * One of the Armorer Table's mount armours ({@link MountArmor}). Overrides {@code getTexture} and
+ * {@code getOverlayTexture}, which vanilla's wolf and horse armour layers draw, so each armour has its own texture.
  */
 public class MountArmorItem extends AnimalArmorItem {
 

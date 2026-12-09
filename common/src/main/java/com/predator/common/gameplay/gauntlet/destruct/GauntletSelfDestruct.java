@@ -16,26 +16,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * The gauntlet's self-destruct: arming, the countdown, disarming, detonation. One class owns the rules; the block, the
- * item tick, the dropped-item tick and the screens only call in.
- * <h2>His spec (Sep 10)</h2>
- * <ul>
- * <li>Armed from the WORN gui only: four panels, each click sets a blank panel to 9; four 9s = armed. Any panel click
- * while armed blanks it = cancelled. Nothing counts while worn.</li>
- * <li>The countdown STARTS when the armed gauntlet is placed as a block. 40 seconds, four panels left to right, each 9
- * → 0 then blank over ten seconds; the last blank is the blast.</li>
- * <li>Counting, it cannot be worn; it can be picked up (shift + right click), carried, dropped, placed again — the
- * countdown follows the stack ({@link GauntletDestructRegistry} is the backstop).</li>
- * <li>Disarm: right-click the block, match a four-distinct-digit code. Break it (hardness 40): contents spill, the
- * gauntlet is destroyed, no blast.</li>
- * </ul>
- * <h2>⚠ Dials are non-final statics</h2>
+ * The gauntlet's self-destruct rules. Armed from the worn GUI (four panels set to 9); the countdown starts when the
+ * armed gauntlet is placed: {@link #COUNTDOWN_SECONDS} seconds, panels counting 9 to 0 left to right. Counting, it can
+ * be picked up, carried and placed again ({@link GauntletDestructRegistry} is the backstop). Disarm with the
+ * four-distinct-digit code; breaking it destroys it with no blast.
  */
 public final class GauntletSelfDestruct {
 
     public static final int PANELS = 4;
 
-    /** [stated] 20 seconds total, so each panel runs 9 → 0 over five — two digits a second. */
+    /** 20 seconds total, so each panel runs 9 to 0 over five: two digits a second. */
     public static final int COUNTDOWN_SECONDS = 20;
 
     public static final int COUNTDOWN_TICKS = COUNTDOWN_SECONDS * 20;
@@ -46,24 +36,16 @@ public final class GauntletSelfDestruct {
     /** Ticks one DIGIT is shown for. */
     public static final int TICKS_PER_DIGIT = TICKS_PER_PANEL / 10;
 
-    /**
-     * ⚠ The beep is ONCE A SECOND, not once a digit — [stated] "1 beep a second ... each 2 numbers would be a beep".
-     */
+    /** One beep a second, not one per digit. */
     public static final int TICKS_PER_BEEP = 20;
 
     /**
-     * ⚠ VOLUME IS RANGE. Vanilla's audible radius is 16 blocks x volume (and a flat 16 for anything at or below 1).
-     * [stated] "needs to reach further ... 3x the range so it can be heard outside the crater radius and some
-     * distance": 4.5 gives 72 blocks, three times the 24-block crater. Loudness at the bomb is unchanged — the client
-     * clamps a nearby sound's gain — so this only widens who hears it.
+     * Volume is range: vanilla hears a sound out to 16 blocks x volume, so 4.5 reaches 72 blocks, well past the crater.
+     * Loudness up close is unchanged.
      */
     public static float COUNTDOWN_VOLUME = 4.5F;
 
-    /**
-     * Pitch per column, left to right. [stated] "column one ... plays this sound for each digit change then column 2
-     * gets a higher pitch column 3 gets higher, and column 4 is highest then the boom." Even semitone-ish steps;
-     * Minecraft clamps pitch to 0.5-2.0, so these stay well inside.
-     */
+    /** Beep pitch per column, rising left to right; inside Minecraft's 0.5-2.0 clamp. */
     public static float[] COLUMN_PITCH = { 1.0F, 1.2F, 1.45F, 1.75F };
 
     private GauntletSelfDestruct() {
@@ -76,7 +58,7 @@ public final class GauntletSelfDestruct {
         return Boolean.TRUE.equals(stack.get(PredatorDataComponents.DESTRUCT_ARMED.get()));
     }
 
-    /** {@return whether the countdown is running — armed AND placed at least once} */
+    /** {@return whether the countdown is running: armed and placed at least once} */
     public static boolean isCounting(ItemStack stack) {
         return isArmed(stack) && stack.has(PredatorDataComponents.DESTRUCT_DEADLINE.get());
     }
@@ -128,7 +110,7 @@ public final class GauntletSelfDestruct {
             return;
         }
 
-        // ⚠ Rule off: an armed gauntlet placed is just a gauntlet placed. It stays armed for when the rule is on.
+        // Rule off: placing does nothing, but it stays armed for when the rule is on.
         if (!PredatorGameRules.isSelfDestructEnabled(level)) {
             return;
         }
@@ -151,7 +133,7 @@ public final class GauntletSelfDestruct {
             return;
         }
 
-        // ⚠ Rule turned off mid-countdown: defused where it stands, nothing goes off.
+        // Rule turned off mid-countdown: defused where it stands.
         if (!PredatorGameRules.isSelfDestructEnabled(level)) {
             forget(level, stack);
             return;
@@ -163,7 +145,7 @@ public final class GauntletSelfDestruct {
         var deadline = deadline(stack);
 
         if (id != null && !registry.contains(id)) {
-            // ⚠ The backstop already fired this one (or it was disarmed elsewhere): this copy is spent.
+            // The backstop already fired this one (or it was disarmed elsewhere): this copy is spent.
             onDetonated.run();
             return;
         }
@@ -182,13 +164,10 @@ public final class GauntletSelfDestruct {
             registry.touch(id, level.dimension(), pos);
         }
 
-        // One beep a second — five per column at 20 s, so every second digit change is a beep. The pitch is the
-        // COLUMN's, so a column's beeps share a pitch and each column steps up: the rise tells you how little is left
-        // without reading the panels.
+        // One beep a second, at the current column's pitch, so the rise tells you how little time is left.
         var remainingTicks = deadline - now;
 
-        // The laugh: reported to nearby players a few times a second. The client starts it on the first report,
-        // keeps it on the gauntlet, and fades it once reports stop — disarmed, defused or gone off.
+        // The laugh: reported to nearby players a few times a second; the client fades it once reports stop.
         if (id != null && remainingTicks % LAUGH_REPORT_INTERVAL == 0) {
             reportLaugh(level, id, pos, COUNTDOWN_TICKS - (int) remainingTicks);
         }
@@ -210,7 +189,6 @@ public final class GauntletSelfDestruct {
         }
     }
 
-    /** {@return true and clears the countdown if {@code attempt} is the code} Server side. */
     /** How often a counting gauntlet tells nearby clients it is still counting, in ticks. */
     private static final int LAUGH_REPORT_INTERVAL = 5;
 
@@ -227,6 +205,7 @@ public final class GauntletSelfDestruct {
         }
     }
 
+    /** {@return true and clears the countdown if {@code attempt} is the code} Server side. */
     public static boolean tryDisarm(ServerLevel level, ItemStack stack, int attempt) {
         if (!isCounting(stack) || attempt != code(stack)) {
             return false;
@@ -275,10 +254,8 @@ public final class GauntletSelfDestruct {
     }
 
     /**
-     * {@return the digit each panel shows with {@code remainingTicks} left; -1 is blank} Panels burn left to right: a
-     * panel shows 9 until its stretch begins, counts 9 → 0 evenly across it, and is blank after. All four blank is the
-     * blast. ⚠ In TICKS, so the ten digits are spread evenly however long the countdown is — at 20 s that is a digit
-     * every half second.
+     * {@return the digit each panel shows with {@code remainingTicks} left; -1 is blank} Panels burn left to right: 9
+     * until its stretch begins, 9 to 0 evenly across it, then blank. All four blank is the blast.
      */
     public static int[] countdownPanels(int remainingTicks) {
         var elapsed = COUNTDOWN_TICKS - Mth.clamp(remainingTicks, 0, COUNTDOWN_TICKS);
@@ -299,7 +276,7 @@ public final class GauntletSelfDestruct {
         return digits;
     }
 
-    /** Four DISTINCT digits, as ruled — no repeats. Packed as an int, leading zero allowed. */
+    /** Four distinct digits, packed as an int, leading zero allowed. */
     public static int generateCode(RandomSource random) {
         var pool = new int[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
         var code = 0;

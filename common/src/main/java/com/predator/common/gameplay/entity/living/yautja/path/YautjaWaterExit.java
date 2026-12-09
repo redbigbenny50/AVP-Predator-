@@ -10,28 +10,9 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Hauls a yautja out of water over a lip it cannot step onto.
- * <p>
- * [stated] Oct 5: "this yautja got stuck and was spinning in place ... then he wasnt able to jump out of the water. i
- * think they should be able to either climb out or jump higher out of the water." The screenshot: a pit of shallow
- * water with sand walls about two blocks above its feet.
- * </p>
- * <p>
- * ⚠⚠ WHY IT WAS A TRAP - THREE THINGS, ALL CHECKED IN CODE. (1) The wall climb refused to start in water and let go the
- * moment it touched water ({@code YautjaClimb}). (2) Vanilla's own exit hop in {@code LivingEntity.travel} only fires
- * when the space 0.6 above the feet is free beside the body, i.e. a lip of about one block. (3) {@code Yautja.travel}
- * replaces vanilla's underwater movement, so a submerged yautja never got even that.
- * </p>
- * <p>
- * ⭐ THE SPLIT. A lip up to {@link #MAX_LIP_HEIGHT} above the feet is a MANTLE - this class: a short, held lift and a
- * push over the edge, like vaulting out of a pool. Anything taller is a wall, and the climb now starts from water
- * whenever the head is above the surface (the change in YautjaClimb). Together nothing it can stand in is a cell.
- * </p>
- * <p>
- * ⚠ The lift is HELD for several ticks rather than one impulse. Water drag takes a fifth of the vertical speed every
- * tick, so a single kick big enough to clear two blocks from water would launch it absurdly high from a shallow puddle.
- * A held 0.35 per tick rises a steady block every three ticks and stops the moment the feet are over the lip.
- * </p>
+ * Hauls a yautja out of water over a lip up to {@link #MAX_LIP_HEIGHT} above its feet, which vanilla's exit hop (about
+ * one block) cannot clear; taller walls are climbed by YautjaClimb. The lift is held over several ticks rather than one
+ * impulse, since a kick big enough to beat water drag would launch it absurdly high from a shallow puddle.
  */
 public final class YautjaWaterExit {
 
@@ -41,10 +22,10 @@ public final class YautjaWaterExit {
     /** Upward speed held during the lift, blocks per tick. */
     private static final double LIFT_SPEED = 0.35;
 
-    /** Forward push while rising - enough to stay against the wall. */
+    /** Forward push while rising, enough to stay against the wall. */
     private static final double HUG_SPEED = 0.08;
 
-    /** Forward push once the feet clear the lip - carries the body onto the land. */
+    /** Forward push once the feet clear the lip, carrying the body onto the land. */
     private static final double OVER_SPEED = 0.3;
 
     /** Hard cap on one mantle, so a lip that turns out not to be climbable can never pin it in the air. */
@@ -77,15 +58,13 @@ public final class YautjaWaterExit {
             return;
         }
 
-        // ⚠ Oct 5 review: NoAI is how avp_alien holds a captured host webbed in a chamber (HostParking.embed). A webbed
-        // yautja in a flooded chamber must not vault itself out - only a release frees it. Passenger covers the carry.
+        // NoAI is how avp_alien holds a webbed captive (HostParking.embed): only a release frees it. Passengers are
+        // being carried.
         if (!yautja.isInWater() || yautja.isClimbing() || yautja.isPassenger() || yautja.isNoAi()) {
             return;
         }
 
-        // ⚠ Oct 5 review: chasing something that is itself in the water is not being trapped. Without this a pursuit
-        // along a shoreline vaulted out every time the yautja brushed the bank, and the pursuit walked it straight back
-        // in.
+        // Chasing something that is itself in the water is not being trapped.
         var target = yautja.getTarget();
 
         if (target != null && target.isAlive() && target.isInWater()) {
@@ -96,9 +75,7 @@ public final class YautjaWaterExit {
             return;
         }
 
-        // ⚠ Two reasons to try: walking into the wall, or wanting to reach a target that is out of the water. The
-        // second
-        // matters once BLib's partial-path rest stops the move action from pushing into the wall over and over.
+        // Two reasons to try: walking into the wall, or wanting to reach a target that is out of the water.
         var direction = facingDirection(yautja);
         var lipTop = yautja.horizontalCollision ? findLipTop(yautja, direction) : null;
 
@@ -140,8 +117,7 @@ public final class YautjaWaterExit {
         if (yautja.getY() < mantle.lipTop + 0.05) {
             yautja.setDeltaMovement(dx * HUG_SPEED, LIFT_SPEED, dz * HUG_SPEED);
         } else {
-            // Over the edge: one push onto the land and the mantle is done. Gravity and the normal walk take it from
-            // here.
+            // Over the edge: one push onto the land and the mantle is done.
             yautja.setDeltaMovement(dx * OVER_SPEED, 0.1, dz * OVER_SPEED);
             ACTIVE.remove(yautja);
         }
@@ -168,8 +144,7 @@ public final class YautjaWaterExit {
                 continue;
             }
 
-            // ⚠ The landing must be dry and open; the column the body rises through only has to be free of BLOCKS -
-            // it is full of the very water being climbed out of.
+            // The landing must be dry and open; the rising column only has to be free of blocks (it is full of water).
             if (hasHeadroom(yautja, support.above(), true) && hasHeadroom(yautja, feet.above(height), false)) {
                 return support.getY() + 1;
             }

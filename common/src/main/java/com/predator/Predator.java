@@ -50,29 +50,24 @@ public class Predator {
     }
 
     private static void runInitialization() {
-        // ⚠⚠ FORCE-LOADS PredatorGameRules SO ITS STATIC INITIALISER RUNS NOW. Gamerules register into a static
-        // table that vanilla reads when a GameRules instance is BUILT, i.e. when a world loads. If the class were
-        // first touched by the cloak goal or a command, registration would happen after that and the rule would
-        // simply not exist in the world — present in code, absent from /gamerule, silently doing nothing.
+        // Load PredatorGameRules now: game rules must be registered before a world builds its GameRules, or the
+        // rule silently does not exist in that world.
         PredatorGameRules.touch();
 
-        // ⚠ BEFORE any yautja can spawn — attributes are read at spawn time, so a config loaded later would leave
-        // every already-loaded predator on the old numbers until its chunk reloaded.
+        // Before any yautja can spawn: attributes are read at spawn time.
         YautjaTierConfig.load();
 
         // Yautja honor: what each advancement is worth and the unlock threshold for being hunted.
         com.predator.common.config.YautjaHonorConfig.load();
 
-        // Nov 30 - the settings screen (/avp predator settings).
+        // The settings screen (/avp predator settings).
         com.predator.common.settings.PredatorSettings.register();
 
-        // Nov 30 - the yautja capture and freeze rules, shared through BLib with every capture tool and freeze source.
+        // The yautja capture and freeze rules, shared through BLib with every capture tool and freeze source.
         com.predator.common.gameplay.capture.PredatorCaptureRules.register();
 
-        // ⚠ Aug 28 — the ONE cross-repo touch of the claim-HUD feature: the cloak plugs into BLib's perception
-        // registry so faction awareness cannot see a concealed wearer — except observers the cloak simply does
-        // not work on (xenomorphs, the warden — the cloak's own immune list), exactly his ruling: "if cloaked
-        // they shouldnt notice you at all, except xenomorphs".
+        // The cloak hides a concealed wearer from BLib's faction perception, except from observers it does not
+        // work on (xenomorphs, the warden).
         com.blib.api.common.perception.v1.BLibPerception.register(
             (observer, player) -> !com.predator.common.gameplay.cloak.PredatorCloak.isConcealed(player)
                 || com.predator.common.gameplay.cloak.PredatorCloak.isImmune(observer)
@@ -82,7 +77,7 @@ public class Predator {
         PredatorArmorMaterials.initialize();
         PredatorBlockEntityTypes.initialize();
         PredatorBlockItems.initialize();
-        // Nov 7 - the dye liquids. ⚠ Their holders must exist before the blocks that wrap them are built.
+        // The dye liquids. Their holders must exist before the blocks that wrap them are built.
         com.predator.common.gameplay.dye.DyeFluids.initialize();
         PredatorBlocks.initialize();
         PredatorCommands.initialize();
@@ -94,7 +89,7 @@ public class Predator {
         PredatorItems.initialize();
         com.predator.common.gameplay.dye.DyeItems.initialize();
         PredatorMobEffects.initialize();
-        // Dec 3 - the mud bucket recipe that keeps its bucket in the result.
+        // The mud bucket recipe that keeps its bucket in the result.
         com.predator.common.registry.init.PredatorRecipeSerializers.initialize();
         PredatorSoundEvents.initialize();
         PredatorSpawnEggItems.initialize();
@@ -105,14 +100,13 @@ public class Predator {
         PredatorDataMigrations.initialize();
         com.predator.common.data.PredatorReloadListeners.initialize();
 
-        // Cloak: the per-tick sweep re-derives engagement from "is a device still in the wearer's inventory", and
-        // the tracking hook hands a newly-arrived observer the current state — without it, walking into range of an
-        // already-cloaked predator would render them normally until the next state change, which may never come.
+        // Cloak: the per-tick sweep checks the wearer still carries a device; the tracking hook sends the current state
+        // to a player who walks into range of an already-cloaked predator.
         MOD.events().preLevelTick().register(PredatorCloakManager::tickLevel);
         MOD.events().onPlayerStartTrackingEntity().register(PredatorCloakManager::onStartTracking);
 
-        // Net: the sweep ages every net and frees what has run out; the tracking hook shows the overlay to someone
-        // who walks into view of an already-netted mob, which otherwise would never be told.
+        // Net: the sweep ages every net and frees expired ones; the tracking hook (registered below) shows the overlay
+        // to a player who walks into view of an already-netted mob.
         MOD.events().preLevelTick().register(PredatorNet::tickLevel);
 
         // Gauntlet self-destruct: the deadline backstop, and interrupted blasts picked back up after a restart.
@@ -129,54 +123,54 @@ public class Predator {
         // Yautja honor: retroactive credit on login, and the WY Ape set check.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.hunt.YautjaHonor::tickLevel);
 
-        // The hunt: the Hunter's Moon, phase 1, and (pass 3) the attack. Overworld only.
+        // The hunt: the Hunter's Moon and the attack.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.hunt.HuntDirector::tickLevel);
-        // Dec 6 - reputation messages of the same kind are added up into one line (ClanReputation.notice).
+        // Reputation messages of the same kind are added up into one line (ClanReputation.notice).
         MOD.events().postLevelTick().register(com.predator.common.gameplay.clan.ClanReputation::tickLevel);
 
-        // Nov 23 - the Youngblood Challenge event: the spawn roll (overworld) and every running challenge.
+        // The Youngblood Challenge event: the spawn roll (overworld) and every running challenge.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.challenge.YoungbloodChallenge::tickLevel);
 
-        // Nov 8 - arena fights: rounds, spawning and the border checks (only levels with a fight do any work), and a
-        // fresh server never has a fight running.
+        // Arena fights: rounds, spawning and the border checks (only levels with a fight do any work); a fresh server
+        // never has a fight running.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.arena.ArenaFights::tickLevel);
         MOD.events().onServerStarted().register(com.predator.common.gameplay.arena.ArenaFights::onServerStarted);
         MOD.events().onServerStopping().register(com.predator.common.gameplay.arena.ArenaFights::onServerStopping);
+        // Game-time maps that must not carry into the next single-player world.
+        MOD.events().onServerStopped().register(server -> {
+            com.predator.common.gameplay.net.PredatorNet.clear();
+            com.predator.common.gameplay.whip.WhipGrapple.clear();
+            com.predator.common.gameplay.item.gauntlet.ShoulderCaster.clear();
+        });
         MOD.events().onEntityLoad().register(com.predator.common.gameplay.arena.ArenaFights::onEntityLoad);
-        // Oct 16: a weapon held on a yautja for 2-3 s is felt - it turns on the shooter. See YautjaAimSense.
+        // A weapon held on a yautja for 2-3 s turns it on the shooter. See YautjaAimSense.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.entity.living.yautja.YautjaAimSense::tickLevel);
         // The freeze grenade's ice: thaws it back to what it was, and keeps whatever stands in it freezing.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.hunt.FreezePatches::tickLevel);
         MOD.events().onServerStarted().register(PredatorGameRules::applySingleplayerDefault);
-        // Nov 21 - the predMaskHud game rule, sent to each player (game rules are not sent to clients on their own).
+        // The predMaskHud game rule, sent to each player (game rules are not synced to clients on their own).
         MOD.events().postLevelTick().register(com.predator.common.gameplay.hud.MaskHudSync::tickLevel);
-        // Nov 30 - every player is given the Hunter's Journal once.
+        // Every player is given the Hunter's Journal once.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.journal.HuntersJournal::tickLevel);
         MOD.events().onPlayerStartTrackingEntity().register(PredatorNet::onStartTracking);
-        // Nov 29 - Veritanium Shackles: a newly seen bound mob is drawn bound.
+        // Veritanium Shackles: a newly seen bound mob is drawn bound.
         MOD.events().onPlayerStartTrackingEntity().register(com.predator.common.gameplay.shackle.Shackles::onStartTracking);
 
-        // Oct 14 - still hooked to the level tick (the parrot map must be filled after registries exist), but it now
-        // runs
-        // its body once - see injectCustomParrotSounds.
+        // Hooked to the level tick because the parrot map must be filled after registries exist; the body runs once.
         MOD.events().preLevelTick().register(Predator::injectCustomParrotSounds);
     }
 
-    // Marine Spawns and Ash placement in nuked zones
+    // Makes parrots imitate the yautja click. Runs once per game.
     public static void injectCustomParrotSounds(Level level) {
         if (level.isClientSide || parrotSoundsInjected) {
             return;
         }
 
-        // Oct 14 - a parrot near a yautja now imitates the yautja's CLICK (it was the allay's placeholder sound). The
-        // parrot plays it at its own pitch, so it reads as a parrot doing the click.
+        // A parrot near a yautja imitates its click, at the parrot's own pitch.
         ParrotSoundMapAccessor.getSoundMap().put(PredatorEntityTypes.YAUTJA.get(), PredatorSoundEvents.YAUTJA_CLICK.get());
         parrotSoundsInjected = true;
     }
 
-    /**
-     * The parrot map is vanilla's static table, filled once per game. ⚠ This used to run on EVERY level tick of every
-     * dimension - a map write 20 times a second per dimension, for ever.
-     */
+    /** Vanilla's parrot sound map is static, so it is filled once per game, not on every level tick. */
     private static boolean parrotSoundsInjected;
 }

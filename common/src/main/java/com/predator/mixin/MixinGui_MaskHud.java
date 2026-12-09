@@ -10,9 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Nov 21 - the predator mask's HUD frame, drawn FIRST in the HUD so everything else - hotbar, hearts, crosshair, boss
- * bars, other mods' HUD - draws over it. The same on both loaders: NeoForge's Gui.render keeps vanilla's signature and
- * runs its layers inside it. See MaskHud.
+ * Draws the predator mask's HUD frame first in the HUD, so everything else (hotbar, crosshair, boss bars, other mods'
+ * HUD) draws over it. Works on both loaders; see MaskHud.
  */
 @Mixin(Gui.class)
 public abstract class MixinGui_MaskHud {

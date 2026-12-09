@@ -7,15 +7,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A slot in the yautja's RACK — a WHITELIST.
- * <p>
- * [stated] "yes the rack should have a white list too. the weapons, the ammo it uses, and the healing items". Accepts
- * avp_predator:yautja_rack_items (its weapons and ammunition) OR anything Yautja.isHealingItem recognises (the golden
- * healing tag, empty unless a data pack fills it, and the Healing II potion — potions a tag cannot tell apart), and
- * never anything in yautja_forbidden (the hand caster). ⚠ The screen is the only way to hand a yautja an item: yautja
- * never pick items up off the ground. Shift-click goes through this too — vanilla's moveItemStackTo asks mayPlace.
- * <p>
- * (The HAND has its own, narrower whitelist — YautjaHandSlot.)
+ * A slot in the yautja's rack, with a whitelist: avp_predator:yautja_rack_items (weapons and ammunition) or anything
+ * Yautja.isHealingItem accepts, never anything in yautja_forbidden (the hand caster). Shift-click goes through mayPlace
+ * too. The screen is the only way to give a yautja an item; the hand has its own whitelist (YautjaHandSlot).
  */
 public class YautjaGearSlot extends Slot {
 

@@ -30,31 +30,23 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A thrown yautja grenade (see {@link GrenadeKind} for the five).
- * <ul>
- * <li>Every kind but sticky goes off where it lands — on the first block or mob it hits.</li>
- * <li>Sticky catches on any block face or on a mob and rides it, beeps (the trip mine's three-second timer beep) and
- * goes off three seconds later.</li>
- * <li>A {@link #setBreach breach} grenade — the Hunter's, thrown at a wall it cannot get through — also takes out every
- * block within {@link #BREACH_RADIUS} that the yautja's break blacklist protects (metal, avp_human's industrial
- * families, the {@code yautja_unbreakable} tag), whatever its blast resistance. Truly unbreakable blocks (bedrock,
- * barriers) are never touched.</li>
- * </ul>
- * ⚠ Removal is explicit: {@code Projectile.onHit} only dispatches, it never discards, so every path that ends the
- * grenade calls {@link #discard} itself.
+ * A thrown yautja grenade (see {@link GrenadeKind}). Every kind but sticky goes off on the first block or mob it hits;
+ * sticky catches on a block face or mob, beeps and goes off after {@link #STICKY_FUSE_TICKS}. A breach grenade (the
+ * Hunter's) also removes blocks within {@link #BREACH_RADIUS} that the yautja's break blacklist protects, but never
+ * truly unbreakable ones. {@code Projectile.onHit} never discards, so every ending path calls {@link #discard}.
  */
 public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
 
     /** TNT. */
     public static float EXPLOSIVE_POWER = 4.0F;
 
-    /** [stated] fire and freeze are "half as strong". */
+    /** Fire and freeze are half as strong. */
     public static float HALF_POWER = 2.0F;
 
     /** avp_human's irradiated grenade. */
     public static float IRRADIATED_POWER = 9.0F;
 
-    /** Sticky: three seconds from catching to going off — the length of the timer beep. */
+    /** Sticky: three seconds from catching to going off, the length of the timer beep. */
     public static int STICKY_FUSE_TICKS = 60;
 
     /** Radius of the fire patch and the ice patch. */
@@ -109,11 +101,8 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
 
     @Override
     protected @NotNull Item getDefaultItem() {
-        // 🚨🚨 kind IS NULL HERE THE FIRST TIME. Vanilla calls getDefaultItem from ThrowableItemProjectile's
-        // defineSynchedData, which runs inside the Entity CONSTRUCTOR — before this class's field initialiser has set
-        // kind to EXPLOSIVE. Every grenade, thrown by a player or a yautja, crashed the server on the spot with a
-        // NullPointerException (Oct 4 crash report: a Hunter's first throw). The item shown is replaced by setItem
-        // straight after construction anyway; this only has to not crash.
+        // kind is null on the first call: getDefaultItem runs from defineSynchedData inside the Entity constructor,
+        // before the field initialiser. setItem replaces the item right after construction; this only has to not crash.
         if (kind == null) {
             return PredatorItems.PRED_GRENADE_EXPLOSIVE.get();
         }
@@ -235,9 +224,8 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
                 firePatch(level, BlockPos.containing(at));
             }
             case FREEZE -> {
-                // [stated] Oct 19 - the blast still hurts, but as COLD: freeze damage credited to the thrower, not
-                // explosion damage. Cold never breaks a mob out of the ice, so a mob already frozen stays frozen,
-                // and the freeze below is not undone by the blast that delivered it.
+                // The blast hurts as cold (freeze damage credited to the thrower), not explosion damage, so it never
+                // breaks a mob out of the ice it is about to be frozen in.
                 var coldBlast = new net.minecraft.world.damagesource.DamageSource(
                     level.registryAccess()
                         .registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
@@ -248,9 +236,8 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
                 level.explode(this, coldBlast, null, at.x, at.y, at.z, HALF_POWER, false, Level.ExplosionInteraction.TNT);
                 FreezePatches.freeze(level, BlockPos.containing(at), PATCH_RADIUS, ICE_TICKS);
 
-                // [stated] Oct 19 - "have it instantly freeze anything regardless of hp amount" ("the grenades from
-                // predator badlands instantly froze things"): everything caught that can be frozen solid is, at once,
-                // at any health - with avp_human's freeze sound. The lingering ice patch keeps the ordinary 10% rule.
+                // Everything caught that can be frozen solid is, at once and at any health, with avp_human's freeze
+                // sound. The lingering ice patch keeps the ordinary 10% rule.
                 for (var caught : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(PATCH_RADIUS + 1.0))) {
                     com.predator.common.gameplay.freeze.FreezeBridge.forceFreezeSolid(caught);
                 }
@@ -267,10 +254,7 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
         }
     }
 
-    /**
-     * [stated] the fire "is allowed to ignite/spread like normal fire" — it is ordinary fire, placed where fire can
-     * sit.
-     */
+    /** Ordinary fire, placed where fire can sit; it may spread like normal fire. */
     private void firePatch(ServerLevel level, BlockPos centre) {
         var random = level.getRandom();
 
@@ -288,8 +272,8 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
     }
 
     /**
-     * avp_human's radiation cloud. ⚠ No compile dependency: the effect is looked up by id, so without avp_human the
-     * cloud poisons instead (the irradiated grenade can only be crafted at all with a mod that provides uranium).
+     * avp_human's radiation cloud, looked up by id so there is no compile dependency; without avp_human it poisons
+     * instead.
      */
     private void radiationCloud(ServerLevel level, Vec3 at) {
         var cloud = new AreaEffectCloud(level, at.x, at.y, at.z);
@@ -306,7 +290,7 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
         var radiation = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath("avp_human", "radiation"));
 
         if (radiation.isPresent()) {
-            // Amplifier 1 and 2.5 minutes: the dose avp_human's own irradiated grenade cloud hands out.
+            // Amplifier 1 for 2.5 minutes: the dose avp_human's own irradiated grenade cloud gives.
             cloud.addEffect(new MobEffectInstance(radiation.get(), 3000, 1));
         } else {
             cloud.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 1));
@@ -315,10 +299,7 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
         level.addFreshEntity(cloud);
     }
 
-    /**
-     * The Hunter's wall breach: every blacklisted block near the blast goes, whatever its blast resistance. [stated]
-     * "make sure the items on the blacklist it cant break like the metal blocks can infact blow up".
-     */
+    /** The Hunter's wall breach: every blacklisted block near the blast goes, whatever its blast resistance. */
     private void breach(ServerLevel level, BlockPos centre) {
         for (
             var pos : BlockPos.betweenClosed(

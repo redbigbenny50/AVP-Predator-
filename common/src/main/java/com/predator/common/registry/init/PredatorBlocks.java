@@ -38,8 +38,8 @@ public class PredatorBlocks {
     );
 
     /**
-     * A skinned body left by a yautja — a 45-slot container. No BlockItem: it is only ever placed by a kill or by the
-     * Hunter (and by {@code /avp_predator debug corpse} for testing). Immovable, so a piston cannot dupe its contents.
+     * A skinned body left by a yautja: a 45-slot container, only placed by a kill, the Hunter, or
+     * {@code /avp_predator debug corpse}. Immovable, so a piston cannot dupe its contents.
      */
     public static final BLibHolder<Block> SKINNED_CORPSE = create(
         "skinned_corpse",
@@ -49,8 +49,8 @@ public class PredatorBlocks {
     );
 
     /**
-     * The wounded Hunter's blood trail. Full-bright but no light ([stated] "a glow layer so its bright but it doesnt
-     * give off light itself"), no collision, breaks at a touch, drops nothing, and is swept away by a piston or water.
+     * The wounded Hunter's blood trail: full-bright but gives no light, no collision, breaks at a touch, drops nothing,
+     * and is swept away by a piston or water.
      */
     public static final BLibHolder<com.predator.common.gameplay.block.YautjaBloodBlock> YAUTJA_BLOOD = create(
         "yautja_blood",
@@ -70,9 +70,9 @@ public class PredatorBlocks {
     );
 
     /**
-     * Nov 29 - the Veritanium Block: nine Veritanium Ingots. Harder than obsidian (60 against 50) and blast proof like
-     * it (1,200). It needs a diamond pickaxe or better to drop; the mining speeds are in VeritaniumBlock, and the acid,
-     * alien, yautja and sound rules are tags.
+     * The Veritanium Block: nine Veritanium Ingots. Harder than obsidian (60 against 50) and as blast proof (1,200).
+     * Needs a diamond pickaxe or better to drop; mining speeds are in VeritaniumBlock, and the acid, alien, yautja and
+     * sound rules are tags.
      */
     public static final BLibHolder<Block> VERITANIUM_BLOCK = create(
         "veritanium_block",
@@ -87,14 +87,9 @@ public class PredatorBlocks {
     );
 
     // ======================================================================================================== village
-    // Oct 11 - the village stone set, for the yautja WORSHIPPER villages ([stated] "these are for the worshipper
-    // villages
-    // we plan to add", so the ids are plain village_*, not pred_village_*). [stated] "these all come from the red stone
-    // which is a recipe of
-    // granite andesite and diorite", "these are made from redstone in a stone cutter", 4 red stone per craft, slabs,
-    // stairs and walls for every family, and yautja must NOT break them (all in yautja_unbreakable).
-    // ⚠ Recipes are hand-written JSON under data/avp_predator/recipe/village/, not datagen. Blockstates and models are
-    // hand-written resources, like the other predator blocks.
+    // The village stone set for the yautja worshipper villages (ids are village_*). Red stone is crafted from granite,
+    // andesite and diorite, and every family (slab, stairs, wall) cuts from it; yautja cannot break any of it
+    // (yautja_unbreakable). Recipes, blockstates and models are hand-written resources, not datagen.
 
     /** The base block: granite + andesite + diorite in a crafting table. Everything else cuts from it. */
     public static final StoneFamily RED_VILLAGE_STONE = family("village_red_stone", "village_red_stone");
@@ -107,22 +102,18 @@ public class PredatorBlocks {
 
     public static final StoneFamily RED_VILLAGE_TILES = family("village_red_tiles", "village_red_tile");
 
-    /** Oct 11 - polished red, his {@code village_red_stone_polished}. Also the glyph blocks' top and bottom. */
+    /** Polished red stone; also the glyph blocks' top and bottom. */
     public static final StoneFamily RED_VILLAGE_POLISHED = family("village_red_stone_polished", "village_red_stone_polished");
 
     /**
-     * The red glyph blocks, {@code village_red_glyph_1} to {@code _5}. [stated] the glyphs "also will be a glyph per
-     * side and two would most likely need to be repeated on one group", with polished red on top and bottom. His 18
-     * faces in number order, four to a block (north, east, south, west in the models): 1-4, 5-8, 9-12, 13-16, and the
-     * fifth block 17, 18, 17, 18. Each turns to face whoever places it, like the grey chiseled blocks.
+     * The red glyph blocks, {@code village_red_glyph_1} to {@code _5}: one glyph per side (north, east, south, west),
+     * 1-4, 5-8, 9-12, 13-16, and the fifth block 17, 18, 17, 18, with polished red on top and bottom. Each turns to
+     * face whoever places it.
      */
     public static final List<BLibHolder<Block>> GLYPHS = createGlyphs(5);
 
-    // Oct 11 - the GREY village stone: [stated] "a grey version of the same stone its recipe is the same but you add
-    // cobble to it" - granite + andesite + diorite + cobblestone makes 4, or one red village stone + one cobblestone
-    // makes 1. Same families as the red, plus POLISHED ([stated] "rename this to polished and remove pillar" - the
-    // pillar texture became the polished block and the pillar itself was dropped), and 14 named chiseled faces in place
-    // of the numbered glyphs. Everything cuts from grey stone.
+    // The grey village stone: the red recipe plus cobblestone (4), or one red stone plus one cobblestone (1). Same
+    // families as the red plus polished, and chiseled faces in place of glyphs. Everything cuts from grey stone.
 
     /** The grey base block. */
     public static final StoneFamily GREY_VILLAGE_STONE = family("village_stone", "village_stone");
@@ -138,18 +129,9 @@ public class PredatorBlocks {
     public static final StoneFamily GREY_VILLAGE_TILES = family("village_tiles", "village_tile");
 
     /**
-     * The chiseled grey blocks, {@code village_chiseled_<name>}. [stated] "the chiseled ones are each sides of 1 block
-     * 4 per block with the pillar top as the top and bottom" - his 14 faces go four to a block (north, east, south,
-     * west in the block models), the pillar-top square on top and bottom, and [stated] "for the two missing just repeat
-     * them": the two three-face blocks show their front again on the back.
-     * <ul>
-     * <li>weapon - axe, spear, sword, shuriken</li>
-     * <li>trophy - queen, warden, wither, dragon</li>
-     * <li>yautja - mask, yautja, mask, triangle</li>
-     * </ul>
-     * [stated] "circle is the top and bottom of the chiseled groups" and "the triangle would replace teeth for the
-     * yautja group" - so the circle face is every chiseled block's top and bottom, and there is no fourth (symbol)
-     * block.
+     * The chiseled grey blocks, {@code village_chiseled_<name>}: four faces per block (weapon: axe, spear, sword,
+     * shuriken; trophy: queen, warden, wither, dragon; yautja: mask, yautja, mask, triangle), with the circle face on
+     * top and bottom.
      */
     public static final List<String> CHISELED_NAMES = List.of("weapon", "trophy", "yautja");
 
@@ -157,9 +139,8 @@ public class PredatorBlocks {
     public static final List<BLibHolder<Block>> CHISELED = createChiseled();
 
     /**
-     * [stated] "pillar top is the top and bottom of pillar base" - a column: the fluted pillar-base texture on the
-     * sides, the pillar-top square on the ends. Turns with placement like a quartz pillar or a log, so it can lie on
-     * its side.
+     * A column: the fluted pillar-base texture on the sides and the pillar-top square on the ends. Turns with placement
+     * like a log, so it can lie on its side.
      */
     public static final BLibHolder<Block> GREY_VILLAGE_PILLAR = create(
         "village_pillar",
@@ -167,9 +148,7 @@ public class PredatorBlocks {
     );
 
     /**
-     * [stated] "teeth and swirl are mislabled. those are border blocks" and "polished is its own block and the top and
-     * bottom of teeth and swirl" - the pattern on all four sides, polished stone on top and bottom. {@code
-     * village_border_<name>}.
+     * Border blocks, {@code village_border_<name>}: the pattern on all four sides, polished stone on top and bottom.
      */
     public static final List<String> BORDER_NAMES = List.of("teeth", "swirl");
 
@@ -231,24 +210,18 @@ public class PredatorBlocks {
         }
     }
 
-    /**
-     * Village stone hardness. [stated] "these stones are as hard as steel" - "by using yautja methods of masonry by
-     * combining certain stones you get a much stronger stone".
-     * <p>
-     * [stated] Oct 14: "steels hardness is 6" - avp_human steel's own value, matched exactly.
-     */
+    /** Village stone hardness, matching avp_human steel's 6. */
     public static final float VILLAGE_STONE_HARDNESS = 6.0F;
 
     /**
-     * Village stone blast resistance. [stated] "high blast resist", chosen as 20: a creeper cannot break it, a TNT
-     * blast (which reaches about 17 at its centre) only chips the surface. Steel is 7, stone bricks 6, obsidian 1200.
+     * Village stone blast resistance: a creeper cannot break it and TNT (about 17 at its centre) only chips the
+     * surface. Steel is 7, stone bricks 6, obsidian 1200.
      */
     public static final float VILLAGE_STONE_BLAST_RESISTANCE = 20.0F;
 
     /**
-     * Every village block: VANILLA STONE BRICKS for sound, map colour and pickaxe-to-drop, with the strength above. ⚠
-     * It needs an IRON pickaxe like steel - that gate is the minecraft:needs_iron_tool tag, set in the block tag
-     * provider. Acid resistance is a tag too (avp_human:acid_resistant_3x, read by avp_alien's acid).
+     * Every village block: stone bricks' sound, map colour and pickaxe-to-drop, with the strength above. The iron
+     * pickaxe requirement (minecraft:needs_iron_tool) and acid resistance (avp_human:acid_resistant_3x) are tags.
      */
     private static BlockBehaviour.Properties villageStoneProperties() {
         return BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS)
@@ -261,7 +234,7 @@ public class PredatorBlocks {
         return new StoneFamily(
             base,
             create(variantPrefix + "_slab", () -> new SlabBlock(villageStoneProperties())),
-            // ⚠ The base is created first in this registry, so it is bound by the time the stair's supplier runs.
+            // The base is created first in this registry, so it is bound by the time the stair's supplier runs.
             create(
                 variantPrefix + "_stairs",
                 () -> new com.predator.common.gameplay.block.PredatorStairBlock(base.get().defaultBlockState(), villageStoneProperties())
@@ -317,8 +290,8 @@ public class PredatorBlocks {
     }
 
     public static void initialize() {
-        // Nov 7 - the Wright Table and its furniture register through this same registry; loading the class queues
-        // their holders before the flush below.
+        // The Wright Table and its furniture register through this same registry; loading the class queues their
+        // holders before the flush below.
         com.predator.common.gameplay.wright.WrightBlocks.bootstrap();
         com.predator.common.gameplay.wright.skull.XenoSkulls.bootstrap();
         com.predator.common.gameplay.dye.DyeBlocks.bootstrap();

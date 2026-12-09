@@ -11,14 +11,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The battleaxe's ground slam, shared by the player and the yautja so both hit exactly the same way.
- * <p>
- * [stated] "a ground slam with the axes that has alot of particles fly up of dirt and stone and it pushes enemies back
- * around the yaujta in a circle", "4 block seems fine with a strong knockback and a boosted attack".
+ * The battleaxe's ground slam, shared by the player and the yautja: a ring of dirt and stone particles and a strong
+ * shove outward with boosted damage.
  */
 public final class BattleaxeSlam {
 
-    /** [stated] 4 blocks. */
+    /** Radius in blocks. */
     public static double RADIUS = 4.0D;
 
     /** Horizontal shove at the centre, falling off to the rim. */
@@ -27,7 +25,7 @@ public final class BattleaxeSlam {
     /** Upward lift, so the shove reads as a blast rather than a push. */
     public static double LIFT = 0.45D;
 
-    /** The slam's damage relative to one swing — [stated] "a boosted attack". */
+    /** The slam's damage relative to one swing. */
     public static float DAMAGE_MULTIPLIER = 1.4F;
 
     private BattleaxeSlam() {
@@ -50,14 +48,14 @@ public final class BattleaxeSlam {
 
             victim.hurt(user.damageSources().mobAttack(user), damage);
 
-            // ⚠ Outward from the slam, strongest at the centre — a ring blast, not a single-direction shove.
-            // A victim standing exactly on the user gets pushed along the user's facing so it still moves.
+            // Outward from the slam, strongest at the centre. A victim exactly on the user is pushed along the user's
+            // facing.
             var away = distance < 1.0E-3D
                 ? user.getLookAngle().multiply(1, 0, 1).normalize()
                 : new Vec3(offset.x / distance, 0, offset.z / distance);
             var strength = KNOCKBACK * (1.0D - 0.5D * (distance / RADIUS));
 
-            // ⚠ AFTER the hurt, or vanilla's own hit knockback overwrites it.
+            // After the hurt, or vanilla's own hit knockback overwrites it.
             victim.setDeltaMovement(away.x * strength, LIFT, away.z * strength);
             victim.hurtMarked = true;
         }
@@ -67,10 +65,8 @@ public final class BattleaxeSlam {
     }
 
     /**
-     * Throws up the ground the user is standing on, in a ring.
-     * <p>
-     * ⚠ THE PARTICLES ARE THE BLOCK BENEATH EACH POINT — [stated] "dirt and stone". A slam on grass throws grass and
-     * dirt, on stone throws stone, on sand throws sand, without a list of blocks to keep in sync.
+     * Throws up the ground in a ring. The particles are the block beneath each point, so grass throws grass and sand
+     * throws sand without a block list.
      */
     private static void burst(ServerLevel level, LivingEntity user) {
         var centre = user.position();

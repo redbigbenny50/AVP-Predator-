@@ -15,11 +15,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Cutting a captured creature loose.
- * <p>
- * [stated] "once captured they cant escape unless you let them out. you do this by rightclicking on the net with a
- * sword or axe." Tag-driven, so a modded blade works. ⚠ This runs BEFORE vanilla's own interaction, so cutting a netted
- * cow free never also opens a breeding or leashing interaction on the same click.
+ * Cutting a netted creature loose by right-clicking it with a sword or axe (by tag, so modded blades work). Runs before
+ * vanilla's own interaction, so the click doesn't also breed or leash.
  */
 @Mixin(Mob.class)
 public abstract class MixinMob_NetCutFree {

@@ -10,38 +10,32 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 /**
- * The yautja's battleaxe ground slam: a SITUATIONAL crowd answer, not part of the combo.
- * <h2>His ruling</h2> [stated] "normally the yautja can slam once every 90s if its against 1 to 2 enemies but if
- * outnumbered 3 or more it can do it more often at 30 seconds".
- * <p>
- * ⚠ The cooldown is decided by the enemies IN REACH of the slam at the moment it fires, not the wider crowd the evasion
- * code counts: a slam only hits what is within its radius, so three foes at twelve blocks are not a reason to slam more
- * often.
+ * The yautja's battleaxe ground slam: a situational crowd answer, not part of the combo. Cooldown is 90 s against one
+ * or two foes, 30 s when {@link #OUTNUMBERED_COUNT} or more are within the slam's reach when it fires (foes further out
+ * do not count).
  */
 public class YautjaBattleaxeSlamGoal extends Goal {
 
-    /** [stated] 90 seconds against one or two. */
+    /** 90 seconds against one or two. */
     public static int COOLDOWN_FEW_TICKS = 20 * 90;
 
-    /** [stated] 30 seconds when outnumbered three or more. */
+    /** 30 seconds when outnumbered. */
     public static int COOLDOWN_OUTNUMBERED_TICKS = 20 * 30;
 
     /** Foes in reach that count as "outnumbered". */
     public static int OUTNUMBERED_COUNT = 3;
 
     /**
-     * Ticks from the start of the slam clip to the moment the axe meets the ground.
-     * <p>
-     * 🚨 WAS A GUESS OF 18, AND WRONG. Read from the clip: the axe is overhead at 0.42 s and SLAMS DOWN at 0.54 s. At
-     * the slam's 0.65 playback that is tick 17 — see YautjaAttackAnimation.BATTLEAXE_SLAM.impactTicks().
+     * Ticks from the start of the slam clip to the axe meeting the ground, read from the clip
+     * (YautjaAttackAnimation.BATTLEAXE_SLAM).
      */
     private static int impactTicks() {
         return YautjaAttackAnimation.BATTLEAXE_SLAM.impactTicks();
     }
 
     /**
-     * Ticks the slam clip plays for at its speed (1.42 s / 0.65). Ordinary melee is held off for this long, or the next
-     * battleaxe swing — 18 ticks later — would restart the attack track and cut the slam off mid-motion.
+     * Ticks the slam clip plays for at its speed (1.42 s / 0.65). Melee is held off this long, or the next battleaxe
+     * swing would restart the attack track and cut the slam off.
      */
     private static final int SLAM_ACTIVE_TICKS = 44;
 
@@ -79,13 +73,13 @@ public class YautjaBattleaxeSlamGoal extends Goal {
             return;
         }
 
-        // Oct 10 - [stated] the swing sound goes "at the height of the axe going into the fall".
+        // The swing sound plays at the top of the swing, as the axe starts to fall.
         if (swingSoundTick >= 0 && yautja.tickCount >= swingSoundTick) {
             swingSoundTick = -1;
             com.predator.common.gameplay.item.battleaxe.BattleaxeSounds.playSlamSwing(yautja);
         }
 
-        // Land a slam already in progress, even if the target died mid-swing — the axe is already coming down.
+        // Land a slam already in progress, even if the target died mid-swing - the axe is already coming down.
         if (impactTick >= 0) {
             if (yautja.tickCount >= impactTick) {
                 impactTick = -1;
@@ -109,11 +103,12 @@ public class YautjaBattleaxeSlamGoal extends Goal {
         impactTick = yautja.tickCount + impactTicks();
         swingSoundTick = yautja.tickCount + com.predator.common.gameplay.item.battleaxe.BattleaxeSounds.yautjaSlamSwingTick(impactTicks());
 
-        // [stated] the yell is "when it slams the battle axe" — as the axe goes up, so it peaks as it comes down.
+        // The yell starts as the axe goes up, so it peaks as it comes down.
         com.predator.common.gameplay.entity.living.yautja.YautjaSounds.heavyAttack(yautja);
 
-        // ⚠ Melee waits until the slam has played out. Combat measures its cadence from lastMeleeAttackTick, so pushing
-        // that forward is what makes the next swing start after the slam rather than on top of it.
+        // Melee waits until the slam has played out: combat paces from lastMeleeAttackTick, so pushing it forward
+        // starts the
+        // next swing after the slam.
         yautja.setLastMeleeAttackTick(yautja.tickCount + SLAM_ACTIVE_TICKS - 18);
         nextSlamTick = yautja.tickCount + (inReach >= OUTNUMBERED_COUNT ? COOLDOWN_OUTNUMBERED_TICKS : COOLDOWN_FEW_TICKS);
     }

@@ -7,21 +7,10 @@ import net.minecraft.world.level.block.SoundType;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The skinned corpse's block sounds. [stated] "make that the sound while mining it repeated and then a louder one for
- * the actual break."
- * <ul>
- * <li><b>Hit</b> — vanilla plays it every 4 ticks while the block is being mined: {@code corpse.hit}, a short cut taken
- * from the slash.</li>
- * <li><b>Break</b> — vanilla plays it once when a player breaks the block: {@code corpse.break}, the full slash,
- * compressed and louder.</li>
- * <li>Step / place / fall — slime, as before. The corpse has no collision, so step and fall barely ever play.</li>
- * </ul>
- * <h2>⚠ The two getters are overridden, not passed to the constructor</h2> A {@code SoundType} is built when the
- * block's properties are built, which can be before this mod's sound events are bound. Resolving the holders inside the
- * getters defers that to the first time a sound actually plays — the same trick NeoForge's {@code DeferredSoundType}
- * uses, done here without depending on a loader.
- * <h2>⚠ Pitch is baked into the files</h2> Vanilla plays a block's hit sound at HALF its pitch and its break sound at
- * 0.8. The files are authored 2x and 1.25x higher to match, so in game they sound like the original recording.
+ * The skinned corpse's block sounds: a short cut repeated while mining ({@code corpse.hit}), the full louder slash on
+ * break ({@code corpse.break}), slime for the rest. The getters are overridden so the sound events resolve on first
+ * use, since the block is built before they are bound. The files are pitched up 2x and 1.25x to undo vanilla's hit
+ * (0.5) and break (0.8) pitch.
  */
 public class SkinnedCorpseSoundType extends SoundType {
 

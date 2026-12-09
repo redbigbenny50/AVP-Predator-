@@ -3,9 +3,8 @@ package com.predator.common.gameplay.entity.living.yautja.caster;
 /**
  * The five positions of the shoulder plasma caster, one per animation clip.
  * <p>
- * Synced as a single byte on the yautja rather than derived on each client, because the client has to know exactly when
- * to dispatch {@code caster.shoot} — a clip that plays once and must not be missed or replayed. The server owns the
- * machine; the client watches for a change and plays the matching clip.
+ * Synced as a byte so the client knows exactly when to play {@code caster.shoot}, a one-shot clip that must not be
+ * missed or replayed. The server owns the machine; the client plays the clip on each change.
  *
  * @see com.predator.common.gameplay.entity.living.yautja.goal.YautjaPlasmaCasterGoal
  */
@@ -39,8 +38,7 @@ public enum CasterState {
     /**
      * {@return whether the caster is off the back}
      * <p>
-     * This is the flag the cloak reads: a deployed caster means the yautja has deliberately shown itself, so the cloak
-     * must not creep back on underneath it.
+     * The cloak reads this: a deployed caster means the yautja has shown itself, so the cloak must not come back on.
      */
     public boolean isDeployed() {
         return this != STOWED;

@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Nov 8 - sends an arena screen its lists, and takes the loadout name back. */
+/** Sends an arena screen its lists, and takes the loadout name back. */
 public final class ArenaMenuSync {
 
     private ArenaMenuSync() {}

@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * [stated] Oct 19 - a mob frozen by the stand-in freeze (avp_human not installed) can be broken out by a real attack or
- * a heavy fall, as with avp_human's: {@link FreezeBridge#onHurtStandIn}. Only once the damage has actually landed.
+ * A mob frozen by the stand-in freeze (avp_human not installed) breaks out on a real attack or heavy fall, as with
+ * avp_human's freeze: {@link FreezeBridge#onHurtStandIn}. Only once the damage has landed.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_StandInIceBreak {

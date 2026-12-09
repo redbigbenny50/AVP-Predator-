@@ -19,10 +19,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Nov 8 - the completed arenas of one dimension, saved with it.
- * <p>
- * Lookups are a short list walk with a bounding-box test first (an arena is at most 64 across and a world has a few):
- * cheap enough for the block-break, explosion and worshipper checks that call it.
+ * The completed arenas of one dimension, saved with it. Lookups walk a short list with a bounding-box test first (an
+ * arena is at most 64 across), cheap enough for the block-break, explosion and worshipper checks.
  */
 public final class ArenaManager extends SavedData {
 
@@ -35,7 +33,7 @@ public final class ArenaManager extends SavedData {
             return null;
         }
 
-        // ⚠ A real data fixer, never null: vanilla calls it unchecked when the file is read back (see Bounties).
+        // A real data fixer, never null: vanilla calls it unchecked when the file is read back (see Bounties).
         return server.getDataStorage()
             .computeIfAbsent(
                 new SavedData.Factory<>(ArenaManager::new, ArenaManager::load, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES),
@@ -84,14 +82,12 @@ public final class ArenaManager extends SavedData {
     }
 
     /**
-     * Whether {@code pos} must not change right now: it is inside an arena whose fight is running, or it is the altar
-     * or a totem of one. [stated] "The altar and totems as well as the area inside its boundaries cannot be broken
-     * while an arena fight is in process" - "blocks inside above and below the arena cannot be destroyed during the
-     * fight".
+     * Whether {@code pos} must not change right now: it is inside (or above or below) an arena whose fight is running,
+     * or it is the altar or a totem of one.
      */
     public static boolean locked(Level level, BlockPos pos) {
-        // ⚠ Called for every block an explosion touches and every block a player breaks or uses: with no fight running
-        // anywhere it must cost nothing.
+        // Called for every block an explosion touches and every block broken or used, so with no fight it must cost
+        // nothing.
         if (!ArenaFights.anyFight()) {
             return false;
         }

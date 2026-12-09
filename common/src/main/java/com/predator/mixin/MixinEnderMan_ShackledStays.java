@@ -8,9 +8,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 29 - [stated] shackles bind "an enemy that cant break out". An enderman teleports when it is hurt (from hurt, not
- * its AI, so the shackle hold never stopped it) and would simply blink out of them. Bound, it stays put. The private
- * teleport(x, y, z) is where every enderman teleport lands, so the hurt, projectile and rain cases are all covered.
+ * A shackled enderman cannot teleport out of its shackles. Its teleports come from hurt, not its AI, so the shackle
+ * hold did not stop them; every one goes through the private teleport(x, y, z).
  */
 @Mixin(EnderMan.class)
 public abstract class MixinEnderMan_ShackledStays {

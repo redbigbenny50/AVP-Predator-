@@ -19,14 +19,10 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - the Shaman's Spirit Totem: spirit binding. Every position is the approved mock's (176x182).
- * <ul>
- * <li>SOUL (14,32): a Pet Totem, or (with avp_human) a dog tag.</li>
- * <li>GIFT (14,64): gold ingots - {@value PetSpirits#PET_COST} for a pet, {@value PetSpirits#MARINE_COST} for a
- * marine.</li>
- * <li>CALL BACK brings the pet back (still its owner's) or a new marine hired to you, in front of the totem, and uses
- * the soul and the gift.</li>
- * </ul>
+ * The Shaman's Spirit Totem, at the approved mock's positions (176x182). SOUL (14,32) takes a Pet Totem or (with
+ * avp_human) a dog tag; GIFT (14,64) takes gold ingots, {@value PetSpirits#PET_COST} for a pet and
+ * {@value PetSpirits#MARINE_COST} for a marine. CALL BACK returns the pet (still its owner's) or a new marine hired to
+ * you, in front of the totem.
  */
 public class SpiritTotemMenu extends StationMenu {
 

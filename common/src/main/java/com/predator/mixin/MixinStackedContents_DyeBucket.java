@@ -10,10 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Nov 7 - shapeless recipes count the crafting grid through StackedContents, and vanilla's accountSimpleStack leaves
- * out every DAMAGED stack (so a worn tool is never eaten by a recipe). A used dye bucket is "damaged" - that is how its
- * uses are stored - so without this only a brand-new bucket would work in shapeless dye recipes. Verified in the 1.21.1
- * bytecode: accountSimpleStack checks isDamaged, isEnchanted and CUSTOM_NAME, then accountStack.
+ * Lets a used dye bucket count in shapeless recipes. Vanilla's accountSimpleStack skips damaged stacks, and a dye
+ * bucket stores its uses as damage, so otherwise only a brand-new bucket would work.
  */
 @Mixin(StackedContents.class)
 public abstract class MixinStackedContents_DyeBucket {

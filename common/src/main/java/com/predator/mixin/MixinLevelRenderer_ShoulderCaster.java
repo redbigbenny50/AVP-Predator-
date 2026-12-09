@@ -15,14 +15,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Nov 18 - the shoulder caster in the world pass.
- * <ul>
- * <li>Start: the frame's camera is kept, for the reticle to project the target with (ShoulderCasterReticle), and the
- * muzzles of the last frame are let go (ShoulderCasterState).</li>
- * <li>After the entities: the laser sights, from the muzzles the entities just drew (ShoulderCasterLasers) - unless a
- * vision mode is running, when they are drawn over it instead (MixinGameRenderer_ShoulderCasterLasers).</li>
- * <li>End: anything drawn after this - the inventory screen's player - is not in the world.</li>
- * </ul>
+ * The shoulder caster in the world pass: at the start the camera is captured for the reticle and last frame's muzzles
+ * are dropped; after the entities the laser sights are drawn (or over a vision mode, by
+ * MixinGameRenderer_ShoulderCasterLasers); at the end, anything drawn later (the inventory's player) is not in the
+ * world.
  */
 @Mixin(LevelRenderer.class)
 public abstract class MixinLevelRenderer_ShoulderCaster {

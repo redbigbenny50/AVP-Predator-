@@ -13,20 +13,15 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Stamped dog tags for the dead a Hunter leaves behind.
- * <h2>⚠ The item belongs to avp_human, and is looked up BY NAME</h2> {@code avp_human:dog_tag} is a plain item there
- * (its marines already carry one). avp_predator has no compile dependency on avp_human, so the item is resolved from
- * the registry at runtime: with avp_human installed the tag exists, without it {@link #create} returns empty and the
- * caller simply leaves the tags out. [stated] "dog tag item is in avp human".
- * <p>
- * The name and rank live on the stack itself (custom name + lore), so nothing on avp_human's side has to know about
- * them — the tooltip reads "Cpl. J. Reyes" / "Corporal, USCM".
+ * Stamped dog tags for the dead a Hunter leaves behind. The item is {@code avp_human:dog_tag}, looked up by name since
+ * there is no compile dependency; without avp_human {@link #create} returns empty. Name and rank are stored on the
+ * stack (custom name and lore), so avp_human needs to know nothing about them.
  */
 public final class DogTags {
 
     public static final ResourceLocation DOG_TAG_ID = ResourceLocation.fromNamespaceAndPath("avp_human", "dog_tag");
 
-    /** [stated] "a random name and military rank up to captain". Abbreviation, full title. */
+    /** Military ranks up to captain: abbreviation, full title. */
     private static final String[][] RANKS = {
         { "Pvt", "Private" },
         { "PFC", "Private First Class" },
@@ -75,9 +70,7 @@ public final class DogTags {
 
     private DogTags() {}
 
-    /**
-     * {@return a freshly stamped dog tag, or empty when avp_human is not installed}
-     */
+    /** {@return a freshly stamped dog tag, or empty when avp_human is not installed} */
     public static Optional<ItemStack> create(RandomSource random) {
         var item = BuiltInRegistries.ITEM.getOptional(DOG_TAG_ID);
 

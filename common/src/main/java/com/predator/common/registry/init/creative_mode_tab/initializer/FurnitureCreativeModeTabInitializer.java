@@ -5,14 +5,13 @@ import net.minecraft.world.item.CreativeModeTab;
 import java.util.function.Consumer;
 
 /**
- * Nov 9 - the Furniture tab: the worshipper village's Wright furniture, decor, display stands and trophies (skull
- * stands and the xeno skulls), moved out of the blocks tab.
+ * The Furniture tab: the worshipper village's Wright furniture, decor, display stands, skull stands and xeno skulls.
  */
 public class FurnitureCreativeModeTabInitializer {
 
     public static final Consumer<CreativeModeTab.Output> OUTPUT_CONSUMER = output -> {
         com.predator.common.gameplay.wright.piece.StonePieces.ALL.forEach(block -> CreativeModeTabUtil.accept(output, block));
-        // Nov 10 - the ovomorph pedestal, with the temple pieces.
+        // The ovomorph pedestal, with the temple pieces.
         CreativeModeTabUtil.accept(output, com.predator.common.registry.init.item.PredatorBlockItems.OVOMORPH_PEDESTAL);
         com.predator.common.gameplay.wright.WrightBlocks.DECOR.forEach(block -> CreativeModeTabUtil.accept(output, block));
         com.predator.common.gameplay.wright.display.DisplayBlocks.ALL.forEach(block -> CreativeModeTabUtil.accept(output, block));

@@ -12,12 +12,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The self-destruct laugh, client side. One laugh per counting gauntlet, pinned to wherever the gauntlet is (worn,
- * dropped or placed — the server reports its position), and faded out over a second when the server stops reporting it:
- * [stated] "it would fade out if its disarmed."
- * <h2>Why a client sound and not a plain server playSound</h2> A server can start a sound but can only CUT one, never
- * fade it, and a 20-second sound started at one spot stays there while the wearer runs off. A ticking client sound can
- * follow the gauntlet and fade.
+ * The self-destruct laugh, client side: one per counting gauntlet, following wherever the server reports it (worn,
+ * dropped or placed) and fading out when the reports stop, e.g. when disarmed. A server sound can only be cut, not
+ * faded, and would stay where it started.
  */
 public final class DestructLaughSounds {
 
@@ -26,7 +23,7 @@ public final class DestructLaughSounds {
 
     private static final int FADE_TICKS = 20;
 
-    /** A client that first hears of a countdown later than this does not start the laugh — it would be out of step. */
+    /** A client that first hears of a countdown later than this does not start the laugh; it would be out of step. */
     private static final int LATE_START_LIMIT = 30;
 
     /** Loud enough to carry like the countdown beeps (vanilla attenuates over 16 blocks per unit of volume). */

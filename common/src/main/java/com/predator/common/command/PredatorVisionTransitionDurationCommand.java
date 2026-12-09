@@ -10,21 +10,9 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
 /**
- * Debug subcommand for tuning the vision-mode transition (erosion-wipe) duration at runtime.
- * <p>
- * Usage:
- * <ul>
- * <li>{@code /avp_predator debug vision_transition_duration} — print the current value.</li>
- * <li>{@code /avp_predator debug vision_transition_duration <ms>} — set the duration in milliseconds.</li>
- * <li>{@code /avp_predator debug vision_transition_duration reset} — restore the default
- * ({@link PredatorVisionTransition#DEFAULT_DURATION_MS}).</li>
- * </ul>
- * <p>
- * Lives under {@code /avp_predator debug …} so the parent {@code debug} subtree carries the gamemaster permission gate
- * and the command is grouped with any other dev-only tools we add later. Note that the underlying {@code durationMs} is
- * a client-side static — running this command in singleplayer is straightforward (the integrated server and client
- * share the JVM), but in multiplayer the server-side execution wouldn't actually change the client's wipe; that's
- * acceptable since this is a dev tool.
+ * Debug command to read, set (in ms) or {@code reset} the vision-mode transition duration, under
+ * {@code /avp_predator debug vision_transition_duration}. The duration is a client-side static, so it only takes effect
+ * in singleplayer; on a dedicated server it changes nothing the client sees.
  */
 public final class PredatorVisionTransitionDurationCommand {
 

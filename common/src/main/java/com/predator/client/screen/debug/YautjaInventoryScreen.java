@@ -10,12 +10,10 @@ import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The yautja's screen: its armour, a live preview of it, its main hand, its rack, and your own inventory.
+ * The yautja's screen: its armour (removable), a live preview, its main hand, its rack, and your own inventory.
  * <p>
- * [stated] "make it look similar to this example. where the mainhand slot is clearly visible and the armor it has on is
- * shown as well so if you wanted to you can remove the armor too." Laid out as his mockup. The background
- * (textures/gui/container/yautja_inventory.png) was generated in vanilla's own GUI palette FROM the slot positions in
- * YautjaInventoryMenu, so the two must move together.
+ * The background (textures/gui/container/yautja_inventory.png) was drawn from the slot positions in
+ * YautjaInventoryMenu, so the two must change together.
  */
 public class YautjaInventoryScreen extends AbstractContainerScreen<YautjaInventoryMenu> {
 
@@ -33,7 +31,7 @@ public class YautjaInventoryScreen extends AbstractContainerScreen<YautjaInvento
 
     private static final int PREVIEW_BOTTOM = 90;
 
-    /** How much of the window's height the yautja fills — scaled from its real height, so any size fits. */
+    /** How much of the window's height the yautja fills; scaled from its real height, so any size fits. */
     private static final float PREVIEW_FILL = 0.82F;
 
     private static final int LABEL_COLOUR = 0x404040;

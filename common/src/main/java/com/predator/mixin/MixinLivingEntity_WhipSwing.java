@@ -11,11 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Cracks the whip on a left click.
- * <p>
- * ⚠ {@code Item.onEntitySwing} is a NeoForge extension and does not exist in {@code :common}, so the swing is caught
- * here instead. {@code LivingEntity.swing} fires for a left click at AIR as well as at a target, which is what the whip
- * needs — there is nothing to "attack" six blocks away.
+ * Cracks the whip on a left click. {@code Item.onEntitySwing} is NeoForge-only, so the swing is caught on
+ * {@code LivingEntity.swing}, which also fires for a click at air.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_WhipSwing {

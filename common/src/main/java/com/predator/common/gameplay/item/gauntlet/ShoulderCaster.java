@@ -31,54 +31,26 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Nov 18 - the SHOULDER CASTER: a hand caster loaded into the worn gauntlet, fired from a mount on the player's back.
- * <h2>His spec</h2>
- * <ul>
- * <li>[stated] "It goes in one of the gauntlet ammo slots and is selected shift right clicking like the other
- * ammos."</li>
- * <li>[stated] "Its bolt damage etc is all the same" - the hand caster's own bolt, charge, enchantments and shots
- * ({@link HandCasterItem#fireBolt}).</li>
- * <li>[stated] hold right-click to charge, let go to fire - "what if you dont want to fire or attack it would be
- * constantly making the charge effect and sound" - so nothing charges unless the button is held.</li>
- * <li>[stated] it locks onto the nearest target automatically, middle mouse changes target; 32 blocks; hostile mobs and
- * players, never your own tamed animals; about a second to lock; before the lock a shot goes where you look.</li>
- * <li>[stated] the lasers and the three dots still show while cloaked.</li>
- * <li>[stated] Nov 18, design change: "the aiming with the lasers and auto aiming is only if the player is wearing the
- * pred helmet. If they aren't then it shoots where they are looking when they release the button no aiming." No helmet:
- * no target, no lock, no lasers or reticle - the bolt goes where the player is looking at the moment of release
- * ({@link #hasTargeting}). Nov 20, [stated] "yeah have it move then with the mask we can do the eventual auto
- * targeting": the caster still turns to follow the look, so the barrel points where the bolt will go.</li>
- * <li>[stated] Nov 21, two hotkeys. The targeting MODE, mask only - "autofire locks on and auto charges and shoot /
- * auto target just the auto targeting player hits right click to shoot and off" ({@link #toggleTargeting},
- * CasterTargetingMode); off means no target, lock or lasers, the caster still up, following the look and firing where
- * the player looks. STAND DOWN "turns off the castor basically ... puts it in like passive mode so it doesnt target and
- * autocorrect": it folds down while still selected - no target, no aiming, no charge - until stand down is pressed
- * again or the caster is selected again ({@link #standDown}).</li>
- * <li>[stated] Nov 21: "autolock on should target monsters and potential threats like marines or creatures that can
- * attack you back" - never cows or villagers, with a data-pack blacklist - and "Auto fire will lockon charge and fire
- * automatically onto enemies actively attacking you so like for example ghasts. This way you dont start fights with
- * marines accidentally". Who is attacking is known only here, so it is sent to the shooter ({@link #threats}); the
- * client's lock puts attackers first and auto fire shoots nothing else.</li>
- * </ul>
- * <h2>Who decides what</h2> Everything that changes the world is decided HERE, on the server: the charge, the reload,
- * the bolt, the shot spent. The client picks the target (it is what the player sees and can see) and reports it; the
- * server checks it is real, near and alive before aiming at it, and tells everyone tracking the shooter, so every
- * player sees the same lasers on the same target.
+ * The shoulder caster: a hand caster loaded into the worn gauntlet, selected like other gauntlet ammo and fired from a
+ * mount on the back with the hand caster's own bolt ({@link HandCasterItem#fireBolt}); hold to charge, release to fire.
+ * With the predator mask it auto-targets threats within 32 blocks (modes: auto fire, auto target, off); without it the
+ * bolt goes where the player looks. Stand down folds it into passive mode. The server decides everything that changes
+ * the world; the client picks and reports the target, which the server checks and relays to everyone tracking.
  */
 public final class ShoulderCaster {
 
-    /** [stated] "Range: 32 blocks." */
+    /** Targeting range, blocks. */
     public static final double TARGET_RANGE = 32.0D;
 
-    /** [stated] about a second for the triangle to close. */
+    /** About a second for the lock triangle to close. */
     public static final int LOCK_TICKS = 20;
 
-    /** A reported target further than this is refused - the range plus room for both to move between packets. */
+    /** A reported target further than this is refused: the range plus room for both to move between packets. */
     private static final double MAX_REPORTED_DISTANCE = TARGET_RANGE + 8.0D;
 
     /**
-     * Where the barrel's tip sits on the back, in Blockbench pixels, with the caster deployed and pointing ahead (read
-     * off his model at {@code caster.ready}). The server's muzzle - for the bolt and the sparks other players see.
+     * Where the barrel's tip sits on the back, in Blockbench pixels, deployed and pointing ahead (from the model at
+     * {@code caster.ready}). The server's muzzle, for the bolt and the sparks other players see.
      */
     private static final double MUZZLE_X = -6.206D;
 
@@ -90,9 +62,8 @@ public final class ShoulderCaster {
     private static final double CROUCH_DROP = 0.2D;
 
     /**
-     * Set by the client when it starts: told when the worn gauntlet's right-click reaches the shoulder caster, which
-     * only happens once the main hand has passed on the click (vanilla tries the main hand first). The client arms its
-     * trigger from that. A plain hook so this class never names a client class.
+     * Set by the client: called when the worn gauntlet's right-click reaches the shoulder caster (after the main hand
+     * has passed on it), so the client can arm its trigger. A plain hook so this class never names a client class.
      */
     public static volatile Consumer<Player> clientUse = player -> {};
 
@@ -111,8 +82,8 @@ public final class ShoulderCaster {
     private static final Map<UUID, Target> TARGETS = new HashMap<>();
 
     /**
-     * Nov 21 - whether each player's caster was up at the last worn-gauntlet tick, that tick, and the player's entity
-     * id then (see {@link #servo}). A new id means a new login - the old entry belongs to the last session.
+     * Whether each player's caster was up at the last worn-gauntlet tick, that tick, and the entity id then (see
+     * {@link #servo}). A new id means a new login.
      */
     private record Mount(
         boolean up,
@@ -123,24 +94,19 @@ public final class ShoulderCaster {
 
     private static final Map<UUID, Mount> MOUNTS = new HashMap<>();
 
-    /** Nov 21 - [stated] the servo sounds "need to be lower volume" in game. */
+    /** Servo sounds are kept quiet. */
     private static final float SERVO_VOLUME = 0.35F;
 
-    /** Nov 21 - the targeting initiate, heard around the player like the servo but a little louder. */
+    /** The targeting initiate, heard around the player like the servo but a little louder. */
     private static final float INITIATE_VOLUME = 0.6F;
 
-    /**
-     * Nov 21 - the attackers last sent to each shooter (see {@link #threats}), so a list goes out only when it changes.
-     */
+    /** The attackers last sent to each shooter (see {@link #threats}), so a list goes out only when it changes. */
     private static final Map<UUID, List<Integer>> THREATS = new HashMap<>();
 
-    /** Nov 21 - how often the attackers are looked for, in ticks: a quarter second, quick enough for auto fire. */
+    /** How often the attackers are looked for, in ticks: a quarter second, quick enough for auto fire. */
     private static final int THREAT_SCAN_TICKS = 5;
 
-    /**
-     * Nov 21 - how long a hit counts as an attack, in ticks (5 seconds): vanilla's own window for who last hurt whom,
-     * the one {@link LivingEntity#getLastHurtByMob} uses.
-     */
+    /** How long a hit counts as an attack, in ticks (5 s), matching {@link LivingEntity#getLastHurtByMob}'s window. */
     private static final int RECENT_HIT_TICKS = 100;
 
     private ShoulderCaster() {
@@ -148,9 +114,8 @@ public final class ShoulderCaster {
     }
 
     /**
-     * {@return whether the player has the shoulder caster's targeting} [stated] only while wearing the predator helmet
-     * (the same check as the vision's, the jungle predator helmet in the head slot), and Nov 21 only while the worn
-     * gauntlet's targeting mode is not OFF.
+     * {@return whether the player has the shoulder caster's targeting}: wearing the predator helmet and the worn
+     * gauntlet's targeting mode not OFF.
      *
      * @param player the player
      */
@@ -168,7 +133,7 @@ public final class ShoulderCaster {
     }
 
     /**
-     * {@return this gauntlet's targeting mode (Nov 21) - auto target when none is stored}
+     * {@return this gauntlet's targeting mode; auto target when none is stored}
      *
      * @param gauntlet the worn gauntlet, or empty
      */
@@ -182,7 +147,7 @@ public final class ShoulderCaster {
     }
 
     /**
-     * {@return whether the caster is stood down on this gauntlet (Nov 21)}
+     * {@return whether the caster is stood down on this gauntlet}
      *
      * @param gauntlet the worn gauntlet, or empty
      */
@@ -234,7 +199,7 @@ public final class ShoulderCaster {
     }
 
     /**
-     * The muzzle for a given position and body turn - so the client can use the frame's interpolated values.
+     * The muzzle for a given position and body turn, so the client can use the frame's interpolated values.
      *
      * @param player   the player (crouching lowers it)
      * @param position where the player stands
@@ -242,7 +207,7 @@ public final class ShoulderCaster {
      * @return the point in the world
      */
     public static Vec3 muzzle(Player player, Vec3 position, float bodyYaw) {
-        // The model turns by 180 - yaw about +Y, Blockbench pixels to blocks - the renderer's own mapping.
+        // The model turns by 180 - yaw about +Y, Blockbench pixels to blocks: the renderer's own mapping.
         var angle = Math.toRadians(180.0F - bodyYaw);
         var cos = Math.cos(angle);
         var sin = Math.sin(angle);
@@ -264,7 +229,7 @@ public final class ShoulderCaster {
         var gauntlet = GauntletItem.equipped(player);
         var slot = activeSlot(gauntlet);
 
-        // ⚠ The main hand's own right-click wins - the same rule as every other gauntlet shot.
+        // The main hand's own right-click wins, as for every other gauntlet shot.
         if (slot < 0 || player.getMainHandItem().is(PredatorItemTags.BLOCKS_GAUNTLET_FIRE) || !player.isAlive()) {
             return;
         }
@@ -277,7 +242,7 @@ public final class ShoulderCaster {
         }
 
         if (HandCasterItem.shots(caster) <= 0) {
-            // [stated] the hand caster's rule: it reloads only when empty, from a plasma core in the inventory.
+            // The hand caster's rule: it reloads only when empty, from a plasma core in the inventory.
             if (HandCasterItem.reload(player, caster)) {
                 contents.setItem(slot, caster);
             }
@@ -292,7 +257,7 @@ public final class ShoulderCaster {
     }
 
     /**
-     * The button came up: fire, as hard as it was charged - at the locked target, or where the player is looking.
+     * The button came up: fire, as hard as it was charged, at the locked target or where the player is looking.
      *
      * @param player the player
      */
@@ -307,7 +272,7 @@ public final class ShoulderCaster {
         var gauntlet = GauntletItem.equipped(player);
         var slot = activeSlot(gauntlet);
 
-        // ⚠ Only the caster that was charged, still selected and still in the slot it was charged in.
+        // Only the caster that was charged, still selected and still in the slot it was charged in.
         if (slot != charge.slot()) {
             return;
         }
@@ -355,7 +320,7 @@ public final class ShoulderCaster {
     public static void target(Player player, int entityId, boolean locked) {
         Target target = null;
 
-        // ⚠ No helmet, no target - a report from a client that still thinks it has one is refused.
+        // No helmet, no target: a report from a client that still thinks it has one is refused.
         if (entityId >= 0 && hasTargeting(player) && activeSlot(GauntletItem.equipped(player)) >= 0) {
             var entity = player.level().getEntity(entityId);
 
@@ -383,7 +348,7 @@ public final class ShoulderCaster {
     private static @Nullable LivingEntity lockedTarget(Player player) {
         var target = TARGETS.get(player.getUUID());
 
-        // ⚠ Taking the helmet off between the lock and the shot drops the lock: the bolt goes where the player looks.
+        // Taking the helmet off between the lock and the shot drops the lock: the bolt goes where the player looks.
         if (target == null || !target.locked() || !hasTargeting(player)) {
             return null;
         }
@@ -406,11 +371,8 @@ public final class ShoulderCaster {
             return;
         }
 
-        // Nov 21 (check pass) - a new login: the entity id changed since this player was last seen. Nothing calls
-        // forget() when a player leaves, so a charge held at logout was still here - its sparks sent and the hold loop
-        // playing for everyone around them, for ever - and a stale attacker list kept the new session from being told
-        // who is attacking. Anything left from the last session goes. (Respawning keeps the id, and its own death has
-        // already cancelled the charge.)
+        // A new login (the entity id changed): drop anything left from the last session, or a charge held at logout
+        // keeps its sparks and hold loop going. Respawning keeps the id, and death already cancelled the charge.
         var mount = MOUNTS.get(player.getUUID());
 
         if (mount != null && mount.entityId() != player.getId()) {
@@ -450,9 +412,8 @@ public final class ShoulderCaster {
     }
 
     /**
-     * The selection moved on or off the shoulder caster: any charge and target are dropped. Nov 21 - the servo sounds
-     * moved to {@link #servo}, which also hears the gauntlet being put on with the caster already selected; and
-     * selecting the caster raises it if it had been stood down.
+     * The selection moved on or off the shoulder caster: any charge and target are dropped, and selecting the caster
+     * raises it if it had been stood down. The servo sounds are played by {@code servo}.
      *
      * @param player   the player
      * @param gauntlet the gauntlet whose selection changed
@@ -479,12 +440,9 @@ public final class ShoulderCaster {
     }
 
     /**
-     * Nov 21 - [stated] "when you equip and select the castor in the gauntlet it makes the rise noise and makes the
-     * lower when you change selection". Called every tick the gauntlet is worn, so it hears every way the caster comes
-     * up: selected in the gauntlet, or the gauntlet put on with the caster already selected (a gap in these ticks means
-     * the gauntlet was off, so the caster was down). It goes down - the lower sound - when the selection moves off it
-     * or it is taken out while the gauntlet stays on. Taking the gauntlet off is silent; so is the first tick a player
-     * is seen (logging in), so nobody hears a swing that did not happen.
+     * Plays the rise and lower servo sounds. Called every tick the gauntlet is worn, so it hears every way the caster
+     * comes up, including putting the gauntlet on with it selected (a gap in ticks means it was off). Taking the
+     * gauntlet off and the first tick a player is seen are silent.
      *
      * @param up whether the caster is up this tick (selected and loaded)
      */
@@ -493,7 +451,7 @@ public final class ShoulderCaster {
         var targeting = up && hasTargeting(player);
         var last = MOUNTS.put(player.getUUID(), new Mount(up, targeting, now, player.getId()));
 
-        // First tick seen, or the first of a new login (a fresh entity id; respawning keeps the id): nothing swung.
+        // First tick seen, or a new login (fresh entity id; respawning keeps it): nothing swung.
         if (last == null || last.entityId() != player.getId()) {
             return;
         }
@@ -513,8 +471,8 @@ public final class ShoulderCaster {
             );
         }
 
-        // [stated] the initiate "plays when you have the pred mask on and you select the castor", with the rise - and
-        // whenever targeting comes on with the caster already up (mask put on, auto-targeting switched back on).
+        // The targeting initiate plays with the rise when the mask is on, and whenever targeting comes on with the
+        // caster already up (mask put on, auto targeting switched back on).
         if (targeting && !wasTargeting) {
             level.playSound(
                 null,
@@ -528,11 +486,9 @@ public final class ShoulderCaster {
     }
 
     /**
-     * Nov 21 - the targeting hotkey: steps the worn gauntlet's targeting mode on - auto fire, auto target, off, round
-     * again (CasterTargetingMode). Off, the caster keeps working as it does without the mask - up, following the look,
-     * firing where the player looks - with no target, lock or lasers. Auto fire's own charging and firing is driven by
-     * the shooter's client through the ordinary trigger (ShoulderCasterClient), so the server checks it like any shot.
-     * Needs a caster loaded in the worn gauntlet and the mask on: the modes are the mask's targeting system.
+     * The targeting hotkey: steps the targeting mode through auto fire, auto target and off. Off, the caster works as
+     * it does without the mask. Auto fire is driven by the shooter's client through the ordinary trigger, so the server
+     * checks it like any shot. Needs a caster loaded and the mask on.
      *
      * @param player the player
      */
@@ -558,9 +514,8 @@ public final class ShoulderCaster {
     }
 
     /**
-     * Nov 21 - the stand down hotkey: folds the selected caster down into passive mode, or raises it again. Down, it
-     * does not target, aim or charge; the lower servo plays as it folds and the rise (and initiate, with the mask) as
-     * it comes back up - {@link #servo} hears both. Needs the caster selected in the worn gauntlet.
+     * The stand down hotkey: folds the selected caster into passive mode (no target, aim or charge), or raises it
+     * again; {@code servo} plays the sounds. Needs the caster selected in the worn gauntlet.
      *
      * @param player the player
      */
@@ -588,12 +543,10 @@ public final class ShoulderCaster {
     }
 
     /**
-     * Nov 21 - [stated] "Auto fire will lockon charge and fire automatically onto enemies actively attacking you" and
-     * auto lock "wont target a cow over an attacking enemy". Who is attacking the player is only known here - a mob's
-     * target is never sent to clients - so every {@link #THREAT_SCAN_TICKS} ticks, while the caster is up and
-     * targeting, the shooter is told which living things within reach are attacking them: a mob whose target is the
-     * player, a neutral mob angry at them, the last thing that hurt them, and anything (a player too) that hit them in
-     * the last {@link #RECENT_HIT_TICKS} ticks. Sent only when the list changes; an empty one when the targeting stops.
+     * Tells the shooter who is attacking them (only the server knows mob targets), every {@link #THREAT_SCAN_TICKS}
+     * ticks while the caster is up and targeting: mobs targeting the player, angry neutral mobs, the last thing that
+     * hurt them, and anything that hit them in the last {@link #RECENT_HIT_TICKS} ticks. Auto fire shoots only these.
+     * Sent only when the list changes; an empty one when targeting stops.
      *
      * @param active whether the caster is up with its targeting on
      */
@@ -649,20 +602,17 @@ public final class ShoulderCaster {
             return true;
         }
 
-        // The last thing that hurt the player - vanilla forgets it after 5 seconds. A projectile counts for its
-        // shooter,
-        // so a ghast's fireball names the ghast.
+        // The last thing that hurt the player (vanilla forgets it after 5 s). A projectile counts for its shooter.
         if (player.getLastHurtByMob() == entity) {
             return true;
         }
 
-        // Anything that hit the player lately, even if something else has hurt them since - a second attacker, a
-        // player.
+        // Anything that hit the player lately, even if something else has hurt them since.
         return entity.getLastHurtMob() == player && entity.tickCount - entity.getLastHurtMobTimestamp() < RECENT_HIT_TICKS;
     }
 
     /**
-     * Forgets a player - logged out, or changed dimension.
+     * Forgets a player. Nothing calls this yet; a new login is detected by its entity id instead.
      *
      * @param player the player
      */
@@ -673,7 +623,15 @@ public final class ShoulderCaster {
         THREATS.remove(player.getUUID());
     }
 
-    /** Tells everyone tracking the shooter - the shooter included - its charge and target. */
+    /** Forgets everyone. Run when the server stops, so charge times don't carry into the next single-player world. */
+    public static void clear() {
+        CHARGING.clear();
+        TARGETS.clear();
+        MOUNTS.clear();
+        THREATS.clear();
+    }
+
+    /** Tells everyone tracking the shooter, the shooter included, its charge and target. */
     private static void broadcast(Player player) {
         if (player.level().isClientSide) {
             return;

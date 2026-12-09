@@ -24,11 +24,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * A xeno skull hung on a wall, its back flush against the wall it was placed on and its face pointing out along
- * {@link #FACING}. Placed by the same item as the floor skull (vanilla's standing-and-wall item pattern).
- * <p>
- * ⚠ FACING is {@link HorizontalDirectionalBlock#FACING} on purpose: BLib's block renderer reads exactly that property
- * to turn the model, so the renderer only has to slide the skull back onto the wall.
+ * A xeno skull hung on a wall, back flush to the wall and face out along {@link #FACING}. Placed by the floor skull's
+ * item. FACING is {@link HorizontalDirectionalBlock#FACING} because BLib's block renderer turns the model by it.
  */
 public class XenoWallSkullBlock extends BaseEntityBlock {
 
@@ -67,8 +64,7 @@ public class XenoWallSkullBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        // As vanilla's WallSkullBlock: the first horizontal look direction names the wall; the skull faces away from
-        // it.
+        // As vanilla's WallSkullBlock: the first horizontal look direction names the wall; the skull faces away.
         for (var direction : context.getNearestLookingDirections()) {
             if (direction.getAxis().isHorizontal()) {
                 return defaultBlockState().setValue(FACING, direction.getOpposite());

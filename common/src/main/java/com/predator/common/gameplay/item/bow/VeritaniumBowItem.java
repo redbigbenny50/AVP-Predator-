@@ -11,16 +11,12 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A veritanium bow: an ordinary bow that hits harder.
- * <p>
- * [stated] "veritanium bow is like a normal bow uses arrows but has a 1.3x multiplier for arrow damage."
- * <h2>Why createProjectile and not releaseUsing</h2> Overriding the release would mean re-implementing draw power,
- * crits, Infinity and arrow pickup. {@code createProjectile} is the one seam where the arrow exists and nothing has
- * been decided about it yet, so the multiplier lands on top of everything vanilla already worked out — Power included.
+ * A veritanium bow: a normal bow with a {@link #DAMAGE_MULTIPLIER} on arrow damage. Applied in
+ * {@code createProjectile}, after vanilla has worked out draw power, crits and Power, so none of that is reimplemented.
  */
 public class VeritaniumBowItem extends BowItem {
 
-    /** [stated] 1.3x arrow damage. */
+    /** Arrow damage multiplier. */
     public static double DAMAGE_MULTIPLIER = 1.3D;
 
     public VeritaniumBowItem() {
@@ -38,8 +34,8 @@ public class VeritaniumBowItem extends BowItem {
         var projectile = super.createProjectile(level, shooter, weapon, ammo, isCrit);
 
         if (projectile instanceof AbstractArrow arrow) {
-            // ⚠ MULTIPLIED, NOT SET — Power and the draw-strength scaling vanilla already applied are preserved.
-            // A yautja's muscle tier then scales it again, as it does for every hand-powered weapon.
+            // Multiplied, not set, so vanilla's Power and draw scaling stay. A yautja's tier then scales it like any
+            // thrown weapon.
             arrow.setBaseDamage(YautjaTier.scaleThrown(shooter, (float) (arrow.getBaseDamage() * DAMAGE_MULTIPLIER)));
         }
 

@@ -8,7 +8,7 @@ import java.util.function.Consumer;
 public class SpawnEggsCreativeModeTabInitializer {
 
     public static final Consumer<CreativeModeTab.Output> OUTPUT_CONSUMER = output -> {
-        // Nov 23 - the yautja eggs in rank order; the classic egg is the Blooded one. The Wolf (a Champion) last.
+        // The yautja eggs in rank order (the classic egg is the Blooded one), then the Wolf champion.
         CreativeModeTabUtil.accept(output, PredatorSpawnEggItems.YAUTJA_UNBLOODED_SPAWN_EGG);
         CreativeModeTabUtil.accept(output, PredatorSpawnEggItems.YAUTJA_YOUNGBLOOD_SPAWN_EGG);
         CreativeModeTabUtil.accept(output, PredatorSpawnEggItems.YAUTJA_SPAWN_EGG);

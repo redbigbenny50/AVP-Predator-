@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-/** Nov 29 - sell one cleaned skull of this item id to the Jungle Clan. The server finds it in the inventory itself. */
+/** Sell one cleaned skull of this item id to the Jungle Clan. The server finds it in the inventory itself. */
 public record C2SShopSellPayload(String item) implements CustomPacketPayload {
 
     public static final ResourceLocation PAYLOAD_ID = PredatorResources.location("shop_sell");

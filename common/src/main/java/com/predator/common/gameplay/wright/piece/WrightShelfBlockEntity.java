@@ -20,11 +20,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Arrays;
 
 /**
- * What players put on a shelf, one item per display spot (empty = the spot shows its default group). Lives on the
- * shelf's origin block, is saved, and is sent to clients so the renderer can draw it.
- * <p>
- * ⚠ Saved by spot NUMBER ("Slot"), not as a list, so an emptied spot in the middle stays empty after a reload, and an
- * entry whose number no longer exists (a shelf model with fewer spots) is dropped instead of crashing.
+ * What players put on a shelf, one item per display spot (empty shows the spot's default group). Saved by spot number,
+ * so an emptied middle spot stays empty and a spot that no longer exists is dropped instead of crashing. Synced to
+ * clients for the renderer.
  */
 public class WrightShelfBlockEntity extends BlockEntity {
 
@@ -79,6 +77,18 @@ public class WrightShelfBlockEntity extends BlockEntity {
     private void changed() {
         setChanged();
 
+        // A shelf with baked-in default groups (the potion shelf) shows them from its model only while untouched;
+        // otherwise the model hides them and the renderer draws each empty spot's group.
+        var state = getBlockState();
+
+        if (level != null && !level.isClientSide && state.hasProperty(WrightPieceBlock.DECORATED)) {
+            var untouched = Arrays.stream(items).allMatch(ItemStack::isEmpty);
+
+            if (state.getValue(WrightPieceBlock.DECORATED) != untouched) {
+                level.setBlock(worldPosition, state.setValue(WrightPieceBlock.DECORATED, untouched), Block.UPDATE_ALL);
+            }
+        }
+
         if (level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
@@ -90,7 +100,7 @@ public class WrightShelfBlockEntity extends BlockEntity {
         var list = new ListTag();
 
         for (int i = 0; i < items.length; i++) {
-            // ⚠ An EMPTY stack cannot be encoded (save throws); empty spots are simply not written.
+            // An empty stack cannot be encoded, so empty spots are not written.
             if (!items[i].isEmpty()) {
                 var entry = new CompoundTag();
                 entry.putInt("Slot", i);

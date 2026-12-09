@@ -12,10 +12,10 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Runs {@code bolt.fire}, which carries the model's authored 0.3 scale and the {@code gBolt} offset.
+ * Runs {@code bolt.fire}, which carries the model's 0.363 scale and the {@code gBolt} offset.
  * <p>
- * Transition length is zero on purpose. A bolt exists for well under a second at close range, and a blend-in would be
- * visible as the model inflating from full size down to its real one over the first few frames of every shot.
+ * Zero transition length: a bolt lives well under a second, and a blend-in would show the model shrinking from full
+ * size over the first frames of every shot.
  */
 public class PlasmaBoltAnimator extends AzEntityAnimator<PlasmaBoltProjectile> {
 
@@ -24,9 +24,8 @@ public class PlasmaBoltAnimator extends AzEntityAnimator<PlasmaBoltProjectile> {
     private static final ResourceLocation ANIMATION = PredatorResources.entityAnimationLocation(NAME);
 
     /**
-     * Mirrors {@code bolt.fire}. ⚠ Kept in step with the clip BY HAND — if the model is rescaled in Blockbench, this is
-     * the second place to change. The duplication buys determinism: a value written every frame cannot drift back to
-     * the bind pose the way a clip-driven one does.
+     * Mirrors {@code bolt.fire}; kept in step with the clip by hand, so update both if the model is rescaled. Written
+     * every frame so it cannot drift back to the bind pose.
      */
     private static final float BOLT_SCALE = 0.363F;
 
@@ -52,20 +51,11 @@ public class PlasmaBoltAnimator extends AzEntityAnimator<PlasmaBoltProjectile> {
     }
 
     /**
-     * Pitches the bolt to its flight angle. Yaw is NOT set here.
+     * Pitches the bolt to its flight angle and pins its scale and offset.
      * <p>
-     * <b>⚠⚠ THE RENDERER ALREADY APPLIES YAW, AND SETTING IT HERE TOO WAS THE SIDEWAYS BOLT.</b>
-     * {@code AzEntityModelRenderer.applyRotations} does {@code Axis.YP.rotationDegrees(180 - rotationYaw)}, and for a
-     * non-living entity {@code rotationYaw} is simply {@code getYRot()} — which {@code Projectile.updateRotation} keeps
-     * pointing along the flight. Adding another yaw on the root bone doubled it, so the bolt was off by its own
-     * heading: correct only when fired due south, and worst at the diagonals.
-     * <p>
-     * ⚠ Pitch genuinely IS missing from the renderer — {@code applyRotations} handles yaw and then only living-entity
-     * extras, so a projectile never gets its elevation. That is the one thing left to do here.
-     * <p>
-     * ⚠ Sign: the yaw above leaves the model turned 180 degrees about Y relative to vanilla's arrow setup, which flips
-     * the local X axis — so a POSITIVE rotX pitches the nose UP, and MC's xRot is positive DOWNWARD. Hence the
-     * negation. Read from {@code getXRot} rather than from velocity so it agrees with the yaw the renderer used.
+     * No heading yaw here: {@code AzEntityModelRenderer.applyRotations} already applies {@code getYRot()}, and adding
+     * it again made the bolt fly sideways. The renderer never applies pitch to a non-living entity, so that is done
+     * here.
      */
     @Override
     public void setCustomAnimations(PlasmaBoltProjectile animatable, float partialTick) {
@@ -75,10 +65,8 @@ public class PlasmaBoltAnimator extends AzEntityAnimator<PlasmaBoltProjectile> {
             return;
         }
 
-        // ⚠⚠ FROM VELOCITY, NOT FROM getXRot(). The entity pitch field is produced by
-        // Projectile.updateRotation, which runs through lerpRotation at 0.2 and is then re-derived on the
-        // client from its own synced delta — two lags on a projectile that lives under a second. The velocity
-        // is exact and available on both sides, so there is no reason to read a laggy proxy for it.
+        // Pitch from velocity, not getXRot(): the entity pitch is smoothed by lerpRotation and lags badly on
+        // a projectile that lives under a second.
         var motion = animatable.getDeltaMovement();
         var horizontal = Math.sqrt(motion.x * motion.x + motion.z * motion.z);
 
@@ -86,22 +74,16 @@ public class PlasmaBoltAnimator extends AzEntityAnimator<PlasmaBoltProjectile> {
             return;
         }
 
-        // ⚠ A CONSTANT half turn, not the heading. The renderer's yaw assumes a model whose front is -Z; this
-        // one points +Z once its bind rotation is applied, so it flew tail-first. A fixed 180 corrects that
-        // without reintroducing the heading-dependent yaw that made it fly sideways.
+        // A constant half turn, not the heading: the model faces +Z after its bind rotation, while the
+        // renderer's yaw assumes -Z, so without this it flies tail-first.
         root.setRotY(Mth.PI);
 
-        // ⚠ DERIVED, NOT GUESSED. rotateMatrixAroundBone composes Rz then Ry then Rx, and gBolt carries a
-        // bind rotation of [180, 0, -135], so the nose sits at -Z in root space. Working the composite
-        // through: Ry(180) * Rx(t) takes the nose to elevation sin(t). Setting t = atan2(dy, horizontal)
-        // therefore makes the nose elevation match the flight direction exactly, in radians, no sign guess.
+        // With gBolt's [180, 0, -135] bind rotation, Ry(180) * Rx(t) puts the nose at elevation sin(t), so
+        // t = atan2(dy, horizontal) matches the flight direction exactly.
         root.setRotX((float) Mth.atan2(motion.y, horizontal));
 
-        // ⚠⚠ SCALE AND OFFSET ARE SET HERE, NOT LEFT TO THE bolt.fire CLIP, AND THAT IS WHY THE BOLT KEPT
-        // COMING BACK FULL SIZE. A bone the clip is not currently writing gets lerped back toward its bind
-        // pose by AzCachedBoneUpdateUtil — scale included — over boneResetTime. bolt.fire is a zero-length
-        // looping pose, so as soon as its queue drains the root scale drifts from 0.33 back to 1.0 and the
-        // bolt visibly inflates mid-flight. Writing it every frame cannot drift.
+        // Scale and offset are written every frame rather than left to bolt.fire: once that zero-length clip's
+        // queue drains, AzCachedBoneUpdateUtil lerps the bones back to bind pose and the bolt inflates mid-flight.
         root.setScaleX(BOLT_SCALE);
         root.setScaleY(BOLT_SCALE);
         root.setScaleZ(BOLT_SCALE);

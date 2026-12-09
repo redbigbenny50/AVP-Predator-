@@ -65,7 +65,7 @@ public class TrophyStandBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
-        // ⚠ Reset first: a client update that arrives after the skull was taken carries no tag at all.
+        // Reset when absent: a client update after the skull was taken carries no tag.
         skull = tag.contains(SKULL_TAG) ? ItemStack.parseOptional(registries, tag.getCompound(SKULL_TAG)) : ItemStack.EMPTY;
     }
 

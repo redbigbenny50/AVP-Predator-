@@ -6,11 +6,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 
-/** Nov 10 - the ovomorph pedestal. */
+/** The ovomorph pedestal. */
 public final class PedestalBlocks {
 
-    // Like the statues: a piston must never push one part out of it (it would break the rest and leave an orphan
-    // part), and its parts are not solid for suffocation or sight.
+    // Like the statues: pistons cannot push a part (it would orphan the rest), and parts are not solid for
+    // suffocation or sight.
     public static final BLibHolder<OvomorphPedestalBlock> OVOMORPH_PEDESTAL = PredatorBlocks.REGISTRY.createHolder(
         "ovomorph_pedestal",
         () -> new OvomorphPedestalBlock(

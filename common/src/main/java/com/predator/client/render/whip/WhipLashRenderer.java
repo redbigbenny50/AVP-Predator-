@@ -37,10 +37,8 @@ public class WhipLashRenderer extends EntityRenderer<WhipLashEntity> {
         var progress = WhipCord.progress(lash.tickCount, partialTick);
         var origin = WhipCordRenderer.handAnchor(owner, partialTick);
 
-        // ⚠⚠ AIM FROM THE HAND AT WHAT THE CROSSHAIR SEES. Using the raw view vector made the cord run PARALLEL to
-        // the eye line from a root that sits below and right of it — so it read as "too high" and drifted off the
-        // handle as the pitch changed, worst at steep angles. Pointing the cord at a spot along the eye ray instead
-        // keeps the far end on the crosshair and the near end on the grip, which is what the eye actually checks.
+        // Aim from the hand at a point along the eye ray, so the tip lands on the crosshair and the root stays on
+        // the grip. The raw view vector ran parallel to the eye line and looked too high.
         var aimPoint = owner.getEyePosition(partialTick).add(owner.getViewVector(partialTick).scale(WhipTuning.LASH_REACH));
         var direction = aimPoint.subtract(origin).normalize();
         var side = direction.cross(new Vec3(0.0D, 1.0D, 0.0D)).normalize();
@@ -58,11 +56,7 @@ public class WhipLashRenderer extends EntityRenderer<WhipLashEntity> {
         poseStack.popPose();
     }
 
-    /**
-     * ⚠⚠ NEVER FRUSTUM-CULLED. The lash entity is a 0.1-block dot AT THE PLAYER, so in first person it sits on top of
-     * the camera and vanilla culls it — taking the whole cord with it. The cord is what matters, so this renderer never
-     * culls.
-     */
+    /** Never culled: the lash entity is a tiny dot at the player, and culling it would hide the whole cord. */
     @Override
     public boolean shouldRender(
         @NotNull WhipLashEntity entity,

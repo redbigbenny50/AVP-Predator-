@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
 
-/** Nov 8 - a dyeable furniture piece's colour: its natural look, or one of the 16 dyes. */
+/** A dyeable furniture piece's colour: its natural look, or one of the 16 dyes. */
 public enum PieceColor implements StringRepresentable {
 
     NATURAL(null),

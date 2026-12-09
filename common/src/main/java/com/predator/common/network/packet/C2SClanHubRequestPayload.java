@@ -6,7 +6,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-/** Nov 29 - the faction hub's clans page opened: send this player's honor and hunts won. Carries nothing. */
+/** The faction hub's clans page opened: send this player's honor and hunts won. Carries nothing. */
 public class C2SClanHubRequestPayload implements CustomPacketPayload {
 
     public static final C2SClanHubRequestPayload INSTANCE = new C2SClanHubRequestPayload();

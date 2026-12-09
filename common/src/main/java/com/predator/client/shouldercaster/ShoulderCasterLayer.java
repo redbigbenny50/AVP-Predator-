@@ -22,21 +22,10 @@ import org.joml.Vector3f;
 import java.util.Map;
 
 /**
- * Nov 18 - the shoulder caster on a player's back.
- * <p>
- * [stated] the armor and the caster show whenever a hand caster is loaded in the worn gauntlet; it swings up onto the
- * shoulder when selected and stows when not - the yautja's own caster clips (idle, aim, ready, shoot, disarm). Once up
- * it turns toward the target, or where the player is looking when there is none. Targets only exist with the predator
- * helmet on ([stated] Nov 18); Nov 20, [stated] "yeah have it move then with the mask we can do the eventual auto
- * targeting" - without the helmet it still turns to follow the look, so the barrel points where the bolt will go.
- * <h2>Spaces</h2> The model is drawn in Blockbench pixels on the body part: after the body's own transform,
- * {@code scale(-1/16, -1/16, 1/16)} and {@code translate(0, -24, 0)} put Blockbench's origin at the player's feet,
- * facing the way the body faces. The entity pose is camera-relative and world-aligned, so the target is brought into
- * model space by inverting it.
- * <h2>The aim</h2> A yaw about the parent's up and a pitch about the barrel's horizontal side, applied at the mount's
- * pivot - worked out once, then corrected once more from where the muzzle actually ends up (it sits off the pivot), and
- * eased so a new target is swung to rather than snapped to. Clamped to 100 degrees either way and 60 up or down, so it
- * never points back through the player's head.
+ * The shoulder caster on a player's back, shown while a hand caster is loaded in the worn gauntlet. It swings up when
+ * selected (the yautja's caster clips) and turns toward the target, or the look when there is none. Drawn in Blockbench
+ * pixels on the body part; the target is brought into model space by inverting the pose. The aim is solved twice (the
+ * muzzle sits off the pivot), eased, and clamped to 100 degrees of yaw and 60 of pitch.
  */
 public class ShoulderCasterLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
@@ -53,10 +42,7 @@ public class ShoulderCasterLayer extends RenderLayer<AbstractClientPlayer, Playe
     /** How fast the aim eases toward the target, per second. */
     private static final double AIM_RATE = 14.0D;
 
-    /**
-     * With no target: the block the player is looking at, out to this far, or the point this far along the look - the
-     * same reach as the bolt's own aim (HandCasterItem.aimPoint), so the barrel points where the shot will land.
-     */
+    /** With no target, aim at the looked-at block within this range, or this far along the look. */
     private static final double LOOK_RANGE = 64.0D;
 
     public ShoulderCasterLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
@@ -76,11 +62,11 @@ public class ShoulderCasterLayer extends RenderLayer<AbstractClientPlayer, Playe
         float netHeadYaw,
         float headPitch
     ) {
-        // ⚠ First line is one item check. This runs for every player every frame.
+        // Runs for every player every frame, so bail out on one cheap item check first.
         var gauntlet = GauntletItem.equipped(player);
 
         if (gauntlet.isEmpty() || !ShoulderCaster.isLoaded(gauntlet)) {
-            // Nov 21 - seen with no caster, so a gauntlet put on next swings it up rather than popping in raised.
+            // Seen with no caster, so a gauntlet put on next swings it up rather than popping in raised.
             ShoulderCasterAnimator.absent(player.getId(), (player.level().getGameTime() + (double) partialTick) / 20.0D);
             return;
         }
@@ -93,7 +79,7 @@ public class ShoulderCasterLayer extends RenderLayer<AbstractClientPlayer, Playe
         }
 
         var caster = ShoulderCaster.loadedCaster(gauntlet);
-        // Nov 21 - up only while selected and not stood down: standing down folds it like deselecting does.
+        // Up only while selected and not stood down.
         var deployed = ShoulderCaster.activeSlot(gauntlet) >= 0;
         var firedAt = caster.getOrDefault(PredatorDataComponents.HAND_CASTER_FIRED_AT.get(), -1L);
         var now = (player.level().getGameTime() + (double) partialTick) / 20.0D;
@@ -110,8 +96,7 @@ public class ShoulderCasterLayer extends RenderLayer<AbstractClientPlayer, Playe
         var last = poseStack.last();
         var weight = playback.aimWeight(now, clips);
 
-        // ⚠ Only in the world: the same layer draws the player in the inventory screen, where the pose is not the
-        // camera's and "toward the target" means nothing - there it just shows the clip.
+        // Only in the world: in the inventory screen the pose is not the camera's, so there it just shows the clip.
         if (ShoulderCasterState.inLevel() && weight > 0.0F) {
             aim(geo, pose, playback, last.pose(), player, partialTick, now, weight);
         } else {
@@ -202,8 +187,7 @@ public class ShoulderCasterLayer extends RenderLayer<AbstractClientPlayer, Playe
             return entity.getPosition(partialTick).add(0.0D, entity.getBbHeight() * 0.5D, 0.0D);
         }
 
-        // ⚠ Blocks only: one ray per caster-wearing player per frame, and only while the caster is up. Entities are
-        // left out of this visual aim - the bolt itself still stops on the first entity along the look.
+        // Blocks only, to keep it to one cheap ray per player per frame; the bolt itself still stops on entities.
         var hit = player.pick(LOOK_RANGE, partialTick, false);
 
         if (hit.getType() != HitResult.Type.MISS) {

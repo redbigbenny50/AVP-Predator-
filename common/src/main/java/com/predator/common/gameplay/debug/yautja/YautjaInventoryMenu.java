@@ -14,17 +14,15 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A yautja's eight carried slots, opened by a creative player for testing.
- * <h2>⚠⚠ A DEBUG TOOL, GATED THREE WAYS</h2> Creative mode, an empty main hand, and the {@code yautjaDebugInventory}
- * gamerule (default OFF). Anything else falls through to the yautja's normal interaction, so this cannot affect play
- * even when the code is shipped.
- * <h2>Removing it</h2> Everything lives in {@code common.gameplay.debug.yautja} and {@code client.screen.debug} plus
- * one menu type, one gamerule and the hook in {@code Yautja.mobInteract}. See DEBUG_INVENTORY.txt.
+ * A yautja's carried slots, hand and armour, opened by a creative player for testing. Needs creative mode, an empty
+ * main hand and the {@code yautjaDebugInventory} game rule (default off); otherwise the normal interaction runs. All of
+ * it lives in {@code common.gameplay.debug.yautja} and {@code client.screen.debug}, plus one menu type, one game rule
+ * and the hook in {@code Yautja.mobInteract}.
  */
 public class YautjaInventoryMenu extends AbstractContainerMenu {
 
-    // ⚠⚠ ITEM positions (a slot's frame is one pixel up-left of these). They MUST match the slots drawn in
-    // textures/gui/container/yautja_inventory.png — the texture was generated from these same numbers.
+    // Item positions (a slot's frame is one pixel up-left). They must match
+    // textures/gui/container/yautja_inventory.png.
     private static final int SLOT_SIZE = 18;
 
     private static final int ARMOR_X = 44;
@@ -39,7 +37,7 @@ public class YautjaInventoryMenu extends AbstractContainerMenu {
 
     private static final int RACK_Y = 107;
 
-    /** [stated] his mockup: two rows of eight. */
+    /** Two rows of eight. */
     private static final int RACK_COLUMNS = 8;
 
     private static final int PLAYER_INVENTORY_X = 8;
@@ -48,7 +46,7 @@ public class YautjaInventoryMenu extends AbstractContainerMenu {
 
     private static final int PLAYER_HOTBAR_Y = 226;
 
-    /** Every yautja slot comes first in the menu: rack, hand, then armour — SLOT_COUNT of them. */
+    /** Every yautja slot comes first in the menu: rack, hand, then armour - SLOT_COUNT of them. */
     private static final int YAUTJA_SLOTS = YautjaInventoryContainer.SLOT_COUNT;
 
     private final Container container;
@@ -61,21 +59,12 @@ public class YautjaInventoryMenu extends AbstractContainerMenu {
     private final Inventory playerInventory;
 
     /**
-     * Client constructor.
-     * <p>
-     * 🚨🚨 NO EXTRA DATA BUFFER. The two-argument {@code openMenu(provider, buffer)} is a NEOFORGE EXTENSION — vanilla
-     * has only {@code openMenu(MenuProvider)} — so passing the yautja's id that way compiles in a NeoForge harness and
-     * fails in {@code :common}. avp_human's marine menu dodges this by handing the client a null mob, but then the
-     * screen can never show anything about it.
-     * <p>
-     * ⚠ THE ID TRAVELS IN A DATA SLOT INSTEAD. That is vanilla's own mechanism for syncing an int to an open menu, it
-     * costs nothing, and it works identically on both loaders — see {@link #yautjaId}.
+     * Client constructor. No extra data buffer: {@code openMenu(provider, buffer)} is NeoForge-only and fails in
+     * {@code :common}. The yautja's id arrives through the {@link #yautjaId} data slot instead.
      */
     public YautjaInventoryMenu(int containerId, Inventory playerInventory) {
-        // 🚨🚨 SIZED FOR THE HAND SLOT TOO. The menu has INVENTORY_SIZE + 1 slots since the main hand was added, and
-        // the server syncs one item per SLOT — a container of only INVENTORY_SIZE overruns the moment the contents
-        // packet arrives: "ArrayIndexOutOfBoundsException: Index 8 out of bounds for length 8", client-side, the
-        // instant the screen opens. [stated] "game explodees if you open a preds inventory".
+        // Sized for every yautja slot (rack, hand, armour): the server syncs one item per slot, and a smaller container
+        // overflows on the client when the contents arrive.
         this(containerId, playerInventory, new SimpleContainer(YautjaInventoryContainer.SLOT_COUNT), null);
     }
 
@@ -94,20 +83,18 @@ public class YautjaInventoryMenu extends AbstractContainerMenu {
 
         container.startOpen(playerInventory.player);
 
-        // The yautja's own eight, in one row.
+        // The yautja's own rack, in rows of RACK_COLUMNS.
         for (var slot = 0; slot < Yautja.INVENTORY_SIZE; slot++) {
-            // ⚠ YautjaGearSlot, not a plain Slot: it refuses player-only weapons (the hand caster).
+            // YautjaGearSlot, not a plain Slot: it refuses player-only weapons (the hand caster).
             addSlot(
                 new YautjaGearSlot(container, slot, RACK_X + slot % RACK_COLUMNS * SLOT_SIZE, RACK_Y + slot / RACK_COLUMNS * SLOT_SIZE)
             );
         }
 
-        // ⚠ The hand is a WHITELIST (YautjaHandSlot): yautja weapons only — [stated] "people are giving it nether
-        // stars".
+        // The hand is a whitelist (YautjaHandSlot): yautja weapons only.
         addSlot(new YautjaHandSlot(container, YautjaInventoryContainer.HAND_SLOT, HAND_SLOT_X, HAND_SLOT_Y));
 
-        // [stated] "the armor it has on is shown as well so if you wanted to you can remove the armor too". Head to
-        // feet, top to bottom, like the player's own inventory.
+        // The armour it wears, removable. Head to feet, top to bottom, like the player's own inventory.
         addSlot(
             new YautjaArmorSlot(
                 container,
@@ -183,16 +170,16 @@ public class YautjaInventoryMenu extends AbstractContainerMenu {
 
         var stack = slot.getItem();
         var copy = stack.copy();
-        // ⚠ The hand counts as one of the yautja's slots for shift-click purposes, so +1.
+        // Every yautja slot (rack, hand, armour) comes before the player's.
         if (index < YAUTJA_SLOTS) {
             // Out of the yautja, into the player.
             if (!moveItemStackTo(stack, YAUTJA_SLOTS, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
         } else {
-            // Into the yautja: predator armour goes to its armour slot first (each slot accepts only its own piece),
-            // everything else to the RACK. ⚠ Never shift-clicked into the HAND: placing a weapon there sets the debug
-            // weapon lock, which a shift-click should not do behind your back — drag it there on purpose.
+            // Into the yautja: predator armour to its armour slot first, everything else to the rack. Never into the
+            // hand:
+            // that sets the debug weapon lock, which should be done on purpose.
             var armourFirst = YautjaInventoryContainer.HEAD_SLOT;
 
             if (
@@ -213,9 +200,8 @@ public class YautjaInventoryMenu extends AbstractContainerMenu {
     }
 
     /**
-     * ⚠⚠ RE-EQUIP ON CLOSE. [stated] "yes closing force repicks." The yautja only re-picks a weapon when its TARGET
-     * changes, so kit swapped into an idle one would sit unused until something provoked it — you would be watching the
-     * old weapon and wondering why. Clearing the cached target forces a fresh pick on the next tick.
+     * Forces a weapon re-pick on close: the yautja only re-picks when its target changes, so swapped kit would
+     * otherwise sit unused.
      */
     @Override
     public void removed(@NotNull Player player) {

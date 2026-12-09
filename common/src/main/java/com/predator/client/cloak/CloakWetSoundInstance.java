@@ -7,18 +7,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * The electrical crackle while water is shorting an engaged cloak out.
- * <p>
- * Tickable and entity-following: it tracks the wearer as they move, and when the condition ends it fades rather than
- * cutting, so stepping out of a river tails off instead of stopping mid-crackle.
- * <p>
- * ⚠ Tied to the SHORTING-OUT condition, not to being wet. An uncloaked wearer standing in rain makes no sound, and a
- * cloaked one whose field has already overloaded goes quiet too — the noise is the field arcing, so it stops when there
- * is no field left to arc.
+ * The electrical crackle while water is shorting out an engaged cloak. Follows the wearer and fades out when the
+ * shorting stops. Tied to shorting out, not to being wet: no field, no crackle.
  */
 public class CloakWetSoundInstance extends AbstractTickableSoundInstance {
 
-    /** How quickly the loop fades once the condition ends. Reached from full over roughly half a second. */
+    /** Volume change per tick; fades from full in about half a second. */
     private static final float FADE_PER_TICK = 0.08F;
 
     private static final float TARGET_VOLUME = 0.8F;

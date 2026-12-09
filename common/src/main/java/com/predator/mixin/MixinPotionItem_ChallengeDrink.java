@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 23 - the Youngblood Challenge waits for the challenger to drink the Healing and Regeneration potions dropped
- * between duels. ⚠ HEAD, so the stack still holds its potion (finishUsingItem empties it into a glass bottle).
+ * The Youngblood Challenge waits for the challenger to drink the Healing and Regeneration potions dropped between
+ * duels. At HEAD, while the stack still holds its potion.
  */
 @Mixin(PotionItem.class)
 public abstract class MixinPotionItem_ChallengeDrink {

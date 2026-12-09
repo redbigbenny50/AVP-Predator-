@@ -12,18 +12,10 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Oct 8 - WHERE TO START CLIMBING a structure the prey is standing on (a pillar with a platform, a tower, a cliff).
- * <h2>THE TESTER REPORT</h2> "once they approach the stone pillar [they are] not being able to piece together that it
- * was a surface that would lead to getting closer to the player ... stand underneath the platform ... unable to
- * recognize its further connected to the ensuing pillar". The chase aimed at a spot beside the prey ON the platform,
- * which the yautja cannot path to, so it went to the nearest point - under the overhang - and stood there.
- * <h2>WHAT THIS FINDS</h2> A spot on the yautja's own level, beside a solid face that RUNS ALL THE WAY UP to the prey's
- * level, with a clear climbing lane in front of it (nothing overhead from the feet to above the top - so no overhang to
- * get stuck under) and room to mantle onto the top. The nearest such spot to the yautja wins, with a pull toward the
- * prey so it picks the side the prey is on. Walking there puts it against the wall with the target above, which is
- * exactly when YautjaClimb grabs on - and the lane it chose is the one that reaches the top.
- * <h2>COST</h2> One search per yautja per {@value #CACHE_TICKS} ticks, only while its prey is well above it; reused
- * while the prey has not moved more than a few blocks. Columns are rejected on their cheapest test first.
+ * Where to start climbing a structure the prey stands on (a pillar with a platform, a tower, a cliff). Finds a spot on
+ * the yautja's level beside a solid face that runs up to the prey's level, with a clear lane in front (no overhang) and
+ * room to mantle at the top; nearest wins, pulled toward the prey's side. One search per yautja per
+ * {@value #CACHE_TICKS} ticks, only while the prey is well above it.
  */
 public final class ClimbStart {
 

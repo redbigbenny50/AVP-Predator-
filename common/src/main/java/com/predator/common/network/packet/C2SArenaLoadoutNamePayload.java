@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-/** Nov 8 - the loadout editor's NAME field, sent when the player changes it. */
+/** The loadout editor's NAME field, sent when the player changes it. */
 public record C2SArenaLoadoutNamePayload(
     int containerId,
     String name

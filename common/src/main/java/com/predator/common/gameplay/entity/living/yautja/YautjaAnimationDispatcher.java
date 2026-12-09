@@ -5,20 +5,10 @@ import com.blib.api.client.animation.v1.command.AzTarget;
 import com.blib.api.client.animation.v1.command.play_behavior.AzPlayBehaviors;
 
 /**
- * Plays the yautja's animation clips.
- * <p>
- * ⚠ Every method here is a no-op on the server. Az commands are dispatched client-side, which is why the caster's
- * position is synched data on {@link Yautja} — the server decides, the client watches the synced value change and plays
- * the clip.
- * <h2>Playback rate is part of the movement spec, not a flourish</h2> ⚠ {@code walk} and {@code run} carry a
- * {@code setSpeed}. Both clips are authored for far less ground speed than the yautja actually travels at — see
- * {@link YautjaMovement} for the measured figures — so without these the feet skate. The multipliers are derived from
- * the movement speeds and must be changed with them.
- * <h2>Two tracks</h2> Locomotion runs on {@code full_body}; the caster runs on its own {@code caster} track. They never
- * write the same bone, so a walking yautja can hold a caster aim and a firing yautja can keep running.
- * <h2>idempotent vs replay</h2> Looping and held poses use {@code idempotent}: re-issuing them while they are already
- * playing does nothing, which is what a loop wants. {@code caster.shoot} uses {@code replay}, because two shots in a
- * row must be two visible recoils rather than one continuous animation.
+ * Plays the yautja's animation clips; every method is a no-op on the server (Az commands run client side). Locomotion
+ * runs on {@code full_body}, attacks and the spear on {@code attack}, the caster on {@code caster}, so they don't fight
+ * over bones. {@code walk} and {@code run} set a speed derived from {@link YautjaMovement} or the feet skate. Looping
+ * and held poses are {@code idempotent}; one-shot events are {@code replay} so two in a row both play.
  */
 public class YautjaAnimationDispatcher {
 
@@ -70,11 +60,7 @@ public class YautjaAnimationDispatcher {
         )
         .build();
 
-    /**
-     * ⚠ {@code replay}, not idempotent — a roar is an event. It also HOLDS its last frame rather than looping, so the
-     * body sits in the finished pose until the locomotion state takes it back.
-     */
-    /** ⚠ replay, not idempotent — a dodge is an event, and two rolls in a row must both play. */
+    /** Replay: a dodge is an event, and two rolls in a row must both play. */
     private static final AzCommand<Yautja> DODGE = AzCommand.<Yautja>replay()
         .play(
             AzTarget.track(YautjaAnimationRefs.FULL_BODY_CONTROLLER_NAME),
@@ -87,7 +73,7 @@ public class YautjaAnimationDispatcher {
         )
         .build();
 
-    /** ⚠ idempotent: raising the bow is a STATE, and re-sending it must not restart the raise every tick. */
+    /** Idempotent: raising the bow is a state, and re-sending it must not restart the raise. */
     private static final AzCommand<Yautja> BOW_READY = AzCommand.<Yautja>idempotent()
         .play(
             AzTarget.track(YautjaAnimationRefs.ATTACK_CONTROLLER_NAME),
@@ -96,7 +82,7 @@ public class YautjaAnimationDispatcher {
         )
         .build();
 
-    /** ⚠ replay: every shot is its own event, and two in a row must both play. */
+    /** Replay: every shot is its own event. */
     private static final AzCommand<Yautja> BOW_SHOOT = AzCommand.<Yautja>replay()
         .play(
             AzTarget.track(YautjaAnimationRefs.ATTACK_CONTROLLER_NAME),
@@ -113,6 +99,7 @@ public class YautjaAnimationDispatcher {
         )
         .build();
 
+    /** Replay: a roar is an event. Plays once. */
     private static final AzCommand<Yautja> ROAR = AzCommand.<Yautja>replay()
         .play(
             AzTarget.track(YautjaAnimationRefs.FULL_BODY_CONTROLLER_NAME),
@@ -202,22 +189,14 @@ public class YautjaAnimationDispatcher {
         .build();
 
     /**
-     * ⚠ {@code replay}, not idempotent. Two slashes in a row are two swings; an idempotent command would see the same
-     * clip already playing and do nothing, so the second blow would land with no animation at all.
-     */
-    /**
-     * Plays any one-shot attack clip on the attack track.
-     * <p>
-     * ⚠⚠ IT STATES ITS SPEED EXPLICITLY, AND THAT IS NOT DECORATION. Playback is a TRACK property, not a clip property
-     * — whatever was last set stays set. The spear deploy runs at 0.8, and every swipe, stab, throw and wrist shot
-     * afterwards goes through HERE, so without naming 1.0 they would all inherit 80% for the rest of that yautja's
-     * life. Exactly the bug the roar caused on the body track.
+     * Plays any one-shot attack clip on the attack track, as {@code replay} so two swings both play. States its speed
+     * explicitly: playback speed is a track property, and the spear deploy leaves the track at 0.8.
      */
     public static void playAttack(Yautja yautja, String clip) {
         playAttack(yautja, clip, YautjaMovement.NORMAL_ANIMATION_SPEED);
     }
 
-    /** As above, at a stated speed — used for the clips that are deliberately slowed so they can be read. */
+    /** As above, at a stated speed; for clips deliberately slowed so they can be read. */
     public static void playAttack(Yautja yautja, String clip, double speed) {
         if (!yautja.level().isClientSide) {
             return;
@@ -303,10 +282,7 @@ public class YautjaAnimationDispatcher {
         dispatch(DODGE);
     }
 
-    /**
-     * Oct 16: one play command per evade clip, built exactly like {@link #DODGE} (replay, play once, on the full-body
-     * track) with the clip's own speed. ⚠ replay, so two sidesteps in a row both play.
-     */
+    /** One replay command per evade clip, like {@link #DODGE}, at the clip's own speed. */
     private static final java.util.Map<com.predator.common.gameplay.entity.living.yautja.animation.YautjaEvadeClip, AzCommand<Yautja>> EVADES =
         buildEvades();
 
@@ -333,10 +309,7 @@ public class YautjaAnimationDispatcher {
         dispatch(EVADES.get(clip));
     }
 
-    /**
-     * ⚠ The spear deploy and stow ride the ATTACK track, not the body track. The yautja keeps walking, climbing or
-     * standing while it telescopes the weapon out — same reason the caster has its own track.
-     */
+    /** The spear deploy and stow ride the attack track, so the yautja keeps moving while it extends the weapon. */
     private static final AzCommand<Yautja> SPEAR_OPEN = AzCommand.<Yautja>replay()
         .play(
             AzTarget.track(YautjaAnimationRefs.ATTACK_CONTROLLER_NAME),
@@ -361,7 +334,7 @@ public class YautjaAnimationDispatcher {
         )
         .build();
 
-    /** ⚠ Gauntlet aim HOLDS its last frame — it is a pose held while lining up, not a gesture. */
+    /** Idempotent and played once: a pose held while lining up, not re-triggered every tick. */
     private static final AzCommand<Yautja> WRIST_AIM = AzCommand.<Yautja>idempotent()
         .play(
             AzTarget.track(YautjaAnimationRefs.ATTACK_CONTROLLER_NAME),

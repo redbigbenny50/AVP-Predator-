@@ -7,8 +7,8 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Nov 8 - one named arena loadout: templates only (virtual, like a pipe filter - nothing is stored or spent). Slot
- * order: 0-3 armour (head, chest, legs, feet), 4 offhand, 5-13 hotbar, 14-31 pack.
+ * One named arena loadout: templates only (virtual, like a pipe filter; nothing is stored or spent). Slot order: 0-3
+ * armour (head, chest, legs, feet), 4 offhand, 5-13 hotbar, 14-31 pack.
  */
 public final class ArenaLoadout {
 

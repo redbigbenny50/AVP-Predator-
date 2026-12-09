@@ -22,21 +22,13 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 8 - what some furniture pieces DO, beyond being furniture.
- * <ul>
- * <li><b>Instruments</b> - the hand drum, ritual drum, war drum and bone flute play when clicked with an empty hand:
- * the drums a deep, middle or small beat (the war drum carries far - "sounded before a hunt"), the flute a note of a
- * five-note scale, so a row of clicks makes a tune rather than noise. A note puff rises from each.</li>
- * <li><b>Parrot perch and bird cage</b> - click with a parrot on your shoulder and it hops onto the perch's bar (two
- * spots) or into the cage, and sits. Click the cage again to let it out; a perched parrot is told to stand by clicking
- * the parrot itself, as vanilla does. It stays the player's parrot throughout.</li>
- * <li><b>Smoke</b> - the incense burner sends up thin wisps; the shaman's smoke bowl a slow column of campfire smoke.
- * Client-side particles only: nothing ticks, nothing is saved.</li>
- * </ul>
+ * What some furniture pieces do. Instruments (drums, bone flute) play a beat or a note of a five-note scale when
+ * clicked empty-handed. The parrot perch and bird cage take the parrot off your shoulder; it stays yours. The incense
+ * burner and smoke bowl make client-side smoke only (nothing ticks or is saved).
  */
 public final class PieceUses {
 
-    /** A five-note (pentatonic) scale, as note-block pitches: every pair of notes sounds right together. */
+    /** A pentatonic scale, as note-block pitches: any pair of notes sounds right together. */
     private static final float[] SCALE = { 0.707F, 0.794F, 0.891F, 1.059F, 1.189F, 1.414F, 1.587F, 1.782F };
 
     /**
@@ -130,8 +122,7 @@ public final class PieceUses {
     // Parrots
     // ------------------------------------------------------------------------------------------------------------
 
-    /** The perch's two spots on its bar, in the piece's own frame (north-facing, x across, block units). */
-    // On the bar between its end hooks (hooks at x 1-4 and 11-14 px).
+    /** The perch's two spots on its bar, between its end hooks, in the piece's north-facing frame (block units). */
     private static final double[][] PERCH_SPOTS = { { 0.375D, 10.0D / 16.0D, 0.5D }, { 0.625D, 10.0D / 16.0D, 0.5D } };
 
     private static @Nullable InteractionResult perch(BlockState state, Level level, BlockPos origin, Player player) {
@@ -162,9 +153,7 @@ public final class PieceUses {
         var inside = parrotsAt(level, at);
 
         if (!inside.isEmpty()) {
-            // Let it out. ⚠ The bars are 3px apart and the roof is solid, so a parrot could never leave on its own: it
-            // is
-            // lifted out over the roof, then stands and is free.
+            // Let it out: the bars are 3px apart and the roof is solid, so it is lifted out over the roof.
             if (!level.isClientSide) {
                 for (var parrot : inside) {
                     parrot.moveTo(origin.getX() + 0.5D, origin.getY() + 1.5D, origin.getZ() + 0.5D, parrot.getYRot(), 0.0F);
@@ -202,10 +191,7 @@ public final class PieceUses {
         return level.getEntitiesOfClass(Parrot.class, new AABB(at, at).inflate(0.3D, 0.4D, 0.3D), Parrot::isAlive);
     }
 
-    /**
-     * The shoulder parrot (left first) comes off and sits at {@code at}; the shoulder is cleared only once it is
-     * placed.
-     */
+    /** The shoulder parrot (left first) sits at {@code at}; the shoulder is cleared only once it is placed. */
     private static void seatShoulderParrot(ServerLevel level, Player player, Vec3 at) {
         var left = isParrot(player.getShoulderEntityLeft());
         var tag = left ? player.getShoulderEntityLeft() : player.getShoulderEntityRight();

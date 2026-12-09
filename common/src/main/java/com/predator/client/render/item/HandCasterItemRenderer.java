@@ -7,16 +7,9 @@ import com.predator.client.animation.item.HandCasterAnimator;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The hand caster model (geo/item/hand_caster.geo.json) with its idle and fire clips. Placement in the hand comes from
- * his models/item/hand_caster.json display settings — [stated] "look at the display settings file as 3rd person and
- * first should be placed correctly".
- * <p>
- * ⚠⚠ useNewOffset(FALSE) — BLib's default. [stated] "plasmacaster not using block benches first person view you cant
- * see it in first person. in thirdperson it sits behind your arm", and before that it sat half a slot low in the GUI.
- * One cause for all three: useNewOffset(true) removes a 0.51-block upward shift (AzItemRendererPipeline: translate(0.5,
- * useNewOffset ? 0.0 : 0.51, 0.5)). Blockbench's Azure-model preview assumes that shift, so with it removed EVERY view
- * drew ~8 px lower than designed. With it back, his display file places it exactly as Blockbench shows — first person,
- * third person, GUI, ground and frame alike.
+ * The hand caster model with its idle and fire clips, placed by the display settings in models/item/hand_caster.json.
+ * Keep useNewOffset(false): Blockbench's preview assumes BLib's 0.51-block upward shift, and dropping it draws every
+ * view about 8 px low.
  */
 public class HandCasterItemRenderer extends AzItemRenderer {
 
@@ -48,17 +41,9 @@ public class HandCasterItemRenderer extends AzItemRenderer {
     private static final org.joml.Vector3f BARREL_TIP = new org.joml.Vector3f(0.007F / 16.0F, 7.899F / 16.0F, -0.392F / 16.0F);
 
     /**
-     * Finds where the barrel's tip ACTUALLY is on screen, every frame, for the local player's own caster.
-     * <p>
-     * [stated] "the particles should be where the end of the barrel is the tip of the caster barrel group."
-     * <p>
-     * ⚠ BLib tracks an item bone only RELATIVE to where the item began drawing (localSpace = inverse(itemStart) x pose
-     * — RenderUtil.invertAndMultiplyMatrices), so the bone's full pose is itemStart x localSpace. Where that lands
-     * depends on the view: in FIRST person the hand is drawn in view space with no camera rotation, so the point is
-     * turned into the world by the camera's rotation (camera.rotation() — checked: it maps view-forward exactly onto
-     * the look, pitch included); in THIRD person the level is drawn camera-relative with the rotation elsewhere, so it
-     * is simply offset by the camera position. Either way the result follows the display settings, the animation,
-     * bobbing — everything.
+     * Finds the barrel tip's world position every frame for the local player's own caster, so particles and shots start
+     * there. BLib tracks item bones relative to where the item began drawing; first person then turns the point by the
+     * camera's rotation, third person just offsets it by the camera position.
      */
     private static final class BarrelTrackingModelRenderer extends com.blib.api.client.render.v1.item.model.AzItemModelRenderer {
 
@@ -89,16 +74,8 @@ public class HandCasterItemRenderer extends AzItemRenderer {
 
             var minecraft = net.minecraft.client.Minecraft.getInstance();
 
-            // ⚠⚠ DO NOT REINSTATE A currentEntity() CHECK HERE. It was
-            // context.currentEntity() != minecraft.player
-            // and it rejected EVERY frame, because BLib never populates currentEntity on the ITEM pipeline - the only
-            // setCurrentEntity call in the whole library is in the ENTITY pipeline, and it sets it to null. So the tip
-            // was never reported, which broke two things at once and made them look like separate bugs:
-            // - the charge sparks never drew (freshTip was always null, in first AND third person), and
-            // - every shot fell back to muzzlePosition(), a fixed waist-height offset - the bolt "from the stomach".
-            // The transform check below is what actually identifies the holder's own view: FIRST_PERSON_* and
-            // THIRD_PERSON_* only ever occur while drawing the item in a player's hand, and the local player is the
-            // only one whose hand is drawn in first person.
+            // Don't check context.currentEntity(): BLib never sets it on the item pipeline, so the tip would never be
+            // reported. The transform type below identifies the holder's own view instead.
             if (minecraft.player == null || minecraft.level == null) {
                 return;
             }

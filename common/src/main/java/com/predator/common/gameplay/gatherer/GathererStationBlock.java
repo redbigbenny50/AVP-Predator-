@@ -38,8 +38,7 @@ public class GathererStationBlock extends BaseEntityBlock {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
-    /** Plinth, pedestal, capital and top; the props on top are decoration, not collision. */
-    // Nov 9 - his remade gatherer table: base, column and top, the top raised to a full block.
+    /** Base, column and full-height top; the props on top are decoration, not collision. */
     private static final VoxelShape SHAPE = Shapes.or(
         Block.box(0, 0, 0, 16, 2, 16),
         Block.box(2, 2, 2, 14, 14, 14),
@@ -110,7 +109,7 @@ public class GathererStationBlock extends BaseEntityBlock {
         }
 
         if (level.getBlockEntity(pos) instanceof GathererStationBlockEntity station) {
-            // ⚠ One argument: openMenu(provider, buffer) is NeoForge-only.
+            // One argument: openMenu(provider, buffer) is NeoForge-only.
             player.openMenu(station);
         }
 

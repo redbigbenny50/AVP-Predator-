@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 
-/** Nov 8 - the Arena Altar and Arena Totem. */
+/** The Arena Altar and Arena Totem. */
 public final class ArenaBlocks {
 
     public static final BLibHolder<ArenaAltarBlock> ARENA_ALTAR = PredatorBlocks.REGISTRY.createHolder(

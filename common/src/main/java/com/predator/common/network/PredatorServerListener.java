@@ -33,30 +33,9 @@ public class PredatorServerListener {
         throw new UnsupportedOperationException();
     }
 
-    /**
-     * One struggle input from a netted player.
-     * <p>
-     * ⚠ The payload carries nothing and this trusts nothing from it — the server decides whether this player is netted
-     * and rate-limits the input itself. A client-supplied target would let anyone free anyone.
-     */
-    /**
-     * Opens the gauntlet menu.
-     * <p>
-     * ⚠ The server locates the offhand gauntlet itself. The payload carries nothing, so a client cannot ask to open a
-     * container it is not holding.
-     */
-    /**
-     * Throws the combi stick after a charged left-click. <strong>⚠⚠ THE SERVER RE-CHECKS EVERYTHING</strong> The
-     * payload carries only a charge value. This confirms the player is actually holding an EXTENDED combi stick and
-     * clamps the charge to the legal range — a client that lied could otherwise throw a stick it does not have, or
-     * throw one at arbitrary power.
-     */
-
-    /** The worn GUI's panels: arm (four 9s) or cancel (any panel blanked). Only a worn, not-yet-counting gauntlet. */
-    /** The hand caster's trigger. Everything is decided server-side — see HandCasterItem. */
+    /** The hand caster's trigger. Everything is decided server-side; see HandCasterItem. */
     public static void handleHandCasterPayload(com.predator.common.network.packet.C2SHandCasterPayload payload, Player player) {
-        // Dec 4 - a spectator fires nothing (the avp_human smartgun was found firing from spectator mode; these had the
-        // same gap).
+        // A spectator fires nothing.
         if (player.isSpectator()) {
             return;
         }
@@ -73,7 +52,7 @@ public class PredatorServerListener {
         }
     }
 
-    /** Nov 18 - the shoulder caster's trigger and target. Everything is decided server-side - see ShoulderCaster. */
+    /** The shoulder caster's trigger and target. Everything is decided server-side; see ShoulderCaster. */
     public static void handleShoulderCasterPayload(com.predator.common.network.packet.C2SShoulderCasterPayload payload, Player player) {
         if (player.isSpectator()) {
             return;
@@ -99,8 +78,9 @@ public class PredatorServerListener {
         }
     }
 
+    /** The worn GUI's panels: arm (four 9s) or cancel. Only a worn, not-yet-counting gauntlet. */
     public static void handleArmGauntletPayload(C2SArmGauntletPayload payload, Player player) {
-        // A spectator may still CANCEL a countdown it started before it left its body.
+        // A spectator may still cancel a countdown it started before it left its body.
         if (player.isSpectator() && payload.mode() != C2SArmGauntletPayload.CANCEL) {
             return;
         }
@@ -111,7 +91,7 @@ public class PredatorServerListener {
             return;
         }
 
-        // ⚠ Rule off: said twice on purpose — [stated] "you get a popup on your screen and chat".
+        // Rule off: said twice on purpose, as a popup and in chat.
         if (!PredatorGameRules.isSelfDestructEnabled(player.level()) && payload.mode() != C2SArmGauntletPayload.CANCEL) {
             var message = Component.translatable("gauntlet.avp_predator.destruct.disabled");
 
@@ -156,6 +136,7 @@ public class PredatorServerListener {
         }
     }
 
+    /** Opens the gauntlet menu. The server finds the worn gauntlet itself; the payload carries nothing. */
     public static void handleOpenGauntletPayload(C2SOpenGauntletPayload payload, Player player) {
         var gauntlet = GauntletItem.equipped(player);
 
@@ -165,20 +146,16 @@ public class PredatorServerListener {
 
         player.openMenu(GauntletItem.provider(gauntlet));
 
-        // ⚠⚠ THE WRIST DOOR OPENS FOR EVERYONE, FROM THE SERVER. It used to be dispatched by the screen, client-side,
-        // so only the player using the GUI ever saw it. [stated] "its more noticed by the people around the player
-        // than the player themselves so they can see if their friend is accessing the inventory." Held, not played
-        // once: the clip is authored hold_on_last_frame and stays open until close is sent from the menu's removed().
+        // The wrist door opens for everyone, from the server, so people nearby see the wearer open it. Held: the clip
+        // stays open until close is sent from the menu's removed().
         GauntletItem.syncClip(player, "open", AzPlayBehaviors.HOLD_ON_LAST_FRAME);
         // With the clip, not from the screen: everyone who can see the wearer hears the door.
         player.level().playSound(null, player.blockPosition(), PredatorSoundEvents.GAUNTLET_OPEN.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
     /**
-     * Toggles the cloak seated in the gauntlet.
-     * <p>
-     * ⚠⚠ RE-CHECKS THE HOUSING SERVER-SIDE. The keybind already refuses when nothing is fitted, but a client that lies
-     * would otherwise get a free cloak — the housing is the whole cost of the ability.
+     * Toggles the cloak seated in the gauntlet. Re-checks the housing server-side: a lying client would otherwise get a
+     * free cloak.
      */
     public static void handleToggleGauntletCloakPayload(C2SToggleGauntletCloakPayload payload, Player player) {
         var gauntlet = GauntletItem.equipped(player);
@@ -195,14 +172,13 @@ public class PredatorServerListener {
             return;
         }
 
-        // ⚠ ServerPlayer specifically — the cloak manager syncs state to trackers and cannot do that from a
-        // client-side Player.
+        // ServerPlayer specifically: the cloak manager syncs state to trackers.
         if (player instanceof ServerPlayer serverPlayer) {
             PredatorCloakManager.toggle(serverPlayer);
         }
     }
 
-    /** Nov 29 - the faction hub's clans page: this player's own honor and hunts won, nobody else's. */
+    /** The faction hub's clans page: this player's own honor and hunts won, nobody else's. */
     public static void handleClanHubRequestPayload(
         com.predator.common.network.packet.C2SClanHubRequestPayload payload,
         Player player
@@ -234,7 +210,7 @@ public class PredatorServerListener {
                     )
                 );
 
-            // Dec 1 - and the Clan History pages' "your history" (the Jungle and Midnight clans have pages).
+            // The Clan History pages' "your history" (the Jungle and Midnight clans have pages).
             var entry = com.predator.common.gameplay.hunt.HuntLedger.get(server).entry(serverPlayer.getUUID());
             var kills = entry.clanKills(com.predator.common.gameplay.clan.YautjaClan.JUNGLE.id());
             var midnight = entry.clanKills(com.predator.common.gameplay.clan.YautjaClan.MIDNIGHT.id());
@@ -256,7 +232,7 @@ public class PredatorServerListener {
         }
     }
 
-    /** Nov 29 - the hunt box: turn the full-moon hunts off or on, or issue a challenge. */
+    /** The hunt box: turn the full-moon hunts off or on, or issue a challenge. */
     public static void handleHuntChoicePayload(com.predator.common.network.packet.C2SHuntChoicePayload payload, Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
             if (payload.action() == com.predator.common.network.packet.C2SHuntChoicePayload.TOGGLE_AUTO) {
@@ -269,7 +245,7 @@ public class PredatorServerListener {
         }
     }
 
-    /** Nov 29 - a purchase from the honor exchange; the fresh numbers go straight back. */
+    /** A purchase from the honor exchange; the fresh numbers go straight back. */
     public static void handleShopBuyPayload(com.predator.common.network.packet.C2SShopBuyPayload payload, Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
             com.predator.common.gameplay.clan.HonorShop.buy(serverPlayer, payload.offer());
@@ -277,7 +253,7 @@ public class PredatorServerListener {
         }
     }
 
-    /** Nov 29 - a trophy sold to the honor exchange. */
+    /** A trophy sold to the honor exchange. */
     public static void handleShopSellPayload(com.predator.common.network.packet.C2SShopSellPayload payload, Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
             com.predator.common.gameplay.clan.HonorShop.sell(serverPlayer, payload.item());
@@ -285,6 +261,7 @@ public class PredatorServerListener {
         }
     }
 
+    /** One struggle input from a netted player. The payload carries nothing; the server decides who is netted. */
     public static void handleNetStruggleMashPayload(C2SNetStruggleMashPayload payload, Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
             NetStruggle.onMash(serverPlayer);
@@ -304,8 +281,8 @@ public class PredatorServerListener {
     }
 
     /**
-     * Left-click while holding a cloaking device. The held-item check is repeated here rather than trusted from the
-     * client — the packet carries no payload precisely so that a spoofed one buys nothing.
+     * Left-click while holding a cloaking device. The held item is re-checked here; the packet carries no payload, so a
+     * spoofed one buys nothing.
      */
     public static void handleToggleCloakPayload(C2SToggleCloakPayload payload, Player player) {
         if (!(player instanceof ServerPlayer serverPlayer)) {

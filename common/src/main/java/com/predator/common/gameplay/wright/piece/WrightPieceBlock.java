@@ -37,25 +37,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A stone or ornate Wright Table piece (Temple, Homes, Village and Ornate sets). One class covers all of them; what a
- * piece does comes from its {@link WrightPieceSpec}:
- * <ul>
- * <li>Size: a piece can fill up to 3 x 3 x 2 blocks. Extra parts grow to the right (as you face its front), up and
- * back. Every part draws its own block's slice of the model, so lighting and culling stay correct. Breaking any part
- * breaks the whole piece, which drops once, from its origin.</li>
- * <li>Walk-through: doorways (the archway, the glyph doorframe, the bead curtain) leave their opening out of the
- * collision box, so you walk through them. The archway's opening is never filled at all.</li>
- * <li>Seats, storage, beds, light, and the mirror flip, as the spec says.</li>
- * <li>Hanging pieces (the Clay Lantern) need a block above them, and drop when it goes, like a vanilla lantern.</li>
- * <li>Water pieces (the Water Jar, Well, Fountain and Water Trough) fill glass bottles and buckets, and never run
- * dry.</li>
- * </ul>
- * <h2>States sized to the piece</h2> Nov 22 - a piece carries only the states it can actually be in. Its {@code part_x}
- * / {@code part_y} / {@code part_z} states cover only its own footprint (a single-block piece has none of them), and it
- * has a {@code mirrored} state only when its spec can be flipped. Before, every piece carried the full 3 x 3 x 2 grid
- * and the mirror flag, 144 states for a piece that is one block. Read them through {@link #partX(BlockState)},
- * {@link #partY(BlockState)}, {@link #partZ(BlockState)}, {@link #mirrored(BlockState)} and
- * {@link #withPart(BlockState, int, int, int)}, never through a property directly.
+ * A stone or ornate Wright Table piece; its {@link WrightPieceSpec} decides size (up to 3 x 3 x 2, growing right, up
+ * and back), walk-through openings, seats, storage, beds, light, mirroring, hanging and water. Breaking any part breaks
+ * the whole piece, dropping once from its origin. Each piece has only the part and mirror states it needs, so read them
+ * through {@link #partX(BlockState)}, {@link #mirrored(BlockState)}, {@link #withPart(BlockState, int, int, int)} and
+ * friends, never a property directly.
  */
 public class WrightPieceBlock extends HorizontalDirectionalBlock {
 
@@ -100,12 +86,9 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
     );
 
     /**
-     * This piece's own state properties; null when the piece does not have that state.
-     * <p>
-     * ⚠ These are set by {@link #createBlockStateDefinition}, which runs INSIDE the Block constructor. They must stay
-     * non-final and must NOT be given an initialiser here: an initialiser would run after the super constructor and
-     * wipe what the state definition just stored.
-     * </p>
+     * This piece's own state properties; null when the piece does not have that state. Set by
+     * {@link #createBlockStateDefinition} inside the Block constructor, so they must stay non-final with no
+     * initialiser, which would run afterwards and wipe them.
      */
     private IntegerProperty partXProperty;
 
@@ -116,8 +99,18 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
     private BooleanProperty mirroredProperty;
 
     /**
-     * ⚠ Only used by the block codec, which this mod never serialises; a piece is always built through its constructor
-     * with a real spec. The codec exists because {@link HorizontalDirectionalBlock} requires one.
+     * For a shelf whose default groups are baked into its model: true while nothing has been put on it, so the model
+     * shows them; false once something has, and the renderer then draws each empty spot's group.
+     */
+    public static final BooleanProperty DECORATED = BooleanProperty.create("decorated");
+
+    /** The shelves whose default groups are baked into the model (see {@link #DECORATED}). */
+    public static final java.util.Set<String> BAKED_PROPS = java.util.Set.of("potion_shelf");
+
+    private BooleanProperty decoratedProperty;
+
+    /**
+     * Only for the block codec, which {@link HorizontalDirectionalBlock} requires but this mod never serialises.
      */
     public static final MapCodec<WrightPieceBlock> CODEC = simpleCodec(properties -> new WrightPieceBlock(properties, null));
 
@@ -150,6 +143,10 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
         // A boolean's first value is true: set the default explicitly, or a mirrorable piece would start flipped.
         if (mirroredProperty != null) {
             state = state.setValue(mirroredProperty, false);
+        }
+
+        if (decoratedProperty != null) {
+            state = state.setValue(decoratedProperty, true);
         }
 
         registerDefaultState(state);
@@ -343,6 +340,11 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
         partYProperty = PART_Y_BY_SIZE[Math.min(span(building, 1), 3)];
         partZProperty = PART_Z_BY_SIZE[Math.min(span(building, 2), 2)];
         mirroredProperty = building.mirror() ? MIRRORED : null;
+        decoratedProperty = BAKED_PROPS.contains(building.id()) ? DECORATED : null;
+
+        if (decoratedProperty != null) {
+            builder.add(decoratedProperty);
+        }
 
         if (partXProperty != null) {
             builder.add(partXProperty);
@@ -381,7 +383,7 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
             .relative(facing.getOpposite(), -partZ(state));
     }
 
-    /** Nov 8 - every part of the piece that {@code pos} (any of its parts) belongs to. */
+    /** Every part of the piece that {@code pos} (any of its parts) belongs to. */
     public java.util.List<BlockPos> partPositions(BlockPos pos, BlockState state) {
         var origin = originOf(pos, state);
         var facing = state.getValue(FACING);
@@ -395,8 +397,8 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
     }
 
     /**
-     * Nov 8 - the incense burner and smoke bowl smoke (client particles, from the piece's origin part). Nov 21 - and
-     * every flame on a piece smokes, sized to the flame (PieceSmoke).
+     * Client smoke particles: the incense burner and smoke bowl from the origin part, and every flame on a piece, sized
+     * to the flame (PieceSmoke).
      */
     @Override
     public void animateTick(
@@ -494,8 +496,8 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
         @NotNull BlockState state,
         @NotNull Player player
     ) {
-        // A non-origin part broken by hand: the ORIGIN's drop is what the player should get, so drop it here (not in
-        // creative), then the origin goes without dropping again.
+        // A non-origin part broken by hand: drop the origin's loot here (not in creative); the origin then goes
+        // silently.
         if (!level.isClientSide && !isOrigin(state)) {
             var origin = originOf(pos, state);
             var originState = level.getBlockState(origin);
@@ -608,14 +610,14 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
     ) {
         var origin = originOf(pos, state);
 
-        // Nov 8 - instruments play, the perch and cage take a shoulder parrot.
+        // Instruments play; the perch and cage take a shoulder parrot.
         var use = PieceUses.use(spec.id(), level.getBlockState(origin), level, origin, player);
 
         if (use != null) {
             return use;
         }
 
-        // Nov 8 - the Butcher Block, Spirit Totem and Tracker Table are job sites with their own screens.
+        // The Butcher Block, Spirit Totem and Tracker Table are job sites with their own screens.
         var station = com.predator.common.gameplay.workstation.Workstations.menu(spec.id(), level, origin);
 
         if (station != null) {

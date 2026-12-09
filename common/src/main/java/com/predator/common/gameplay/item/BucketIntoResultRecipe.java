@@ -13,14 +13,9 @@ import net.minecraft.world.item.crafting.ShapelessRecipe;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A shapeless recipe whose filled bucket goes INTO the result, so the empty bucket does not stay behind in the grid.
- * <p>
- * [stated] Dec 3 - "Mud Bucket from Water Bucket + Dirt" left the water bucket's empty bucket in the grid (vanilla's
- * crafting remainder) while the bucket also became the mud bucket, so every craft made a free bucket. This is a plain
- * shapeless recipe in every other way, and it still IS a {@link ShapelessRecipe}, so the recipe book, JEI, REI and EMI
- * show it exactly as before.
- * </p>
- * Only bucket remainders are dropped: any other ingredient that leaves something behind still does.
+ * A shapeless recipe whose filled bucket goes into the result, so its empty bucket is not left in the grid as a free
+ * bucket (e.g. water bucket + dirt = mud bucket). Still a {@link ShapelessRecipe}, so the recipe book and viewers show
+ * it as before. Only bucket remainders are dropped; other remainders stay.
  */
 public class BucketIntoResultRecipe extends ShapelessRecipe {
 

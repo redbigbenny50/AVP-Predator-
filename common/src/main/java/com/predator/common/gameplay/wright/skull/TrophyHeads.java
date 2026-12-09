@@ -27,34 +27,11 @@ import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Nov 29 - mob heads on death, and the Trophy Hunter enchantment that raises the chance.
- * <p>
- * [stated] "a mob that can drop a head drops it 30% of the time when killed" with Trophy Hunter, "for axes and swords
- * only", one level; "without it heads drop at the same rate as wither skulls, except the boss heads"; the boss monsters
- * "always drop a head"; "the Ender Dragon drops the Dragon Head every kill"; "Trophy Hunter counts only on a melee kill
- * with the enchanted sword or axe"; "spawner mobs drop heads but arena mobs do not"; villagers, pillagers and witches
- * drop none; players drop their own head with their skin; Trophy Hunter "also works on xenomorph heads", and for
- * xenomorphs this ADDS to the old ways (an explosion or a ravager's claws), which are left as they are.
- * </p>
- * <h2>The rules, in order</h2>
- * <ol>
- * <li>Arena mobs drop nothing here.</li>
- * <li>A mob that has already lost its head (BLib dismemberment: an explosion, a ravager's claws) drops nothing here, so
- * it never gives two heads.</li>
- * <li>The Ender Dragon always drops a Dragon Head, however it died. It is put on the exit portal's bedrock rim, not
- * where the dragon died: the dragon dies in the air, and a head falling from there can land in the void or in the
- * portal (which would carry it to the overworld spawn).</li>
- * <li>Everything else needs a player kill - the same "killed by a player" test vanilla's wither skull uses (hurt by a
- * player in the last 5 seconds), so mob farms with no player do not mint heads.</li>
- * <li>The Warden, Elder Guardian and Ravager always drop their head; the Wither always drops its trophy.</li>
- * <li>Any other mob with a head: 2.5%, or 30% on a Trophy Hunter melee kill. The Wither Skeleton already drops its
- * skull 2.5% from vanilla's own loot table, so here it only gets the top-up that makes a Trophy Hunter kill 30% in all;
- * without the enchantment vanilla alone decides, as before.</li>
- * </ol>
- * Heads that exist: zombie, skeleton, creeper, piglin (vanilla's own, on exactly the mobs vanilla gives them to),
- * players (their own skin), and every avp_alien xenomorph with a head item ({@code <entity>_head}, looked up by name so
- * this needs no avp_alien code) except the empress, whose loot table already always drops hers. avp_human's humans drop
- * theirs from avp_human, by the same rules.
+ * Mob heads on death, and the Trophy Hunter enchantment (swords and axes, melee kills only). In order: arena mobs and
+ * already-beheaded mobs drop nothing; the Ender Dragon always drops its head (on the exit portal rim); everything else
+ * needs a player kill. The Warden, Elder Guardian and Ravager always drop a head and the Wither its trophy; any other
+ * headed mob drops 2.5%, or 30% with Trophy Hunter. Heads: vanilla's own, players' with their skin, and avp_alien's
+ * {@code <entity>_head} items, looked up by name (the empress's loot table already drops hers).
  */
 public final class TrophyHeads {
 
@@ -80,8 +57,8 @@ public final class TrophyHeads {
     private TrophyHeads() {}
 
     /**
-     * Called once per death, inside the death drops (straight after the mob's own loot), so the head obeys doMobLoot
-     * and is part of the drops other mods see.
+     * Called once per death, straight after the mob's own loot, so the head obeys doMobLoot and is part of the drops
+     * other mods see.
      */
     public static void dropHeads(ServerLevel level, LivingEntity victim, DamageSource source, boolean killedByPlayer) {
         if (ArenaFights.isArenaMob(victim) || isBeheaded(victim)) {
@@ -125,8 +102,7 @@ public final class TrophyHeads {
 
     /** {@return whether the killing blow was a melee hit by a player holding a Trophy Hunter sword or axe} */
     public static boolean isTrophyHunterKill(ServerLevel level, DamageSource source) {
-        // Melee only: the player struck the blow itself. A thrown weapon or an arrow has the projectile as its
-        // direct entity, so it does not count.
+        // Melee only: a thrown weapon or arrow has the projectile as its direct entity.
         if (!(source.getEntity() instanceof Player player) || source.getDirectEntity() != player) {
             return false;
         }
@@ -180,8 +156,7 @@ public final class TrophyHeads {
 
         var id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
 
-        // An empress already drops her head every time from her own loot table (avp_alien's EmpressLootTable), so
-        // a roll here would only give her a second one.
+        // An empress already drops her head every time from her own loot table, so skip her here.
         if (AVP_ALIEN.equals(id.getNamespace()) && !id.getPath().endsWith("empress")) {
             // avp_alien names every xenomorph head after its entity: aberrant_drone -> aberrant_drone_head.
             return BuiltInRegistries.ITEM
@@ -194,8 +169,8 @@ public final class TrophyHeads {
     }
 
     /**
-     * {@return whether the mob's head was already taken off} Read the same two ways avp_alien's own "beheaded" check
-     * reads it: a detached limb whose id ends in _head, or a detached limb of the HEAD category.
+     * {@return whether the mob's head was already taken off}: a detached limb whose id ends in _head, or one of the
+     * HEAD category, as avp_alien's own beheaded check reads it.
      */
     private static boolean isBeheaded(LivingEntity victim) {
         if (!(victim instanceof Dismemberable dismemberable)) {

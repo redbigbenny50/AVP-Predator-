@@ -22,21 +22,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 10 - putting an ovomorph into the ovomorph pedestal and letting it out. The only pedestal code that touches
- * avp_alien's classes: callers check {@link AVPAlien#MOD} is loaded first, so without avp_alien this class is never
- * loaded. [stated] "loading the pedestal can only happen with avp alien installed".
- * <p>
- * <b>In.</b> [stated] "you carry a egg bound with a lead or capture cord and right click on an empty pedestal": the egg
- * avp_alien's egg carrying holds (it rides the player) and that is tied shut. It is taken from the player's arms, saved
- * whole (strain, genes, tie and all) and removed as UNLOADED, the way avp_alien's peaceful stasis stores aliens - so a
- * hive that counts it does not count it lost.
- * <p>
- * <b>Out.</b> [stated] "when the top opens it unbinds the egg and raises it up": restored with the same id on top of
- * the pedestal, the tie taken off and the lead or cord dropped beside it. Breaking the pedestal lets it out still tied.
- * <p>
- * Only the egg's tie ({@link Ovomorph#tiedWith}, avp_alien since Oct 19) is used from avp_alien; finding the carried
- * egg and telling the carrier's client are done here with vanilla calls, so this works with any avp_alien that ties
- * eggs.
+ * Putting an ovomorph into the ovomorph pedestal and letting it out; the only pedestal code that touches avp_alien, so
+ * callers check {@link AVPAlien#MOD} first. In: a carried, tied egg is taken from the player, saved whole and removed
+ * as unloaded (so its hive doesn't count it lost). Out: restored with the same id on top, untied, the lead or cord
+ * dropped beside it; breaking the pedestal lets it out still tied. Only {@link Ovomorph#tiedWith} is used from
+ * avp_alien.
  */
 public final class PedestalEggs {
 
@@ -74,7 +64,7 @@ public final class PedestalEggs {
         }
 
         // Out of the player's arms (removeVehicle lifts the carrying slowdown), then saved whole and removed as
-        // unloaded - never as killed.
+        // unloaded, never as killed.
         egg.stopRiding();
         syncCarrier(player);
         var data = new CompoundTag();
@@ -123,7 +113,7 @@ public final class PedestalEggs {
             level.addFreshEntity(drop);
         }
 
-        // False only if an entity with its id is already in the world - never put the same egg back twice.
+        // False only if an entity with its id is already in the world: never put the same egg back twice.
         if (!level.tryAddFreshEntityWithPassengers(entity)) {
             com.predator.Predator.LOGGER.warn(
                 "Ovomorph pedestal at {}: its egg {} is already in the world - not added a second time",
@@ -143,7 +133,7 @@ public final class PedestalEggs {
         return BuiltInRegistries.ITEM.getOptional(CAPTURE_CORD).map(ItemStack::new).orElseGet(() -> new ItemStack(Items.LEAD));
     }
 
-    /** The egg riding this player - how avp_alien's egg carrying holds an egg. */
+    /** The egg riding this player; that is how avp_alien's egg carrying holds an egg. */
     private static @Nullable Ovomorph carried(Player player) {
         for (var passenger : player.getPassengers()) {
             if (passenger instanceof Ovomorph egg) {
@@ -155,8 +145,8 @@ public final class PedestalEggs {
     }
 
     /**
-     * Tells the carrier's own client the egg left their arms. Vanilla sends passenger changes only to OTHER players,
-     * because nothing in vanilla rides a player (avp_alien's carrying does the same for the same reason).
+     * Tells the carrier's own client the egg left their arms. Vanilla sends passenger changes only to other players,
+     * since nothing in vanilla rides a player.
      */
     private static void syncCarrier(Player player) {
         if (player instanceof ServerPlayer serverPlayer) {

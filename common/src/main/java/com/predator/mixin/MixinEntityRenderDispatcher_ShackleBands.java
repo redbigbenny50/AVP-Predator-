@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Nov 29 - the shackle bands, drawn straight after any entity's own renderer, with the pose at its feet. One hook for
- * every renderer: vanilla's, BLib/Az mobs (whose renderer is not a LivingEntityRenderer) and other mods'.
+ * The shackle bands, drawn straight after any entity's own renderer, with the pose at its feet. One hook for every
+ * renderer: vanilla's, BLib/Az mobs (whose renderer is not a LivingEntityRenderer) and other mods'.
  */
 @Mixin(EntityRenderDispatcher.class)
 public abstract class MixinEntityRenderDispatcher_ShackleBands {

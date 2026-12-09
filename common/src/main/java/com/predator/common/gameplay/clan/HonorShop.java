@@ -22,24 +22,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Nov 29 - the Jungle Clan's honor exchange (the team doc's shop tables, set Nov 29).
- * <h2>The rules</h2>
- * <ul>
- * <li>Paid in honor. What the clan sells you depends on your rank with it: each offer unlocks at a rank.</li>
- * <li>[stated] "5% off per tier": every rank above the one that unlocks an offer takes 5% off, up to 25%.</li>
- * <li>At Blood Feud or War Enemy the shop is closed. Dishonored and Prey can look but not buy ("the clan does not trade
- * with prey").</li>
- * <li>[stated] "any items listed we dont have grey out as WIP": an offer whose item is not in the game (the rank trims
- * and the cape trim) shows greyed and cannot be bought.</li>
- * <li>[stated] "shackles are uncraftable"; other shop items stay craftable.</li>
- * </ul>
- * <h2>Selling trophies</h2> [stated] "only cleaned skulls can be sold so they all hold the same value"; up to 1,500
- * honor a day across every clan, and each sale gives the clan "a percentage of the 1500 so probably 15% or so" as rep.
- * Values: common skulls 25, low xenos 50, mid 100, high 250, royals and boss trophies 500. A skull not listed (a new
- * one added later) sells as a common skull until it is given a value.
- * <p>
- * The catalogue's ORDER is its wire format (the buy packet sends an index), so new offers go on the end of their rank.
- * </p>
+ * The Jungle Clan's honor exchange. Each offer unlocks at a rank, and each rank above that takes 5% off, up to 25%.
+ * Hostile ranks cannot buy. Offers whose item is not in the game yet show greyed out. Cleaned skulls sell for honor (up
+ * to {@link #SELL_DAILY} a day per player across all clans) and give the clan {@link #SELL_REP_PERCENT}% of the value
+ * as rep; unlisted skulls sell as common skulls. The catalogue's order is its wire format (the buy packet sends an
+ * index), so add new offers at the end of their rank.
  */
 public final class HonorShop {
 
@@ -54,7 +41,7 @@ public final class HonorShop {
      * One thing the clan sells.
      *
      * @param id   an avp_predator item id, or {@code trophy_hunter_book} for the enchanted book
-     * @param card the card's short name ([stated] text never wider than its frame)
+     * @param card the card's short name, short enough to fit its frame
      */
     public record Offer(
         String id,
@@ -218,10 +205,10 @@ public final class HonorShop {
         )
     );
 
-    /** [stated] "set it to a large amount per day something like 1500 or so" - per player, every clan together. */
+    /** Most honor a player can sell for per day, across every clan. */
     public static final int SELL_DAILY = 1500;
 
-    /** [stated] rep from selling is "a percentage of the 1500 so probably 15% or so". */
+    /** Percent of a sale's value given to the clan as rep. */
     public static final int SELL_REP_PERCENT = 15;
 
     private static final String BOOK = "trophy_hunter_book";

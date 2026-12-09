@@ -4,7 +4,7 @@ import com.predator.PredatorResources;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
-/** His 16x22 digit art (yautja_0..9 + blank), drawn into the GUI panels, optionally tinted green for "accepted". */
+/** The 16x22 yautja digit textures (0-9 and blank) for the gauntlet GUI, with a green set for "accepted". */
 public final class GauntletDigits {
 
     public static final int WIDTH = 16;
@@ -14,9 +14,7 @@ public final class GauntletDigits {
     private static final ResourceLocation[] DIGITS = new ResourceLocation[10];
 
     /**
-     * ⚠ A GREEN SET, NOT A TINT. GuiGraphics tinting is multiplicative, so a green tint over his RED segments can only
-     * make them darker — "the number gets dull, it doesn't turn bright green". These are his files with the red
-     * segments hue-shifted to green (same pixels, same shapes), so an accepted digit lights up instead of dimming.
+     * Separate green textures, not a tint: GUI tinting multiplies, so tinting the red digits green only darkens them.
      */
     private static final ResourceLocation[] DIGITS_GREEN = new ResourceLocation[10];
 

@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 8 - [stated] "Blocks inside above and below the arena cannot be destroyed during the fight": a player's break
- * inside a fighting arena's border (any height) does nothing, as in adventure mode. Inert until a fight runs.
+ * A player's block break inside a fighting arena's border (any height) does nothing, as in adventure mode. Inert until
+ * a fight runs.
  */
 @Mixin(ServerPlayerGameMode.class)
 public abstract class MixinServerPlayerGameMode_ArenaLock {

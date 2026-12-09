@@ -36,14 +36,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Nov 8 - starting and running arena fights (phase C). Honor per completed round: 3, +5 for a special round, +20 for a
- * champion, times the offering; doubled for finishing every round of a set fight.
- * <p>
- * Shaped on MobArena (his reference): a countdown, then rounds that wait until every mob is dead, a rest between
- * rounds, a cap on how many are alive at once, no spawning on top of a fighter, special and champion rounds.
- * <h2>Cost</h2> Only levels with a running fight do anything. Per fight: fighters are checked every 10 ticks (a lookup
- * per fighter), mobs are counted every 20 (a UUID lookup per mob), one mob spawns at most every 10 ticks. Nothing
- * searches the world except the one sweep for arena-only items when a fight ends.
+ * Starts and runs arena fights, modelled on MobArena: countdown, rounds that end when every mob is dead, rests, an
+ * alive cap, special and champion rounds. Honor per round: 3, +5 special, +20 champion, times the offering; doubled for
+ * finishing a set fight. Per fight, fighters are checked every 10 ticks, mobs counted every 20, and one mob spawns at
+ * most every 10.
  */
 public final class ArenaFights {
 
@@ -64,10 +60,10 @@ public final class ArenaFights {
 
     private static final int MAX_ALIVE = 12;
 
-    /** [stated] "3 honor per round". */
+    /** Honor per completed round, before the offering's multiplier. */
     private static final int HONOR_PER_ROUND = 3;
 
-    /** [stated] "Set minimum rounds to 3": a fighter out before completing 3 rounds earns no honor. */
+    /** A fighter out before completing this many rounds earns no honor. */
     public static final int MIN_ROUNDS_FOR_HONOR = 3;
 
     private static final int COUNTDOWN = 100;
@@ -124,8 +120,7 @@ public final class ArenaFights {
         // A copy: the owner editing that loadout mid-fight (an editor left open) must not change this fight's gear.
         var loadout = ArenaLoadout.load(saved.save(level.registryAccess()), level.registryAccess());
 
-        // ⚠ Peaceful deletes every hostile mob the instant it exists, so each round would "complete" with no kills: a
-        // free honor farm. No fights in Peaceful.
+        // No fights in Peaceful: hostile mobs vanish at once, so every round would complete for free.
         if (level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) {
             return refuse(starter, "peaceful");
         }
@@ -142,7 +137,7 @@ public final class ArenaFights {
             return refuse(starter, "unavailable");
         }
 
-        // [stated] "Every player inside the border when it starts".
+        // Every player inside the border when it starts joins.
         var fighters = new ArrayList<ServerPlayer>();
 
         for (var player : level.players()) {
@@ -296,7 +291,7 @@ public final class ArenaFights {
         }
 
         if (fight.toSpawn > 0 && fight.tick % 10 == 0 && fight.mobs.size() < MAX_ALIVE) {
-            // ⚠ Another mod's mob can throw while it sets itself up; that must never take the server tick down with it.
+            // Another mod's mob can throw while it sets itself up; never let that take the server tick down.
             try {
                 spawnOne(level, fight);
             } catch (RuntimeException exception) {
@@ -316,9 +311,8 @@ public final class ArenaFights {
     }
 
     /**
-     * Every fighter must be online, alive and inside the border. Knocked out (hurt in the last second): put back where
-     * they last stood inside. Out any other way: [stated] "If a combatant inside the arena leaves its boundary it
-     * cancels the fight". {@return false when the fight was ended}
+     * Every fighter must be online, alive and inside the border. One who steps out is put back once with a warning; out
+     * again within the grace, the fight is cancelled. {@return false when the fight was ended}
      */
     private static boolean checkFighters(ServerLevel level, ArenaFight fight) {
         for (var id : new ArrayList<>(fight.fighters)) {
@@ -332,9 +326,8 @@ public final class ArenaFights {
                 return false;
             }
 
-            // Died outright (the void, /kill - damage the rescue cannot catch): out of the fight, not "left". Their
-            // gear is NOT restored into the dead body (a respawn starts a new inventory); the 5-second sweep hands it
-            // back once they are alive again.
+            // Died outright (the void, /kill): out of the fight. Gear is not restored into the dead body; the 5-second
+            // sweep hands it back once they respawn.
             if (!player.isAlive()) {
                 fight.fighters.remove(id);
                 release(player, fight, false, false);
@@ -352,14 +345,12 @@ public final class ArenaFights {
                 continue;
             }
 
-            // Out. Knocked, hooked by a fishing rod, shoved by a piston, or one careless step: put back once with a
-            // warning. Out again within 5 seconds: [stated] leaving "cancels the fight". (Ending it on the first touch
-            // let anyone outside with a fishing rod cancel everyone's fight.)
+            // Out (knocked, hooked, shoved or a misstep): put back once with a warning; out again within 5 seconds ends
+            // the fight. Ending on the first exit would let anyone with a fishing rod cancel it.
             var back = fight.lastInside.get(id);
             var now = level.getGameTime();
-            // ⚠ "Never warned" is a missing entry, not Long.MIN_VALUE: now - Long.MIN_VALUE overflows negative and
-            // would
-            // read as "warned a moment ago", ending the fight on the very first step out.
+            // "Never warned" is a missing entry, not Long.MIN_VALUE: now - Long.MIN_VALUE overflows negative and would
+            // end the fight on the first step out.
             var warned = fight.borderWarnedAt.get(id);
             var graceSpent = warned != null && now - warned <= BORDER_GRACE;
 
@@ -444,8 +435,7 @@ public final class ArenaFights {
         var at = spawnPoint(level, fight, type);
 
         if (at == null) {
-            // No spot fits it (an arena full of water, a mob too big for the floor): give up on this one after 20 tries
-            // rather than leave the round waiting for the timeout.
+            // No spot fits it: give up on this one after 20 tries rather than leave the round waiting for the timeout.
             if (++fight.failedSpawns >= 20) {
                 fight.failedSpawns = 0;
                 fight.toSpawn--;
@@ -469,8 +459,7 @@ public final class ArenaFights {
         }
 
         mob.moveTo(at.x, at.y, at.z, level.random.nextFloat() * 360.0F, 0.0F);
-        // ⚠ Tagged BEFORE its spawn setup: avp_alien's setup auto-joins a hive whose claim it stands in, and only the
-        // tag turns that away. Tagged after, an arena inside a hive's claim would feed the hive its opponents.
+        // Tagged before its spawn setup: avp_alien's setup would otherwise join it to a hive whose claim it stands in.
         mob.addTag(MOB_TAG);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.EVENT, null);
         mob.setPersistenceRequired();
@@ -481,8 +470,7 @@ public final class ArenaFights {
 
         strengthen(mob, fight);
 
-        // ⚠ Registered BEFORE it joins the world: the entity-load hook removes any arena mob no fight claims, and it
-        // fires on this very join.
+        // Registered before it joins: the entity-load hook removes any arena mob no fight claims, on this very join.
         fight.mobs.add(mob.getUUID());
 
         if (!level.addFreshEntity(mob)) {
@@ -547,9 +535,8 @@ public final class ArenaFights {
     }
 
     /**
-     * A standing spot inside the border that fits the mob, at least 5 blocks from every fighter (MobArena's
-     * spawnpoint-min-distance), searched a few blocks above and below the altar's floor. Falls back to any fitting
-     * spot.
+     * A standing spot inside the border that fits the mob, at least 5 blocks from every fighter, near the altar's floor
+     * height. Falls back to any fitting spot.
      */
     private static @Nullable Vec3 spawnPoint(ServerLevel level, ArenaFight fight, EntityType<?> type) {
         var arena = fight.arena;
@@ -655,7 +642,7 @@ public final class ArenaFights {
         }
     }
 
-    /** [stated] "mobs inside cannot leave": a mob found outside the border is put back on a spot inside. */
+    /** Mobs cannot leave: one found outside the border is put back on a spot inside. */
     private static void keepMobsInside(ServerLevel level, ArenaFight fight) {
         for (var id : fight.mobs) {
             if (level.getEntity(id) instanceof Mob mob && !fight.arena.contains(mob.getX(), mob.getZ())) {
@@ -686,9 +673,8 @@ public final class ArenaFights {
     }
 
     private static void completeRound(ServerLevel level, ArenaFight fight, long now) {
-        // Honor for the round, to every fighter still standing in it. [stated] 3 per round, a special round 5 more, a
-        // champion 20 more - all times the offering (kept in halves, so a gold offering's x1.5 is exact). Finishing
-        // every round of a set fight doubles the lot.
+        // Honor for the round to every fighter still in it: 3, +5 special, +20 champion, times the offering (kept in
+        // halves so x1.5 is exact).
         var extra = switch (fight.kind) {
             case SPECIAL -> 5;
             case CHAMPION -> 20;
@@ -751,7 +737,7 @@ public final class ArenaFights {
 
             var item = new ItemEntity(level, spot.x, spot.y, spot.z, stack);
             item.setDefaultPickUpDelay();
-            // ⚠ Allowed BEFORE it joins: the entity-load hook removes any arena-only item lying on the ground.
+            // Allowed before it joins: the entity-load hook removes any arena-only item lying on the ground.
             fight.rewardDrops.add(item.getUUID());
 
             if (!level.addFreshEntity(item)) {
@@ -822,9 +808,8 @@ public final class ArenaFights {
     // ------------------------------------------------------------------------------------------------ dying and ending
 
     /**
-     * [stated] "death in the arena doesnt count so even hard-core players can enjoy it you just respawn where the
-     * altars is": a fighter's killing blow is turned aside (before the totem check), they are out of the fight, at full
-     * health in front of the altar, wearing their own gear again. The fight goes on for the others.
+     * Death in the arena doesn't count, even in hardcore: a fighter's killing blow is turned aside (before the totem
+     * check) and they leave the fight at full health in front of the altar, in their own gear.
      */
     public static void rescue(ServerPlayer player) {
         player.setHealth(player.getMaxHealth());
@@ -869,8 +854,7 @@ public final class ArenaFights {
         var honor = (halves + 1) / 2;
         var rounds = fight.roundsDone.getOrDefault(player.getUUID(), 0);
 
-        // Out before 3 completed rounds: no honor, whatever was earned (a quick fight against the weakest mob
-        // is not a cheap honor farm).
+        // Out before MIN_ROUNDS_FOR_HONOR completed rounds: no honor, so a quick fight is not a cheap honor farm.
         if (rounds < MIN_ROUNDS_FOR_HONOR) {
             player.displayClientMessage(
                 Component.translatable("message.avp_predator.arena.summary_short", rounds, MIN_ROUNDS_FOR_HONOR)
@@ -880,7 +864,7 @@ public final class ArenaFights {
             return;
         }
 
-        // [stated] "Creative players don't get a reward".
+        // Creative players get no reward.
         if (fight.creative.contains(player.getUUID()) || player.isCreative()) {
             player.displayClientMessage(
                 Component.translatable("message.avp_predator.arena.summary_creative", fight.round).withStyle(ChatFormatting.GRAY),
@@ -992,8 +976,8 @@ public final class ArenaFights {
             return;
         }
 
-        // [stated] arena items "exist only in the arena": one dropped by a fighter (or left from a fight that ended
-        // while its chunk was unloaded) vanishes; only the engine's own reward drops may lie on the ground.
+        // Arena items exist only in the arena: a dropped one vanishes; only the engine's own reward drops may lie
+        // there.
         if (entity instanceof ItemEntity item && ArenaItems.isArenaItem(item.getItem())) {
             for (var fight : FIGHTS.values()) {
                 if (fight.rewardDrops.contains(item.getUUID())) {
@@ -1035,9 +1019,9 @@ public final class ArenaFights {
     }
 
     /**
-     * [stated] "People outside the border cant enter mobs too": anyone or anything inside that is not a fighter, one of
-     * the round's mobs, or already there when the fight began, is put back just outside the border. Spectators pass;
-     * anything carrying or carried by a fighter stays with them. One box query per fight, every half second.
+     * Nobody else may enter: anything inside that is not a fighter, a round mob, or already there at the start is put
+     * just outside the border. Spectators pass; riders and mounts of fighters stay. One box query per fight, twice a
+     * second.
      */
     private static void keepOutsidersOut(ServerLevel level, ArenaFight fight) {
         var arena = fight.arena;

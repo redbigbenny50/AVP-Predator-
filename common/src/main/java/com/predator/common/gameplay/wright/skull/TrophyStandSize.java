@@ -1,9 +1,6 @@
 package com.predator.common.gameplay.wright.skull;
 
-/**
- * The three skull stand sizes. Each takes only its own group of skulls. Each size carries the height, in pixels, of the
- * stand's top where a skull sits.
- */
+/** The three skull stand sizes, each taking only its own group of skulls, with the stand top's height in pixels. */
 public enum TrophyStandSize {
 
     /** Runner, drone, warrior, prowler, spitter, carrier. (Boss heads never mount on a stand.) */

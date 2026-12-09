@@ -14,8 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - a statue's origin: which replica its weapon was carved as. Synced to clients (the renderer picks the texture
- * from it) and carried back onto the dropped item, so a gold-weapon statue stays gold when moved.
+ * A statue's origin: which replica its weapon was carved as. Synced to clients for the texture and carried onto the
+ * dropped item, so a gold-weapon statue stays gold when moved.
  */
 public class StatueBlockEntity extends BlockEntity {
 

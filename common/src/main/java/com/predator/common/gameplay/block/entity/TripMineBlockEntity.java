@@ -26,32 +26,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * The proximity mine's brain.
- * <h2>His spec (Sep 8)</h2> [stated] "we want them to go off if anything wanders within a 3 block radius of them ... we
- * want it to be able to reach and damage someone who triggers it at the very edge." Then: [stated] "tnt strength, lower
- * that timer to 3 seconds and it ignores the person who placed it mob included ... make it any movement no reason it
- * shouldnt blow up a wandering mob."
- * <h2>The owner</h2> Whoever placed it — recorded from {@code setPlacedBy} for a player, or via {@link #setOwner} for a
- * mob that lays one — neither arms it by walking near it nor takes its blast; everyone and everything else does.
- * <h2>"Any movement"</h2> Any entity except the owner, creative/spectator players, dropped items and XP orbs. That
- * includes projectiles: shoot a mine to set it off.
- * <h2>⚠⚠ WHY IT NEVER WENT OFF BEFORE — TWO SEPARATE BUGS</h2>
- * <ol>
- * <li>The trigger filter admitted players and anything tagged {@code predators}, and NOTHING ELSE. A cow, a zombie or a
- * xenomorph walking over it was not a trigger.</li>
- * <li>Once armed it counted down {@code 100} ticks and only while something was STILL in range, resetting the instant
- * the area emptied. Walk through and it never fires. Now: once armed it fires after {@link #FUSE_TICKS}
- * regardless.</li>
- * </ol>
- * <h2>Explosion</h2> {@link #EXPLOSION_POWER} is TNT's 4 (creeper 3, charged creeper 6). Damage reaches out to twice
- * the power, so 8 blocks — a target at the 3-block trigger edge takes roughly 14 hearts unarmoured. TNT block
- * interaction, as before.
- * <h2>⚠ The radius is a real sphere from the block centre</h2> The old check was a cube ({@code AABB.inflate}); a
- * corner of a 3-cube is 5.2 blocks out. The box is the coarse query; distance decides.
+ * The proximity mine's logic. Anything moving within the configured range (a sphere from the block centre) arms it,
+ * except the owner, creative/spectator players, dropped items and XP orbs; projectiles count. Once armed it detonates
+ * after {@link #FUSE_TICKS} whether or not the trigger is still there.
+ * <p>
+ * The owner (set from {@code setPlacedBy}, or {@link #setOwner} for a mob) never arms it and is spared the blast.
+ * {@link #EXPLOSION_POWER} is TNT's 4.
  */
 public class TripMineBlockEntity extends BlockEntity implements com.blib.api.common.block.v1.StructurePlacedBlockEntity {
 
-    /** Ticks from trigger to detonation. [stated] three seconds. Non-final so it can be tuned in a hot-swap. */
+    /** Ticks from trigger to detonation (three seconds). Non-final so it can be tuned in a hot-swap. */
     public static int FUSE_TICKS = 60;
 
     /** TNT. */
@@ -63,9 +47,7 @@ public class TripMineBlockEntity extends BlockEntity implements com.blib.api.com
 
     private @Nullable UUID owner;
 
-    /**
-     * Placed by a MOB (a yautja), not a player. Decides two things: its blast respects mobGriefing, and it expires.
-     */
+    /** Placed by a mob (a yautja), not a player: its blast respects mobGriefing, and it expires. */
     private boolean ownerIsMob;
 
     /** Game time a mob-placed mine disarms itself at; 0 = never (every player mine). */
@@ -81,9 +63,9 @@ public class TripMineBlockEntity extends BlockEntity implements com.blib.api.com
             return;
         }
 
-        // ⚠ A yautja's mine that has sat untriggered for its lifetime disarms — removed, dropping nothing. [agreed] so
-        // a
-        // hunt that ended long ago does not leave a base booby-trapped for good. Never once armed: a lit fuse finishes.
+        // A mob's mine left untriggered for its lifetime is removed, dropping nothing, so an old hunt does not leave a
+        // base
+        // trapped for good. A lit fuse always finishes.
         if (!mine.triggered && mine.expiresAt > 0L && level.getGameTime() >= mine.expiresAt) {
             level.removeBlock(blockPos, false);
 
@@ -98,7 +80,7 @@ public class TripMineBlockEntity extends BlockEntity implements com.blib.api.com
             return;
         }
 
-        // ⚠ Armed. The fuse runs whether or not the trigger is still standing there.
+        // Armed: the fuse runs whether or not the trigger is still in range.
         mine.fuse--;
 
         if (mine.fuse <= 0) {
@@ -160,18 +142,18 @@ public class TripMineBlockEntity extends BlockEntity implements com.blib.api.com
         fuse = FUSE_TICKS;
         setChanged();
 
-        // [stated] his beep "for the proximity mine": 3.0 s long, timed so its final tone ends on FUSE_TICKS (60).
+        // The beep is 3.0 s long, timed so its final tone ends on FUSE_TICKS (60).
         level.playSound(null, blockPos, PredatorSoundEvents.EXPLOSIVE_TIMER_BEEP.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     private void detonate(Level level, BlockPos blockPos) {
         var centre = Vec3.atCenterOf(blockPos);
 
-        // ⚠ Remove the block FIRST so the explosion cannot re-tick this entity or drop the mine as loot.
+        // Remove the block first so the explosion cannot re-tick this entity or drop the mine as loot.
         level.removeBlock(blockPos, false);
 
-        // ⚠ The owner is exempt from the blast itself, not just from arming it. Vanilla has no exclude list, but the
-        // damage calculator is consulted per entity.
+        // The owner is spared the blast too: vanilla has no exclude list, but the damage calculator is asked per
+        // entity.
         var spareOwner = new ExplosionDamageCalculator() {
 
             @Override
@@ -180,14 +162,12 @@ public class TripMineBlockEntity extends BlockEntity implements com.blib.api.com
             }
         };
 
-        // ⚠⚠ A MOB'S MINE RESPECTS mobGriefing. [stated] "yes respect the mob griefing rule". Vanilla's MOB explosion
-        // mode
-        // checks the gamerule and breaks nothing when it is off (read from Level.explode in the 1.21.1 jar); TNT mode
-        // never checks it. A PLAYER's mine stays TNT — a player placing an explosive is not mob griefing.
+        // A mob's mine uses MOB interaction, which breaks nothing when mobGriefing is off; a player's mine stays TNT.
         var interaction = ownerIsMob ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.TNT;
 
-        // [stated] "if anyone dies to a trip mine" the yautja laughs. The blast has no source entity, so the deaths it
-        // causes are matched back to it by place and time.
+        // The yautja laughs when someone dies to its mine. The blast has no source entity, so deaths are matched back
+        // by
+        // place and time.
         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             com.predator.common.gameplay.entity.living.yautja.YautjaTaunts.recordMineBlast(serverLevel, centre, owner, ownerIsMob);
         }
@@ -219,16 +199,12 @@ public class TripMineBlockEntity extends BlockEntity implements com.blib.api.com
         triggered = tag.getBoolean("Triggered");
         fuse = tag.getInt("Fuse");
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
-        // Absent on mines placed before this existed — they read as a player's, never expire: exactly as before.
+        // Absent on older mines: they read as a player's and never expire.
         ownerIsMob = tag.getBoolean("OwnerIsMob");
         expiresAt = tag.getLong("ExpiresAt");
     }
 
-    /**
-     * Dec 7 - placed by a structure: the saved owner is whoever built the structure, so the mine would spare only them.
-     * A structure's mine has no owner. [stated] "check if there are any other structure or rotation based issues no
-     * matter how improbable".
-     */
+    /** Placed by a structure: the saved owner is whoever built the structure, so a structure's mine has no owner. */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
         owner = null;

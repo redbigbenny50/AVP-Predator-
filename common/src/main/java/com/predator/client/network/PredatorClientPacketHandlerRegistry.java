@@ -20,7 +20,7 @@ public class PredatorClientPacketHandlerRegistry {
     private static final BLibNetworkRegistry REGISTRY = Predator.MOD.registries().createNetworkRegistry();
 
     public static void initialize() {
-        // Nov 8 - an arena screen's lists.
+        // Arena screen lists.
         REGISTRY.registerPacketHandler(
             new NetworkHandler.FromServer<>(
                 com.predator.common.network.packet.S2CArenaMenuPayload.TYPE,
@@ -67,7 +67,7 @@ public class PredatorClientPacketHandlerRegistry {
                 (payload, player) -> ClientNetState.set(payload.entityId(), payload.netted())
             )
         );
-        // Nov 29 - the faction hub's clans page.
+        // Faction hub clans page.
         REGISTRY.registerPacketHandler(
             new NetworkHandler.FromServer<>(
                 com.predator.common.network.packet.S2CClanHubDataPayload.TYPE,
@@ -75,7 +75,7 @@ public class PredatorClientPacketHandlerRegistry {
                 (payload, player) -> com.predator.client.PredatorFactionHub.receive(payload)
             )
         );
-        // Dec 1 - the Clan History page.
+        // Clan History page.
         REGISTRY.registerPacketHandler(
             new NetworkHandler.FromServer<>(
                 com.predator.common.network.packet.S2CClanHistoryPayload.TYPE,
@@ -83,7 +83,7 @@ public class PredatorClientPacketHandlerRegistry {
                 (payload, player) -> com.predator.client.PredatorFactionHub.receiveHistory(payload)
             )
         );
-        // Nov 29 - Veritanium Shackles.
+        // Veritanium Shackles.
         REGISTRY.registerPacketHandler(
             new NetworkHandler.FromServer<>(
                 com.predator.common.network.packet.S2CShackleStatePayload.TYPE,

@@ -18,8 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 29 - the skull resting on an Offering Altar, and the day it was offered. The next day (the same day count the
- * clan's daily limits use) it is consumed: it fades with soul fire and the altar is empty again.
+ * The skull resting on an Offering Altar and the day it was offered. On the next day (the clan's daily-limit day count)
+ * it is consumed with soul fire and the altar is empty again.
  */
 public class OfferingAltarBlockEntity extends BlockEntity {
 
@@ -54,8 +54,7 @@ public class OfferingAltarBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, OfferingAltarBlockEntity altar) {
-        // ⚠ "!=" and not ">": a /time set back to an earlier day still lets the skull go, rather than leaving it
-        // on the altar until that day comes round again.
+        // "!=" rather than ">": after /time set to an earlier day the skull still goes.
         if (altar.offering.isEmpty() || level.getGameTime() % CHECK_TICKS != 0 || today(level) == altar.day) {
             return;
         }

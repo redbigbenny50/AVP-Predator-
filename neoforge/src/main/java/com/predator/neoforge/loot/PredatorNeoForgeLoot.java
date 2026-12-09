@@ -6,9 +6,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 
 /**
- * avp_predator's additions to vanilla loot on NeoForge - Oct 24, the music disc fragments in ancient city and dungeon
- * chests (PredatorVanillaLoot; Fabric adds the same pools through its loot event). Pools of their own, so a chest's
- * normal loot is untouched. A failure is logged and skipped - never allowed to break the table's loading.
+ * avp_predator's additions to vanilla loot on NeoForge (the pools from PredatorVanillaLoot; Fabric adds the same
+ * through its loot event). Pools of their own, so normal loot is untouched; a failure is logged and never breaks the
+ * table's loading.
  */
 public final class PredatorNeoForgeLoot {
 

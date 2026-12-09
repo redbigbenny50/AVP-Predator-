@@ -20,12 +20,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Nov 30 - avp_predator's pages on the shared settings screen ({@code /avp predator settings}): game rules, honor,
- * hunter tiers (the yautja's own stats), bounties, hunts, worshippers and the worshippers' mob stats.
- * <p>
- * Honor and tiers are written straight into {@code avp_predator-honor.json} and {@code avp_predator-tiers.json} and the
- * mod reads them again at once. Tier stats are given to a yautja when it spawns, so a change reaches new spawns.
- * </p>
+ * avp_predator's pages on the shared settings screen ({@code /avp predator settings}): game rules, honor, hunter tiers,
+ * bounties, hunts, worshippers and their mob stats. Honor and tiers are written straight to {@code
+ * avp_predator-honor.json} and {@code avp_predator-tiers.json} and reread at once; tier stats apply to new spawns.
  */
 public final class PredatorSettings {
 

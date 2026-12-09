@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-/** Nov 8 - the Hunter's Feast in hand: names its buffs. Placing it sets the platter's meats from the stack. */
+/** The Hunter's Feast in hand: names its buffs. Placing it sets the platter's meats from the stack. */
 public class FeastPlatterItem extends BlockItem {
 
     public FeastPlatterItem(Block block, Properties properties) {

@@ -7,23 +7,14 @@ import com.predator.common.registry.init.PredatorGameRules;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 /**
- * Keeps a wild yautja cloaked, under the same rules the player's device follows.
- * <p>
- * A goal rather than a GOAP action because the yautja runs vanilla goal AI — see {@code Yautja#registerGoals}. It sits
- * at a low priority and never blocks: it only decides whether the field should be up, and everything else about the
- * cloak (damage absorption, melee reveal, water shorting it out, the overload) is enforced centrally by
- * {@link PredatorCloakManager}, exactly as it is for players.
- * <h2>The caster</h2> A deployed plasma caster holds a reveal window open for as long as it is up, and this goal
- * honours that through {@code PredatorCloakManager.isRevealed} — the hunter stays visible while it shoots and re-cloaks
- * by itself about two seconds after the caster stows.
- * <h2>The wet rule</h2> ⚠ A yautja whose cloak has been shorted out by water will NOT try to re-engage until it is dry
- * and the rain has stopped. That is a precondition, not a timer, and it is the whole reason this needs care: without it
- * a yautja standing in a river would burn the field out, wait the overload, re-engage, short out again, and loop —
- * hammering the network with state changes for as long as it stayed wet.
+ * Keeps a wild yautja cloaked under the same rules as the player's device. It only decides whether the field should be
+ * up; damage, reveals, water and overload are handled by {@link PredatorCloakManager}. It stays down while revealed or
+ * while the caster is deployed, and only re-engages after the yautja has been dry for {@code DRY_SETTLE_TICKS}, so a
+ * yautja in a river does not loop engage and short out.
  */
 public class YautjaCloakGoal extends Goal {
 
-    /** Refreshed every tick while the rule is off, so the reveal never lapses back into a cloak. */
+    /** Reveal applied to a cloaked yautja while the cloaking game rule is off, refreshed each tick. */
     private static final int CLOAK_DISABLED_REVEAL_TICKS = 40;
 
     /** How long after being dry again before it re-engages. Stops it flickering back on the instant it leaves water. */
@@ -71,9 +62,7 @@ public class YautjaCloakGoal extends Goal {
             return;
         }
 
-        // ⚠ The gamerule is checked BEFORE the "already cloaked" test, and deliberately so: switching it off has to
-        // strip the field from yautja that are ALREADY hidden, not merely stop new ones engaging. Otherwise the
-        // rule appears to do nothing until every cloaked predator happens to be revealed by something else.
+        // Before the "already cloaked" test, so turning the rule off also uncloaks yautja that are already hidden.
         if (!yautja.level().getGameRules().getBoolean(PredatorGameRules.PREDATOR_CLOAKING)) {
             if (PredatorCloak.isCloaked(yautja)) {
                 PredatorCloakManager.revealFor(yautja, CLOAK_DISABLED_REVEAL_TICKS);
@@ -86,18 +75,13 @@ public class YautjaCloakGoal extends Goal {
             return;
         }
 
-        // ⚠⚠ A DELIBERATE reveal is not the same as a broken one, and this goal used to treat them identically.
-        // Anything that opens a reveal window — a landed melee blow, or the plasma caster being deployed — was
-        // undone on the very next tick, because the checks above only ask "is the field down and off cooldown".
-        // The honor-bound two-second melee reveal therefore never actually happened on a mob. It does now.
+        // Respect deliberate reveal windows (a landed melee blow, a deployed caster) instead of re-cloaking at once.
         if (PredatorCloakManager.isRevealed(yautja)) {
             return;
         }
 
-        // ⚠ A SECOND, INDEPENDENT GUARD, and not redundant. revealFor() no-ops when the wearer has no cloak runtime
-        // yet — a yautja that has never cloaked — so isRevealed() above would answer false and this goal would
-        // engage the field in the middle of a two-second charge, which is the exact opposite of his rule that it
-        // decloaks to fire. Deployed state is a fact about the caster and needs no runtime to be true.
+        // Separate guard: revealFor() does nothing for a yautja that has never cloaked, so isRevealed() can be false
+        // while the caster is deployed. It must stay uncloaked to fire.
         if (yautja.isCasterDeployed()) {
             return;
         }

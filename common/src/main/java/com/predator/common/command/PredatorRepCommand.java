@@ -17,7 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.Arrays;
 
 /**
- * Nov 29 - {@code /avp_predator rep}: your rank and reputation with each clan; and, for ops, {@code /avp_predator debug
+ * {@code /avp_predator rep}: your rank and reputation with each clan; and, for ops, {@code /avp_predator debug
  * rep <player> <clan> set|add <amount>} to test the ranks.
  */
 public final class PredatorRepCommand {

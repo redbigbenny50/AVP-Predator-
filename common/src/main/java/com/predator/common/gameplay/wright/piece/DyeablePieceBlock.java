@@ -16,15 +16,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 8 - a Wright piece whose cloth takes a dye: the nine pieces the approved furniture list marked "dyeable" (woven
- * rug, prayer mat, shaman's mat, floor cushions, flower bundle, reed mat bed, hammock, banner pole, market stall).
- * <ul>
- * <li>Only the cloth's main colour changes - borders, stripes, gold trim, wood and rope keep theirs (the approved
- * preview). Each colour is its own copy of the furniture atlas, so nothing is tinted.</li>
- * <li>Recoloured by a dye bucket, the dye liquid, and [stated] "plain dyes work too" (right-click, one dye).</li>
- * <li>Every part takes the colour together; the item keeps it when mined, and [stated] a water cauldron washes the item
- * back to its natural colours.</li>
- * </ul>
+ * A Wright piece whose cloth takes a dye (rug, mats, cushions, flower bundle, reed bed, hammock, banner pole, market
+ * stall). Only the cloth's main colour changes; each colour is its own copy of the furniture atlas. Recoloured by a dye
+ * bucket, the dye liquid or a plain dye; every part changes together, the item keeps it, and a water cauldron washes
+ * the item back.
  */
 public class DyeablePieceBlock extends WrightPieceBlock {
 

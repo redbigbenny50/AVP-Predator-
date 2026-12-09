@@ -7,30 +7,17 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.ToIntFunction;
 
 /**
- * Side-agnostic view of the mud thermal cloak.
- * <h2>Why this class has to exist</h2> {@code entity.hasEffect(...)} is the obvious way to ask, and it is wrong on the
- * client for anything that is not the local player. Verified against 1.21.1 on both loaders:
- * {@code LivingEntity.onEffectAdded}, {@code onEffectUpdated} and {@code onEffectRemoved} only send
- * {@code ClientboundUpdateMobEffectPacket} to the entity's <em>passengers</em>; {@code ServerPlayer} overrides them to
- * also send to itself; and {@code ServerEntity.sendPairingData} sends no effect packets at all. NeoForge does not patch
- * any of it.
- * <p>
- * So an observing client's copy of a muddy cow has an empty {@code activeEffects} map, forever. The thermal-cloak
- * checks in {@code PredatorVisionClassification} and {@code PredatorHeatMaterials} were reading that empty map — which
- * means mud has never actually hidden anything from a predator looking at it. This routes those checks through state
- * the server explicitly broadcasts instead.
- * <p>
- * ⚠ Common code — no client imports. The client view is injected at client init, same as {@code PredatorCloak}.
+ * Side-agnostic view of the mud thermal cloak. {@code entity.hasEffect(...)} is wrong on the client for anything but
+ * the local player: vanilla only syncs effects to passengers and the player itself, so an observer's copy of a muddy
+ * mob has no effects. Checks go through state the server broadcasts instead. Common code - the client view is injected
+ * at client init, like {@code PredatorCloak}.
  */
 public final class PredatorMud {
 
     /** How often the server re-broadcasts remaining duration. Clients interpolate between refreshes. */
     public static final int SYNC_INTERVAL_TICKS = 20;
 
-    /**
-     * Duration the overlay treats as "freshly caked" when it has nothing better to compare against. Mud applied for
-     * longer than this simply sits at full thickness until it drops below the mark.
-     */
+    /** Duration the overlay treats as "freshly caked"; mud with longer left stays at full thickness. */
     public static final int REFERENCE_DURATION_TICKS = 1200;
 
     private static volatile ToIntFunction<LivingEntity> clientView = entity -> 0;
@@ -63,7 +50,7 @@ public final class PredatorMud {
     }
 
     /**
-     * {@return how thickly the mud reads, 0..1} — full while there is plenty of time left, thinning as it dries and
+     * {@return how thickly the mud reads, 0..1} - full while there is plenty of time left, thinning as it dries and
      * flakes off. Drives the screen overlay's alpha so the wearer can see their own cover wearing out.
      */
     public static float thickness(@Nullable LivingEntity entity, int referenceDuration) {

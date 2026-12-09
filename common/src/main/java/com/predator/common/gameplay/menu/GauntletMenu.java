@@ -16,10 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The gauntlet container: five ammunition slots, one cloak housing, and the player's inventory.
- * <h2>⚠ The coordinates come straight off the GUI texture</h2> Ammunition at x=8 with an 18px pitch and y=16; cloak
- * housing at 135,45; player inventory at the vanilla positions. Changing one without the other silently misaligns the
- * whole screen, so they are constants here rather than magic numbers in the screen class.
+ * The gauntlet container: five ammunition slots, one cloak housing and the player's inventory. Coordinates come from
+ * the GUI texture (ammunition at x=8, 18px pitch, y=16; cloak at 135,45), kept here so the screen cannot drift.
  */
 public class GauntletMenu extends AbstractContainerMenu {
 
@@ -51,16 +49,8 @@ public class GauntletMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Client constructor — the menu type calls this with no stack.
-     * <p>
-     * <strong>⚠⚠ IT MUST BIND TO THE REAL OFFHAND STACK, NOT ItemStack.EMPTY.</strong> This passed EMPTY, and
-     * {@code ItemStack.EMPTY} is a shared singleton that silently DISCARDS component writes. So every slot update the
-     * server synced was thrown away and the ammunition slots always rendered empty — while firing still worked, because
-     * the SERVER's copy of the menu had the real stack. That mismatch is exactly what he saw: items vanish on screen
-     * but still shoot.
-     * <p>
-     * ⚠ Falls back to EMPTY only if nothing is worn, which cannot happen through normal play — the menu can only be
-     * opened with a gauntlet equipped.
+     * Client constructor. Binds to the real offhand stack, not {@code ItemStack.EMPTY}: EMPTY is a shared singleton
+     * that discards component writes, so synced slots would render empty. Falls back to EMPTY only if nothing is worn.
      */
     public GauntletMenu(int id, Inventory inventory) {
         this(id, inventory, GauntletItem.equipped(inventory.player), InteractionHand.OFF_HAND);
@@ -77,7 +67,7 @@ public class GauntletMenu extends AbstractContainerMenu {
             addSlot(
                 new Slot(contents, index, AMMO_X + index * SLOT_PITCH, AMMO_Y) {
 
-                    /** ⚠ Only gauntlet ammunition — a tag, so a pack can add its own without touching this class. */
+                    /** Only gauntlet ammunition: a tag, so a pack can add its own. */
                     @Override
                     public boolean mayPlace(@NotNull ItemStack stack) {
                         return stack.is(PredatorItemTags.GAUNTLET_AMMUNITION);
@@ -127,9 +117,8 @@ public class GauntletMenu extends AbstractContainerMenu {
             return ItemStack.EMPTY;
         }
 
-        // ⚠⚠ A COPY, because GauntletContents.getItem parses the component fresh each call and hands back a value,
-        // not a live reference. moveItemStackTo mutates what it is given, so the result MUST be written back
-        // explicitly — setChanged() is a no-op in this container and would silently discard a partial move.
+        // A copy: getItem parses fresh each call, and moveItemStackTo mutates what it is given, so the result must be
+        // written back explicitly (setChanged() is a no-op here).
         var moving = slot.getItem().copy();
         var original = moving.copy();
 
@@ -141,19 +130,18 @@ public class GauntletMenu extends AbstractContainerMenu {
             return ItemStack.EMPTY;
         }
 
-        // ⚠ Write the remainder back whether it emptied or not. This is the line that stops a half-moved stack
-        // being duplicated: without it the source keeps its original count while the destination also has the items.
+        // Write the remainder back whether it emptied or not, or a half-moved stack would be duplicated.
         slot.set(moving.isEmpty() ? ItemStack.EMPTY : moving);
 
-        // ⚠ Vanilla's contract — side effects on the source slot fire on a shift-click too.
+        // Vanilla's contract: source-slot side effects fire on a shift-click too.
         slot.onTake(player, moving);
 
         return original;
     }
 
     /**
-     * ⚠ Closes if the gauntlet leaves the offhand OR stops being a gauntlet. Identity alone is not enough: a stack can
-     * be consumed and replaced in place, and a menu still writing into it would resurrect its contents.
+     * Closes if the gauntlet leaves the offhand or stops being a gauntlet. Identity alone is not enough: a stack
+     * replaced in place would get its contents resurrected.
      */
     @Override
     public boolean stillValid(@NotNull Player player) {
@@ -163,9 +151,8 @@ public class GauntletMenu extends AbstractContainerMenu {
     }
 
     /**
-     * ⚠ The close clip is sent from HERE, server-side, so everyone around sees the wrist door shut — the mirror of the
-     * open sent when the menu is opened. {@code removed} runs on both sides; only the server sends. Only for the WORN
-     * gauntlet: a menu on a main-hand one has no clip to close.
+     * Sends the close clip from the server so everyone sees the wrist door shut, for the worn gauntlet only.
+     * {@code removed} runs on both sides; only the server sends.
      */
     @Override
     public void removed(@NotNull Player player) {

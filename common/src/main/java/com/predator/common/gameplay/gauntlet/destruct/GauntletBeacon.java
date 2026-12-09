@@ -13,18 +13,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Makes a counting self-destruct gauntlet findable through walls, like a spectral-arrow hit. [stated] "maybe let the
- * player see it like spectral arrows highlight it through walls just to be extra sure they can find it."
- * <ul>
- * <li><b>Dropped</b> — the item entity itself glows (MixinItemEntity_GauntletCountdown).</li>
- * <li><b>Carried</b> — the player carrying it glows (GauntletItem).</li>
- * <li><b>Placed</b> — a block cannot glow, so this puts a glowing red item display of the gauntlet on it for as long as
- * it counts, and takes it away the moment it stops — disarmed, broken, picked up, gone off, or the rule turned
- * off.</li>
- * </ul>
- * <h2>⚠ Display setters are private in vanilla</h2> The display is built from saved data instead (the same keys a
- * {@code /summon} uses): the item, the glow colour, full brightness, glowing. It carries a scoreboard tag so a stray
- * one — left behind if its chunk unloaded out of order — is recognised and removed.
+ * Makes a placed, counting self-destruct gauntlet glow through walls with a red item display, removed once it stops
+ * counting. (Dropped and carried gauntlets glow elsewhere.) Vanilla's display setters are private, so it is built from
+ * saved data; a scoreboard tag lets stray ones be found and removed.
  */
 public final class GauntletBeacon {
 
@@ -35,12 +26,12 @@ public final class GauntletBeacon {
 
     private GauntletBeacon() {}
 
-    /** {@return the beacon's id} — the existing one if it is still there, otherwise a new one placed on the block. */
+    /** {@return the beacon's id} The existing one if it is still there, otherwise a new one placed on the block. */
     public static @Nullable UUID ensure(ServerLevel level, BlockPos pos, ItemStack gauntlet, @Nullable UUID current) {
         var anchor = anchor(pos);
 
         if (current != null && level.getEntity(current) instanceof Display.ItemDisplay existing) {
-            // A marker from before the height fix sits a block too high — moved down onto the gauntlet.
+            // A marker saved at an older height is moved onto the anchor.
             if (existing.position().distanceToSqr(anchor) > 1.0E-4) {
                 existing.setPos(anchor.x, anchor.y, anchor.z);
             }
@@ -75,11 +66,8 @@ public final class GauntletBeacon {
     }
 
     /**
-     * {@return where the marker stands} — the block's BOTTOM centre, not its middle. 🚨 BLib's item renderer draws a
-     * model from its feet upward (AzItemRendererPipeline translates +0.5 / +0.51 / +0.5 after vanilla's centring -0.5),
-     * so a display standing at the block's middle drew the gauntlet's outline in the top half of the block and the half
-     * above it ([tester] "the red marker isnt on the actual gauntlet"). Standing at the floor, the outline sits on the
-     * block.
+     * {@return where the marker stands} The block's bottom centre: BLib's item renderer draws a model from its feet
+     * upward, so at the block's middle the outline would float half a block high.
      */
     private static Vec3 anchor(BlockPos pos) {
         return new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);

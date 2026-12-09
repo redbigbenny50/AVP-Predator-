@@ -14,10 +14,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
 /**
- * {@code /avp_predator debug path ...} and {@code /avp_predator debug caster ...}.
- * <p>
- * Per-player, not global: the particles are sent only to whoever turned it on, so one person can debug on a live server
- * without lighting the world up for everyone else.
+ * Yautja debug commands: {@code /avp_predator debug path|tier|hunter|cloak|caster ...}. The path trail is per-player:
+ * particles go only to whoever turned it on.
  */
 public final class PredatorPathDebugCommand {
 
@@ -25,32 +23,7 @@ public final class PredatorPathDebugCommand {
         throw new UnsupportedOperationException();
     }
 
-    /**
-     * {@code /avp_predator debug caster on|off|status} — pins every yautja and makes the caster fire.
-     * <p>
-     * ⚠ Global and unsubtle by design. It is a test harness for a weapon that is otherwise very hard to stage, not a
-     * gameplay toggle; leaving it on makes every yautja in the world a stationary turret.
-     */
-    /**
-     * {@code /avp_predator debug cloak on|off|status} — a shortcut for the {@code predatorCloaking} gamerule.
-     * <p>
-     * ⚠ It SETS THE GAMERULE rather than keeping a flag of its own. One source of truth: the rule survives a restart,
-     * syncs on its own, and shows up in {@code /gamerule} where someone looking for it would expect it. A parallel
-     * static boolean would drift out of step with it the first time anyone used the vanilla command.
-     */
-    /**
-     * {@code /avp_predator debug hunter on|off} — promotes the nearest yautja to a HUNTER.
-     * <p>
-     * ⚠ EXISTS BECAUSE NOTHING ELSE SETS THE FLAG YET. The tier and hunting systems are still design, so without a
-     * command the 10% hunter resistance would be unreachable and therefore untested — shipped code nobody has ever seen
-     * run. This is how it gets exercised until spawning knows about hunters.
-     */
-    /**
-     * {@code /avp_predator debug tier <rank>} — sets the nearest yautja's class rank.
-     * <p>
-     * ⚠ Nothing spawns above BLOODED yet, so without this the other four tiers are unreachable and untestable — shipped
-     * numbers nobody has seen in play.
-     */
+    /** {@code /avp_predator debug tier <rank>} - sets the nearest yautja's class rank. */
     public static LiteralArgumentBuilder<CommandSourceStack> createTier() {
         var command = Commands.literal("tier");
 
@@ -84,7 +57,7 @@ public final class PredatorPathDebugCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    /** ⚠ Shared by the tier and hunter commands so they can never disagree about which yautja they mean. */
+    /** Shared by the tier and hunter commands so they always pick the same yautja (nearest within a 48-block box). */
     private static Yautja nearestYautja(CommandSourceStack source) {
         var origin = source.getPosition();
 
@@ -95,6 +68,7 @@ public final class PredatorPathDebugCommand {
             .orElse(null);
     }
 
+    /** {@code /avp_predator debug hunter on|off} - makes the nearest yautja a Hunter (10% extra resistance) or not. */
     public static LiteralArgumentBuilder<CommandSourceStack> createHunter() {
         return Commands.literal("hunter")
             .then(Commands.literal("on").executes(context -> setHunter(context, true)))
@@ -125,6 +99,10 @@ public final class PredatorPathDebugCommand {
         return Command.SINGLE_SUCCESS;
     }
 
+    /**
+     * {@code /avp_predator debug cloak on|off|status} - sets the {@code predatorCloaking} game rule itself, so there is
+     * one source of truth that survives restarts and shows in {@code /gamerule}.
+     */
     public static LiteralArgumentBuilder<CommandSourceStack> createCloak() {
         return Commands.literal("cloak")
             .executes(PredatorPathDebugCommand::cloakStatus)
@@ -164,6 +142,10 @@ public final class PredatorPathDebugCommand {
         return Command.SINGLE_SUCCESS;
     }
 
+    /**
+     * {@code /avp_predator debug caster on|off|status} - every yautja stands still and fires its caster at you. A
+     * global test harness, not a gameplay toggle.
+     */
     public static LiteralArgumentBuilder<CommandSourceStack> createCaster() {
         return Commands.literal("caster")
             .executes(PredatorPathDebugCommand::casterStatus)
@@ -225,9 +207,8 @@ public final class PredatorPathDebugCommand {
 
         PredatorPathDebug.toggle(player, enabled);
 
-        // ⚠ TURNS ON THE LOG TOO. Two separate toggles meant "I switched on path debug" reliably produced a
-        // trail and an empty log, which is the opposite of useful when the whole point is to send the log back.
-        // "path diag" still exists for the log ALONE, on a headless server where particles help nobody.
+        // Path debug turns the log on too, so a trail always comes with a log; "path diag" toggles the log alone for
+        // headless servers.
         PredatorPathDiagnostics.setEnabled(enabled);
 
         context.getSource()
@@ -244,9 +225,7 @@ public final class PredatorPathDebugCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    /**
-     * ⚠ GLOBAL, not per-player, unlike the particle trail — it writes to the server log, which has one reader.
-     */
+    /** Global, not per-player like the particle trail: it writes to the server log. */
     private static int setDiag(CommandContext<CommandSourceStack> context, boolean enabled) {
         PredatorPathDiagnostics.setEnabled(enabled);
 

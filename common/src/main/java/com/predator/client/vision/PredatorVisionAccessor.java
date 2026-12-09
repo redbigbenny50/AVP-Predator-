@@ -8,9 +8,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.EquipmentSlot;
 
 /**
- * Client-side helper that resolves the local player's currently-active vision mode by reading the predator helmet stack
- * the player is wearing. Returns {@link PredatorVisionMode#REGULAR} whenever the player is not wearing a predator
- * helmet, so taking the helmet off automatically disables any vision-driven post-effect.
+ * Resolves the local player's active vision mode from the predator helmet they wear. Returns
+ * {@link PredatorVisionMode#REGULAR} with no helmet, or when Sodium compatibility has visions disabled.
  */
 public final class PredatorVisionAccessor {
 
@@ -38,10 +37,7 @@ public final class PredatorVisionAccessor {
         return helmet.getOrDefault(PredatorDataComponents.VISION_MODE.get(), PredatorVisionMode.REGULAR);
     }
 
-    /**
-     * @return true if any non-regular vision mode is the active mode on the equipped predator helmet — i.e., the
-     *         framework's MRT-aware mixins should run. Returns false off-helmet (and during REGULAR).
-     */
+    /** @return true if a non-regular vision mode is active on the worn predator helmet */
     public static boolean isAnyVisionActive() {
         return currentVisionMode() != PredatorVisionMode.REGULAR;
     }

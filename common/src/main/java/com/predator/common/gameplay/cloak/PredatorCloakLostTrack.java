@@ -11,26 +11,16 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * What happens to a mob that was already hunting the wearer when the cloak comes back up.
- * <p>
- * ⚠ The visibility gate alone does NOT cover this. {@code getVisibilityPercent} governs ACQUIRING a target; once a mob
- * has locked on it keeps that target until something clears it. So new pursuers were correctly blind while the ones
- * that saw the melee swing kept tracking perfectly — which is what made the two-second reveal a formality.
- * <h2>The rule</h2> Rather than wiping the target the instant the field returns — which would make the reveal free —
- * each pursuer is given the wearer's LAST KNOWN POSITION and keeps hunting that. It walks to where you were, and only
- * when it arrives and finds nothing does it give up. Break away during the pursuit and it never reaches you; stand
- * still and it walks right into you.
- * <p>
- * Phantoms need no special handling despite scanning only every 60 ticks: their goal acquires through
- * {@code TargetingConditions} like everything else, so the long rescan interval just means a longer tail on an existing
- * lock — exactly what this class handles.
+ * Mobs already hunting the wearer when the cloak comes back up. {@code getVisibilityPercent} only gates acquiring a
+ * target, so each pursuer is instead sent to the wearer's last known position and gives up when it arrives and finds
+ * nothing. Move away and it never reaches you; stand still and it walks into you.
  */
 public final class PredatorCloakLostTrack {
 
     /** How close a pursuer must get to the remembered spot before it accepts the wearer is not there. */
     private static final double ARRIVAL_DISTANCE_SQ = 4.0;
 
-    /** How long a pursuer will keep hunting a remembered spot before giving up regardless. 8 seconds. */
+    /** How long a pursuer keeps hunting a remembered spot before giving up regardless: 160 ticks (8 s). */
     private static final int MAX_PURSUIT_TICKS = 160;
 
     /** How far out to look for mobs already locked onto the wearer. */
@@ -49,11 +39,7 @@ public final class PredatorCloakLostTrack {
         int nextMoveTick
     ) {}
 
-    /**
-     * Oct 9 - PERFORMANCE. Every tick, every pursuer was sent a fresh {@code moveTo} - a full path search per mob per
-     * tick toward a spot that never moves. It is now re-issued at most once a second (an unreachable spot no longer
-     * costs a failed search every tick either).
-     */
+    /** {@code moveTo} is a full path search, so it is re-issued at most once a second, not every tick. */
     private static final int REPATH_INTERVAL_TICKS = 20;
 
     /**
@@ -75,10 +61,8 @@ public final class PredatorCloakLostTrack {
     }
 
     /**
-     * Per-tick sweep over active pursuits only — no cost when nobody is chasing a cloaked wearer.
-     * <p>
-     * A pursuer drops its target once it reaches the remembered spot, or when the pursuit times out, or if the wearer
-     * stops being concealed (at which point ordinary targeting takes over again and this must get out of the way).
+     * Per-tick sweep over active pursuits only. A pursuer drops its target on reaching the spot or timing out; if the
+     * wearer is visible again, ordinary targeting takes over.
      */
     public static void tick(ServerLevel level) {
         if (PURSUITS.isEmpty()) {
@@ -92,9 +76,7 @@ public final class PredatorCloakLostTrack {
         PURSUITS.entrySet().removeIf(entry -> {
             var pursuit = entry.getValue();
 
-            // Oct 9 - FIX: this runs once per DIMENSION, and the lookup below only finds mobs in this one - so every
-            // other dimension's pursuits were thrown away on the first level ticked. Each is now handled only by the
-            // level it belongs to.
+            // Runs once per dimension and the lookup only finds mobs in this one, so skip other dimensions' pursuits.
             if (!pursuit.dimension().equals(dimension)) {
                 return false;
             }
@@ -107,7 +89,7 @@ public final class PredatorCloakLostTrack {
 
             var target = pursuer.getTarget();
 
-            // The wearer became visible again, or the mob moved on by itself — let normal targeting resume.
+            // The wearer became visible again, or the mob moved on by itself: let normal targeting resume.
             if (!(target instanceof LivingEntity wearer) || !PredatorCloak.isConcealed(wearer)) {
                 return true;
             }

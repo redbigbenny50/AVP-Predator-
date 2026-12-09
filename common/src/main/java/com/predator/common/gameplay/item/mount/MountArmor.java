@@ -6,16 +6,10 @@ import net.minecraft.world.item.AnimalArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 
 /**
- * Nov 8 - the Armorer Table's seven mount armours. [stated] "lets you use a material to make better dog or horse armor
- * using materials like iron gold diamond and netherite or veritanium shards".
- * <ul>
- * <li>Horses already have leather, iron, gold and diamond in vanilla, so the Armorer adds netherite and
- * veritanium.</li>
- * <li>Dogs only have the armadillo scute armour (64 durability), so the Armorer adds all five.</li>
- * </ul>
- * A dog's armour takes all of the damage until it breaks (vanilla), so for dogs {@link #durability} is what makes one
- * better than another. Veritanium keeps xenomorph acid off the animal entirely ({@link MountArmorItem#isAcidProof}).
- * Netherite adds knockback resistance through its material.
+ * The Armorer Table's seven mount armours: netherite and veritanium for horses (vanilla has the rest), and iron, gold,
+ * diamond, netherite and veritanium for dogs. A dog's armour takes all damage until it breaks, so for dogs
+ * {@link #durability} is what makes one better. Veritanium keeps acid off the animal
+ * ({@link MountArmorItem#isAcidProof}); netherite adds knockback resistance through its material.
  */
 public enum MountArmor {
 

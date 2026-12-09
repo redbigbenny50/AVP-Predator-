@@ -21,17 +21,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The inside of a storage piece (Stone Storage Chest and Sarcophagus: 27 slots, Lapis Inlaid Box: 9). Lives on the
- * piece's origin block only, opens vanilla's chest screen, and works with hoppers like any container.
- * <p>
- * Nov 10 - it counts who has it open, as a vanilla chest does ({@link ContainerOpenersCounter}), so the sarcophagus's
- * lid can slide: on the first opener and the last closer the sarcophagus grinds ({@link SarcophagusBlock#playLidSound})
- * and sends the open count to clients as a block event, which drives {@link #lidOpenness}. The other storage pieces
- * have no lid: for them the count only fires vanilla's container open/close game events.
+ * The inside of a storage piece (27 slots, or 9 for the Lapis Inlaid Box), on the origin block only; opens vanilla's
+ * chest screen and works with hoppers. It counts openers like a vanilla chest ({@link ContainerOpenersCounter}) so the
+ * sarcophagus lid can slide: the count goes to clients as a block event driving {@link #lidOpenness}.
  */
 public class WrightStorageBlockEntity extends RandomizableContainerBlockEntity {
 
-    /** The block event carrying the open count to clients - the same id vanilla's chest uses. */
+    /** The block event carrying the open count to clients: the same id vanilla's chest uses. */
     private static final int LID_EVENT = 1;
 
     private NonNullList<ItemStack> items;
@@ -148,8 +144,7 @@ public class WrightStorageBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     /**
-     * Re-counts the players who still have it open - scheduled by the counter, run from {@link SarcophagusBlock}'s
-     * tick.
+     * Re-counts the players who still have it open; scheduled by the counter, run from {@link SarcophagusBlock}'s tick.
      */
     public void recheckOpen() {
         if (!remove && getLevel() != null) {

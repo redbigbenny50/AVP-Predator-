@@ -13,37 +13,16 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Nov 21 - the predator mask's HUD: the red frame around the screen while the jungle predator helmet is worn.
- * <h2>His spec</h2>
- * <ul>
- * <li>[stated] his GPT concept, "this should fit right in as a hud border"; [stated] "use A the images" - his art, cut
- * into pieces (textures/gui/mask_hud), not a pixel redraw.</li>
- * <li>[stated] the top middle is a compass - N E S W letters under ticks that slide as the player turns.</li>
- * <li>[stated] the lines up and down the left and right edges are a pitch gauge - a chevron slides along them as the
- * player looks up or down; the middle tick is level.</li>
- * <li>[stated] "the triangle is added over the reticle to make it more yautja" - his triangle round the vanilla
- * crosshair (his own "+" is taken out of the art, so the vanilla crosshair and its attack indicator stay).</li>
- * <li>[stated] "show in all pred visions normal heat and em" - drawn as part of the HUD, which comes after the vision
- * has coloured the frame (GameRenderer runs the post effects before the GUI), so it is the same red in every mode.</li>
- * <li>[stated] Nov 21: "the red for the hud is good but em vision is entirely green can we change the hud elements to
- * be green so it better matches that vision mode" - red in normal and heat vision, the EM vision's own green (its
- * shader's entity green, 0, 1, 0.2) in EM. The textures are white and tinted here, so one set does both.</li>
- * <li>[stated] the {@code predMaskHud} game rule, on by default (PredatorGameRules.PRED_MASK_HUD, sent by the server in
- * MaskHudSync - game rules are not sent to clients on their own). F1 hides it with the rest of the HUD.</li>
- * </ul>
- * <h2>How it fits any screen</h2> All the numbers below are pixels of his 1670x942 concept, where the hotbar is drawn
- * at 3.19 image pixels per GUI pixel. Each piece is pinned to the edge (or the centre, or the hotbar) it sits against,
- * and the straight runs between pieces are a thin slice of his line stretched to fill the gap, so a wider or taller
- * screen gets longer lines rather than a stretched picture. On a screen smaller than the concept (in GUI pixels) the
- * whole frame is drawn smaller to fit, by {@link #scale}. The honeycomb down each side is one tile of his pattern
- * repeated, with the cells inside each bracket cut back to the edge side, as in his art.
+ * The predator mask's HUD frame, drawn while the jungle predator helmet is worn: compass along the top, pitch gauges
+ * down the sides, honeycomb edges and a triangle round the crosshair. Red, or green in EM vision.
  * <p>
- * Drawn first in the HUD (MixinGui_MaskHud), so the hotbar, hearts, crosshair, boss bars and everything else draw over
- * it, and the vignette or a pumpkin over it as over the rest of the screen.
+ * Positions are pixels of the 1670x942 concept art. Each piece is pinned to an edge, the centre or the hotbar, and the
+ * runs between are stretched slices, so larger screens get longer lines; smaller ones are scaled down by
+ * {@link #scale}. Drawn first in the HUD (MixinGui_MaskHud) so everything else draws over it.
  */
 public final class MaskHud {
 
-    /** One cut of his art: the texture and where it sat on the 1670x942 concept. */
+    /** One cut of the concept art: the texture and where it sat on the 1670x942 concept. */
     private record Piece(
         ResourceLocation texture,
         int x,
@@ -105,7 +84,7 @@ public final class MaskHud {
 
     private static final float CONCEPT_CENTER_Y = 471.0F;
 
-    /** His image pixels per GUI pixel, read off the hotbar in it (182 GUI px across 580 image px). */
+    /** Concept pixels per GUI pixel, read off the hotbar (182 GUI px across 580 concept px). */
     private static final float CONCEPT_PER_GUI = 3.19F;
 
     /** Where the hotbar's left and right edges are on the concept. */
@@ -113,11 +92,11 @@ public final class MaskHud {
 
     private static final float HOTBAR_RIGHT = CONCEPT_CENTER_X + 91.0F * CONCEPT_PER_GUI;
 
-    /** His "+" - the point his triangle is drawn round, put on the screen's centre. */
+    /** The concept's crosshair centre - the point the triangle is drawn round, put on the screen's centre. */
     private static final float TRIANGLE_CENTER_Y = 457.0F;
 
     // ---- the compass ----
-    /** His tick strip is 391 px across; it shows 90 degrees, so 45 either side of the heading. */
+    /** The tick strip is 391 px across and shows 90 degrees, so 45 either side of the heading. */
     private static final float COMPASS_PX_PER_DEGREE = 391.0F / 90.0F;
 
     private static final float COMPASS_HALF = 391.0F / 2.0F;
@@ -141,20 +120,20 @@ public final class MaskHud {
 
     private static final int TICK_CARDINAL = 20;
 
-    /** The fixed centre tick - his longest. */
+    /** The fixed centre tick - the longest. */
     private static final int TICK_CENTER = 26;
 
     /** The top of the N E S W letters, under the ticks. */
     private static final float LETTER_TOP = 138.0F;
 
-    /** [stated] red - his art's red. */
+    /** Normal and heat vision colour. */
     private static final int RED = 0xE80C13;
 
-    /** [stated] green in EM vision - the EM shader's entity green, vec3(0.0, 1.0, 0.2). */
+    /** EM vision colour - the EM shader's entity green, vec3(0.0, 1.0, 0.2). */
     private static final int EM_GREEN = 0x00FF33;
 
     // ---- the pitch gauge ----
-    /** His mid tick - looking level. */
+    /** The gauge's mid tick - looking level. */
     private static final float GAUGE_LEVEL = 452.0F;
 
     /** How far the chevron moves from level to straight up or down, concept px - within the bracket. */
@@ -168,7 +147,7 @@ public final class MaskHud {
 
     private static final float HEX_BOTTOM = 822.0F;
 
-    /** The first tile's top: his pattern repeats every 57 px, and 139 - 57 lines it up with his first row. */
+    /** The first tile's top: the pattern repeats every 57 px, and 139 - 57 lines it up with the first row. */
     private static final float HEX_FIRST_TILE = 82.0F;
 
     private static final float BRACKET_TOP = 296.0F;
@@ -187,7 +166,7 @@ public final class MaskHud {
     /** Above the corner slashes (their top). */
     private static final float READOUT_FLOOR = 846.0F;
 
-    /** [stated] the predMaskHud game rule, as the server last sent it - on until told otherwise. */
+    /** The predMaskHud game rule, as the server last sent it; game rules are not synced to clients on their own. */
     private static volatile boolean enabled = true;
 
     private MaskHud() {
@@ -341,7 +320,7 @@ public final class MaskHud {
             frame.bottom(BOTTOM_RUN_RIGHT.y())
         );
 
-        // The triangle round the crosshair: his "+" on the screen's centre.
+        // The triangle round the crosshair, centred on the screen.
         frame.draw(
             graphics,
             TRIANGLE,
@@ -443,7 +422,7 @@ public final class MaskHud {
 
             if (letter != null) {
                 graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-                // ⚠ The font takes an alpha of almost nothing as fully opaque - 8 is the floor here.
+                // The font treats a near-zero alpha as fully opaque, so 8 is the floor.
                 var alpha = Math.max(8, Math.round(fade * 255.0F));
                 graphics.pose().pushPose();
                 graphics.pose().translate(frame.center(x) - font.width(letter) / 2.0F, frame.top(LETTER_TOP), 0.0F);
@@ -505,11 +484,8 @@ public final class MaskHud {
         private final float k;
 
         /**
-         * 🚨 Nov 23 BUG FIX - a player's frame was red along the top and GREY everywhere else. The colour was set once,
-         * before the first piece, and trusted to last. It does not: the honeycomb is the first thing drawn after the
-         * top, and it cuts its bands with a scissor, which FLUSHES whatever the GUI has batched. Anything batched by
-         * another HUD element that resets the shader colour as it draws leaves it white, and every piece after that
-         * came out untinted (the textures are white). So each piece now sets the colour itself, just before it draws.
+         * Each piece sets the colour just before it draws: the honeycomb's scissor flushes the GUI batch, and another
+         * HUD element can reset the shader colour to white in between.
          */
         private float red = 1.0F;
 

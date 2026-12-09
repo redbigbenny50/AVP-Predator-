@@ -30,13 +30,12 @@ public class PredatorCreativeModeTabs {
 
     public static final BLibHolder<CreativeModeTab> BLOCKS = create(
         PredatorCreativeModeTabKeys.BLOCKS_KEY,
-        // Nov 9 - the trip mine moved to Combat; the tab now leads with the village stone.
+        // The tab leads with the village stone.
         () -> new ItemStack(PredatorBlocks.VILLAGE_BLOCKS.get(0).get()),
         BlocksCreativeModeTabInitializer.OUTPUT_CONSUMER
     );
 
-    // Nov 9 - [stated] "make sure cosmetic furniture and statues have their own tabs in creative so it doesnt flood the
-    // blocks tab". Registered right after the blocks tab, so they sit beside it.
+    // Furniture and statues get their own tabs so they don't flood the blocks tab; registered right after it.
     public static final BLibHolder<CreativeModeTab> FURNITURE = create(
         PredatorCreativeModeTabKeys.FURNITURE_KEY,
         () -> new ItemStack(com.predator.common.gameplay.wright.piece.StonePieces.SARCOPHAGUS.get()),

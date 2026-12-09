@@ -20,22 +20,12 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 
 /**
- * Draws the net shrink-wrapped over any mob caught in one, at a consistent mesh size.
- * <h2>His call: it clings to the body, it is not a cage</h2> The layer re-renders the mob's OWN model with the net
- * texture, so the mesh follows the silhouette exactly and animates with the mob for free, because it IS the mob's
- * model. A netted mob that struggles, struggles inside it.
- * <h2>⚠⚠ THE UV SCALE IS WHAT MAKES IT LOOK THE SAME ON EVERYTHING</h2> Re-rendering the mob's model means sampling the
- * net through THAT MOB'S UVs, so the net is stretched across whatever sheet it uses and lands at
- * {@code 512 / sheetSize} cells per block — an 8-cell mesh on a 64px player against a 2-cell one on a 256px dragon.
- * Multiplying the UVs by {@code sheetSize / 64} cancels it exactly, because vanilla is a consistent 16 texels per block
- * on every mob measured, making sheet size the only variable.
- * <h2>Why it flushes its own batch</h2> ⚠ The texture matrix is GLOBAL GL state applied at DRAW time, not at the time
- * vertices are queued. A {@code MultiBufferSource} batches by render type and flushes later, so setting the matrix and
- * walking away would apply it to whatever happened to be drawn at flush — possibly nothing of ours, possibly everything
- * else. Ending this one batch inside the matrix is what ties the two together.
+ * Draws the net shrink-wrapped over any netted mob by re-rendering the mob's own model with the net texture, so it
+ * follows the silhouette and animation.
  * <p>
- * ⚠ And the matrix is ALWAYS reset. Leaving it set would scale the UVs of every entity drawn afterwards in the frame —
- * a bug that would look like the whole world's textures had broken, with nothing pointing back at a net.
+ * UVs are scaled by {@link NetTextureScale} so the mesh is the same size on every texture sheet. The texture matrix is
+ * GL state applied at draw time, so this batch is flushed while it is set, and the matrix is always reset afterwards or
+ * every later entity's UVs would be scaled.
  */
 public class NetOverlayLayer<T extends Entity, M extends EntityModel<T>> extends RenderLayer<T, M> {
 
@@ -58,16 +48,15 @@ public class NetOverlayLayer<T extends Entity, M extends EntityModel<T>> extends
         float netHeadYaw,
         float headPitch
     ) {
-        // ⚠ First line is a set lookup that returns immediately. This layer is on EVERY living renderer in the game,
-        // so the not-netted case has to cost nothing.
+        // This layer is on every living renderer, so the not-netted case must return at once.
         if (!ClientNetState.isNetted(entity.getId())) {
             return;
         }
 
         var scale = NetTextureScale.forEntity(entity, this::textureFor);
-        // ⚠⚠ armorCutoutNoCull, NOT entityCutoutNoCull. This is the render type vanilla uses to draw ARMOUR over
-        // skin without z-fighting, and it is the same problem: VIEW_OFFSET_Z_LAYERING nudges the geometry toward
-        // the camera so it always wins the depth test, and EQUAL_DEPTH_TEST draws it exactly on the surface.
+        // armorCutoutNoCull, not entityCutoutNoCull: like armour over skin, it uses view-offset layering and an equal
+        // depth
+        // test to sit exactly on the surface without z-fighting.
         var type = RenderType.armorCutoutNoCull(TEXTURE);
         var scaling = scale != 1.0F;
 
@@ -77,30 +66,14 @@ public class NetOverlayLayer<T extends Entity, M extends EntityModel<T>> extends
 
         poseStack.pushPose();
 
-        // ⚠⚠ NO INFLATE. It used to scale the whole model by 1.04, and a SCALE moves a face proportionally to its
-        // distance from the model ORIGIN — so the head top (y~8) gained 0.32 units while an arm's top face (y~2
-        // from its pivot) gained only 0.08. That is not enough separation to win the depth test, which is why the
-        // TOPS of arms and small mobs like the chicken showed no net while outer sides and heads did.
-        //
-        // EQUAL_DEPTH_TEST requires the geometry to be COPLANAR with the surface it covers, and the layering state
-        // handles the separation instead. Constant coverage on every face regardless of where it sits.
+        // No inflate: scaling the model moves faces in proportion to their distance from the origin, so small parts
+        // lost the
+        // depth test. The equal depth test needs coplanar geometry; the layering state handles separation.
 
-        // ⚠ The parent model is already posed for this frame by the renderer that owns it, so the net inherits the
-        // mob's current animation with no work.
-        // ⚠⚠ A VILLAGER'S HAT IS GEOMETRY EVEN WHEN NOTHING IS DRAWN ON IT. Villagers and zombie villagers render
-        // "hat" and "hat_rim" every frame; the TEXTURES decide whether anything shows (an unemployed plains villager's
-        // hat region is transparent). The net texture has no transparent region, so those parts came out as a giant
-        // mesh headdress with a brim. Ask vanilla's own hat metadata whether the hat is real, and hide the parts for
-        // this pass only when it is not. ⚠ Villagers ONLY: for illagers, witches and everything else the part's
-        // visible flag already says whether vanilla draws it, and the net follows that as it always did.
-        //
-        // Dec 6 - AND A WITCH HAS A VILLAGER'S HAT RIM. [stated] "witches when frozen have a weird artifact on their
-        // head": a big flat sheet of frost standing off the hat. The witch's model is built on the villager's, and
-        // replacing a part keeps the old part's children, so the witch's hat still carries the villager's "hat_rim" - a
-        // 16x16 flat sheet. Its patch of the witch's texture is empty (checked: 0 of 612 texels), so nothing shows
-        // until an overlay with no empty patch is drawn on it. The wandering trader is the same (hood drawn, rim
-        // empty). So the rule above was wrong for these two: for any mob with that part that is NOT a villager, the
-        // rim is left out; villagers still go by their hat metadata.
+        // The parent model is already posed this frame. Hat parts are geometry even when their texture is empty, so the
+        // net
+        // would draw them: villagers keep the hat only if their hat metadata says it is real; any other mob with a
+        // {@code hat_rim} (witch, wandering trader) has the rim hidden.
         var hidden = entity instanceof net.minecraft.world.entity.npc.VillagerDataHolder
             ? VillagerHatMeta.hasHat(entity) ? java.util.List.<ModelPart>of() : hideHatParts(getParentModel(), true)
             : hideHatParts(getParentModel(), false);
@@ -119,7 +92,7 @@ public class NetOverlayLayer<T extends Entity, M extends EntityModel<T>> extends
         }
     }
 
-    /** ⚠ {@code getTextureLocation} is protected on the layer, so it is reached through a method reference. */
+    /** {@code getTextureLocation} is protected on the layer, so it is reached through a method reference. */
     private ResourceLocation textureFor(T entity) {
         return getTextureLocation(entity);
     }

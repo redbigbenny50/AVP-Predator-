@@ -11,22 +11,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Field report Oct 30: "i got a wrist gauntlet that went boom and isnt going away ... its not doing anything anymore
- * its just sort of stuck there" - a glowing red gauntlet left floating where a self-destruct went off.
- * <p>
- * That is the countdown BEACON (a vanilla item display, {@link GauntletBeacon}). The block entity removes it when the
- * gauntlet stops counting or the block goes - but only if the display is loaded at that moment. When the gauntlet goes
- * off through the BACKSTOP (nobody near, so the block was not ticking), {@code GauntletDestructRegistry} force-loads
- * the chunk and detonates; a freshly loaded chunk's entities arrive a little after its blocks, so the block entity's
- * clean-up (on the blast, or on its first tick when a player comes back) finds no display to remove, and the display
- * then loads on its own with nothing left to remove it. It is a plain vanilla display, so nothing else ever would.
- * </p>
- * <p>
- * Fix: the beacon polices itself. Every half second a display carrying the beacon tag checks that a COUNTING gauntlet
- * still sits on its block (or the block below - the earliest markers stood a block high) and removes itself if not.
- * This also clears beacons already stranded in worlds: they go the first time their chunk loads with this fix in. Only
- * displays with the tag are touched, so a player's own /summon displays are never affected.
- * </p>
+ * Removes stranded self-destruct beacons ({@link GauntletBeacon}, a vanilla item display). When a backstop detonation
+ * force-loads a chunk, its entities arrive after its blocks, so the block entity's clean-up can miss the display. So
+ * every half second a display with the beacon tag checks that a counting gauntlet still sits on its block (or the block
+ * below, for older markers) and removes itself if not. Displays without the tag are never touched.
  */
 @Mixin(Display.class)
 public abstract class MixinDisplay_GauntletBeaconCleanup {

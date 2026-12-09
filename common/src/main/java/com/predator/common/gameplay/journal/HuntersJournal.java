@@ -7,17 +7,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * Nov 30 - the Hunter's Journal ("Among the Hunters", Dr. Asha Revna's field notes on the yautja): who gets one and how
- * it opens.
- * <ul>
- * <li>[stated] "a manual the player spawns with if predator is installed": every player is handed one copy, once. The
- * player tag makes it once per player, not once per join, and it travels with the player's save, so a relog gives no
- * second copy. A full inventory drops it at their feet rather than losing it, as avp_alien's field manual does.</li>
- * <li>It is handed over from the level tick, once a second, never at the moment the player is added to the world: by
- * then the player is fully joined, so the new stack reaches their screen with the rest of the inventory.</li>
- * <li>The screen is client-only, so it is reached through {@link #open()}, which the client fills in at start-up. This
- * class never names a client class, so it is safe on a dedicated server (and for datagen).</li>
- * </ul>
+ * The Hunter's Journal (Dr. Asha Revna's field notes on the yautja): every player is given one copy, once (a player tag
+ * in their save), from the level tick rather than on join so the stack reaches their screen; a full inventory drops it
+ * at their feet. The screen is client-only, reached through {@link #open()} so this class is server-safe.
  */
 public final class HuntersJournal {
 

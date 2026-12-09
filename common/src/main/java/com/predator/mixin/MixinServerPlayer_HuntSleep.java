@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Refuses sleep on the nights a Hunter is coming — [stated] "you cant skip the hunt". Returns vanilla's
- * {@code OTHER_PROBLEM}, which carries no message of its own, and sends ours to the action bar instead.
+ * Refuses sleep on the nights a Hunter is coming, so the hunt can't be skipped. Returns vanilla's {@code OTHER_PROBLEM}
+ * (no message of its own) and sends ours to the action bar.
  */
 @Mixin(ServerPlayer.class)
 public abstract class MixinServerPlayer_HuntSleep {

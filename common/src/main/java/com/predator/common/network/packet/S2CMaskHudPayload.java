@@ -9,8 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 21 - the predMaskHud game rule, to one player: sent when they are first seen and whenever it changes
- * (MaskHudSync), since game rules are not sent to clients on their own.
+ * The predMaskHud game rule, to one player: sent when they are first seen and whenever it changes (MaskHudSync), since
+ * game rules are not synced to clients on their own.
  *
  * @param enabled whether the mask HUD is on in this world
  */

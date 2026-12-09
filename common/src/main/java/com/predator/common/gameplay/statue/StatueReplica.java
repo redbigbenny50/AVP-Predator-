@@ -2,7 +2,7 @@ package com.predator.common.gameplay.statue;
 
 import java.util.Locale;
 
-/** Nov 8 - what a statue's weapon is carved as. The statue itself is always stone. */
+/** What a statue's weapon is carved as. The statue itself is always stone. */
 public enum StatueReplica {
 
     STONE,

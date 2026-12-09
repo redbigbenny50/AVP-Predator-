@@ -5,10 +5,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Nov 7 - [stated] the worshipper workstation GUIs use option B: a village stone brick outer frame and a darkened
- * jungle plank inner panel, so the screens look carved from the village rather than flat. The real block textures are
- * tiled (so resource packs change them too); the plank panel is darkened so the gold and grey text and the gauges stay
- * readable, exactly as in the approved mock.
+ * Textures for the worshipper workstation GUIs: a village stone brick outer frame and a darkened jungle plank panel.
+ * The real block textures are tiled, so resource packs change them too; the planks are darkened so text and gauges stay
+ * readable.
  */
 public final class WorkstationGuiTextures {
 
@@ -16,7 +15,7 @@ public final class WorkstationGuiTextures {
 
     public static final ResourceLocation PANEL = ResourceLocation.withDefaultNamespace("textures/block/jungle_planks.png");
 
-    /** How dark the plank panel is drawn (the mock's 0.38). */
+    /** How dark the plank panel is drawn (multiplier). */
     public static final float PANEL_SHADE = 0.38F;
 
     /** Frame labels: cream, drawn with the font's own drop shadow so they read on the bricks. */

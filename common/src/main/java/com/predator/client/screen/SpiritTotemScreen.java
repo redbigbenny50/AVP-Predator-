@@ -16,10 +16,8 @@ import net.minecraft.world.item.Items;
 import java.util.Locale;
 
 /**
- * Nov 8 - the Spirit Totem, to the approved mock: SOUL and GIFT on the left, the readout of who comes back (name and
- * kind, armour, collar or saddle, owner), and CALL BACK. With a dog tag: NEW MARINE / SERVES YOU. When the gift is
- * short the last line says what it needs. A long pet name is cut to fit beside its kind (never drawn smaller); every
- * other line fits the readout's 116px.
+ * The Spirit Totem screen: SOUL and GIFT slots, a readout of who comes back, and CALL BACK. When the gift is short the
+ * last line says what it needs. A long pet name is cut, never shrunk, to fit the readout's 116px.
  */
 public class SpiritTotemScreen extends StationScreen<SpiritTotemMenu> {
 

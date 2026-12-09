@@ -10,9 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Drives the mash input for the net struggle.
  * <p>
- * ⚠ Same injection point avp_alien uses for its own struggle — HEAD of {@code handleKeybinds}. Two mods injecting the
- * same method is fine; each reads the keys and decides independently whether it applies, and only one of them can be
- * true at a time (you cannot be netted and carried off at once).
+ * Same injection point as avp_alien's own struggle (HEAD of {@code handleKeybinds}); only one can apply at a time.
  */
 @Mixin(Minecraft.class)
 public abstract class MixinMinecraft_NetStruggle {

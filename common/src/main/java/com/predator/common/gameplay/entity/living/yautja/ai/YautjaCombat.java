@@ -26,26 +26,17 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The yautja's goals and actions.
- * <h2>How an action ends</h2> ⚠⚠ {@code Action.Signal} is only ABORT or CONTINUE — there is no "done". An action
- * finishes when the WORLD STATE comes to satisfy its effect container, which means every effect must name a key some
- * sensor actually flips. An effect on a key nothing senses is an action that runs forever.
- * <h2>Masks are the concurrency model</h2> BLib runs up to five plans at once and rejects a candidate whose mask
- * overlaps a running plan's, unioned across every action in it. So the masks below are a contract about what can happen
- * simultaneously, not decoration.
+ * The yautja's combat and idle goals and actions. An action ends only when the world state satisfies its effects, so
+ * every effect must name a key some sensor flips. Masks decide which plans may run at once, so they are a contract.
  */
 public final class YautjaCombat {
 
-    /** How often it can swing. Matches the 5-tick windup the old {@code DelayedAttackGoal} was constructed with. */
+    /** Ticks between ordinary swings. */
     private static final int ATTACK_COOLDOWN_TICKS = 20;
 
     /**
-     * Ticks between battleaxe swings.
-     * <p>
-     * 🚨 WAS 14, WHICH CUT EVERY SWING OFF. Each battleaxe clip moves until 0.75 s — 15 ticks at normal speed, 17.6 at
-     * its 0.85 playback — and the next swing restarts the attack track, so at 14 no swing ever finished. That is a
-     * large part of why the combos looked like a blur. 18 lets each complete, and is still faster than a player's
-     * once-a-second — [stated] "the yautja though swings it faster than the player because they are stronger".
+     * Ticks between battleaxe swings. Each clip moves until 0.75 s (about 18 ticks at its 0.85 playback) and the next
+     * swing restarts the track, so shorter cuts swings off. Still faster than a player's.
      */
     private static final int BATTLEAXE_COOLDOWN_TICKS = 18;
 
@@ -54,8 +45,7 @@ public final class YautjaCombat {
             return BATTLEAXE_COOLDOWN_TICKS;
         }
 
-        // ⚠ The half-speed stab runs 27 ticks. At the ordinary 20 the next blow restarted the attack track before the
-        // stab finished, cutting off the very motion it was slowed down to show.
+        // The half-speed stab runs 27 ticks; the ordinary 20 would cut it off.
         if (yautja.getMainHandItem().getItem() instanceof CombiStickItem) {
             return COMBI_STICK_COOLDOWN_TICKS;
         }
@@ -82,11 +72,8 @@ public final class YautjaCombat {
     private static final double MAX_INTERCEPT_LEAD = 8.0;
 
     /**
-     * Blocks above the yautja before prey counts as elevated.
-     * <p>
-     * ⚠ Matches {@code YautjaClimb.MIN_TARGET_HEIGHT} and {@code YautjaThrowGoal.MIN_TARGET_HEIGHT}. All three are the
-     * same judgement — "that is above me, not up a step" — and they have to agree, or the yautja will walk to a trunk
-     * it then refuses to climb, or throw at prey it was about to reach.
+     * Blocks above the yautja before prey counts as elevated. Must match {@code YautjaClimb.MIN_TARGET_HEIGHT} and
+     * {@code YautjaThrowGoal.MIN_TARGET_HEIGHT}, or it walks to trunks it won't climb or throws at reachable prey.
      */
     private static final double ELEVATED_PREY_HEIGHT = 3.0;
 
@@ -96,7 +83,7 @@ public final class YautjaCombat {
     /** Blocks. How far from under the prey to look for something worth climbing. */
     private static final int CLIMB_APPROACH_RADIUS = 4;
 
-    /** ⚠ Matches YautjaClimb.MIN_WALL_HEIGHT — the climb refuses anything shorter, so do not walk to one. */
+    /** Matches YautjaClimb.MIN_WALL_HEIGHT: the climb refuses anything shorter, so do not walk to one. */
     private static final int CLIMBABLE_COLUMN_HEIGHT = 2;
 
     // -----------------------------------------------------------------------------------------------------------
@@ -108,30 +95,22 @@ public final class YautjaCombat {
         .addDesiredCondition(GOAPSensors.HAS_ATTACK_TARGET.key().asDerived(), Expressions.Boolean.isFalse())
         .build();
 
-    /**
-     * Closes the distance.
-     * <p>
-     * ⭐ Routed through {@link NeoMoveToPosAction}, which is the GOAP action that drives BLib's own pathfinder. It only
-     * does so because {@code Yautja} implements {@code PathNavigatorUser} — that interface IS the switch away from
-     * vanilla navigation, and the water behaviour hangs off which navigator the entity hands back.
-     * <p>
-     * ⚠ It aims at an INTERCEPT point rather than at the target's feet. Now that the chase outruns a sprinting player
-     * (see {@link YautjaMovement#CHASE_SPEED_MODIFIER}), pathing to where prey currently is means arriving where it
-     * used to be, every tick, forever. The xenomorphs lead their targets for the same reason.
-     */
     /** Whether the skirmish leg was reached last tick, so the next leg starts on the other side. Action-scoped. */
     private static final com.just.ai.goap.StateKey<Boolean> LEG_REACHED = com.just.ai.goap.StateKey.sensed(
         "yautja_skirmish_leg_reached"
     );
 
+    /**
+     * Closes the distance through {@link NeoMoveToPosAction} (BLib's pathfinder; {@code Yautja} is a
+     * {@code PathNavigatorUser}). Aims at an intercept point, not the prey's feet, since the chase outruns a sprinter.
+     */
     public static final Action<Yautja> MOVE_TO_TARGET = BLibAction.<Yautja>builder("YautjaMoveToTarget")
         .addMasks(ActionMasks.MOVE, ActionMasks.LOOK)
         .markInterruptible()
         .addPrecondition(GOAPSensors.HAS_ATTACK_TARGET.key(), Expressions.Boolean.isTrue())
         .addPrecondition(YautjaSensors.IS_TARGET_IN_MELEE_RANGE_KEY, Expressions.Boolean.isFalse())
-        // ⚠⚠ THE FALL-BACK LEAP'S HOLD. Without this the chase resumes on the tick it lands and walks it straight back
-        // into the crowd it just left, inside the caster's 7-block cut-off. [stated] "supress with window ending
-        // early" — YautjaFallBackGoal ends the hold itself once the distance is bought.
+        // Hold position after a fall-back leap, or the chase walks straight back into the crowd inside the caster's
+        // disengage range. YautjaFallBackGoal ends the hold once the distance is bought.
         .addPrecondition(YautjaSensors.IS_HOLDING_RANGE_KEY, Expressions.Boolean.isFalse())
         .addEffect(YautjaSensors.IS_TARGET_IN_MELEE_RANGE_KEY.asDerived(), true)
         .withPerformCallback(context -> {
@@ -149,8 +128,7 @@ public final class YautjaCombat {
             // Prey up a tree: walk to the trunk, not at the sky. See groundBeneathElevatedPrey.
             var approach = groundBeneathElevatedPrey(yautja, prey);
 
-            // Oct 16 - [stated] "strafe or jump around when using range": with a ranged weapon in hand and the prey in
-            // sight, weave in side to side with the odd hop instead of walking straight at it. See YautjaSkirmish.
+            // With a ranged weapon and the prey in sight, weave side to side with the odd hop. See YautjaSkirmish.
             if (approach == null && YautjaSkirmish.shouldSkirmish(yautja, prey)) {
                 var legReached = context.getBlackboard(com.just.ai.goap.state.Blackboard.Scope.ACTION)
                     .getOrDefault(LEG_REACHED, false);
@@ -170,8 +148,8 @@ public final class YautjaCombat {
                     return Action.Signal.CONTINUE;
                 }
 
-                // ⚠ A leg it cannot reach (a tree, a drop) swaps sides and falls through to the straight chase for this
-                // tick, so a blocked weave never stalls the approach.
+                // An unreachable leg swaps sides and falls through to the straight chase this tick, so a blocked weave
+                // never stalls.
                 YautjaSkirmish.legBlocked(yautja);
             }
 
@@ -179,13 +157,8 @@ public final class YautjaCombat {
                 context,
                 approach != null ? approach : interceptPoint(yautja, prey),
                 YautjaMovement.CHASE_SPEED_MODIFIER,
-                // ⚠⚠ THE FOURTH ARGUMENT IS allowBlockBreaking, AND THE THREE-ARG OVERLOAD PASSES FALSE.
-                // It overrides the navigator's own features per call:
-                // features.with(PathfindingFeature.BLOCK_BREAKING, allowBlockBreaking)
-                // so a yautja configured to break wood still would not, because every chase asked for the
-                // feature to be OFF. Two independent switches had to be on and neither was.
-                // ⚠ AND ONLY WHEN mobGriefing IS ON, like every vanilla mob that breaks blocks. BLib does not check the
-                // gamerule itself, so without this a server could not switch yautja block breaking off.
+                // The fourth argument is allowBlockBreaking and overrides the navigator's own setting (the three-arg
+                // overload passes false). Only with mobGriefing on: BLib does not check the gamerule itself.
                 yautja.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING)
             );
 
@@ -197,11 +170,8 @@ public final class YautjaCombat {
         .build();
 
     /**
-     * Swings.
-     * <p>
-     * Claims USE_MAIN_HAND and LOOK but NOT move — so it cannot fight the plasma caster, which claims nothing, and a
-     * yautja can be swinging at one thing while the caster burns another. That was the whole point of the caster's
-     * flagless goal, now enforced by the resolver instead of by hand.
+     * Swings. Claims USE_MAIN_HAND and LOOK but not MOVE, so it can run alongside the plasma caster, which claims
+     * nothing.
      */
     public static final Action<Yautja> MELEE_ATTACK = BLibAction.<Yautja>builder("YautjaMeleeAttack")
         .addMasks(ActionMasks.USE_MAIN_HAND, ActionMasks.LOOK)
@@ -238,10 +208,7 @@ public final class YautjaCombat {
         .build();
 
     /**
-     * Roams at walking pace.
-     * <p>
-     * ⚠ Speed 1.0, meaning the raw movement attribute — that is what makes this the STRUT and the chase the RUN. The
-     * two used to be identical, which is why the run clip never played.
+     * Roams at walking pace. Speed 1.0 (the raw attribute) is what makes this the walk and the chase the run.
      */
     public static final Action<Yautja> WANDER = BLibAction.<Yautja>builder("YautjaWander")
         .addMask(ActionMasks.MOVE)
@@ -250,63 +217,34 @@ public final class YautjaCombat {
         .withPerformCallback(context -> NeoWanderAction.perform(context, 12, 6, 1.0, arrived -> {
             NeoWanderAction.onFinish(arrived);
 
-            // Arriving is what makes the boredom goal satisfiable — see YautjaSensors.IS_BORED.
+            // Arriving is what makes the boredom goal satisfiable - see YautjaSensors.IS_BORED.
             var yautja = arrived.getActor();
             yautja.restFor(MIN_REST_TICKS + yautja.getRandom().nextInt(EXTRA_REST_TICKS));
         }))
         .withFinishCallback(NeoWanderAction::onFinish)
         .build();
 
-    /**
-     * One blow of the melee combo — slash, slash, stab, bare — with the stab piercing armour. <strong>How 10% armour
-     * piercing is actually done</strong> ⚠⚠ Vanilla has no partial armour bypass. A damage type either ignores armour
-     * completely or not at all, so "10%" cannot be expressed as a flag. Landing a second, armour-ignoring hit would not
-     * work either: the target's invulnerability window swallows it.
-     * <p>
-     * So the damage is pre-scaled instead. {@code CombatRules.getDamageAfterAbsorb} is run twice — once with the
-     * target's real armour, once with 90% of it — and the base damage multiplied by the ratio between the results. The
-     * armour then absorbs the boosted figure and what lands is exactly what 10% less armour would have let through. One
-     * hit, one event, arithmetically the real thing.
-     * <p>
-     * ⚠ An unarmoured target divides identically top and bottom, so the ratio is 1 and the stab is a normal blow. That
-     * is correct: there is nothing to pierce.
-     */
     /** {@return the attack this swing should use} */
     private static YautjaAttackAnimation selectStep(Yautja yautja, boolean armed) {
-        // ⚠⚠ SWIMMING IS A PUNCH AND NOTHING ELSE. The combo — slash, slash, stab, bare — is authored for a
-        // yautja standing on its feet: three of its four steps swing wrist blades from a braced stance that
-        // does not exist mid-water. His call, and the tester saw the punch precisely because it is the one
-        // step of the four that still reads underwater.
-        //
-        // ⚠ Gated on isSwimming(), NOT isInWater(), and the two differ. isSwimming is set from isUnderWater,
-        // which is the same condition YautjaBodyState uses to pick the swim clip — so the invariant holds both
-        // ways: whenever the body is swimming the attack is a punch, and whenever it is wading in the shallows
-        // and standing normally it still gets the full combo.
-        //
-        // ⚠ Does NOT call nextMeleeStep(), so the combo is not consumed. A yautja that punches its way across
-        // a river and reaches the bank picks the sequence back up where it left off instead of restarting.
-        // Nov 24 - [stated] "use the melee swim attack animation that was added": the swim attack, at full damage,
-        // replaces the punch. It is a Youngblood's only answer in water (it carries no darts), so it closes in and
-        // strikes with whatever it is holding.
+        // Swimming uses the swim attack at full damage: the standing combo makes no sense mid-water. Gated on
+        // isSwimming (the same test that picks the swim clip), not isInWater, so wading keeps the full combo. The combo
+        // is not consumed.
         if (yautja.isSwimming()) {
             return YautjaAttackAnimation.SWIM;
         }
 
-        // [stated] against an unarmed player a Hunter fights "bare handed putting away all its weapons including wrist
-        // blades" — the punch is the one step of the combo with no blade in it. Like the swim punch, it leaves the
-        // combo where it was.
+        // A Hunter fighting an unarmed player fights bare-handed: the punch is the combo's only bladeless step. The
+        // combo is not consumed.
         if (yautja.isHuntBareHanded()) {
             return YautjaAttackAnimation.BARE;
         }
 
-        // ⚠ The combi stick has its own combo and its own clips, so it is checked before the generic armed
-        // branch — WEAPON is the sword-and-axe swing and would look wrong on a spear.
+        // The combi stick has its own combo and clips, so check it before the generic armed branch.
         if (yautja.getMainHandItem().getItem() instanceof CombiStickItem) {
             return yautja.nextSpearStep();
         }
 
-        // ⚠ The battleaxe has its own three clips and must be checked BEFORE the generic armed branch: BattleaxeItem
-        // extends AxeItem, so the armed test below would claim it and play the one-handed weapon swing instead.
+        // The battleaxe has its own clips and extends AxeItem, so check it before the generic armed branch.
         if (yautja.getMainHandItem().getItem() instanceof BattleaxeItem) {
             return yautja.nextBattleaxeStep();
         }
@@ -315,7 +253,7 @@ public final class YautjaCombat {
     }
 
     private static void strike(Yautja yautja, LivingEntity prey) {
-        // Armed, so the whole combo is replaced by the weapon swing — see YautjaAttackAnimation.WEAPON.
+        // Armed, so the whole combo is replaced by the weapon swing - see YautjaAttackAnimation.WEAPON.
         var armed = yautja.getMainHandItem().getItem() instanceof net.minecraft.world.item.SwordItem
             || yautja.getMainHandItem().getItem() instanceof net.minecraft.world.item.AxeItem;
         var step = selectStep(yautja, armed);
@@ -323,18 +261,15 @@ public final class YautjaCombat {
         var source = yautja.damageSources().mobAttack(yautja);
         var damage = base * armourPiercingScale(prey, source, base, step.armourPiercing());
 
-        // 🚨 FACE IT FIRST. [stated] "its able to kill the skeleton with it even when the yautja is looking the
-        // opposite way." Nothing turned the body before a blow, so the swing played pointing wherever it happened to
-        // face while the damage landed on something behind it.
+        // Face the prey first, or the swing plays wherever it faces while the damage lands behind it.
         faceTarget(yautja, prey);
         yautja.playAttackAnimation(step);
         yautja.swing(InteractionHand.MAIN_HAND);
 
-        // Oct 10 - his battleaxe strike for this step of the combo, timed to peak on the impact frame. A no-op for any
-        // step that is not a battleaxe swing.
+        // The battleaxe strike sound for this step, timed to the impact frame. A no-op for non-battleaxe steps.
         com.predator.common.gameplay.item.battleaxe.BattleaxeSounds.scheduleYautjaStrike(yautja, step);
 
-        // Oct 11 - and his plasma sword swing when the armed clip is swung with the sword.
+        // And the plasma sword swing sound when the armed clip is swung with the sword.
         if (
             step == YautjaAttackAnimation.WEAPON
                 && yautja.getMainHandItem().getItem() instanceof com.predator.common.gameplay.item.PlasmaSwordItem
@@ -342,8 +277,7 @@ public final class YautjaCombat {
             com.predator.common.gameplay.item.PlasmaSwordItem.scheduleYautjaSwing(yautja, step.impactTicks());
         }
 
-        // [stated] his attack sounds "when it swings its weapons" — and the yell for "a crit". A combo's finishing
-        // blow (the step with knockback) is the yell; every other swing is a grunt, on most swings.
+        // A combo's finishing blow (the step with knockback) gets the yell; every other swing a grunt.
         if (step.knockback() > 0.0F) {
             com.predator.common.gameplay.entity.living.yautja.YautjaSounds.heavyAttack(yautja);
         } else {
@@ -356,18 +290,15 @@ public final class YautjaCombat {
             return;
         }
 
-        // ⚠⚠ HELD TO THE CLIP'S IMPACT FRAME. The hit waits for the point to arrive — see YautjaAttackAnimation.
+        // Held until the clip's impact frame. See YautjaAttackAnimation.
         yautja.setPendingStrike(prey, damage, step, yautja.tickCount + step.impactTicks());
     }
 
     /**
-     * Lands a strike that was held for its impact frame, if it still can.
-     * <p>
-     * ⚠ The prey had those ticks to move. It connects only if it is still alive, still within reach, and still IN FRONT
-     * — a blow that has swung past its target must not land behind the yautja.
+     * Lands a strike held for its impact frame, only if the prey is still alive, within reach and in front.
      */
     public static void tickPendingStrike(Yautja yautja) {
-        // ⚠ BEFORE the early return below: a swing sound plays whether or not the blow still has a target.
+        // Before the early return below: the swing sound plays whether or not the blow still has a target.
         com.predator.common.gameplay.item.battleaxe.BattleaxeSounds.tickYautja(yautja);
 
         var prey = yautja.getPendingStrikePrey();
@@ -390,24 +321,14 @@ public final class YautjaCombat {
 
     private static void land(Yautja yautja, LivingEntity prey, float damage, YautjaAttackAnimation step) {
         if (!prey.hurt(yautja.damageSources().mobAttack(yautja), damage)) {
-            // ⚠ A blow that did not land (blocked, invulnerable) makes no hit sound — the same as vanilla, which only
-            // plays its attack sound for a hit that actually dealt damage.
+            // A blow that did not land (blocked, invulnerable) makes no hit sound, as in vanilla.
             return;
         }
 
-        // 🚨 THE HIT SOUND. [stated] "when an enemy is hit with it theres no soundeffect it should make a hit sound
-        // like
-        // a sword or axe." A PLAYER's hit gets its sound from vanilla's Player.attack; a yautja's strike only ever
-        // called
-        // hurt(), so all anyone heard was the victim's own hurt noise and no weapon at all — for every yautja weapon,
-        // not just the battleaxe. It now plays the same sounds a player's hit does: the knockback clang for the spear
-        // stab, which is the combo's knockback finisher, and the strong hit for everything else.
-        // ⚠⚠ THE BATTLEAXE ALWAYS CRITS — sparks and the crit sound on every landed blow, the same as a player's. See
-        // BattleaxeItem.hurtEnemy for the ruling. The sparks are vanilla's own crit packet, broadcast to everyone
-        // watching the yautja, so they look exactly like a jump crit.
-        // [stated] the plasma sword "sets things on fire" — a yautja's plasma sword blow too. (A yautja's strike never
-        // goes
-        // through the item's own hurtEnemy, so it is done here.)
+        // A yautja's hurt() call plays no weapon sound, so play what a player's hit would: the knockback sound for the
+        // finisher, the strong hit otherwise. The battleaxe always crits (sparks and sound, see
+        // BattleaxeItem.hurtEnemy), and the plasma sword sets the target on fire here because a yautja's strike skips
+        // the item's hurtEnemy.
         if (yautja.getMainHandItem().getItem() instanceof com.predator.common.gameplay.item.PlasmaSwordItem) {
             prey.igniteForSeconds(com.predator.common.gameplay.item.PlasmaSwordItem.IGNITE_SECONDS);
         }
@@ -439,8 +360,8 @@ public final class YautjaCombat {
                 1.0F
             );
 
-        // ⚠ Applied AFTER the hurt, or vanilla's own hit knockback overwrites it. The stab is the combo finisher
-        // and the shove is what makes it one — it resets the distance a spear wants to fight at.
+        // After the hurt, or vanilla's hit knockback overwrites it. The finisher's shove resets the spear's fighting
+        // distance.
         if (step.knockback() > 0.0F) {
             var away = prey.position().subtract(yautja.position());
             prey.knockback(step.knockback(), -away.x, -away.z);
@@ -448,10 +369,8 @@ public final class YautjaCombat {
     }
 
     /**
-     * Turns body, head and facing onto the prey in one go, so the clip plays toward it.
-     * <p>
-     * ⚠ Public because the spear THROW uses it too — a throw started with the target behind used to wind up facing the
-     * wrong way and only drift round through head-look.
+     * Turns body, head and facing onto the prey at once, so the clip plays toward it. Public because the spear throw
+     * uses it too.
      */
     public static void faceTarget(Yautja yautja, LivingEntity prey) {
         var dx = prey.getX() - yautja.getX();
@@ -477,6 +396,10 @@ public final class YautjaCombat {
         return facing.dot(toPrey.normalize()) >= FRONT_ARC_COS;
     }
 
+    /**
+     * Damage multiplier that makes armour absorb as if {@code piercing} of it were gone. Vanilla has no partial armour
+     * bypass, so the damage is boosted by the ratio of the two absorb results instead. Unarmoured prey gets 1.
+     */
     private static float armourPiercingScale(LivingEntity prey, DamageSource source, float base, float piercing) {
         if (piercing <= 0.0F) {
             return 1.0F;
@@ -492,23 +415,9 @@ public final class YautjaCombat {
     }
 
     /**
-     * {@return where to path so the yautja arrives where the prey is GOING, not where it was}
-     * <p>
-     * Leads by the target's own velocity, scaled by how long the yautja will take to cover the gap at its own speed.
-     */
-    /**
-     * {@return the ground beneath prey that is above and out of reach, or null when it is reachable normally}
-     * <p>
-     * <b>⚠⚠ THIS IS WHY A YAUTJA CIRCLED A TREE INSTEAD OF CLIMBING IT.</b> The chase paths to the PREY'S POSITION, and
-     * prey standing on a canopy is a point in mid-air. BLib cannot route to mid-air, so every replan came back NO_PATH
-     * and the yautja milled about at whatever range it happened to be — never touching the trunk. And the climb only
-     * attaches to a hold it is ALREADY beside, so it never got the chance to grab.
-     * <p>
-     * Walking to the ground DIRECTLY BELOW the prey is a reachable destination and, for anything in a tree, that ground
-     * is the foot of the trunk. Arriving there puts a grippable face within reach and the climb takes over.
-     * <p>
-     * ⚠ Only when the prey is genuinely ABOVE. Redirecting a normal chase to the floor under a running player would
-     * make the yautja aim behind them every time they jumped.
+     * {@return the ground beneath prey that is above and out of reach, or null when it is reachable normally} BLib
+     * cannot path to mid-air, so for prey up a tree this walks to the trunk's foot where the climb can take over. Only
+     * when the prey is genuinely above, or a jumping player would be aimed behind.
      */
     private static @Nullable Vec3 groundBeneathElevatedPrey(Yautja yautja, LivingEntity prey) {
         if (prey.getY() - yautja.getY() < ELEVATED_PREY_HEIGHT) {
@@ -518,26 +427,20 @@ public final class YautjaCombat {
         var level = yautja.level();
         var scan = BlockPos.containing(prey.getX(), prey.getY(), prey.getZ());
 
-        // ⚠⚠ SKIPS LEAVES ON THE WAY DOWN, AND THAT IS THE WHOLE CASE THIS EXISTS FOR. LeavesBlock does not override
-        // getCollisionShape, so a leaf is a FULL COLLISION CUBE. Prey standing on a canopy therefore has "footing"
-        // directly beneath it, and a naive descent stops on the first leaf and hands back a point up in the branches
-        // — mid-air, unroutable, and the yautja circles the tree exactly as before.
+        // Skip leaves on the way down: leaves are full collision cubes, so prey on a canopy would otherwise "stand" on
+        // a point up in the branches.
         for (var drop = 0; drop < MAX_GROUND_SCAN; drop++) {
             var below = scan.below();
             var state = level.getBlockState(below);
 
             if (!state.is(BlockTags.LEAVES) && state.isCollisionShapeFullBlock(level, below)) {
-                // Oct 8 - FIX (tester: "stood and stared up at me", "unable to recognize its further connected to the
-                // pillar"). Under a TREE the first solid block below the prey is the ground, so the trunk is right
-                // there. Under a PLATFORM it is the platform the prey is standing on - this used to aim the yautja at a
-                // spot beside the prey ON TOP, which it cannot path to, so it walked to the nearest point (under the
-                // overhang) and stood there. When the "ground" found is still well above the yautja, find where the
-                // structure can actually be climbed from instead.
+                // Under a platform the first solid block is the platform itself, which the yautja cannot path onto. If
+                // the ground found is still well above the yautja, find where the structure can be climbed from
+                // instead.
                 if (scan.getY() - yautja.getY() > ELEVATED_PREY_HEIGHT) {
                     var start = ClimbStart.find(yautja, prey);
 
-                    // Oct 8 - [stated] "if it couldn't get to the player why didnt it just try to use a grenade": no
-                    // climb leads up there, or one already failed - and it has a grenade - so back off to where it can
+                    // No climb leads up there (or one already failed) and it has a grenade: back off to where it can
                     // see the prey and let the grenade goal throw. See ThrowStand.
                     if (
                         (start == null
@@ -564,15 +467,9 @@ public final class YautjaCombat {
     }
 
     /**
-     * {@return a standing spot beside something climbable near {@code ground}, or {@code ground} itself}
-     * <p>
-     * ⚠ Straight down from the prey is not necessarily beside the trunk — a canopy is far wider than the tree, so prey
-     * near its edge drops to open ground several blocks out. {@code YautjaClimb} only grabs a hold it is ALREADY
-     * adjacent to, so arriving "under the prey" is not the same as arriving somewhere it can climb.
-     * <p>
-     * This looks for a cell whose neighbour is a sturdy column and walks there instead. Falling back to the plain
-     * ground point is deliberate: even without a trunk it is a reachable destination directly under the prey, which is
-     * where the throw goal wants the yautja anyway.
+     * {@return a standing spot beside something climbable near {@code ground}, or {@code ground} itself} The climb only
+     * grabs a hold it is already beside, and a canopy is wider than its trunk. The plain ground point is still
+     * reachable and is where the throw goal wants the yautja anyway.
      */
     private static Vec3 approachBesideClimbable(Yautja yautja, BlockPos ground) {
         var level = yautja.level();
@@ -603,10 +500,8 @@ public final class YautjaCombat {
     }
 
     /**
-     * {@return whether this column is something {@code YautjaClimb} would actually grab}
-     * <p>
-     * ⚠ Same two tests the climb itself uses — a sturdy face and at least two blocks of it. Walking the yautja to a
-     * fence post it will then refuse to climb is worse than not walking it anywhere.
+     * {@return whether this column is something {@code YautjaClimb} would grab} The same tests the climb uses: a sturdy
+     * full block at least {@link #CLIMBABLE_COLUMN_HEIGHT} high.
      */
     private static boolean isClimbableColumn(Yautja yautja, BlockPos base) {
         var level = yautja.level();
@@ -622,6 +517,10 @@ public final class YautjaCombat {
         return true;
     }
 
+    /**
+     * {@return where to path so the yautja arrives where the prey is going} Leads by the prey's velocity times the time
+     * to cover the gap, capped at {@link #MAX_INTERCEPT_LEAD}.
+     */
     private static Vec3 interceptPoint(Yautja yautja, LivingEntity prey) {
         var velocity = prey.getDeltaMovement();
         var horizontal = new Vec3(velocity.x, 0.0, velocity.z);
@@ -630,8 +529,7 @@ public final class YautjaCombat {
             return prey.position();
         }
 
-        // ⚠ BLOCKS per tick, not the raw attribute. BLib scales movement speed by 3.15, so dividing a distance in
-        // blocks by the attribute silently under-led every shot by about a third.
+        // Blocks per tick, not the raw attribute, or every lead falls short.
         var blocksPerTick = YautjaMovement.chaseBlocksPerTick(
             yautja.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)
         );
@@ -643,8 +541,7 @@ public final class YautjaCombat {
         var ticksToClose = yautja.distanceTo(prey) / blocksPerTick;
         var lead = horizontal.scale(ticksToClose);
 
-        // ⚠ Capped. Prey sprinting away at long range produces a lead of tens of blocks, and pathing to a point that
-        // far past the target is how a chaser ends up running somewhere nobody is.
+        // Capped: long-range sprinting prey gives a lead of tens of blocks, past anywhere useful.
         if (lead.length() > MAX_INTERCEPT_LEAD) {
             lead = lead.normalize().scale(MAX_INTERCEPT_LEAD);
         }

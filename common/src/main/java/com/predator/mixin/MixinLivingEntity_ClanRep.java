@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Nov 29 - clan reputation from kills (ClanRepEvents). At the start of {@code dropAllDeathLoot}, as the workstation
- * deaths do: it runs once death is certain, whatever the doMobLoot rule says.
+ * Clan reputation from kills (ClanRepEvents). At the start of {@code dropAllDeathLoot}, as the workstation deaths do:
+ * it runs once death is certain, whatever the doMobLoot rule says.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_ClanRep {

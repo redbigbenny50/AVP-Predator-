@@ -7,8 +7,8 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
- * Nov 8 - a Tracker bounty carried on its Bounty Map: kill {@code need} of a quarry anywhere in the world; the honor is
- * granted on the last kill ([stated] "kills count anywhere", "honor is granted on the last kill").
+ * A Tracker bounty carried on its Bounty Map: kill {@code need} of a quarry anywhere in the world; the honor is granted
+ * on the last kill.
  *
  * @param quarry the {@link BountyQuarry} id
  * @param need   how many to kill

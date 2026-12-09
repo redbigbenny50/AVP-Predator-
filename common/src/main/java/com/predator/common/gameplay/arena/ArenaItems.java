@@ -12,22 +12,18 @@ import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.TieredItem;
 
 /**
- * Nov 8 - what may go into arena loadouts and reward sets, and the arena-only mark their copies carry.
- * <ul>
- * <li>Never: any block, any valuable ({@code arena_valuables}: diamonds, emeralds, gold, iron, netherite and kin).</li>
- * <li>Loadouts take anything else - armour, weapons, tools, food, potions, ammo.</li>
- * <li>Rewards take only weapons, ammo, food, potions, healing items and the {@code arena_rewards_allowed} tag.</li>
- * </ul>
+ * What may go into arena loadouts and reward sets, and the arena-only mark their copies carry. Blocks and valuables are
+ * never allowed; loadouts take anything else; rewards take only weapons, ammo, food, potions, healing items and the
+ * {@code arena_rewards_allowed} tag.
  */
 public final class ArenaItems {
 
     private ArenaItems() {}
 
     /**
-     * Refused everywhere: blocks and valuables, and anything a copy of which could carry real things out of the arena -
-     * items holding other items (bundles, anything with stored contents), items that make an entity that outlives the
-     * fight (spawn eggs, mob buckets, boats, minecarts, armour stands, item frames, paintings, end crystals) and the
-     * {@code arena_refused} tag (eggs, bottles o' enchanting, eyes of ender, leads, bundles; packs add more).
+     * Refused everywhere: blocks, valuables, the {@code arena_refused} tag, items holding other items or block/entity
+     * data, and items that make an entity that outlives the fight (spawn eggs, mob buckets, boats, minecarts, armour
+     * stands, hanging entities, end crystals).
      */
     public static boolean refused(ItemStack stack) {
         var item = stack.getItem();
@@ -70,8 +66,8 @@ public final class ArenaItems {
     }
 
     /**
-     * {@return a fresh arena-only copy of {@code template}} - or nothing when the template is refused (a loadout or
-     * reward saved before a rule existed, or one a data pack has since refused: old saves are never trusted).
+     * {@return a fresh arena-only copy of {@code template}}, or empty when the template is refused; old saves are
+     * re-checked against the current rules.
      */
     public static ItemStack arenaCopy(ItemStack template) {
         if (template.isEmpty() || refused(template)) {

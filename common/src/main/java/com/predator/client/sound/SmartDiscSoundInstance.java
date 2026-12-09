@@ -6,11 +6,8 @@ import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * The disc's flight hum, for as long as the disc is flying.
- * <h2>⚠⚠ WHY A TICKABLE INSTANCE AND NOT level.playSound</h2> A server-side {@code playSound} fires once and is then
- * beyond reach: it cannot follow the disc, and nothing can stop it when the disc comes home, is caught, or is dropped —
- * the hum would carry on from wherever the throw happened. This instance rides the entity, so its position updates
- * every tick and it stops ITSELF the moment the disc is gone. No packets, no bookkeeping.
+ * The disc's flight hum. A tickable instance rather than {@code level.playSound}, so it follows the disc and stops
+ * itself the moment the disc is gone.
  */
 public class SmartDiscSoundInstance extends AbstractTickableSoundInstance {
 

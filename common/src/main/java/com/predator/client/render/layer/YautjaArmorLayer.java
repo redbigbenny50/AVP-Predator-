@@ -17,19 +17,12 @@ import java.util.UUID;
 
 public class YautjaArmorLayer<T extends Yautja> implements AzRenderLayer<UUID, T> {
 
-    /**
-     * ⚠⚠ PER ARMOUR VARIANT, NOT ONE FIXED SHEET. This layer used to hardcode the base armour texture, which is the
-     * same shape as the Aug 28 cloak bug: a per-variant thing resolved from a single hardcoded location, so every
-     * yautja wore the same set no matter what it rolled.
-     * <p>
-     * ⚠ REGULAR resolves to the existing {@code yautja_jungle_armor.png} — nothing that already ships is renamed, and
-     * only ALT1 adds a suffix.
-     */
+    /** The armour texture for a variant; never hardcode one sheet, or every yautja wears the same set. */
     public static ResourceLocation armorTexture(YautjaArmorVariant variant) {
         return PredatorResources.entityTextureLocation(variant.texture());
     }
 
-    /** Resolved on first draw then cached, mirroring the body pass — RenderType memoizes, this avoids re-deriving. */
+    /** Render types per variant, resolved on first draw then cached. */
     private static final Map<YautjaArmorVariant, RenderType> CUTOUT_BY_VARIANT = new EnumMap<>(YautjaArmorVariant.class);
 
     private static final Map<YautjaArmorVariant, RenderType> TRANSLUCENT_BY_VARIANT = new EnumMap<>(YautjaArmorVariant.class);
@@ -51,16 +44,14 @@ public class YautjaArmorLayer<T extends Yautja> implements AzRenderLayer<UUID, T
         var renderPipeline = context.rendererPipeline();
 
         var isInvisible = animatable.isInvisible();
-        // ⚠ The armour set is the ENTITY's, read fresh each frame — a yautja that changes variant (a command, a
-        // future tier promotion) must not keep drawing the set it spawned in.
+        // Read fresh each frame, so a yautja that changes variant doesn't keep drawing the set it spawned in.
         var armorVariant = animatable.getArmorVariant();
         var renderType = isInvisible
             ? TRANSLUCENT_BY_VARIANT.computeIfAbsent(armorVariant, v -> RenderType.entityTranslucentCull(armorTexture(v)))
             : CUTOUT_BY_VARIANT.computeIfAbsent(armorVariant, v -> RenderType.entityCutout(armorTexture(v)));
         var vertexConsumer = context.multiBufferSource().getBuffer(renderType);
 
-        // A concealed (cloaked) yautja's buffer source drops armour passes outright, so re-rendering the whole model
-        // into it is pure waste - that re-render was ~7% of the frame with a group of cloaked yautja on screen.
+        // A cloaked yautja's buffer source drops armour passes, so skip the costly re-render into it.
         if (PredatorCloakRendering.isDiscarded(vertexConsumer)) {
             return;
         }

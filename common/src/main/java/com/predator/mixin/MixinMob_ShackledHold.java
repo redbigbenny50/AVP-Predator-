@@ -17,9 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 29 - everything a shackled mob is and does, carried on the mob itself (the net's MixinMob_NettedHold pattern): no
- * AI step, no walking of its own, can be led, never despawns, cannot strike, and is bound or freed by a right-click
- * before the mob's own interaction runs. ⚠ One field read for a mob that is not bound.
+ * Everything a shackled mob is and does, carried on the mob (like the net's MixinMob_NettedHold): no AI step, no
+ * walking of its own, can be led, never despawns, cannot strike, and is bound or freed before its own interaction runs.
+ * One field read for an unbound mob.
  */
 @Mixin(Mob.class)
 public abstract class MixinMob_ShackledHold implements ShackledMob {
@@ -49,7 +49,7 @@ public abstract class MixinMob_ShackledHold implements ShackledMob {
         }
     }
 
-    /** [stated] "they dont move on their own": the walk inputs are held at zero. */
+    /** Bound mobs don't move on their own: the walk inputs are held at zero. */
     @Inject(method = "tick", at = @At("TAIL"))
     private void avp_predator$tickShackles(CallbackInfo callback) {
         if (!avp_predator$shackled) {
@@ -61,10 +61,8 @@ public abstract class MixinMob_ShackledHold implements ShackledMob {
         self.zza = 0.0F;
         self.setSpeed(0.0F);
 
-        // Nov 29 - ⚠⚠ THE AGENT'S OFF SWITCH IS NOT SAVED. A bound xeno loaded from disk (a relog, a restart, a chunk
-        // coming back) had its GOAP agent on again and fought from inside the shackles; and other code turns it back
-        // on too (avp_alien's restoreFreedom when a facehugger lets go). Held again at once after a load, then once a
-        // second - one field read and a flag write.
+        // The GOAP agent's off switch isn't saved, and other code (avp_alien's restoreFreedom) turns it back on, so
+        // hold it again right after a load and then once a second.
         if (!self.level().isClientSide && (!avp_predator$agentHeld || self.tickCount % 20 == 0)) {
             avp_predator$agentHeld = Shackles.holdAgent(self);
         }
@@ -78,7 +76,7 @@ public abstract class MixinMob_ShackledHold implements ShackledMob {
         }
     }
 
-    /** Never despawns - not even a monster on peaceful, which persistence alone would not save. */
+    /** Never despawns, not even a monster on peaceful, which persistence alone would not save. */
     @Inject(method = "checkDespawn", at = @At("HEAD"), cancellable = true)
     private void avp_predator$shackledNeverDespawn(CallbackInfo callback) {
         if (avp_predator$shackled) {
@@ -86,7 +84,7 @@ public abstract class MixinMob_ShackledHold implements ShackledMob {
         }
     }
 
-    /** [stated] bound mobs "cant attack". */
+    /** Bound mobs can't attack. */
     @Inject(method = "doHurtTarget", at = @At("HEAD"), cancellable = true)
     private void avp_predator$shackledCannotStrike(Entity target, CallbackInfoReturnable<Boolean> callback) {
         if (avp_predator$shackled) {

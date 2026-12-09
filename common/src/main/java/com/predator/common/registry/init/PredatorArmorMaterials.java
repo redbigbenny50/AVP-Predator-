@@ -41,13 +41,10 @@ public class PredatorArmorMaterials {
         false
     );
 
-    // ---------------------------------------------------------------- Nov 8 - the Armorer Table's mount armour
-    // [stated] "better dog or horse armor using materials like iron gold diamond and netherite or veritanium shards".
-    // Body-slot defence only; each is its own material because a horse's and a dog's armour differ in protection.
-    // [stated] Nov 8 "Veritanium should have more durability than netherite" - the yautja alloy outranks netherite
-    // here as in the mod's own armour (one point above netherite): more protection and more durability.
-    // ⚠ A dog's armour soaks up ALL damage until it breaks (vanilla Wolf.actuallyHurt), so for dogs the durability on
-    // each item (MountArmor) matters far more than these numbers, which only show on the horse.
+    // ---------------------------------------------------------------- the Armorer Table's mount armour
+    // Body-slot defence only; each is its own material because horse and dog armour differ. Veritanium outranks
+    // netherite in protection and durability. A dog's armour soaks all damage until it breaks (Wolf.actuallyHurt), so
+    // for dogs the per-item durability (MountArmor) matters far more than these numbers.
 
     public static final BLibHolder<ArmorMaterial> MOUNT_NETHERITE_HORSE = mount(
         "mount_netherite_horse",

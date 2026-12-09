@@ -9,21 +9,10 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Oct 5 - the comics alliance, yautja side. [stated] "like in the comics the yautja and humans will team up to fight
- * the aliens. if the marines and yautja do encounter aliens allow them both to focus on the aliens and not eachother
- * then have a 90s truce period where the two wont attack eachother."
- * <p>
- * A yautja within {@value #CONTACT_RADIUS} blocks of a live xenomorph it would hunt - or fighting one - is in ALIEN
- * CONTACT; from then until {@value #TRUCE_SECONDS} seconds after the last contact no avp_human marine is a valid target
- * for it. That one gate covers everything: every weapon goal, the caster, the grenades and the GOAP sensor all ask
- * {@link YautjaPredicates#isValidTarget}. A Hunter on a hunt keeps its player - players are not part of the truce - but
- * leaves the marines guarding them alone while it lasts. avp_human runs the mirror image, so neither mod needs the
- * other.
- * </p>
- * <p>
- * Cost: one bounding-box query per yautja per second at most, however many times a tick the predicates ask; weak keys,
- * so a removed yautja or a closed world is collected with nothing to clean up. Server thread only.
- * </p>
+ * The yautja side of the alien truce. A yautja within {@value #CONTACT_RADIUS} blocks of a live xenomorph (or of a
+ * marine fighting one) is in contact; until {@value #TRUCE_SECONDS} seconds after the last contact, avp_human marines
+ * are not valid targets ({@link YautjaPredicates#isValidTarget}). A Hunter keeps its player. avp_human mirrors this, so
+ * neither mod needs the other. At most one box query per yautja per second; weak keys; server thread only.
  */
 public final class YautjaAlienTruce {
 
@@ -45,13 +34,8 @@ public final class YautjaAlienTruce {
     }
 
     /**
-     * {@return whether the truce spares {@code other} from this yautja} True for a marine while the truce holds -
-     * unless that marine is itself going after a yautja.
-     * <p>
-     * ⚠ Pre-merge review: each side measures contact from where it stands, so a marine further from the xenos can be
-     * outside the truce while this yautja is inside it. A marine honouring the truce never keeps a yautja as its target
-     * (avp_human drops it), so one that DOES is not honouring it, and the yautja may answer it.
-     * </p>
+     * {@return whether the truce spares {@code other} from this yautja} True for a marine while the truce holds, unless
+     * that marine is itself targeting a yautja (each side measures contact from where it stands).
      *
      * @param yautja the yautja
      * @param other  the candidate
@@ -101,10 +85,8 @@ public final class YautjaAlienTruce {
     }
 
     /**
-     * Review pass 1 - contact is a xenomorph nearby, OR a marine nearby that is itself fighting one, and the xenos that
-     * count are the SAME on both sides (every live one but an egg or a captive, worthy prey or not). Each side measures
-     * from where it stands; without this a marine near the xenos honoured the truce while a yautja a little further out
-     * did not, and only the marine would have been holding fire.
+     * Contact is a xenomorph nearby, or a nearby marine that is fighting one. The same xenos count on both sides, so a
+     * yautja a little further out still honours the truce the marine is keeping.
      */
     private static boolean isContact(LivingEntity entity) {
         return isXeno(entity)
@@ -115,14 +97,9 @@ public final class YautjaAlienTruce {
     }
 
     /**
-     * {@return whether {@code entity} is on the marines' side of the truce} By registry id, so avp_human does not have
-     * to be installed.
-     * <p>
-     * Oct 13 - avp_human split its soldiers out of the marine. [stated] "its actually ok if the yautja truce doesnt
-     * apply to the WY units": the USCM soldiers (marine, tactical marine) and the marine dog take part; the Weyland-
-     * Yutani units (wy_*) do not. This used to match ids starting with "marine", which left the tactical marine out.
-     * Mirrors avp_human's own MarineAlienTruce.
-     * </p>
+     * {@return whether {@code entity} is on the marines' side of the truce} By registry id, so avp_human need not be
+     * installed: the USCM soldiers and the marine dog count, the Weyland-Yutani units (wy_*) do not. Mirrors
+     * avp_human's MarineAlienTruce.
      *
      * @param entity the entity
      */

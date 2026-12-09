@@ -21,17 +21,11 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Nov 8 - who an arena can be fought against, grouped by mod. [stated] "The mod selection area should detect other mods
- * installed", "Bosses aren't selectable normally", "mob size should determine if a mob can fit in an arena".
- * <ul>
- * <li>Every installed mod that registers attacking mobs gets a group: its MONSTER-category mobs plus anything in
- * {@code avp_predator:arena_opponents} (the worshippers, which are not monsters).</li>
- * <li>Bosses ({@code avp_predator:arena_bosses}, which takes {@code c:bosses} too) appear only when the
- * {@code arenaBosses} game rule allows them.</li>
- * <li>A mob wider than the arena (less a block of room) or taller than its open height is listed but unavailable.</li>
- * <li>Each group is ordered weakest to strongest (by base health), which is also how MIXED climbs through it.</li>
- * </ul>
- * The registry walk is done once and kept; only the size check is per arena, when its screen opens.
+ * Who an arena can be fought against, grouped by mod: each mod's MONSTER mobs plus {@code
+ * avp_predator:arena_opponents}. Bosses ({@code avp_predator:arena_bosses}, which includes {@code c:bosses}) appear
+ * only when the {@code arenaBosses} game rule allows. Mobs too wide or tall for the arena are listed but unavailable.
+ * Groups are ordered weakest to strongest by base health. The registry walk is cached; only the size check runs per
+ * arena, when its screen opens.
  */
 public final class ArenaOpponents {
 
@@ -167,9 +161,8 @@ public final class ArenaOpponents {
     }
 
     /**
-     * The arena's open height: from the altar's floor up to the first solid block, at nine points across the border
-     * (its middle and towards each totem), taking the most open. Capped at 32. Run when the screen opens, never per
-     * tick.
+     * The arena's open height: from the floor up to the first solid block, at up to nine points (the centre and halfway
+     * to each totem), taking the most open. Capped at 32. Run when the screen opens, never per tick.
      */
     public static int openHeight(ServerLevel level, Arena arena) {
         var centre = arena.centre();

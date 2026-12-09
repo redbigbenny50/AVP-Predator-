@@ -14,28 +14,19 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Nov 29 - avp_predator's page in the faction hub (the screen itself is BLib's): the clans, as in the approved mockup.
- * <p>
- * The Jungle clan is the only clan in the game; [stated] the others "should also say works in progress". Honor, hunts
- * won and Jungle Clan reputation are this player's real numbers, asked for when the page opens; the rank and its bar
- * come from the reputation. Special hunts say work in progress.
- * </p>
+ * avp_predator's clans page in BLib's faction hub. Only the Jungle and Midnight clans have content; the rest show work
+ * in progress. Honor, hunts and reputation are this player's real numbers, requested when the page opens.
  */
 public final class PredatorFactionHub implements FactionHubModule {
 
-    /**
-     * Dec 1 - [stated] the Jungle Clan "are based on the most common predators we see in the films and ... are well
-     * versed on all weapons ... no special buffs ... they are the base yautja", hold territory shared by human
-     * expansion, favour warm tropical climates and keep the honor code. Champions are a list: [stated] "there will be
-     * additional champions not just 1 forever".
-     */
+    /** The Jungle Clan: the base yautja from the films, no special buffs. More champions may be added later. */
     private static final List<FactionHubInfo> JUNGLE_INFO = List.of(
         FactionHubInfo.text("The hunters of legend, and the clan humanity knows best. Students of every weapon, bound by the honor code."),
         FactionHubInfo.section("CLAN PROFILE:", "Unchanged stats", "50/50 ranged, melee", "Jungle biomes"),
         FactionHubInfo.section("CHAMPIONS:", "Wolf")
     );
 
-    /** Dec 1 - the Jungle Clan's story, as worded with him for the Clan History page. */
+    /** The Jungle Clan's story for the Clan History page. */
     private static final List<String> JUNGLE_STORY = List.of(
         "These are the hunters of legend, the ones humanity remembers. They stalk the steaming jungles and favor the "
             + "sweltering heat it offers. Their hunting grounds have long overlapped with humanity's spread into the galaxy, "
@@ -47,10 +38,7 @@ public final class PredatorFactionHub implements FactionHubModule {
             + "hunters in the purest sense."
     );
 
-    /**
-     * Dec 1 - how the Jungle Clan sees each other clan, in list order. ⚠ PLACEHOLDERS from the mockup until he decides
-     * them; "UNKNOWN" is drawn dim.
-     */
+    /** How the Jungle Clan sees each other clan, in list order. Placeholders until decided; "UNKNOWN" is drawn dim. */
     private static final List<String[]> JUNGLE_RELATIONS = List.of(
         new String[] { "LOST CLAN", "WARY" },
         new String[] { "WARLORD CLAN", "RIVALS" },
@@ -59,17 +47,14 @@ public final class PredatorFactionHub implements FactionHubModule {
         new String[] { "PRIMAL CLAN", "UNKNOWN" }
     );
 
-    /**
-     * Dec 2 - [stated] "i say we add it for them might as well since we wrote it" and "anything missing just put work
-     * in progress": the biome is not decided yet. [stated] "their champion is Jotun".
-     */
+    /** The Midnight Clan. Its biome is not decided yet, so that line says work in progress; its champion is Jotun. */
     private static final List<FactionHubInfo> MIDNIGHT_INFO = List.of(
         FactionHubInfo.text("Marked in ash, they live only for the hunt. Brutal blades who keep to themselves, but end every fight."),
         FactionHubInfo.section("CLAN PROFILE:", "15% less damage", "Melee, rarely dodges", "Biome: in progress"),
         FactionHubInfo.section("CHAMPIONS:", "Jotun")
     );
 
-    /** Dec 2 - the Midnight Clan's story, as worded with him. */
+    /** The Midnight Clan's story for its history page. */
     private static final List<String> MIDNIGHT_STORY = List.of(
         "When a Midnight youngling comes of age, it brings everything it has ever owned to the fire. In the Ceremony of "
             + "Ash, every trinket, trophy and keepsake of its old life is burned down to nothing. The ashes are mixed with a "
@@ -95,7 +80,7 @@ public final class PredatorFactionHub implements FactionHubModule {
         new FactionHubEntry("PRIMAL CLAN", "PRIMAL\nCLAN", FactionHubEmblem.placeholder(), WIP_INFO)
     );
 
-    /** [stated] "once they reach 2500 honor and have won 5 hunts they can turn off the automatic hunts". */
+    /** Honor and hunt wins needed before the automatic full-moon hunts can be turned off. */
     private static final int CHOOSE_HUNTS_HONOR = 2500;
 
     private static final int CHOOSE_HUNTS_WINS = 5;
@@ -107,7 +92,7 @@ public final class PredatorFactionHub implements FactionHubModule {
 
     private static volatile int jungleRep;
 
-    // Dec 1 - the Clan History page's record, as the server last said.
+    // The Clan History page's record, as the server last said.
     private static volatile int huntsLost;
 
     private static volatile int challengesWon;
@@ -178,7 +163,7 @@ public final class PredatorFactionHub implements FactionHubModule {
         }
     }
 
-    // Nov 29 - the player's hunts, as the server last said.
+    // The player's hunts, as the server last said.
     private static volatile boolean autoHunt = true;
 
     private static volatile boolean challengesUnlocked;
@@ -279,7 +264,7 @@ public final class PredatorFactionHub implements FactionHubModule {
                 break;
         }
 
-        // Dec 2 - the Midnight Clan has its description and history page; its other pages are work in progress.
+        // The Midnight Clan has its description and history page; its other pages are work in progress.
         if (entry == MIDNIGHT_ENTRY) {
             if (button == 1) {
                 return midnightHistory();
@@ -293,7 +278,7 @@ public final class PredatorFactionHub implements FactionHubModule {
         }
 
         if (entry != 0) {
-            // [stated] the other clans "should also say works in progress".
+            // The other clans are work in progress.
             var name = ENTRIES.get(entry).name();
             return new FactionHubView.Wip(
                 List.of("WORK IN PROGRESS", name, "COMING IN A LATER UPDATE"),
@@ -310,10 +295,7 @@ public final class PredatorFactionHub implements FactionHubModule {
         };
     }
 
-    /**
-     * Dec 1 - the Clan History page, as the approved mockup: the clan's story, how it sees the other clans, and this
-     * player's own record with it. [stated] ranks, fighting style and the champion section were left out.
-     */
+    /** The Clan History page: the clan's story, how it sees the other clans, and this player's record with it. */
     private static FactionHubView clanHistory() {
         var blocks = new java.util.ArrayList<FactionHubView.ArticleBlock>();
         blocks.add(new FactionHubView.Heading("THE JUNGLE CLAN"));
@@ -339,8 +321,8 @@ public final class PredatorFactionHub implements FactionHubModule {
     }
 
     /**
-     * Dec 2 - the Midnight Clan's history page: its story, its relations (work in progress) and this player's kills of
-     * its members. Hunts and challenges are the Jungle Clan's, so they are not repeated here.
+     * The Midnight Clan's history page: its story, its relations (work in progress) and this player's kills of its
+     * members. Hunts and challenges belong to the Jungle Clan, so they are not repeated here.
      */
     private static FactionHubView midnightHistory() {
         var blocks = new java.util.ArrayList<FactionHubView.ArticleBlock>();
@@ -359,10 +341,7 @@ public final class PredatorFactionHub implements FactionHubModule {
         return new FactionHubView.Article("CLAN HISTORY", blocks);
     }
 
-    /**
-     * The reputation tab: the Jungle Clan rank, the reputation and the next rank, and how it is earned and lost. The
-     * overview layout the mockup approved.
-     */
+    /** The reputation tab: the Jungle Clan rank, reputation, next rank, and how reputation is earned and lost. */
     private static FactionHubView reputation() {
         var rank = jungleRank();
         var next = rank.next();
@@ -381,7 +360,7 @@ public final class PredatorFactionHub implements FactionHubModule {
         );
     }
 
-    /** [stated] other clans' shops "say work in progress for now". */
+    /** Other clans' shops are work in progress for now. */
     private static FactionHubView otherClanShop(int entry) {
         var name = ENTRIES.get(entry).name();
         return new FactionHubView.Wip(
@@ -482,9 +461,7 @@ public final class PredatorFactionHub implements FactionHubModule {
         return shopCategory == SELL ? sellable().size() : offers().size();
     }
 
-    /**
-     * A panel title that fits its frame ([stated] text never wider than its frame): a long name loses its last word.
-     */
+    /** A panel title that fits its frame: a name too wide loses its last word. */
     private static String panelName(String name) {
         var font = net.minecraft.client.Minecraft.getInstance().font;
         var fitted = name;
@@ -808,7 +785,7 @@ public final class PredatorFactionHub implements FactionHubModule {
         var buttons = new java.util.ArrayList<String>();
         java.util.function.IntConsumer onButton = null;
 
-        // [stated] the full-moon hunts are a toggle once unlocked, and can always be turned back on.
+        // The full-moon hunts can be toggled once unlocked, and can always be turned back on.
         if (challengesUnlocked || !autoHunt) {
             buttons.add(autoHunt ? "STOP MOON HUNTS" : "START MOON HUNTS");
 

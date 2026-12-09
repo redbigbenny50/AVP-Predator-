@@ -9,9 +9,9 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 29 - the numbers the faction hub's clans page shows: this player's honor, hunts won, Jungle Clan rep, trophy
- * honor sold today, and their hunts (automatic or not, challenges unlocked, a hunt under way, the challenge called and
- * the days left to wait for the next tier and champion challenge).
+ * The numbers the faction hub's clans page shows: this player's honor, hunts won, Jungle Clan rep, trophy honor sold
+ * today, and their hunts (automatic or not, challenges unlocked, a hunt under way, the challenge called and the days
+ * left to wait for the next tier and champion challenge).
  */
 public record S2CClanHubDataPayload(
     int honor,

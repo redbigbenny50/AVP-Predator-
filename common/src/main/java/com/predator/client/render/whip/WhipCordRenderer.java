@@ -18,23 +18,21 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 /**
- * Draws a rope between two points as a strip of quads with {@code entity/whip_cord.png} tiled along it — no model, so
- * the cord can be any length and any shape. Two crossed quads per segment, so it reads as a cord from every angle.
- * <h2>The taper</h2> [stated] "if you can have the tip taper up on the hit that would be good." Width follows
- * {@link #widthAt}: thin at the hand, thinner toward the tip, then flaring at the instant of the crack.
+ * Draws a rope between two points as a strip of quads with {@code entity/whip_cord.png} tiled along it, so the cord can
+ * be any length and shape. Two crossed quads per segment read as a cord from every angle. Width follows
+ * {@link #widthAt}: thinner toward the tip, flaring at the crack.
  */
 public final class WhipCordRenderer {
 
     public static final ResourceLocation CORD_TEXTURE = PredatorResources.location("textures/entity/whip_cord.png");
 
     /**
-     * Half-width of the QUAD at the hand, blocks. ⚠ The cord you SEE is this times the fraction of the texture's width
-     * the cord occupies: whip_cord.png is 14 px of 32, so visible = 2 x 0.21 x 0.4375 = 0.1837 blocks, exactly a
-     * vanilla chain. Repaint the cord narrower and it thins; raise this to compensate.
+     * Half-width of the quad at the hand, blocks. The visible cord is 14 of whip_cord.png's 32 px, so it shows 2 x 0.21
+     * x 0.4375 = 0.18 blocks, a vanilla chain's width.
      */
     public static float BASE_WIDTH = 0.21F;
 
-    /** Multiplier at the tip when NOT snapping — a whip thins toward its end. */
+    /** Multiplier at the tip when not snapping: a whip thins toward its end. */
     public static float TIP_TAPER = 0.55F;
 
     /** First-person: how far right of centre the grip sits on the near plane. Negative for a left-handed holder. */
@@ -43,16 +41,10 @@ public final class WhipCordRenderer {
     /** First-person: how far below centre, on the near plane. */
     public static double FIRST_PERSON_DROP = -0.30D;
 
-    /**
-     * First-person: how far in front of the eyes the grip sits, blocks.
-     * <p>
-     * ⚠ This is what closes the gap at the spool: vanilla's line anchors at the ROD TIP, far up the screen, where the
-     * rod's length hides any error, while the whip's spool sits at the grip. Smaller brings the cord's root closer to
-     * your face and to the item.
-     */
+    /** First-person: how far in front of the eyes the grip sits, blocks. Smaller brings the cord's root closer. */
     public static double FIRST_PERSON_FORWARD = 0.30D;
 
-    /** How far the grip drives FORWARD at the peak of the swing, blocks. */
+    /** How far the grip drives forward at the peak of the swing, blocks. */
     public static double SWING_REACH = 0.22D;
 
     /** How far it rises at the peak of the swing, blocks. */
@@ -86,12 +78,8 @@ public final class WhipCordRenderer {
     }
 
     /**
-     * {@return where the gauntlet's chain leaves the WRIST}
-     * <p>
-     * ⚠⚠ THE OPPOSITE ARM. {@code GauntletItem.arm} puts the gauntlet on the arm opposite the main hand, so a
-     * right-hander wears it on the left — the hand anchor would draw the chain from the wrong side of the body. The
-     * offsets are otherwise the hand's, pulled in tighter because a wrist launcher sits closer to the body than a held
-     * grip does.
+     * {@return where the gauntlet's chain leaves the wrist} The gauntlet is on the arm opposite the main hand, so the
+     * hand anchor is mirrored across the body and pulled in closer.
      */
     public static Vec3 wristAnchor(LivingEntity owner, float partialTick) {
         var hand = handAnchor(owner, partialTick);
@@ -107,28 +95,17 @@ public final class WhipCordRenderer {
     }
 
     /**
-     * {@return where the cord should LEAVE THE HAND on screen}
-     * <p>
-     * ⚠⚠ THIS IS VANILLA'S FISHING-ROD ANCHOR, NOT A WORLD-SPACE GUESS. In first person the held item is drawn in VIEW
-     * space — it is not really out in the world where the eye-offset approximation put it, which is why the cord
-     * appeared to start in mid-air a metre in front of the camera rather than at the grip. Vanilla solves this for the
-     * fishing line by projecting a point on the CAMERA'S NEAR PLANE and swinging it with the attack animation; this is
-     * the same treatment. Third person uses the shoulder offset instead, as vanilla also does.
-     * <p>
-     * ⚠ The SERVER still uses {@link WhipCord#handOrigin} for hit detection. The two differ by a few centimetres at the
-     * grip and converge along the cord, which is the end that decides what gets hit.
+     * {@return where the cord leaves the hand} First person offsets the grip from the eye along the player's own axes
+     * (the held item is drawn in view space); third person uses vanilla's rod offset. The server uses
+     * {@link WhipCord#handOrigin} for hits; the two converge toward the tip.
      */
     public static Vec3 handAnchor(LivingEntity owner, float partialTick) {
         var minecraft = Minecraft.getInstance();
 
         if (owner == minecraft.player && minecraft.options.getCameraType().isFirstPerson()) {
-            // 🚨🚨 BUILT FROM THE PLAYER'S OWN AXES, NOT THE CAMERA'S NEAR PLANE. Vanilla's rod swings its anchor with
-            // yRot(swing * 0.5) / xRot(-swing * 0.7), and those rotate a WORLD-SPACE vector about the WORLD ORIGIN —
-            // so how far the root moves depends on WHICH WAY YOU ARE FACING. [stated] "when i face north it puts the
-            // chain all the way above me the other directions seem fine." A rod gets away with that flourish because
-            // its line starts metres off at the tip; a whip's cord starts at the grip, where it is glaring.
-            //
-            // right/up/forward all come from the look vector, so this lands in the same spot at every yaw.
+            // Built from the player's own axes, not vanilla's yRot/xRot on a world vector, which moves the root
+            // differently
+            // depending on which way the player faces.
             var look = owner.getViewVector(partialTick);
             var right = look.cross(new Vec3(0.0D, 1.0D, 0.0D));
 
@@ -137,11 +114,7 @@ public final class WhipCordRenderer {
             var up = right.cross(look).normalize();
             var handed = owner.getMainArm() == HumanoidArm.RIGHT ? 1.0D : -1.0D;
 
-            // ⚠⚠ THE ROOT RIDES THE SWING — IN THE PLAYER'S OWN FRAME. The held item is animated during an attack
-            // (it dips and drives forward), but a fixed offset from the eye does not move with it, so the cord sat
-            // still while the whip swung: "its not aligned with it". Vanilla does this with yRot/xRot on a
-            // world-space vector, which is exactly what broke when facing north — expressing the same motion along
-            // right/up/forward keeps it identical at every yaw.
+            // The root follows the attack swing (the held item dips and drives forward), along the player's own axes.
             var swing = Mth.sin(Mth.sqrt(owner.getAttackAnim(partialTick)) * (float) Math.PI);
 
             return owner.getEyePosition(partialTick)
@@ -150,9 +123,7 @@ public final class WhipCordRenderer {
                 .add(look.scale(FIRST_PERSON_FORWARD + swing * SWING_REACH));
         }
 
-        // ⚠⚠ THIRD PERSON IS VANILLA'S FISHING-ROD OFFSET, SIGN FOR SIGN. Mine had the same shape but the ARM SIGN
-        // INVERTED — a right-handed player got the cord off their LEFT — and it ignored both entity scale and the
-        // crouch drop, so it floated wide and low. [stated] "3rd party is not aligned right at all".
+        // Vanilla's fishing-rod third-person offset, including entity scale and the crouch drop.
         var bodyYaw = Mth.lerp(partialTick, owner.yBodyRotO, owner.yBodyRot) * DEGREES_TO_RADIANS;
         var sin = Mth.sin(bodyYaw);
         var cos = Mth.cos(bodyYaw);
@@ -178,7 +149,7 @@ public final class WhipCordRenderer {
     }
 
     /**
-     * Draws the cord through {@code points}, which are ABSOLUTE world positions; the pose stack is expected to be at
+     * Draws the cord through {@code points}, which are absolute world positions; the pose stack is expected to be at
      * the entity's origin, so each point is offset by {@code origin}.
      */
     public static void draw(

@@ -1,13 +1,12 @@
 package com.predator.common.gameplay.arena;
 
 /**
- * Nov 8 - the kinds of round, after MobArena's waves (his pick: special and champion rounds on top of the default).
+ * Kinds of round, after MobArena's waves.
  * <ul>
- * <li>DEFAULT - round + one per fighter, each mob drawn with equal chance from the pool (MobArena's "old" growth).</li>
- * <li>SPECIAL - every 4th round: ONE mob type from the pool, in a fixed big group (8 + 2 per fighter).</li>
- * <li>CHAMPION - every 10th round (it wins over a special round, as MobArena's single waves win over recurrent ones):
- * the pool's strongest mob, alone, with boss-level health ((fighters + 1) x 300, MobArena's "medium" boss health),
- * named and shown on the bar.</li>
+ * <li>DEFAULT - round + one per fighter, each mob drawn with equal chance from the pool.</li>
+ * <li>SPECIAL - every 4th round: one mob type from the pool in a big group (8 + 2 per fighter).</li>
+ * <li>CHAMPION - every 10th round (beats SPECIAL): the pool's strongest mob alone, (fighters + 1) x 300 health,
+ * named.</li>
  * </ul>
  */
 public enum ArenaRoundKind {

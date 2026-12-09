@@ -13,11 +13,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Locale;
 
 /**
- * Option B look (see {@link WorkstationGuiTextures}): stone brick frame, darkened plank panel.
- * <p>
- * The Gatherer Station screen, built to the approved mock (176x182, vanilla font, every position and colour the
- * mock's): the carved-stone panel with DYE and its GRIND bar, the crucible gauge in the liquid's own colour with a tick
- * per bucket, the colour name and MB, EMPTY, and FILL with the bucket in and the dye bucket out.
+ * The Gatherer Station screen (176x182, positions match the approved mock): stone brick frame and darkened plank panel
+ * (see {@link WorkstationGuiTextures}), DYE with its GRIND bar, the crucible gauge in the liquid's colour, and FILL.
  */
 public class GathererStationScreen extends AbstractContainerScreen<GathererStationMenu> {
 
@@ -76,7 +73,7 @@ public class GathererStationScreen extends AbstractContainerScreen<GathererStati
         g.fill(x + 1, y, x + imageWidth - 1, y + imageHeight, V_EDGE);
         g.fill(x, y + 1, x + imageWidth, y + imageHeight - 1, V_EDGE);
         g.fill(x + 1, y + 1, x + imageWidth - 1, y + imageHeight - 1, V_BG);
-        // Option B: village stone bricks inside the vanilla border.
+        // Village stone bricks inside the vanilla border.
         WorkstationGuiTextures.tile(g, WorkstationGuiTextures.FRAME, x + 1, y + 1, x + imageWidth - 1, y + imageHeight - 1, 1.0F);
         g.fill(x + 1, y + 1, x + imageWidth - 2, y + 3, V_HI);
         g.fill(x + 1, y + 1, x + 3, y + imageHeight - 2, V_HI);

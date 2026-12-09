@@ -3,43 +3,28 @@ package com.predator.common.gameplay.item.gauntlet;
 import java.util.Locale;
 
 /**
- * What a gauntlet can be set to fire.
- * <h2>His spec</h2> "cycle through the loaded ammo with shift+rightclick... it will tell you on screen which is
- * selected — dart, net, shield. If its missing the ammo it will give you an error: 'no ammo' for net and dart, 'not
- * equipped' for shield."
- * <h2>⚠ SHIELD IS NOT IN THE CYCLE</h2> [stated] "replace shield with pellet we arent ready for the shield yet." The
- * cycle is dart, fire pellet, net. The consumable flag and the "not equipped" message are kept so a device entry can
- * come back with no rewiring; a gauntlet saved with "shield" selected falls back to DART via {@link #byName}.
- * <p>
- * ⚠ The failure message is a property of the ENTRY, not one shared string: a missing consumable and a missing device
- * are different problems and should not read the same.
+ * What a gauntlet can be set to fire, cycled with shift+right-click in declaration order. A missing consumable reports
+ * "no ammo", a missing device "not equipped". An unknown saved name (such as the old "shield") falls back to DART via
+ * {@link #byName}.
  */
 public enum GauntletAmmo {
 
-    /** Consumable — lives in the ammunition slots, reports "no ammo" when the strip is empty. */
+    /** Consumable - lives in the ammunition slots. */
     DART(true, "veritanium_dart"),
-    /** Incendiary rounds. Cycles right after the dart, as the other "bullet". */
+    /** Incendiary rounds, right after the dart. */
     FIRE_PELLET(true, "fire_pellet"),
 
     NET(true, "net"),
 
-    /**
-     * The chain whip: a grapple fired from the gauntlet, NOT consumed.
-     * <p>
-     * [stated] "its a gauntlet item not consumed. It fires from the gauntlet." The consumable flag was already here for
-     * exactly this, and it also picks the right refusal message — "not equipped" rather than "no ammo", which is the
-     * truthful one for a device you either have loaded or do not.
-     */
+    /** The chain whip: a grapple fired from the gauntlet, not consumed, so a missing one reads "not equipped". */
     CHAIN_WHIP(false, "chain_whip"),
 
-    /** [stated] fired from the gauntlet; spent to fire, handed back when it returns. */
+    /** Fired from the gauntlet; spent to fire, handed back when it returns. */
     PLASMA_SHURIKEN(true, "plasma_shuriken"),
 
     /**
-     * Nov 18 - the hand caster, loaded into an ammo slot and fired from the SHOULDER. [stated] "It goes in one of the
-     * gauntlet ammo slots and is selected shift right clicking like the other ammos." Not consumed - it spends its own
-     * shots, like the hand caster in the hand - and it does not go through GauntletLauncher at all: holding right-click
-     * charges it and letting go fires (ShoulderCaster).
+     * The hand caster, loaded into an ammo slot and fired from the shoulder. Not consumed (it spends its own shots) and
+     * not fired through GauntletLauncher: hold right-click to charge, release to fire (ShoulderCaster).
      */
     PLASMA_CASTER(false, "hand_caster");
 
@@ -58,7 +43,7 @@ public enum GauntletAmmo {
         return consumable;
     }
 
-    /** {@return the registry path this fires, or null when nothing has been built for it yet} */
+    /** {@return the registry path of the item this fires} */
     public String itemPath() {
         return itemPath;
     }

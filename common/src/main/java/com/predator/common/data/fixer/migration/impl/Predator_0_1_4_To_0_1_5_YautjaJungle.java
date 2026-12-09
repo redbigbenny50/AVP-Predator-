@@ -7,15 +7,9 @@ import com.predator.PredatorResources;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
- * Renames {@code avp_predator:yautja} to {@code avp_predator:yautja_jungle} without eating anyone's world.
- * <p>
- * ⚠ THIS MIGRATION IS THE ONLY REASON THE RENAME IS SAFE. A bare registry rename is destructive in two ways: every
- * yautja already in a loaded world fails to resolve and is silently dropped, and every spawn egg sitting in an
- * inventory, chest or shulker turns to nothing. Registering both ids here means the old name still resolves and is
- * rewritten to the new one on load.
- * <p>
- * The rename is happening now because there is currently exactly ONE predator type. Once several ship, the same change
- * costs a migration per type, and any world that skipped a version loses whatever was not covered.
+ * Renames {@code avp_predator:yautja} to {@code avp_predator:yautja_jungle}. Without this, existing yautja would fail
+ * to resolve and be dropped, and their spawn eggs would turn to nothing; registering both ids lets the old name resolve
+ * and be rewritten on load.
  */
 public class Predator_0_1_4_To_0_1_5_YautjaJungle implements BLibDataMigration {
 

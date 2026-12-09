@@ -11,12 +11,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The veritanium arrow in flight. [stated] "These arrows bypass armor defense."
- * <p>
- * ⚠ The armour bypass is NOT here: vanilla builds the arrow's damage source inside AbstractArrow.onHitEntity, out of
- * reach. It lives on the VICTIM side instead — MixinLivingEntity_VeritaniumArrowArmor skips the armour step for any
- * damage whose direct entity is one of these, and Yautja does the same in its own tier-armour override. Everything else
- * is a normal arrow: speed-scaled damage, pickup, crits, Power and Punch.
+ * The veritanium arrow in flight; otherwise a normal arrow. Its armour bypass lives on the victim side
+ * ({@code MixinLivingEntity_VeritaniumArrowArmor}, and Yautja's own tier-armour override), because vanilla builds the
+ * arrow's damage source inside {@code AbstractArrow.onHitEntity}.
  */
 public class VeritaniumArrowEntity extends AbstractArrow {
 

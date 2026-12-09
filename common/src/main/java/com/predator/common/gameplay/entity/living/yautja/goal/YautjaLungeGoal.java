@@ -12,21 +12,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumSet;
 
 /**
- * The lunge: dodge.forward as a gap-closer.
- * <p>
- * Oct 16 - [stated] "the dodge forward is a lunge attack", and he chose: "Gap-closer: lunges at a target 5-10 blocks
- * away and strikes on arrival".
- * <h2>Timed to the clip</h2> dodge.forward is a full second and moves nothing itself (its root only dips), so this
- * drives the body along its frames, as authored: coiled by {@link #DRIVE_START}, lunge pose held to {@link #DRIVE_END}
- * while the yautja is carried forward, then the arms close in and the blow lands at {@link #STRIKE} - if the prey is
- * still within reach. A lunge that misses (the prey stepped aside) simply recovers; there is no second try until the
- * cooldown is up.
- * <h2>Only with a melee weapon in hand</h2> With a bow or a disc the ranged weave (YautjaSkirmish) does the closing,
- * and lunging INTO bow range would throw away the point of having one.
+ * The lunge: dodge.forward as a gap-closer at prey 5-10 blocks away, striking on arrival. The clip moves nothing
+ * itself, so this drives the body along its frames: coiled by {@link #DRIVE_START}, carried forward to
+ * {@link #DRIVE_END}, the blow at {@link #STRIKE} if the prey is still in reach. A miss just recovers. Only with a
+ * melee weapon in hand; with a bow or disc the ranged weave (YautjaSkirmish) does the closing.
  */
 public class YautjaLungeGoal extends Goal {
 
-    /** Blocks. [stated] 5-10. */
+    /** Blocks. */
     public static double MIN_RANGE = 5.0D;
 
     public static double MAX_RANGE = 10.0D;
@@ -87,8 +80,7 @@ public class YautjaLungeGoal extends Goal {
             return false;
         }
 
-        // ⚠ A clear run or nothing: a lunge into a tree trunk is a yautja headbutting a tree. A blocked run costs a
-        // short wait, so it does not probe the same wall every tick.
+        // A clear run or nothing. A blocked run costs a short wait so it does not probe the same wall every tick.
         if (!isRunClear(target)) {
             yautja.setLungeCooldown(20);
             return false;
@@ -115,13 +107,13 @@ public class YautjaLungeGoal extends Goal {
         }
 
         yautja.startEvade(YautjaEvadeClip.FORWARD);
-        // ⚠ The chase stands down for the lunge, or MOVE_TO_TARGET steers against it.
+        // The chase stands down for the lunge, or MOVE_TO_TARGET steers against it.
         yautja.setRangedHoldUntil(yautja.tickCount + YautjaEvadeClip.FORWARD.ticks());
         yautja.setLungeCooldown(COOLDOWN_TICKS + yautja.getRandom().nextInt(COOLDOWN_JITTER_TICKS + 1));
         com.predator.common.gameplay.entity.living.yautja.YautjaSounds.longJump(yautja);
     }
 
-    /** ⚠ Every tick: vanilla ticks a running goal only on alternate ticks unless asked, which would halve the lunge. */
+    /** Every tick: vanilla ticks a running goal only on alternate ticks unless asked, which would halve the lunge. */
     @Override
     public boolean requiresUpdateEveryTick() {
         return true;
@@ -139,8 +131,7 @@ public class YautjaLungeGoal extends Goal {
         yautja.getLookControl().setLookAt(prey, 60.0F, 60.0F);
 
         if (elapsed >= clip.tickAt(DRIVE_START) && elapsed < clip.tickAt(DRIVE_END)) {
-            // Re-aimed every tick at where the prey is NOW, and only as far as striking reach: it arrives in front of
-            // the prey, not through it.
+            // Re-aimed every tick at the prey, and only as far as striking reach, so it arrives in front of the prey.
             var toPrey = new Vec3(prey.getX() - yautja.getX(), 0.0D, prey.getZ() - yautja.getZ());
             var gap = toPrey.length() - Math.sqrt(YautjaSensors.meleeReachSqr(yautja)) * 0.8D;
             var ticksLeft = Math.max(1, clip.tickAt(DRIVE_END) - elapsed);

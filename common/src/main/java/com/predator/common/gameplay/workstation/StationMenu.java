@@ -14,14 +14,10 @@ import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - the base of the work-at-once workstation menus (Metalsmith, Butcher, Spirit Totem, Tracker).
- * <ul>
- * <li>Their slots live in a plain container owned by the menu. Everything left in them when the screen closes goes back
- * to the player, exactly like an anvil or grindstone, so nothing is ever stored in the world.</li>
- * <li>The screen talks to the server only through vanilla menu buttons ({@link #clickMenuButton}).</li>
- * <li>Valid while the player is within reach of the station and the station block is still there.</li>
- * </ul>
- * The player's inventory uses the standard 176-wide layout at (8, 100), hotbar at 158 - the approved mocks'.
+ * Base of the work-at-once workstation menus (Metalsmith, Butcher, Spirit Totem, Tracker). Slots live in a menu-owned
+ * container and anything left goes back to the player on close, like an anvil. The screen talks only through
+ * {@link #clickMenuButton}. Valid while the player is in reach and the station still exists. Inventory at (8,100),
+ * hotbar at 158.
  */
 public abstract class StationMenu extends AbstractContainerMenu {
 

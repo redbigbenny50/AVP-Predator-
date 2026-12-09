@@ -1,15 +1,9 @@
 package com.predator.common.gameplay.item.grenade;
 
 /**
- * The five yautja grenades — his Oct 3 spec.
- * <ul>
- * <li>{@link #EXPLOSIVE} — a TNT-sized blast.</li>
- * <li>{@link #FIRE} — half the blast, and a patch of fire that burns and spreads like any fire.</li>
- * <li>{@link #STICKY} — sticks to any block face or to a mob, beeps, and goes off three seconds later with a TNT-sized
- * blast.</li>
- * <li>{@link #FREEZE} — half the blast, and a patch of ice for about ten seconds that freezes what stands in it.</li>
- * <li>{@link #IRRADIATED} — avp_human's irradiated grenade: a much larger blast and a radiation cloud left behind.</li>
- * </ul>
+ * The five yautja grenades: {@link #EXPLOSIVE} (a TNT-sized blast), {@link #FIRE} (half the blast plus spreading fire),
+ * {@link #STICKY} (sticks to a block or mob, TNT-sized blast after three seconds), {@link #FREEZE} (half the blast plus
+ * ice for about ten seconds) and {@link #IRRADIATED} (avp_human's: a larger blast plus a radiation cloud).
  */
 public enum GrenadeKind {
 

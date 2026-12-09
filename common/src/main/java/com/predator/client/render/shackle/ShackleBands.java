@@ -17,33 +17,11 @@ import net.minecraft.world.entity.LivingEntity;
 import org.joml.Vector3f;
 
 /**
- * Nov 29 - draws the shackle bands on a bound mob, in his approved binding art (the egg tie, larger, in the shiny
- * veritanium greys).
- * <h2>Where the bands go</h2> [stated] bound mobs are "constricted around the arms and chest or upper body"; "for
- * quadrapeds have it wrap around each leg and the torso"; the runner and prowler like other four-legged mobs (the
- * crusher, "a quad prae", is too large to bind); "legs and torso" for mobs with more than four legs. Shackles bind ANY
- * mob from any mod, so the bands are placed from the mob's hitbox and turned with its body, not read from its model -
- * one rule that works for every renderer:
- * <ul>
- * <li>Default (arms and chest): two bands around the upper body, wide enough to take the arms in.</li>
- * <li>{@code #shackle_quadruped}: a band round the barrel of the body, and one round each of four legs.</li>
- * <li>{@code #shackle_upright_four_legs} (the creeper) and {@code #shackle_two_legs} (chicken, parrot, strider): a band
- * round the body and one round each leg.</li>
- * <li>{@code #shackle_eight_legs} (spiders): a band round the body and one round each of the eight legs.</li>
- * </ul>
- * A bound mob's walk animation is held at rest (MixinLivingEntity_Shackles), so vanilla legs stay inside their bands.
- * <h2>Dec 4 - the leg bands go where the legs really are</h2> [stated, tester] "The shackles do not go round the dog's
- * back legs." The four leg bands were set out evenly from the hitbox: front and back the same distance from the middle.
- * A wolf's legs are not: measured off its model, the front pair stand 0.25 blocks ahead of the middle and the back pair
- * 0.44 behind, so the back bands hung in the air between the legs. Nor was it only the dog - a fox's front legs stand
- * dead centre, a cow's back legs further out than its front. Each leg band is now put round the leg itself, read from
- * the mob's own model in the game ({@link ShackleLegs}): vanilla's mobs, and any other mod's - drawn the vanilla way or
- * with GeckoLib, AzureLib or BLib bones. A mob in none of the tags whose model stands on four or more legs is bound as
- * a four-legged mob without being tagged. A model that cannot be read keeps the even hitbox layout.
- * <p>
- * The art is a 32x12 strip that repeats every 8 pixels: each band shows the whole strip's height, and the strip is
- * repeated along the band at the same pixel size, so the links are never stretched.
- * </p>
+ * Draws the shackle bands on a bound mob. Shackles bind any mob from any mod, so bands are placed from the hitbox,
+ * turned with the body: two round the upper body by default, or one round the body plus one per leg for the
+ * {@code #shackle_*} leg tags. Leg bands go round each leg as read from the mob's model ({@link ShackleLegs}); an
+ * untagged mob whose model stands on four or more legs is bound as four-legged, and an unreadable model falls back to
+ * an even hitbox layout. The 32x12 art repeats every 8 pixels along the band so links never stretch.
  */
 public final class ShackleBands {
 
@@ -81,7 +59,7 @@ public final class ShackleBands {
         poseStack.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot)));
         var pose = poseStack.last();
 
-        // Dec 4 - a mob in none of the tags is laid out from its own model: how many legs it stands on.
+        // An untagged mob is laid out from its own model: how many legs it stands on.
         var tagged = type.is(PredatorEntityTypeTags.SHACKLE_QUADRUPED)
             || type.is(PredatorEntityTypeTags.SHACKLE_EIGHT_LEGS)
             || type.is(PredatorEntityTypeTags.SHACKLE_UPRIGHT_FOUR_LEGS)
@@ -115,8 +93,7 @@ public final class ShackleBands {
         } else if (type.is(PredatorEntityTypeTags.SHACKLE_EIGHT_LEGS) || ownLegs >= 6) {
             ring(pose, consumer, light, 0.0F, h * 0.5F, 0.0F, w * 0.25F + GAP, h * 0.28F + GAP, band, Axis3.Z);
 
-            // Dec 6 - a cuff round each leg where the leg really is (ShackleLegs.liveAnkles): a spider's legs slope
-            // out and down, and the eight cuffs set out from the hitbox hung in the air under its body.
+            // A cuff round each leg where the leg really is: a spider's legs slope out and down.
             var ankles = ShackleLegs.liveAnkles(entity);
 
             if (ankles.length >= 6) {
@@ -185,8 +162,7 @@ public final class ShackleBands {
                 ring(pose, consumer, light, x * w * 0.2F, h * 0.12F, 0.0F, w * 0.1F + GAP, w * 0.1F + GAP, band * 0.6F, Axis3.Y);
             }
         } else if (ownLegs >= 4) {
-            // Dec 4 - in none of the tags, but its own model stands on four or more legs (another mod's deer, a
-            // ravager): bound as a four-legged mob, round the barrel and each leg, with nobody having to tag it.
+            // Untagged, but its model stands on four or more legs: bound as four-legged, round the barrel and each leg.
             ring(pose, consumer, light, 0.0F, h * 0.715F, 0.0F, w * 0.5F + GAP, h * 0.215F + GAP, band, Axis3.Z);
             legRings(entity, partialTick, pose, consumer, light, band * 0.7F, false);
         } else {
@@ -205,7 +181,7 @@ public final class ShackleBands {
     private static final float MIN_LEG_BAND = 0.04F;
 
     /**
-     * Dec 4 - a band round each leg of the mob's own model ({@link ShackleLegs}).
+     * A band round each leg of the mob's own model ({@link ShackleLegs}).
      *
      * @param frontArms true for a mob tagged four-legged: if its model has fewer than four legs, its arms are its front
      *                  legs (our runner and prowler), and get a band each too

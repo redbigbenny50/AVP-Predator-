@@ -9,12 +9,12 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 18 - a shoulder caster's state, to everyone tracking the shooter: whether it is charging (for the hold loop) and
- * what it is aimed at (for the lasers and the three dots every other player sees).
+ * A shoulder caster's state, to everyone tracking the shooter: whether it is charging (for the hold loop) and what it
+ * is aimed at (for the lasers and the three dots every other player sees).
  *
  * @param entityId    the shooter
  * @param charging    whether the button is held
- * @param chargeTicks how long a full charge takes on this caster - when the hold loop starts
+ * @param chargeTicks how long a full charge takes on this caster, i.e. when the hold loop starts
  * @param targetId    the target, or -1
  * @param locked      whether the lock has closed
  */

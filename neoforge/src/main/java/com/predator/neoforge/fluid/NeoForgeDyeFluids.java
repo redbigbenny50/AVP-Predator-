@@ -19,9 +19,8 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * NeoForge's half of the dye liquids: one FluidType per colour (NeoForge requires one on every fluid) carrying its
- * still/flow textures, and the factory that makes common code build these subclasses. Same pattern as avp_human's
- * NeoForgeLatexFluid. ⚠ register() and installFactory() must both run BEFORE Predator.initialize().
+ * NeoForge's half of the dye liquids: one FluidType per colour with its textures, and the factory that makes common
+ * code build these subclasses. register() and installFactory() must both run before Predator.initialize().
  */
 public final class NeoForgeDyeFluids {
 
@@ -48,15 +47,12 @@ public final class NeoForgeDyeFluids {
                             .canSwim(true)
                             .canExtinguish(true)
                             .supportsBoating(true)
-                            // Nov 8 - dye counts as water, so it keeps farmland wet like water does. On Fabric that
-                            // comes from
-                            // the minecraft:water tag; NeoForge asks the FluidType instead, and its default is "no".
+                            // Dye keeps farmland wet like water. Fabric gets this from the water tag; NeoForge asks
+                            // the FluidType, which defaults to no.
                             .canHydrate(true)
                             // Never makes new sources (the default, stated so nobody flips it): no infinite dye.
                             .canConvertToSource(false)
-                            // ⚠ 1.0, not NeoForge's default 0.5: Fabric has no fall modifier, and falls must hurt the
-                            // same on
-                            // both loaders (avp_human found this with latex).
+                            // 1.0, not NeoForge's default 0.5, so falls hurt the same as on Fabric.
                             .fallDistanceModifier(1.0F)
                     ) {
 

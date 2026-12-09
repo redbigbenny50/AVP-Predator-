@@ -8,14 +8,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Takes the scene-colour copy at the exact moment terrain is finished and entities have not started.
- * <p>
- * Anchored on the {@code "entities"} profiler constant in {@code renderLevel} rather than on a method call, because the
- * constant is stable across Sodium — which replaces the terrain rendering underneath it but leaves {@code renderLevel}
- * and its profiler sections intact.
- * <p>
- * Ordering is the whole point: a copy taken after entities would contain the cloaked body, and refracting your own
- * previous silhouette produces feedback smearing.
+ * Takes the scene-colour copy after terrain and before entities, so the copy never contains the cloaked body (which
+ * would smear). Anchored on the {@code "entities"} profiler constant in {@code renderLevel}, which survives Sodium.
  */
 @Mixin(LevelRenderer.class)
 public abstract class MixinLevelRenderer_SceneColorCapture {
@@ -31,13 +25,13 @@ public abstract class MixinLevelRenderer_SceneColorCapture {
         org.joml.Matrix4f projectionMatrix,
         CallbackInfo callbackInfo
     ) {
-        // Oct 9: the camera and both matrices let the copy be limited to the part of the screen a cloak covers.
+        // The camera and both matrices let the copy be limited to the part of the screen a cloak covers.
         PredatorSceneColor.capture(camera, frustumMatrix, projectionMatrix);
     }
 
     /**
-     * Closes the level-render window. Anything drawn after this — inventory previews, screen entity renders — must not
-     * take the refraction path, because those use GUI matrices and screen-space sampling is meaningless there.
+     * Closes the level-render window. Anything drawn after it (inventory previews, screen entities) must not refract:
+     * they use GUI matrices, so screen-space sampling is meaningless.
      */
     @Inject(method = "renderLevel", at = @At("RETURN"))
     private void predator$endLevelRender(CallbackInfo callbackInfo) {

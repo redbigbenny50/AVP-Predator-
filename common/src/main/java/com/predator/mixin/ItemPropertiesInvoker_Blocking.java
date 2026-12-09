@@ -8,9 +8,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 /**
- * Nov 8 - vanilla registers item model properties (its shield's {@code blocking}) through a private method; this opens
- * it, on both loaders, so the worshipper shields switch to their blocking model exactly like vanilla's shield. The same
- * invoker avp_alien uses for its head shields, under this mod's own name.
+ * Opens vanilla's private item-property registration on both loaders: shield blocking, dye colours, bow pull stages and
+ * the whip's extended sprite. The same invoker avp_alien uses for its head shields, under this mod's own name.
  */
 @Mixin(ItemProperties.class)
 public interface ItemPropertiesInvoker_Blocking {

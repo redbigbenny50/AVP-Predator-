@@ -15,13 +15,8 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Everything the Wright Table can make, in catalog order.
- * <p>
- * Phase 1 holds the Honour pieces that are plain block models. Each later phase adds its set here; nothing else in the
- * table, the menu, the screen or the recipe viewers needs to change when it does.
- * <h2>Costs</h2> A cost line is an exact item and a count, checked when crafting starts and paid when each piece
- * finishes. They come from the four material groups he named (dyes and colourful items, the village stone, stripped
- * jungle logs, jungle planks) plus bone, leather, wool and the metals and gems where a piece shows them.
+ * Everything the Wright Table can make, in catalog order. Adding a set here is all the table, menu, screen and recipe
+ * viewers need. A cost line is an exact item and count, checked when crafting starts and paid when each piece finishes.
  */
 public final class WrightCatalog {
 
@@ -46,17 +41,12 @@ public final class WrightCatalog {
     }
 
     /**
-     * @param label     the screen's short upper-case name - it must fit beside the footprint above the preview, so it
-     *                  is reworded short rather than ever drawn smaller (the GUI text rule)
-     * @param footprint shown right of the label: {@code 1X1}, {@code 2X1} or {@code WALL}
-     */
-    /**
-     * One thing a catalog table can make.
-     * <p>
-     * Nov 8 - shared by every catalog table (Wright, Armorer, Mason; see {@link CatalogKind}), so the result is any
-     * item, not only a furniture block, and the set is an index into that table's own set list.
+     * One thing a catalog table can make. Shared by every catalog table (Wright, Armorer, Mason; see
+     * {@link CatalogKind}), so the result is any item, and the set is an index into that table's own set list.
      *
-     * @param set an index into {@link CatalogKind#setLabels()} of the table that makes it
+     * @param set       an index into {@link CatalogKind#setLabels()} of the table that makes it
+     * @param label     the screen's short upper-case name; reworded short rather than drawn smaller to fit
+     * @param footprint shown right of the label: {@code 1X1}, {@code 2X1} or {@code WALL}
      */
     public record Design(
         int index,
@@ -181,7 +171,7 @@ public final class WrightCatalog {
             cost(Items.GOLD_NUGGET, 3)
         );
 
-        // Nov 7 - holders that take real items, and the relics (which show their own).
+        // Holders that take real items, and the relics (which show their own).
         add(
             "skull_rack",
             WrightSet.HONOUR,
@@ -252,7 +242,7 @@ public final class WrightCatalog {
             cost(Items.IRON_INGOT, 2)
         );
 
-        // Nov 7 - skin displays: one leather each, pick the skin.
+        // Skin displays: one leather each, pick the skin.
         for (var skin : com.predator.common.gameplay.wright.display.Skin.values()) {
             add(
                 skin.blockId(),
@@ -264,13 +254,12 @@ public final class WrightCatalog {
             );
         }
 
-        // Nov 7 - skull stands: a polished village-stone plinth and an iron post, one size per skull group.
-        // Nov 8 - the stone and ornate pieces (Temple, Homes, Village, Ornate).
+        // The stone and ornate pieces (Temple, Homes, Village, Ornate).
         for (var entry : com.predator.common.gameplay.wright.piece.StonePieces.CATALOG) {
             add(entry.id(), entry.set(), entry.block(), entry.label(), entry.footprint(), entry.costs());
         }
 
-        // Nov 8 - the arena: made at the Wright Table, in the Temple set.
+        // The arena: made at the Wright Table, in the Temple set.
         add(
             "arena_altar",
             WrightSet.TEMPLE,
@@ -294,7 +283,7 @@ public final class WrightCatalog {
             cost(Items.RED_DYE, 1),
             cost(Items.CYAN_DYE, 1)
         );
-        // Nov 10 - the ovomorph pedestal: the altar's stone, terracotta-trimmed, with an iron lid and lift.
+        // The ovomorph pedestal: the altar's stone, terracotta-trimmed, with an iron lid and lift.
         add(
             "ovomorph_pedestal",
             WrightSet.TEMPLE,

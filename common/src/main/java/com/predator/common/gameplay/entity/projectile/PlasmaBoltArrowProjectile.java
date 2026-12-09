@@ -23,26 +23,18 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
 /**
- * The plasma bow's bolt: a red charge that BURSTS on whatever it meets.
- * <p>
- * [stated] "it doesnt lodge the bolts into objects they burst against them and enemies in red particles" and "it flies
- * through leaves like the caster bolt does destroying them in its path".
- * <h2>⚠ An arrow that refuses to behave like one</h2> It extends {@code AbstractArrow} for the flight, draw-power
- * scaling and crit handling a bow expects — but an arrow's defining habits are exactly what he ruled out, so lodging,
- * pickup and the drop are all suppressed below. Extending the thing and then removing three behaviours is still far
- * less code than reimplementing flight.
+ * The plasma bow's bolt: a red charge that bursts on whatever it meets and burns through leaves. Extends
+ * {@code AbstractArrow} for the flight and bow handling, with lodging, pickup and the drop suppressed.
  */
 public class PlasmaBoltArrowProjectile extends AbstractArrow {
 
     /** Blocks per tick at a full draw. */
     public static final float LAUNCH_SPEED = 3.2F;
 
-    /**
-     * Damage before the tech multiplier. [stated] 6, "if 6 adds up to be too deadly to a player we can lower it to 4".
-     */
+    /** Damage before the tech multiplier. */
     public static double BASE_DAMAGE = 6.0D;
 
-    /** [stated] "Max at full charge. Half at lowest." */
+    /** Full damage at full charge, half at the lowest. */
     private static final float MINIMUM_DAMAGE_SCALE = 0.5F;
 
     /** The tier-scaled damage before the draw is applied. */
@@ -51,12 +43,8 @@ public class PlasmaBoltArrowProjectile extends AbstractArrow {
     private static final Vector3f BURST_COLOUR = new Vector3f(0.94F, 0.16F, 0.16F);
 
     /**
-     * A bolt that has met nothing by now bursts on its own: 5 seconds, 320 blocks at launch speed.
-     * <p>
-     * Nov 28 - a bolt has no gravity, so nothing ever brought a missed one down, and WATER slows an arrow to a stop
-     * within a few blocks: a server perf report showed 53 of them hanging motionless in the sea more than an hour after
-     * they were fired, each still ticking. Two exits close that: this lifetime, and {@link #STALLED_SPEED_SQR}.
-     * </p>
+     * A bolt that has met nothing by now bursts on its own: 5 seconds, 320 blocks at launch speed. With no gravity, a
+     * missed bolt (or one stopped in water, see {@link #STALLED_SPEED_SQR}) would otherwise tick forever.
      */
     private static final int MAX_FLIGHT_TICKS = 100;
 
@@ -74,27 +62,24 @@ public class PlasmaBoltArrowProjectile extends AbstractArrow {
     }
 
     /**
-     * Scales the bolt's damage by how far the bow was drawn.
-     * <p>
-     * ⚠⚠ DAMAGE, NOT SPEED. Vanilla bows scale VELOCITY with draw, which is right for an arrow and wrong for a charged
-     * weapon — a half-drawn bolt drifted across the room. The bolt always flies at {@link #LAUNCH_SPEED} now, and the
-     * draw decides how hard it lands: HALF damage at the minimum charge, FULL at a complete draw.
+     * Scales the bolt's damage, not its speed, by how far the bow was drawn: half at the minimum, full at a complete
+     * draw. It always flies at {@link #LAUNCH_SPEED}.
      */
     public void setChargeDamage(float power) {
         var scale = MINIMUM_DAMAGE_SCALE + (1.0F - MINIMUM_DAMAGE_SCALE) * Mth.clamp(power, 0.0F, 1.0F);
 
-        // ⚠ Scales the REMEMBERED base, not whatever the field holds — scaling a scaled value would compound.
+        // Scales the remembered base, not the field, so repeated calls don't compound.
         setBaseDamage(chargeBaseDamage * scale);
     }
 
     private void configure(LivingEntity shooter) {
-        // ⚠ TECH, not thrown: the bow supplies the charge, so tier here means better equipment.
+        // Tech damage, not thrown: the bow supplies the charge, so tier means better equipment.
         chargeBaseDamage = YautjaTier.scaleTech(shooter, (float) BASE_DAMAGE);
 
         setBaseDamage(chargeBaseDamage);
         setSoundEvent(SoundEvents.GENERIC_EXTINGUISH_FIRE);
 
-        // ⚠ NEVER PICKED UP. There is no bolt item to give back.
+        // Never picked up: there is no bolt item to give back.
         pickup = Pickup.DISALLOWED;
     }
 
@@ -111,22 +96,14 @@ public class PlasmaBoltArrowProjectile extends AbstractArrow {
 
     @Override
     protected void onHitEntity(@NotNull EntityHitResult result) {
-        // [stated, agreed] a true 6 before tier scaling — see hitFlat. It was hitting for ~20 at Youngblood and ~52 at
-        // Clan Leader, and a player's full draw for ~20 plus the crit bonus.
+        // A true BASE_DAMAGE before tier scaling; see hitFlat.
         hitFlat(result);
         burst();
     }
 
     /**
-     * Makes vanilla's arrow hit deal exactly {@code getBaseDamage()}, flat.
-     * <p>
-     * 🚨🚨 VANILLA MULTIPLIES AN ARROW'S DAMAGE BY ITS SPEED — AbstractArrow.onHitEntity deals ceil(speed x base). So a
-     * "base" of 6 flying at 3.2 hit for ~20, and every number set on this projectile was silently ~2-3x what was meant.
-     * Setting the base to (intended / current speed) for the duration of the hit makes that product come out to exactly
-     * the intended damage, whatever the projectile has slowed to — then the real base is put back.
-     * <p>
-     * ⚠ The random crit-arrow bonus vanilla adds on top (up to half the damage again, plus two) is suppressed for the
-     * hit too, so the number is the number.
+     * Makes vanilla's arrow hit deal exactly {@code getBaseDamage()}. Vanilla deals ceil(speed x base), so the base is
+     * set to intended / speed for the hit and then restored. The random crit bonus is suppressed too.
      */
     private void hitFlat(EntityHitResult result) {
         var intended = getBaseDamage();
@@ -145,9 +122,8 @@ public class PlasmaBoltArrowProjectile extends AbstractArrow {
     }
 
     /**
-     * ⚠⚠ BURNS THROUGH FOLIAGE, STOPS ON EVERYTHING ELSE. Same ruling the plasma caster follows: a leaf is destroyed
-     * and the bolt CARRIES ON, so it can reach prey in a canopy while punching a hole through the branches. Dropless,
-     * because dropping saplings from every shot would turn a weapon into a harvesting tool.
+     * Burns through leaves (destroyed without drops, so it is not a harvesting tool) and stops on everything else, like
+     * the plasma caster.
      */
     @Override
     protected void onHitBlock(@NotNull BlockHitResult result) {
@@ -162,11 +138,11 @@ public class PlasmaBoltArrowProjectile extends AbstractArrow {
         burst();
     }
 
-    /** ⚠ No lodging: an arrow would stick here and wait to be collected. This one is simply gone. */
+    /** No lodging: the bolt bursts and is gone. */
     private void burst() {
         if (!level().isClientSide) {
             spawnBurstParticles(position(), 12);
-            // [stated] "hit plays when it actually hits something and bursts into particles".
+            // The hit sound plays only when it actually hits something and bursts.
             level()
                 .playSound(
                     null,
@@ -188,7 +164,7 @@ public class PlasmaBoltArrowProjectile extends AbstractArrow {
         }
     }
 
-    /** ⚠ It must never sit in the world waiting to be picked up, so a bolt that somehow lands simply expires. */
+    /** A bolt that somehow lands expires rather than waiting to be picked up. */
     @Override
     public void tick() {
         super.tick();

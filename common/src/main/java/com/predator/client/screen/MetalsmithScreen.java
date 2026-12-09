@@ -8,9 +8,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * Nov 8 - the Metalsmith Table, to the approved mock: WEAPON and EDGE on the left, the arrow to the output, HONE, and
- * the readout - the edge it will get ("DIAMOND EDGE / +2 DAMAGE / 96 HITS") and, when the weapon already has one, what
- * it replaces ("WAS +1 / 12 LEFT"). Every line fits the readout's 71px in the vanilla font (measured).
+ * The Metalsmith Table screen: WEAPON and EDGE slots, HONE, and a readout of the new edge and, if the weapon already
+ * has one, what it replaces. Every line fits the readout's 71px in the vanilla font.
  */
 public class MetalsmithScreen extends StationScreen<MetalsmithMenu> {
 

@@ -4,17 +4,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Nov 8 - the Mason's 40 statues, exactly as approved in the concept renders (Nov 7): ten yautja, four busts, three
- * worshippers, four xenomorph prey and nineteen vanilla mobs. Stone only; the five that hold a weapon have it carved as
- * a stone, iron or gold replica ([stated] "weapons held by statues can be gold or iron replicas; the statue holding
- * them stays stone"), picked with the Mason Table's toggle.
- * <p>
- * Generated from the statue exporter, which rebuilt each approved render as an AzureLib model: the pose is baked into
- * the bones, and the parts drawn at another scale (the combi-sticks, the queen's head, the facehugger, the parrot, the
- * elder guardian) sit under one scale bone each, listed here - so no cube in any statue has a decimal size.
- * <p>
- * Each statue carries its plinth width (1 for a 1x1 plinth, 2 for a 2x2 base) and its height in blocks (the model's
- * top, rounded up).
+ * The Mason's 40 statues: ten yautja, four busts, three worshippers, four xenomorph prey and nineteen vanilla mobs.
+ * Stone only; the five that hold a weapon have it carved as a stone, iron or gold replica, picked with the Mason
+ * Table's toggle. Poses are baked into the AzureLib models; parts drawn at another scale sit under one scale bone each
+ * (listed here), so no cube has a decimal size. Each carries its plinth width and its height in blocks.
  */
 public enum StatueKind {
 

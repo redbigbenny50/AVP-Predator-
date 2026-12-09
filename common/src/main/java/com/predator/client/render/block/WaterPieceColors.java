@@ -11,13 +11,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Nov 9 - the water in the village's water pieces looks like normal water ([stated] "can we make any water look like
- * water right now it has its own texture the players want it to look like normal water").
- * <p>
- * Their water faces use vanilla's own animated water textures (water_still; water_flow for the fountain's falling
- * stream), which are grey and semi-transparent: vanilla tints them per biome through a block colour and draws them
- * translucent. These pieces do the same - tint index 0 on their water faces, coloured here, and the translucent layer -
- * so swamp water is swamp-green like any other water. Items use vanilla's default water blue.
+ * Biome water tint for the village's water pieces. Their water faces use vanilla's grey water textures on tint index 0
+ * and the translucent layer, so they match real water in every biome. Items use vanilla's default water blue.
  */
 public final class WaterPieceColors {
 

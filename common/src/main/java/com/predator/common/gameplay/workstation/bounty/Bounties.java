@@ -24,16 +24,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Nov 8 - the Tracker's bounties. [stated] "put a map in the gui and it gives you 3 bounties to choose from like a
- * enchanting table you complete them for honor"; kills count anywhere in the world; honor is granted on the last kill.
- * <ul>
- * <li>Offers: three bounties from the hunter's tier, the same at every Tracker Table until one is taken, then a fresh
- * three (an enchanting table's reshuffle). The roll is seeded by the player and how many they have taken, so it
- * survives relogs without storing the offers.</li>
- * <li>Tier: from honor - below a third of the hunt threshold tier 1, below two thirds tier 2, else tier 3.</li>
- * <li>A kill by the player (or their arrow, trident...) counts toward the first unfinished Bounty Map in their
- * inventory for that quarry. The last kill pays the honor and uses the map up.</li>
- * </ul>
+ * The Tracker's bounties. Three offers from the player's tier, the same at every Tracker Table until one is taken, then
+ * a fresh roll seeded by the player and their taken count (so nothing is stored). A kill by the player anywhere counts
+ * toward their first unfinished Bounty Map for that quarry; the last kill pays the honor and uses up the map.
  */
 public final class Bounties extends SavedData {
 
@@ -43,7 +36,7 @@ public final class Bounties extends SavedData {
 
     private final Map<UUID, Integer> taken = new HashMap<>();
 
-    /** Nov 29 - the in-game day each player last took a bounty on, and how many they took that day. */
+    /** The in-game day each player last took a bounty on, and how many they took that day. */
     private final Map<UUID, Long> takenDay = new HashMap<>();
 
     private final Map<UUID, Integer> takenToday = new HashMap<>();
@@ -59,8 +52,8 @@ public final class Bounties extends SavedData {
     }
 
     /**
-     * ⚠ The data fixer must not be null: vanilla's {@code DimensionDataStorage.readTagFromDisk} calls it with no null
-     * check (checked in its bytecode), so a null one crashes the SECOND time the world loads. Same type as HonorLedger.
+     * The data fixer must not be null: {@code DimensionDataStorage.readTagFromDisk} uses it unchecked, so a null one
+     * crashes the second time the world loads.
      */
     public static Bounties get(MinecraftServer server) {
         return server.overworld()
@@ -71,11 +64,10 @@ public final class Bounties extends SavedData {
             );
     }
 
-    /** {@return 1, 2 or 3 from the player's honor} */
+    /** {@return 1, 2 or 3 from the player's Jungle Clan rank} */
     public static int tier(MinecraftServer server, UUID player) {
-        // Nov 29 - [stated] bounties follow the Jungle Clan rank of the clan the Tracker's worshippers belong to (only
-        // the Jungle Clan for now): Prey and Marked tier 1, Worthy and Honored tier 2, Proven and above tier 3. Read
-        // from the saved rep, so it works for a player who is offline too. The old honor rule is gone.
+        // Below Worthy tier 1, Worthy and Honored tier 2, Proven and above tier 3. Read from saved rep, so it works
+        // offline.
         var rank = com.predator.common.gameplay.clan.ClanRank.of(
             com.predator.common.gameplay.clan.ClanReputation.get(server)
                 .entry(player)
@@ -120,7 +112,7 @@ public final class Bounties extends SavedData {
         return offers;
     }
 
-    /** Nov 29 - admin: today's bounty count starts again. */
+    /** Admin: today's bounty count starts again. */
     public void resetToday(UUID player) {
         takenToday.remove(player);
         takenDay.remove(player);
@@ -144,18 +136,17 @@ public final class Bounties extends SavedData {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Nov 29 - the daily limit. [stated] "there should be a daily limit to bounties ... id say 5 one game day"
+    // The daily limit on taking bounties.
     // ------------------------------------------------------------------------------------------------------------
 
-    /** The overworld's day number, the same clock the Youngblood Challenge uses. */
+    /** The overworld's day number, the same clock the hunt challenges use. */
     private static long day(MinecraftServer server) {
         return server.overworld().getDayTime() / 24000L;
     }
 
     /**
-     * {@return how many more bounties this player may take today, or -1 when the limit is off} Bounties are paid on the
-     * last kill, so the limit is on TAKING them: maps already held always pay. A different day number - a new day, or
-     * the clock set backwards - starts the count again.
+     * {@return how many more bounties this player may take today, or -1 when the limit is off} The limit is on taking:
+     * maps already held always pay. A different day number (a new day, or the clock set back) restarts the count.
      */
     public int leftToday(MinecraftServer server, UUID player) {
         var limit = YautjaHonorConfig.bountyDailyLimit();
@@ -175,7 +166,7 @@ public final class Bounties extends SavedData {
 
     /** {@code victim} was killed by {@code player}: counts toward their first unfinished Bounty Map for it. */
     public static void onKill(ServerPlayer player, LivingEntity victim) {
-        // Nov 8 - arena kills are not real hunts (their mobs drop nothing either): they never count toward a bounty.
+        // Arena kills are not real hunts: they never count toward a bounty.
         if (com.predator.common.gameplay.arena.ArenaFights.isArenaMob(victim)) {
             return;
         }

@@ -18,11 +18,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 8 - a workstation that is also a catalog table (the Armorer Table): the same block model and shape as before, now
- * holding the Wright Table's store, outputs and craft queue ({@link WrightTableBlockEntity}, whose catalog follows this
- * block). Still the job site that gives a worshipper its profession.
- * <p>
- * Breaking it drops everything in its store and outputs, like the Wright Table.
+ * A workstation that is also a catalog table (the Armorer Table): it holds the Wright Table's store, outputs and craft
+ * queue ({@link WrightTableBlockEntity}, whose catalog follows this block) and is still the job site that gives a
+ * worshipper its profession. Breaking it drops everything in its store and outputs.
  */
 public class CatalogStationBlock extends WrightDecorBlock implements EntityBlock {
 

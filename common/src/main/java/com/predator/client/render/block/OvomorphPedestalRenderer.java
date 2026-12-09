@@ -14,17 +14,9 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 10 - draws the ovomorph pedestal from its centre block, and the egg inside it.
- * <ul>
- * <li>BLib's block renderer moves to the block's bottom centre and turns the model by FACING; a diagonal pedestal turns
- * a further 45 degrees, as a diagonal statue does.</li>
- * <li>The lid halves ({@code gLidLeft}, {@code gLidRight}) and the lift ({@code gLift}) are moved every frame from the
- * pedestal's opening progress - the same timeline as the {@code open} animation in the Blockbench model. BLib draws a
- * bone moved by MINUS its X position (RenderUtil.translateMatrixToBone), so the right half takes a negative X to slide
- * outward, exactly as the animation's keyframes do.</li>
- * <li>The egg inside is the real egg, rebuilt from its saved data and drawn standing on the lift: its own renderer
- * draws its strain, size and tie binding, and it shows through the cut-outs in the lid while shut.</li>
- * </ul>
+ * Draws the ovomorph pedestal from its centre block, and the real egg standing on its lift. A diagonal pedestal turns a
+ * further 45 degrees. The lid halves and lift are posed every frame from the opening progress (the Blockbench
+ * {@code open} timeline); BLib moves a bone by minus its X position, so the right half takes a negative X to slide out.
  */
 public class OvomorphPedestalRenderer extends AzBlockEntityRenderer<OvomorphPedestalBlockEntity> {
 

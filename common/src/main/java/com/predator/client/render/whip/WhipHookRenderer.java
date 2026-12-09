@@ -13,24 +13,17 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Draws the grapple: the hook itself as a flat billboard, and the cord running back to the owner's hand — sagging,
- * because a thrown line sags, unlike the lash which is driven taut.
- */
+/** Draws the grapple: the hook as a flat billboard, and the cord back to the owner's wrist. */
 public class WhipHookRenderer extends EntityRenderer<WhipHookEntity> {
 
-    /** ⚠ The CHAIN WHIP's own art now — the grapple is the gauntlet's device, not part of the whip. */
+    /** The chain whip's tip art; the grapple is the gauntlet's device. */
     private static final ResourceLocation HOOK_TEXTURE = PredatorResources.location("textures/entity/chain_whip_tip.png");
 
-    /** Likewise the cord: the grapple draws its own chain, while the whip's lash keeps whip_cord.png. */
+    /** The grapple's own chain; the whip's lash keeps whip_cord.png. */
     public static final ResourceLocation CHAIN_TEXTURE = PredatorResources.location("textures/entity/chain_whip_cord.png");
 
     /**
-     * How far the middle of the line droops, blocks per block of length.
-     * <p>
-     * ⚠ ZERO BY DEFAULT — [stated] "the grapple needs to be straighter ... basically is like the hookshot from zelda."
-     * A hookshot is a rigid line, not a rope: sag read as slack on something that is under tension. Raise it if you
-     * ever want a slack-rope look while the hook is in flight.
+     * How far the middle of the line droops, blocks per block of length. Zero: the grapple is a rigid hookshot line.
      */
     public static double SAG = 0.0D;
 
@@ -91,9 +84,7 @@ public class WhipHookRenderer extends EntityRenderer<WhipHookEntity> {
         int packedLight
     ) {
         var hookPos = hook.getPosition(partialTick);
-        // ⚠⚠ THE WRIST, NOT THE HAND. The grapple fires from the GAUNTLET now, and the gauntlet is worn on the arm
-        // OPPOSITE the main hand — so a right-hander's chain leaves their left wrist. Using the hand anchor here
-        // would draw the chain from the wrong arm entirely.
+        // The wrist, not the hand: the grapple fires from the gauntlet, worn on the arm opposite the main hand.
         var hand = WhipCordRenderer.wristAnchor(owner, partialTick);
         var span = hand.subtract(hookPos);
         var droop = span.length() * SAG;
@@ -111,10 +102,7 @@ public class WhipHookRenderer extends EntityRenderer<WhipHookEntity> {
         poseStack.popPose();
     }
 
-    /**
-     * ⚠⚠ NEVER FRUSTUM-CULLED. The hook is small and its cord spans up to 32 blocks back to the hand; culling on the
-     * HOOK's own box would drop the cord whenever the hook left the frustum. Never cull.
-     */
+    /** Never frustum-culled: the cord runs far back to the owner, so culling on the hook's small box would drop it. */
     @Override
     public boolean shouldRender(
         @NotNull WhipHookEntity entity,

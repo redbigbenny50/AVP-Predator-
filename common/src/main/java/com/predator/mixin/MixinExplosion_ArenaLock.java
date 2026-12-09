@@ -10,9 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Nov 8 - an explosion leaves a fighting arena's blocks (and its altar and totems) standing. Inert until a fight runs.
- */
+/** An explosion leaves a fighting arena's blocks (and its altar and totems) standing. Inert until a fight runs. */
 @Mixin(Explosion.class)
 public abstract class MixinExplosion_ArenaLock {
 

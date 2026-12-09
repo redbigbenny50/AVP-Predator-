@@ -19,19 +19,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The ovomorph pedestal's centre: the egg inside it, and how far it is open.
- * <p>
- * <b>Opening</b> is one 48-tick progress (2.4 s, the {@code open} animation in the Blockbench model): the lid lifts 1
- * px over the gold trim (ticks 0-5), its halves slide apart 8.1 px (5-20), then the lift raises the egg 15.4 px to the
- * top (20-48). Closing is the same timeline backwards, so power lost half-way simply reverses from where it is. At 48 a
- * held egg is released - untied, on top of the pedestal, its lead or cord dropped beside it.
- * <p>
- * <b>The egg</b> is held as its saved entity data (the way avp_alien's peaceful stasis holds aliens), so it keeps its
- * strain, genes and tie. Only {@code compatibility.avp_alien.PedestalEggs} puts it in and takes it out, and only with
- * avp_alien installed.
- * <p>
- * <b>Sync.</b> Clients get the progress, the direction (powered) and the egg's data whenever one of them changes, and
- * run the same timeline themselves between updates. ⚡ The tick does nothing while the pedestal is fully open or shut.
+ * The ovomorph pedestal's centre: the egg inside and how far it is open. Opening is a 48-tick timeline (lid lifts,
+ * halves slide, lift rises) that runs backwards when unpowered; at 48 the egg is released untied on top. The egg is
+ * held as saved entity data, moved only by {@code PedestalEggs} with avp_alien installed. Clients run the timeline
+ * between syncs; the tick idles when fully open or shut.
  */
 public class OvomorphPedestalBlockEntity extends BlockEntity {
 
@@ -162,8 +153,7 @@ public class OvomorphPedestalBlockEntity extends BlockEntity {
             return;
         }
 
-        // One attempt: the only failures (a type that no longer exists, or the same egg already in the world) are
-        // permanent and logged there, so the data is let go either way rather than retried every tick.
+        // One attempt: the possible failures are permanent (and logged), so the data is let go rather than retried.
         com.predator.compatibility.avp_alien.PedestalEggs.release(serverLevel, worldPosition, egg, true);
         egg = null;
         changed();
@@ -252,13 +242,8 @@ public class OvomorphPedestalBlockEntity extends BlockEntity {
     }
 
     /**
-     * Nov 11 fix - the egg spun while rising. [stated] "the egg spins when its rising. it should not spin like at all".
-     * The renderer turns a living entity by blending its PREVIOUS facing into its current one over the frame
-     * (Mth.rotLerp(partialTick, yBodyRotO, yBodyRot) in BLib's entity renderer). A real egg ticks, which copies current
-     * into previous every tick, so the blend does nothing; this one is only drawn, never ticked, so its previous facing
-     * stayed at 0 while its current one was the saved facing - every frame swept between the two: the spin. Every
-     * facing, previous and current, is pinned to the egg's own saved facing, which is also the facing it is released
-     * with, so it neither turns while rising nor snaps when it comes out.
+     * Pins every facing, previous and current, to the egg's saved facing. The display egg is never ticked, so otherwise
+     * the renderer's blend from previous (0) to current would spin it.
      */
     private static void pinFacing(Entity entity) {
         var yaw = entity.getYRot();

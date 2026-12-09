@@ -31,12 +31,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Server-authoritative cloak runtime. Owns which entities have their field up, the damage the field has absorbed, the
- * melee-reveal window and the overload cooldown — and pushes every change out to tracking clients.
- * <p>
- * All state here is <em>transient</em> by design. Engagement is derived each tick from "is a cloaking device still in
- * this player's inventory", which is exactly the rule asked for: drop it, or stash it in a chest, and the field drops.
- * That also means nothing has to be persisted, and a relog comes back uncloaked, which is the safe default.
+ * Server-authoritative cloak runtime: which entities are cloaked, absorbed damage, the melee-reveal window and the
+ * overload cooldown, pushed to tracking clients. The state is transient; a player is cloaked only while a cloaking
+ * device is in their inventory, and the on/off flag and cooldown are stored on the device itself.
  */
 public final class PredatorCloakManager {
 
@@ -46,10 +43,10 @@ public final class PredatorCloakManager {
         throw new UnsupportedOperationException();
     }
 
-    /** Per-player throttle for the device-less scan path — see the note in {@code tickPlayer}. */
+    /** Per-player throttle for the device-less scan path - see the note in {@code tickPlayer}. */
     private static final java.util.Map<java.util.UUID, Integer> NO_DEVICE_NEXT_SCAN = new java.util.HashMap<>();
 
-    /** One second: past the join window in which a payload can be lost, imperceptible to the player. */
+    /** One second: past the join window in which a payload can be lost. */
     private static final int RESYNC_DELAY_TICKS = 20;
 
     private static final class Runtime {
@@ -72,10 +69,7 @@ public final class PredatorCloakManager {
 
         private boolean broadcastState;
 
-        /**
-         * Entity id the runtime was last seen under. Entity ids are reassigned on every login, so a mismatch means this
-         * is a NEW session for the same UUID.
-         */
+        /** Entity id the runtime was last seen under. Ids change on every login, so a mismatch means a new session. */
         private int lastEntityId = -1;
     }
 
@@ -92,7 +86,7 @@ public final class PredatorCloakManager {
     // Per-tick sweep
     // ---------------------------------------------------------------------------------------------------------------
 
-    /** Registered against {@code preLevelTick}. Cheap: one pass over the level's players, no entity-wide scan. */
+    /** Registered against {@code preLevelTick}. One pass over the level's players. */
     public static void tickLevel(Level level) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
@@ -111,33 +105,23 @@ public final class PredatorCloakManager {
     private static void tickPlayer(ServerPlayer player, int now) {
         var runtime = RUNTIMES.get(player.getUUID());
 
-        // ⚠ RUNTIMES is static and survives leaving a world, because in singleplayer the integrated server restarts
-        // inside the same game process. So on relog the map still holds the PREVIOUS session's entry, saying cloaked
-        // with broadcastState already true — the restore branch below never ran, and setCloaked early-returned because
-        // it thought the client already knew. Server said cloaked, client had just cleared its cache on world change,
-        // and nothing ever re-synchronised them: the cloak silently vanished and the state was inconsistent from then
-        // on. Entity ids are reassigned per login, so a mismatch is a reliable "this is a new session" signal.
+        // RUNTIMES is static and survives leaving a singleplayer world, so a relog would find the old session's entry
+        // and skip the restore. A changed entity id marks a new session.
         if (runtime != null && runtime.lastEntityId != player.getId()) {
             RUNTIMES.remove(player.getUUID());
             runtime = null;
         }
 
         if (runtime == null) {
-            // ⚠⚠ Aug 27 — THE DOUBLE-SCAN FIX, deferred from the crash hunt and now built on its own. Without the
-            // throttle below, every player WITHOUT a cloaking device paid two full inventory sweeps per tick forever
-            // (storedCooldownRemaining + storedActivation, one data-component lookup per slot) — the runtime only
-            // exists once a device is found, so the no-device path was the hot one. Both sweeps now run at most once
-            // per second per device-less player. Responsiveness is untouched: toggling the device creates the runtime
-            // directly and never passes through here, and the only thing the scans serve is the once-per-login
-            // restore, where a sub-second delay is imperceptible.
+            // No runtime means no device was found yet. Throttle the two inventory sweeps to once a second per
+            // device-less player; toggling the device creates the runtime directly, so only the login restore waits.
             var nextScanTick = NO_DEVICE_NEXT_SCAN.get(player.getUUID());
 
             if (nextScanTick != null && now < nextScanTick) {
                 return;
             }
 
-            // Fresh login. Restore the overload FIRST — otherwise relogging cleared it, which let a player burn the
-            // cloak out and immediately re-engage.
+            // Fresh login: restore the overload first, or relogging would clear it.
             var storedCooldownTicks = storedCooldownRemaining(player);
 
             if (storedCooldownTicks > 0) {
@@ -166,11 +150,8 @@ public final class PredatorCloakManager {
 
         NO_DEVICE_NEXT_SCAN.remove(player.getUUID());
 
-        // ⚠ Aug 27 — LOGIN RESYNC. The restore branch above fires its S2CCloakStatePayload during the player's very
-        // first server ticks, which is exactly the window where a joining client can still miss a payload — the
-        // live symptom was rejoining while cloaked and rendering fully visible until a manual toggle cycle. One
-        // deliberate re-send a second after join, to the player AND everyone tracking them, closes that window; the
-        // client-side cache is a plain id-keyed map, so a duplicate arrival is idempotent.
+        // Re-send the state a second after login, to the player and everyone tracking them: payloads sent in the first
+        // ticks can be missed. The client cache is keyed by id, so a duplicate is harmless.
         if (runtime.resyncAtTick != 0 && now >= runtime.resyncAtTick) {
             runtime.resyncAtTick = 0;
             var resync = new S2CCloakStatePayload(player.getId(), runtime.cloaked);
@@ -184,8 +165,7 @@ public final class PredatorCloakManager {
             message(player, Component.translatable("message.avp_predator.cloak.deactivated").withStyle(ChatFormatting.AQUA));
         }
 
-        // Sustained soaking burns the device out. The counter resets the moment they are dry, so repeated short
-        // crossings never accumulate into a failure — only standing in it does.
+        // Long soaking burns the device out; the counter only resets after being dry for a while.
         if (runtime.cloaked && player.isInWaterOrRain()) {
             runtime.wetGraceTicks = PredatorCloak.WATER_GRACE_TICKS;
             runtime.continuousWetTicks++;
@@ -196,18 +176,15 @@ public final class PredatorCloakManager {
                 return;
             }
         } else if (runtime.wetGraceTicks > 0) {
-            // ⚠ Grace period, not an immediate reset. Bouncing in and out of water cleared the soak counter on every
-            // frame out of the water, so hopping indefinitely kept the field alive — the exact limitation the water
-            // rule exists to impose. The counter now keeps accruing until the wearer has been continuously dry for
-            // WATER_GRACE_TICKS.
+            // Count down a grace period rather than resetting at once, so hopping in and out of water cannot dodge the
+            // limit. The counter resets after WATER_GRACE_TICKS continuously dry.
             runtime.wetGraceTicks--;
             runtime.continuousWetTicks++;
         } else {
             runtime.continuousWetTicks = 0;
         }
 
-        // Melee-reveal window expiring: the field comes back up on its own, no cooldown. Deliberate — the reveal is a
-        // brief tell so nearby mobs can react, not a punishment.
+        // The melee-reveal window expired: the field comes back on its own with no cooldown.
         if (!runtime.cloaked && runtime.revealUntilTick > 0 && now >= runtime.revealUntilTick) {
             runtime.revealUntilTick = 0;
 
@@ -296,9 +273,8 @@ public final class PredatorCloakManager {
     }
 
     /**
-     * Damage absorption. Chip damage is survivable; four hearts total collapses the field and starts the 60s overload.
-     * Damage types in {@code avp_predator:cloak_ignores} (starvation, poison, wither, magic, drowning) never count —
-     * the field is shorted by impacts, not by attrition.
+     * Damage absorption. Once {@link PredatorCloak#DAMAGE_BREAK_THRESHOLD} (four hearts) is absorbed the field
+     * collapses and the overload cooldown starts. Damage types in {@code avp_predator:cloak_ignores} never count.
      */
     public static void onDamaged(LivingEntity entity, DamageSource source, float amount) {
         if (amount <= 0.0F) {
@@ -336,7 +312,7 @@ public final class PredatorCloakManager {
         }
     }
 
-    /** Called when a player disconnects so the map does not grow without bound. */
+    /** Drops the entity's runtime so the map does not grow without bound. */
     public static void forget(Entity entity) {
         RUNTIMES.remove(entity.getUUID());
     }
@@ -346,17 +322,16 @@ public final class PredatorCloakManager {
     // ---------------------------------------------------------------------------------------------------------------
 
     /**
-     * Registered against {@code onPlayerStartTrackingEntity}. Without this a player walking into range of an
-     * already-cloaked predator would render them normally until the next state change — which, for a cloak, could be
-     * never.
+     * Registered against {@code onPlayerStartTrackingEntity}. Sends the cloak state to a player who comes into range of
+     * an already-cloaked wearer, which would otherwise render visible until the next change.
      */
     public static void onStartTracking(Entity tracked, Player observer) {
         if (!(observer instanceof ServerPlayer serverObserver) || !(tracked instanceof LivingEntity living)) {
             return;
         }
 
-        // Mud rides along on the same hook for the same reason: vanilla sends no effect data on pairing either, so a
-        // muddy mob that wandered into range would read as thermally visible until its next scheduled refresh.
+        // Mud too: vanilla sends no effect data on pairing, so a muddy mob would read as thermally visible until a
+        // refresh.
         var mudTicks = PredatorMud.remainingTicks(living);
 
         if (mudTicks > 0) {
@@ -372,8 +347,8 @@ public final class PredatorCloakManager {
     }
 
     /**
-     * Engages the field on a non-player wearer (currently the yautja). Mobs have no device and no inventory, so their
-     * engagement is driven by AI rather than by an item — but every other rule is the shared one.
+     * Engages the field on a non-player wearer (the yautja). Driven by AI instead of an item; every other rule is
+     * shared.
      */
     public static void engage(LivingEntity entity) {
         if (entity.level().isClientSide || entity instanceof ServerPlayer) {
@@ -393,15 +368,9 @@ public final class PredatorCloakManager {
     }
 
     /**
-     * Drops the field for a set number of ticks and lets it come back on its own afterwards, free.
-     * <p>
-     * The same mechanism {@link #onMeleeHit} uses, with a caller-chosen duration and repeatable: calling it again while
-     * a window is open EXTENDS it rather than restarting the drop, which is what a sustained reveal needs. The plasma
-     * caster holds one of these open for as long as it is deployed, which is his rule that a yautja "would decloak to
-     * charge and fire it then cloak again after. This gives the party its attacking a chance to attack it back."
-     * <p>
-     * ⚠ Costs no overload and no cooldown, deliberately. A hunter that fights this way for an hour must not end up with
-     * a burnt-out cloak; the 60s penalty belongs to damage breaking the field, not to choosing to show yourself.
+     * Drops the field for {@code ticks}, after which it returns on its own. Calling again while open extends the
+     * window. The plasma caster holds one open while deployed. Costs no overload or cooldown: those are for damage
+     * breaking the field, not for choosing to show yourself.
      */
     public static void revealFor(LivingEntity entity, int ticks) {
         if (entity.level().isClientSide) {
@@ -437,12 +406,8 @@ public final class PredatorCloakManager {
     }
 
     /**
-     * {@return whether a deliberate reveal window is still open on this wearer}
-     * <p>
-     * ⚠⚠ This closes a real hole rather than only serving the caster. {@code revealUntilTick} was only ever honoured on
-     * the PLAYER path; for a mob, {@code YautjaCloakGoal} re-engaged the instant it saw an uncloaked yautja that was
-     * not on cooldown — so the two-second melee-hit reveal a yautja is honor-bound to give was being cancelled on the
-     * very next tick and never actually showed. The goal now asks this first.
+     * {@return whether a deliberate reveal window is still open on this wearer} {@code YautjaCloakGoal} checks this so
+     * it does not re-cloak a yautja during its melee-hit reveal.
      */
     public static boolean isRevealed(LivingEntity entity) {
         var runtime = RUNTIMES.get(entity.getUUID());
@@ -466,9 +431,8 @@ public final class PredatorCloakManager {
     }
 
     /**
-     * Per-tick rules shared by every wearer that is not a player: water tolerance, melee-reveal expiry and the
-     * overload. Driven from {@code YautjaCloakGoal} rather than a level sweep, so the cost is paid only by mobs that
-     * actually have a cloak.
+     * Per-tick rules for non-player wearers: water tolerance, melee-reveal expiry and the overload. Driven from
+     * {@code YautjaCloakGoal}, so only mobs that have a cloak pay for it.
      */
     public static void tickNonPlayer(LivingEntity entity) {
         if (!(entity.level() instanceof ServerLevel serverLevel)) {
@@ -494,7 +458,7 @@ public final class PredatorCloakManager {
                 runtime.cooldownUntilTick = now + PredatorCloak.COOLDOWN_TICKS;
             }
         } else if (runtime.wetGraceTicks > 0) {
-            // Same grace as the player path — a yautja hopping a stream must not dodge the water limit either.
+            // Same grace as players, so a yautja hopping a stream cannot dodge the water limit.
             runtime.wetGraceTicks--;
             runtime.continuousWetTicks++;
         } else {
@@ -503,9 +467,8 @@ public final class PredatorCloakManager {
     }
 
     /**
-     * The part of engagement that is identical for every wearer: flip the flag and tell every tracking client. Player
-     * extras (action-bar lines, the device component, the HUD effect, the vanilla item cooldown) live in
-     * {@link #setCloaked}, which calls through to this.
+     * Engagement shared by every wearer: set the flag and tell tracking clients. Player extras live in
+     * {@link #setCloaked}, which calls this.
      */
     private static void setCloakedInternal(LivingEntity entity, Runtime runtime, boolean cloaked) {
         if (runtime.cloaked == cloaked && runtime.broadcastState == cloaked) {
@@ -531,12 +494,11 @@ public final class PredatorCloakManager {
         runtime.cloaked = cloaked;
         runtime.broadcastState = cloaked;
 
-        // Persisted on the DEVICE, not the player, so it survives a relog for free and travels with the item. The
-        // per-tick inventory sweep re-engages from it on login, and dropping the device still drops the field because
-        // the sweep can no longer find it.
+        // Stored on the device, so it survives a relog and travels with the item; the inventory sweep re-engages from
+        // it.
         setStoredActivation(player, cloaked);
 
-        // HUD marker only — carries no behaviour. Without it a cloaked player in first person has no way to tell.
+        // HUD marker only, so a cloaked player can tell in first person.
         if (cloaked) {
             player.addEffect(new MobEffectInstance(PredatorMobEffects.getCloakHolder(), -1, 0, true, false, true));
         } else {
@@ -549,8 +511,7 @@ public final class PredatorCloakManager {
 
         var payload = new S2CCloakStatePayload(player.getId(), cloaked);
         Predator.MOD.networking().sendToAllClientsTrackingEntity(player, payload);
-        // Trackers exclude the entity itself, so the wearer needs their own copy — they render their own arms and,
-        // in third person, their own body.
+        // Trackers exclude the entity itself, so the wearer needs their own copy.
         Predator.MOD.networking().sendToClient(player, payload);
     }
 
@@ -581,11 +542,8 @@ public final class PredatorCloakManager {
     }
 
     /**
-     * ⚠⚠ THE DEVICE SEATED IN THE WORN GAUNTLET IS NOT AN INVENTORY SLOT. It lives inside the gauntlet's contents
-     * component, so every inventory sweep in this class walked straight past it: the C key reached the server, the
-     * gauntlet handler saw a device in the cloak slot and called toggle(), and toggle() answered "no device" and
-     * returned without a word. [stated] "cloaking device on gauntlet ... displays the message of the keybind required
-     * to activate it but doesnt actually activate." Every read and write below now also covers this stack.
+     * The device seated in the worn gauntlet. It lives in the gauntlet's contents component, not an inventory slot, so
+     * every read and write here covers it too.
      */
     private static ItemStack seatedDevice(Player player) {
         var gauntlet = GauntletItem.equipped(player);
@@ -594,7 +552,7 @@ public final class PredatorCloakManager {
     }
 
     /**
-     * Writes a component onto the seated device. The contents hand out COPIES, so the write goes back through setItem.
+     * Writes a component onto the seated device. The contents hand out copies, so the write goes back through setItem.
      */
     private static <V> void setOnSeatedDevice(Player player, net.minecraft.core.component.DataComponentType<V> type, V value) {
         var gauntlet = GauntletItem.equipped(player);
@@ -613,10 +571,8 @@ public final class PredatorCloakManager {
     }
 
     /**
-     * Reads the stored on/off flag from whichever cloaking device the player is carrying.
-     * <p>
-     * Storing it on the stack is what makes the cloak survive a relog. A transient server-side map cannot, and player
-     * persistent data differs per loader; an item component is saved with the inventory on both.
+     * Reads the stored on/off flag from whichever cloaking device the player carries. Stored on the stack so it
+     * survives a relog on both loaders.
      */
     private static boolean storedActivation(Player player) {
         var inventory = player.getInventory();

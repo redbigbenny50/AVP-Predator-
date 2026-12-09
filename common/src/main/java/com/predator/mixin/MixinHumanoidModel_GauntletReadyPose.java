@@ -18,39 +18,25 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Raises the gauntlet arm into the ready pose in third person while a gauntlet is worn.
- * <h2>⚠ The offhand arm, read from the player</h2> Opposite of {@code getMainArm()}, so a left-handed player raises the
- * right arm. Yaw is signed per side: positive brings the LEFT arm inward, negative the right — the same signs vanilla's
- * bow pose uses.
- * <h2>⚠⚠ THE ARM DOES NOT FOLLOW THE CAMERA</h2> The first version added head pitch and head yaw into the pose, so
- * looking around bent the raised arm at the shoulder in every direction — [stated] "it looks like the arm is broken".
- * Now it holds the ready pose relative to the BODY (the body already turns with movement direction, the way vanilla
- * turns a held item) and only carries vanilla's small idle sway. [stated] "a little wobble is fine".
- * <h2>⚠ THE ARM FOLLOWS THE CLIP'S PITCH</h2> {@code GauntletArmLayer} cancels the rig arm's rotation on purpose (the
- * real arm supplies it), which meant the fire clip's arm motion never reached third person. The rig arm's live pitch,
- * read from the stack's animator, is compared with the ready pitch and the difference added here — so the arm recoils
- * in third person by exactly what the clip says. Rig X and vanilla X run opposite ways (rig +90 raises, vanilla -90
- * raises), hence the subtraction.
- * <h2>⚠ TAIL of setupAnim, listed AFTER the combi stick pose in the mixin config</h2> Both inject at TAIL; the later
- * listed mixin's call lands closer to the return and so runs last. The stab subtracts body yaw from BOTH arms' yaw;
- * this sets the gauntlet arm absolutely afterwards, so the stab cannot drag it.
- * <h2>⚠ Dials are non-final statics</h2> A {@code static final} primitive is inlined by javac and cannot be
- * hot-swapped. Radians: {@code -1.5708} is dead horizontal.
+ * Raises the gauntlet arm into the ready pose in third person while a caster shot is being charged. The pose is
+ * relative to the body, not the head, with vanilla's idle sway, and follows the rig arm's clip pitch so the recoil
+ * shows (rig and vanilla X run opposite ways, hence the subtraction). Runs at setupAnim TAIL, listed after the combi
+ * stick pose so the stab can't drag this arm. Dials are non-final so they can be hot-swapped; -1.5708 rad is
+ * horizontal.
  */
 @Mixin(HumanoidModel.class)
 public abstract class MixinHumanoidModel_GauntletReadyPose extends EntityModel<LivingEntity> {
 
-    /** How far the forearm comes up. -1.35 rad is ~77 degrees: raised and forward, wrist door facing up-and-out. */
+    /** How far the forearm comes up: -1.35 rad is about 77 degrees, raised and forward. */
     private static float AVP_READY_PITCH = -1.35F;
 
     /**
-     * The rig's own ready pitch, so the third-person arm can follow the CLIP: whatever the rig arm does beyond this
-     * (the fire recoil, the open swing) is added to AVP_READY_PITCH. Rig radians, positive = raised. ⚠ Matches the
-     * left/right .ready keyframe (90 degrees); if the ready clip is re-authored at a different angle, move this.
+     * The rig's own ready pitch (rig radians, positive = raised); anything the rig arm does beyond it is added to
+     * AVP_READY_PITCH. Matches the .ready keyframe (90 degrees); move this if that clip changes.
      */
     private static float AVP_RIG_READY_PITCH = Mth.HALF_PI;
 
-    /** Inward yaw toward the body's centre line, radians. Relative to the BODY, not the head — see below. */
+    /** Inward yaw toward the body's centre line, radians, relative to the body. */
     private static float AVP_READY_YAW = 0.4F;
 
     /** Idle wobble amplitude, the multiplier vanilla's own {@code bobModelPart} takes (1.0 = a hanging arm's sway). */
@@ -62,7 +48,7 @@ public abstract class MixinHumanoidModel_GauntletReadyPose extends EntityModel<L
     @Shadow
     public ModelPart leftArm;
 
-    /** Winding up a caster shot, or inside the fire animation's window. */
+    /** Winding up a caster shot (synced per player). */
     private static boolean avp_predator$isFiring(Player player) {
         return com.predator.client.handcaster.CasterChargeClientState.isCharging(player);
     }
@@ -81,20 +67,13 @@ public abstract class MixinHumanoidModel_GauntletReadyPose extends EntityModel<L
             return;
         }
 
-        // ⭐ [stated] Sep 25: "having the arm raised all the time for the gauntlet can feel awkward ... and of course
-        // when firing the gauntlet". Wearing one is no longer enough - the arm comes up only while a shot is actually
-        // being wound up or fired, then drops back to vanilla.
-        //
-        // ⚠⚠ THIS IS THE THIRD-PERSON MODEL ONLY, which is also what every OTHER player sees. That is why the charge
-        // state is synced (S2CCasterChargePayload) instead of read from a client-local flag: this method runs once per
-        // rendered player, so a global boolean would raise every predator's arm at once and never a remote player's.
-        // First person is a different render path entirely and is deliberately untouched - the gauntlet stays visible
-        // there so you can see you are armed.
+        // The arm comes up only while a shot is being wound up. This is the third-person model every other player
+        // sees, so the charge state is synced per player; first person is a separate path and left alone.
         if (!avp_predator$isFiring(player)) {
             return;
         }
 
-        // ⚠ Poses vanilla owns outright are left alone: a raised arm mid-glide or mid-swim looks broken.
+        // Poses vanilla owns outright are left alone: a raised arm mid-glide or mid-swim looks broken.
         if (player.isFallFlying() || player.isVisuallySwimming() || player.isSleeping()) {
             return;
         }
@@ -127,8 +106,8 @@ public abstract class MixinHumanoidModel_GauntletReadyPose extends EntityModel<L
 
         var bone = model.getBoneOrNull(left ? "leftArm" : "rightArm");
 
-        // ⚠ A bone at exactly 0 has not been posed by any clip yet (first frame); treat it as ready, not as a 90
-        // degree recoil.
+        // A bone at exactly 0 has not been posed by any clip yet (first frame); treat it as ready, not a 90 degree
+        // recoil.
         return bone == null || bone.getRotX() == 0.0F ? AVP_RIG_READY_PITCH : bone.getRotX();
     }
 }

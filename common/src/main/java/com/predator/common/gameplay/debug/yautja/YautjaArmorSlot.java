@@ -12,13 +12,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * One of the yautja's four armour slots in its screen.
- * <p>
- * [stated] "the armor it has on is shown as well so if you wanted to you can remove the armor too. only predator armor
- * is valid in the slot."
- * <p>
- * ⚠ Our own class because vanilla's ArmorSlot is package-private. And 1.21.1 has NO Slot.setBackground: the empty-slot
- * outline comes from overriding getNoItemIcon, which is what vanilla's own armour slots do (checked in the jar).
+ * One of the yautja's four armour slots in its screen; only predator armour for this slot fits. Our own class because
+ * vanilla's ArmorSlot is package-private; the empty-slot outline comes from getNoItemIcon (1.21.1 has no
+ * Slot.setBackground).
  */
 public class YautjaArmorSlot extends Slot {
 

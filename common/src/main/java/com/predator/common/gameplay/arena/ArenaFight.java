@@ -13,9 +13,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Nov 8 - one running fight. Lives only in memory: a restart ends every fight (each fighter's gear is safe in
- * {@link ArenaStorage} and comes back on their next tick online; {@link ArenaFights#onServerStarted} unlocks the
- * arenas).
+ * One running fight, in memory only: a restart ends every fight. Fighters' gear is safe in {@link ArenaStorage}, and
+ * {@link ArenaFights#onServerStarted} unlocks the arenas.
  */
 final class ArenaFight {
 
@@ -52,7 +51,7 @@ final class ArenaFight {
 
     final Set<UUID> mobs = new LinkedHashSet<>();
 
-    /** [stated] "Creative players don't get a reward": anyone seen in creative at any point in this fight. */
+    /** Anyone seen in creative at any point in this fight; they get no reward. */
     final Set<UUID> creative = new java.util.HashSet<>();
 
     /** When each fighter was last put back from outside the border (the 5-second grace). */

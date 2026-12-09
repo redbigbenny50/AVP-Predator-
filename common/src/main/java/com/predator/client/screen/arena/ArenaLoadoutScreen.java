@@ -9,7 +9,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-/** Nov 8 - the loadout editor, at the approved mock's exact positions (arena_loadout_gui.png). */
+/** The loadout editor, at the approved mock's exact positions (arena_loadout_gui.png). */
 public class ArenaLoadoutScreen extends ArenaScreen<ArenaLoadoutMenu> {
 
     private static final int ROWS = 7;

@@ -49,9 +49,8 @@ public class PredatorDataGenerator implements DataGeneratorEntrypoint {
         // Jukebox Song Providers
         pack.addProvider(PredatorJukeboxSongsProvider::new);
 
-        // Custom Providers — each gated on the optional mod that owns the data type. When the mod isn't loaded its
-        // classes aren't on the runtime classpath, so referencing the SubProvider class (let alone instantiating it)
-        // would NoClassDefFoundError. The if-gate ensures the line never runs.
+        // Providers for optional mods' data types, each behind an isLoaded() check: without the mod its classes are
+        // missing and even referencing the provider would throw NoClassDefFoundError.
         if (AVPHuman.MOD.isLoaded()) {
             pack.addProvider(GeneBonusDataSubProvider::new);
         }

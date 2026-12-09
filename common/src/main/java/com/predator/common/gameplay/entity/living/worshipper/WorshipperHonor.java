@@ -6,9 +6,8 @@ import com.predator.common.gameplay.hunt.YautjaHonor;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Nov 8 - [stated] "leveling up a villager profession grants honor as do trades all be it slowly". Honor from the
- * worshippers goes into the same yautja ledger as advancement honor, so it counts toward being worthy of the hunt; both
- * rates are in {@code avp_predator-honor.json} ({@code worshippers} block), and 0 turns either off.
+ * Honor from worshippers: trading and levelling them up pay into the same yautja ledger as advancement honor. Both
+ * rates are in {@code avp_predator-honor.json} ({@code worshippers} block); 0 turns either off.
  */
 public final class WorshipperHonor {
 
@@ -16,7 +15,7 @@ public final class WorshipperHonor {
 
     /** One honor every {@code trades_per_honor} trades with any worshipper (default 16). */
     public static void onTrade(ServerPlayer player) {
-        // Nov 29 - clan reputation for the trade, whatever the honor setting.
+        // Clan reputation for the trade, whatever the honor setting.
         com.predator.common.gameplay.clan.ClanRepEvents.onTrade(player);
         var every = YautjaHonorConfig.worshipperTradesPerHonor();
         if (every <= 0) {
@@ -29,8 +28,7 @@ public final class WorshipperHonor {
     }
 
     /**
-     * A one-off payment when the player's trading levels a worshipper up: apprentice 1, journeyman 1, expert 2, master
-     * 3.
+     * A one-off payment when the player's trading levels a worshipper up; the amount per level comes from the config.
      */
     public static void onLevelUp(ServerPlayer player, int newLevel) {
         var honor = YautjaHonorConfig.worshipperLevelHonor(newLevel);

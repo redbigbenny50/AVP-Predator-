@@ -17,10 +17,10 @@ import net.minecraft.world.level.Level;
 
 import java.util.function.Predicate;
 
-/** Nov 8 - opening the three arena screens, and the ghost-slot click rules they share. */
+/** Opening the three arena screens, and the ghost-slot click rules they share. */
 public final class ArenaMenus {
 
-    /** Player inventory, as the approved mocks place it (shared by all three screens). */
+    /** Player inventory position, shared by all three screens. */
     public static final int INVENTORY_X = 80;
 
     public static final int INVENTORY_Y = 166;

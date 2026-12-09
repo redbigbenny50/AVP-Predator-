@@ -10,9 +10,8 @@ import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The screen for a skinned corpse bigger than a chest: vanilla's six-row chest look, with a scrollbar on the right in
- * the style of the creative inventory. The mouse wheel, clicking the track, or dragging the thumb scrolls it — each a
- * menu button sent to the server, which moves the window and re-sends the slots (see {@link CorpseScrollMenu}).
+ * The screen for a skinned corpse bigger than a chest: vanilla's six-row chest look with a creative-style scrollbar.
+ * Wheel, track clicks and thumb drags are menu buttons sent to the server, which moves the window and re-sends slots.
  */
 public class CorpseScrollScreen extends AbstractContainerScreen<CorpseScrollMenu> {
 

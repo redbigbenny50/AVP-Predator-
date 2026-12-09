@@ -16,20 +16,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Firing whatever is loaded in a player's gauntlet.
- * <h2>His spec</h2> "the predator mob can just use the aim and fire animation for the wrist to launch nets and darts
- * but the player can also use a gauntlet."
- * <h2>⚠ It fires the FIRST loaded slot, left to right</h2> Not a selected slot, and not a random one. The five slots
- * read as a magazine strip in the GUI, so emptying them in order is what the artwork already implies — and it means a
- * player loads darts behind a net and knows exactly what comes out next.
- */
+/** Fires the selected ammunition type from a player's worn gauntlet (the yautja uses its own wrist attack). */
 public final class GauntletLauncher {
 
-    /** Ticks between shots. Matches the yautja's own wrist cooldown so neither side out-guns the other. */
+    /** Ticks between shots, matching the yautja's own wrist cooldown. */
     public static final int COOLDOWN_TICKS = 20;
 
-    /** ⚠ "Like bullets" — the pellet fires at its own, faster cadence. Ticks. */
+    /** The fire pellet's faster cadence, in ticks. */
     public static int PELLET_COOLDOWN_TICKS = 6;
 
     /** A fully charged arrow is 3.0. */
@@ -40,10 +33,9 @@ public final class GauntletLauncher {
     private static final float NET_SPEED = 1.4F;
 
     /**
-     * Where a round leaves the gauntlet, relative to the eye, in blocks. Vanilla's projectile constructor spawns at the
-     * eye, so a dart fired from the offhand crossed the camera's near plane for a frame — the "flash out of my face". ⚠
-     * Non-final so they can be tuned in a hot-swap. SIDE is toward the gauntlet arm (negative = the player's left for a
-     * right-hander; the sign is applied per arm below), DOWN is below eye level, FORWARD is ahead of the eye.
+     * Where a round leaves the gauntlet, relative to the eye, in blocks, so a shot does not flash through the camera.
+     * SIDE is toward the gauntlet arm (sign applied per arm), DOWN below eye level, FORWARD ahead. Non-final for
+     * tuning.
      */
     private static float MUZZLE_SIDE = 0.4F;
 
@@ -56,11 +48,8 @@ public final class GauntletLauncher {
     }
 
     /**
-     * {@return whether anything was fired}
-     * <p>
-     * ⚠⚠ FIRES THE SELECTED TYPE, NOT THE FIRST LOADED SLOT. The first version emptied slots left to right, which was
-     * my guess before he specified cycling — with shift+right-click choosing a type, firing something else would make
-     * the selection meaningless.
+     * {@return whether anything was fired} Fires the selected type (shift+right-click cycles it), not the first loaded
+     * slot.
      */
     public static boolean fire(Level level, Player player, ItemStack gauntlet) {
         if (level.isClientSide) {
@@ -69,14 +58,14 @@ public final class GauntletLauncher {
 
         var ammo = GauntletItem.selected(gauntlet);
 
-        // Nov 18 - the shoulder caster charges and fires through ShoulderCaster, never through here.
+        // The shoulder caster charges and fires through ShoulderCaster, never through here.
         if (ammo == GauntletAmmo.PLASMA_CASTER) {
             return false;
         }
 
         var contents = new GauntletContents(gauntlet);
 
-        // ⚠ Anything with no item (a future device entry) fails here rather than firing nothing silently.
+        // Anything with no item (a future device entry) is denied rather than silently firing nothing.
         if (ammo.itemPath() == null) {
             deny(level, player, ammo);
 
@@ -95,8 +84,7 @@ public final class GauntletLauncher {
             return false;
         }
 
-        // ⚠⚠ NON-CONSUMABLE TYPES ARE NOT SPENT. The chain whip is a device loaded into the gauntlet, not a round:
-        // firing it must leave the magazine exactly as it was. [stated] "its a gauntlet item not consumed."
+        // Non-consumable types (the chain whip) are devices, not rounds: firing leaves the magazine as it was.
         if (!ammo.consumable()) {
             player.getCooldowns().addCooldown(gauntlet.getItem(), COOLDOWN_TICKS);
 
@@ -114,10 +102,9 @@ public final class GauntletLauncher {
     }
 
     /**
-     * Moves a freshly built projectile from the eye to the gauntlet's wrist. {@code shootFromRotation} only sets the
-     * velocity, so this can run after it. The offset is built from the player's own look basis so it stays on the
-     * gauntlet whichever way they turn or tilt: {@code right = look x up}, and the gauntlet arm is the OPPOSITE of the
-     * main arm, so a right-hander's gauntlet is on the LEFT.
+     * Moves a freshly built projectile from the eye to the gauntlet's wrist, using the player's own look basis so it
+     * stays on the gauntlet at any angle. The gauntlet arm is opposite the main arm. {@code shootFromRotation} only
+     * sets velocity, so this can run after it.
      */
     private static void placeAtMuzzle(Player player, Projectile projectile) {
         var look = player.getViewVector(1.0F);
@@ -132,10 +119,7 @@ public final class GauntletLauncher {
         projectile.setPos(muzzle.x, muzzle.y, muzzle.z);
     }
 
-    /**
-     * ⚠ Says WHY, rather than clicking. An empty gauntlet that only makes a noise is indistinguishable from a broken
-     * one, and the player has no way to see the magazine without opening the GUI.
-     */
+    /** Tells the player why nothing fired, since the magazine cannot be seen without opening the GUI. */
     private static void deny(Level level, Player player, com.predator.common.gameplay.item.gauntlet.GauntletAmmo ammo) {
         player.displayClientMessage(
             net.minecraft.network.chat.Component.translatable(
@@ -198,8 +182,7 @@ public final class GauntletLauncher {
                 yield true;
             }
             case CHAIN_WHIP -> {
-                // ⚠ A TOGGLE, not a shot. Firing while already hooked lets go — the second-click release the whip
-                // used to own, now that the grapple lives on the gauntlet.
+                // A toggle: firing while already hooked lets go.
                 if (WhipGrapple.isGrappling(player)) {
                     WhipGrapple.release(player);
 
@@ -220,7 +203,7 @@ public final class GauntletLauncher {
                     0.0F
                 );
                 placeAtMuzzle(player, shuriken);
-                // ⚠ After aiming: it locks the ONE target nearest where the player is looking.
+                // After aiming: it locks the one target nearest where the player is looking.
                 shuriken.lockTarget();
                 level.addFreshEntity(shuriken);
                 level.playSound(
@@ -255,13 +238,12 @@ public final class GauntletLauncher {
 
                 yield true;
             }
-            // Nov 20 - the shoulder caster never launches from here: fire() hands it back before reaching this switch
-            // (it charges and fires through ShoulderCaster). Listed so the switch covers every ammo type.
+            // Never reached: fire() hands the shoulder caster back earlier. Listed so the switch is exhaustive.
             case PLASMA_CASTER -> false;
         };
     }
 
-    /** {@return whether this player is holding a gauntlet, in either hand} */
+    /** {@return the gauntlet held in either hand, main hand first, or empty} */
     public static ItemStack heldGauntlet(Player player) {
         if (player.getMainHandItem().is(PredatorItems.GAUNTLET.get())) {
             return player.getMainHandItem();

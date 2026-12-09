@@ -28,10 +28,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Wright Table: the worshippers' furniture workstation, a stone pedestal with a plank top and the wright's tools.
- * Right-click opens the catalog. Breaking it drops the table and everything in its store and outputs.
- * <p>
- * ⚠ Not yet a villager job site: that hookup needs the worshipper entity, which does not exist yet.
+ * The Wright Table: the worshippers' furniture workstation and the Wright worshipper's job site. Right-click opens the
+ * catalog; breaking it drops the table and everything in its store and outputs.
  */
 public class WrightTableBlock extends BaseEntityBlock {
 
@@ -39,8 +37,7 @@ public class WrightTableBlock extends BaseEntityBlock {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
-    /** Plinth, pedestal, capital and top - the props on top are decoration, not collision. */
-    // Nov 9 - his remade Wright Table: base, column and top, the top raised to a full block.
+    /** Base, column and a full-block top; the props on top are decoration, not collision. */
     private static final VoxelShape SHAPE = Shapes.or(
         Block.box(0, 0, 0, 16, 2, 16),
         Block.box(2, 2, 2, 14, 14, 14),
@@ -112,7 +109,7 @@ public class WrightTableBlock extends BaseEntityBlock {
         }
 
         if (level.getBlockEntity(pos) instanceof WrightTableBlockEntity table) {
-            // ⚠ ONE argument: the two-argument openMenu(provider, buffer) is a NeoForge extension only.
+            // One argument: the two-argument openMenu(provider, buffer) is a NeoForge extension only.
             player.openMenu(table);
         }
 

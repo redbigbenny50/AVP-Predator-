@@ -17,19 +17,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Two first-person jobs for the gauntlet.
- * <h2>1. Held, not worn</h2> A gauntlet drawn in the local player's MAIN hand has its clips stopped before vanilla
- * places it — {@link GauntletHeldGuard}. HEAD, no pose stack changes, nothing cancelled, so it cannot interact with the
- * combi stick's mixin on this class, which only pushes for a combi stick stack.
- * <h2>2. ⚠⚠ NO RE-EQUIP DROP WHEN THE WORN GAUNTLET'S CONTENTS CHANGE</h2> Every tick vanilla compares the offhand
- * stack it drew last with the one the player holds now, and if {@code ItemStack.matches} fails it lowers the hand and
- * raises it again (0.4 per tick each way). Firing consumes a round, which rewrites the contents component, so every
- * shot "put the arm away and popped it back up" — over the top of the fire clip, which was playing the whole time.
- * Moving ammo in the GUI does the same. The worn gauntlet is one physical object whatever is in its magazine: if the
- * remembered stack and the current one are both gauntlets with the same {@code AZ_ID}, the remembered one is swapped
- * for the current one BEFORE vanilla compares, so it sees no change. NeoForge routes this through
- * {@code shouldCauseReequipAnimation} and Fabric through the raw compare; both read the same field, so one mixin covers
- * both loaders.
+ * Two first-person jobs for the gauntlet. A gauntlet held in the main hand has its clips stopped first
+ * ({@link GauntletHeldGuard}). And the worn gauntlet doesn't re-equip when its contents change (every shot): if the
+ * remembered and current offhand stacks are gauntlets with the same {@code AZ_ID}, the remembered one is swapped in
+ * before vanilla compares them. Works on both loaders.
  */
 @Mixin(ItemInHandRenderer.class)
 public abstract class MixinItemInHandRenderer_GauntletHeld {
@@ -57,11 +48,7 @@ public abstract class MixinItemInHandRenderer_GauntletHeld {
         }
     }
 
-    /**
-     * Oct 7 - renamed and marked unique: both hand mixins declared a private "sameIdentity" in the same target class,
-     * so Mixin skipped the second ("Method overwrite conflict for sameIdentity" in the log). It only worked because the
-     * two bodies were identical.
-     */
+    /** Unique name: both hand mixins target the same class, and a shared private name would conflict. */
     @org.spongepowered.asm.mixin.Unique
     private static boolean avp_predator$gauntletSameIdentity(ItemStack a, ItemStack b) {
         var idA = a.get(BLibDataComponents.AZ_ID.get());

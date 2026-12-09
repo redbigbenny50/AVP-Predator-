@@ -16,14 +16,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The Wright Table screen, built to the approved mock: every position, colour and label below is the mock's (320x300,
- * vanilla font, no text ever drawn smaller - labels that would not fit were reworded shorter instead).
- * <ul>
- * <li>Top: a carved-stone panel (grey frame, red-stone inner edge) with the SETS column, the CATALOGUE grid and search,
- * and the selected design's preview, MATERIALS (NEED/HAS, HAS amber when short) and status.</li>
- * <li>Bottom: Linked (touching chests and barrels), the 2-row Storage, the Inventory, and Craft: - count +, CRAFT (STOP
- * while running), the progress bar and the four outputs.</li>
- * </ul>
+ * The Wright Table screen (320x300, positions match the approved mock; text is never scaled, long labels are reworded).
+ * Top: SETS, the CATALOGUE grid and search, the preview, MATERIALS and status. Bottom: linked storage, the 2-row
+ * Storage, the Inventory, and the craft controls with progress and four outputs.
  */
 public class WrightTableScreen extends FitContainerScreen<WrightTableMenu> {
 
@@ -99,7 +94,7 @@ public class WrightTableScreen extends FitContainerScreen<WrightTableMenu> {
         SET_LABELS = buildSetLabels(menu.kind());
     }
 
-    /** Nov 8 - the SETS column of whichever catalog table this is (Wright or Armorer), ALL first. */
+    /** The SETS column of whichever catalog table this is (Wright or Armorer), ALL first. */
     private static String[] buildSetLabels(com.predator.common.gameplay.wright.CatalogKind kind) {
         var sets = kind.setLabels();
         var labels = new String[sets.size() + 1];
@@ -200,7 +195,7 @@ public class WrightTableScreen extends FitContainerScreen<WrightTableMenu> {
         g.fill(x + 1, y, x + imageWidth - 1, y + imageHeight, V_EDGE);
         g.fill(x, y + 1, x + imageWidth, y + imageHeight - 1, V_EDGE);
         g.fill(x + 1, y + 1, x + imageWidth - 1, y + imageHeight - 1, V_BG);
-        // Option B: village stone bricks inside the vanilla border.
+        // Village stone bricks inside the vanilla border.
         WorkstationGuiTextures.tile(g, WorkstationGuiTextures.FRAME, x + 1, y + 1, x + imageWidth - 1, y + imageHeight - 1, 1.0F);
         g.fill(x + 1, y + 1, x + imageWidth - 2, y + 3, V_HI);
         g.fill(x + 1, y + 1, x + 3, y + imageHeight - 2, V_HI);
@@ -280,8 +275,7 @@ public class WrightTableScreen extends FitContainerScreen<WrightTableMenu> {
         text(g, design.label(), 199, 21, GOLD);
         textRight(g, design.footprint(), 310, 21, MUTED);
 
-        // The preview: the design's item at twice size, centred in the frame - or, on the Armorer Table, at the left
-        // with its stat lines beside it (the approved mock: "ARMOR 13", "ACID PROOF").
+        // The design's item at twice size, centred; on the Armorer Table, at the left with its stat lines beside it.
         var stats = menu.kind() == com.predator.common.gameplay.wright.CatalogKind.ARMORER
             ? com.predator.common.gameplay.wright.ArmorerCatalog.stats(design)
             : List.<String>of();
@@ -297,8 +291,7 @@ public class WrightTableScreen extends FitContainerScreen<WrightTableMenu> {
             text(g, stat, 244, 38 + line * 11, stat.startsWith("ACID") ? JADE : stat.startsWith("ARMOR") ? CREAM : MUTED);
         }
 
-        // Nov 8 - a weapon statue on the Mason Table: the STONE / IRON / GOLD toggle under the preview, and the
-        // materials (with the replica's) move down to two rows - the approved Mason mock.
+        // A weapon statue on the Mason Table: the STONE / IRON / GOLD toggle under the preview, materials in two rows.
         var toggle = menu.kind().hasReplicas(design);
 
         if (toggle) {
@@ -330,8 +323,7 @@ public class WrightTableScreen extends FitContainerScreen<WrightTableMenu> {
             g.renderItem(cost.stack(), leftPos + 199, topPos + y);
             text(g, "NEED " + cost.count(), 218, y + 4, GOLD);
             int have = menu.have(part);
-            // "HAS", not "HAVE": with a two-digit NEED, "HAVE nn" would touch it (checked with the vanilla font
-            // widths).
+            // "HAS", not "HAVE": with a two-digit NEED, "HAVE nn" would touch it.
             textRight(g, "HAS " + (have > 99 ? "99+" : String.valueOf(have)), 302, y + 4, have >= cost.count() ? GOLD : WARN);
         }
 
@@ -517,7 +509,7 @@ public class WrightTableScreen extends FitContainerScreen<WrightTableMenu> {
     /** The Mason's replica toggle labels, in StatueReplica order. */
     private static final String[] REPLICAS = { "STONE", "IRON", "GOLD" };
 
-    /** Three material rows normally; two under the replica toggle (the approved Mason mock). */
+    /** Three material rows normally; two under the replica toggle. */
     private int rows(WrightCatalog.Design design) {
         return menu.kind().hasReplicas(design) ? 2 : MATERIAL_ROWS;
     }

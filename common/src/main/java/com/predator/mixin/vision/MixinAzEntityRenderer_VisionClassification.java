@@ -17,21 +17,11 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * Vision classification for creatures rendered through BLib's animation renderer.
- * <h2>Why this exists</h2> Classification was split between two hooks:
- * {@code MixinLivingEntityRenderer_VisionPerBoneLight} for living things and
- * {@code MixinEntityRenderDispatcher_VisionNonLivingBackground} for everything else — and the second deliberately skips
- * {@code LivingEntity}, trusting the first to cover it.
- * <p>
- * ⚠⚠ {@link AzEntityRenderer} extends {@code EntityRenderer}, <b>not</b> {@code LivingEntityRenderer}. So every mob
- * animated through BLib — which is every xenomorph — fell straight through the gap between those two hooks and was
- * never classified at all. Its mask kept whatever the patched entity shader wrote, so the shader treated it as an
- * ordinary foreground entity.
- * <p>
- * The symptoms looked like three unrelated bugs: xenomorphs glowing on thermal when they should be invisible, showing
- * up on electromagnetic only intermittently, and two players on identical builds seeing different results. All of it
- * was the same gap — with nothing classifying them, what the mask held at those pixels depended on whatever wrote there
- * last in the frame, which is a race rather than a rule.
+ * Vision classification for creatures rendered through BLib's animation renderer. {@link AzEntityRenderer} is not a
+ * {@code LivingEntityRenderer}, so BLib mobs (every xenomorph) fell between
+ * {@code MixinLivingEntityRenderer_VisionPerBoneLight} and
+ * {@code MixinEntityRenderDispatcher_VisionNonLivingBackground} (which skips living entities). Unclassified, their mask
+ * held whatever was last written there, so thermal and EM results were a race.
  */
 @Mixin(AzEntityRenderer.class)
 public abstract class MixinAzEntityRenderer_VisionClassification {
@@ -49,13 +39,12 @@ public abstract class MixinAzEntityRenderer_VisionClassification {
         int packedLight,
         CallbackInfo ci
     ) {
-        // Always push a frame even when bailing — RETURN pops unconditionally, so the two must stay paired.
+        // Always push a frame even when bailing: RETURN pops unconditionally, so the two must stay paired.
         var frame = new int[3];
         FRAME_STACK.get().push(frame);
 
-        // ⚠ A SHADER PACK NO LONGER MEANS "DO NOTHING". BLib's classification pass is the one point under a pack
-        // where this per-entity work IS wanted — it draws into BLib's own private framebuffer, which the vision then
-        // samples. Bail for the pack's own passes; take part in ours.
+        // Under a shader pack, skip the pack's own passes but take part in BLib's classification pass, which draws
+        // into BLib's private framebuffer for the vision to sample.
         if (
             BLibPostEffectFramework.isShaderModActive()
                 && !BLibPostEffectFramework.isClassificationPassActive()

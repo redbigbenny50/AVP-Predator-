@@ -41,12 +41,9 @@ public class YautjaSpawning {
     }
 
     /**
-     * Dec 5 - whether a yautja put down with its feet here would be standing in a tree: on a branch or on the canopy,
-     * or with leaves round its body. [stated] "they shouldn't ... spawn up there" (a yautja found sunk to its neck in a
-     * jungle canopy, not moving). The game will not spawn a monster on leaves, but it will on a LOG, and a jungle
-     * tree's branches run all through its crown; a yautja also counts leaves as open space (it pushes through them), so
-     * a branch buried in leaves passed as a clear place to stand. The hunt's own arrival spots use the "highest block
-     * that is not a leaf", which on a tree is that same branch.
+     * Whether a yautja with its feet here would stand in a tree: on a log or leaves, or with leaves round its body.
+     * Monsters can't spawn on leaves but can on a log, and a yautja treats leaves as open space, so a buried jungle
+     * branch passed as a clear place to stand and left it stuck in the canopy.
      */
     public static boolean isInTree(net.minecraft.world.level.BlockGetter level, BlockPos feet) {
         var below = level.getBlockState(feet.below());

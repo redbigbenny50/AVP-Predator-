@@ -9,9 +9,8 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 8 - the screens of the job-site pieces built as Wright pieces (one block per piece, possibly several parts): the
- * Butcher Block, the Spirit Totem and the Tracker Table. The menus are opened at the piece's ORIGIN block, which is
- * what their reach and still-there checks use.
+ * Screens for the job-site Wright pieces (Butcher Block, Spirit Totem, Tracker Table). Menus open at the piece's origin
+ * block, which their reach and still-there checks use.
  */
 public final class Workstations {
 

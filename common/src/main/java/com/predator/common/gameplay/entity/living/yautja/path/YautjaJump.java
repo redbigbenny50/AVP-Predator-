@@ -8,20 +8,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The yautja's leaps: a standing jump that clears 4 blocks and a running jump that clears 7.
- * <h2>⚠⚠ Why this is a REACTION and not a pathfinding feature</h2> BLib's pathfinder has 43 features and not one of
- * them is a horizontal jump. Its movement vocabulary is {@code stepUp} / {@code stepDown} — vertical, bounded by step
- * height — plus the water set. <b>It cannot plan a route across a gap, so no amount of terrain-cost tuning will ever
- * produce a leap.</b> Forcing it by raising step height would be worse: that silently changes what counts as walkable
- * everywhere.
- * <p>
- * So this watches where the yautja is already walking and answers the gap when it arrives at one, the same shape as
- * avp_alien's short-wall jump. Routes still go AROUND water where they can — that is what the 8x water cost in
- * {@link YautjaPathing} is for — and this fires when the route runs out of dry ground anyway.
- * <h2>The impulses are simulated, not guessed</h2> Minecraft flight is {@code y += vy; vy = (vy - 0.08) * 0.98},
- * horizontal {@code vx *= 0.91} per tick. Running that forward from a {@value #JUMP_VELOCITY} upward impulse gives 14
- * ticks of air peaking at 1.84 blocks (vanilla's own jump is 0.42 and peaks at 1.25). Over that airtime,
- * {@value #STANDING_IMPULSE} carries exactly 4.00 blocks and {@value #RUNNING_IMPULSE} exactly 7.00 — his two figures.
+ * The yautja's leaps: a standing jump that clears 4 blocks and a running jump that clears 7. The pathfinder plans leaps
+ * itself ({@code YautjaPathing.LEAP}); this is the fallback that reacts at an edge the route did not plan a leap at.
+ * Impulses are simulated, not guessed: with vanilla flight physics a {@value #JUMP_VELOCITY} upward impulse gives 14
+ * ticks of air peaking at 1.84 blocks, over which the standing and running impulses carry exactly 4.00 and 7.00.
  */
 public final class YautjaJump {
 
@@ -43,12 +33,7 @@ public final class YautjaJump {
     /** Blocks. The longest gap it will attempt from a standstill or a walk. */
     private static final int MAX_STANDING_GAP = 4;
 
-    /**
-     * ⚠⚠ TWO, NOT ONE, AND THIS IS THE FIX FOR "JUMPING AROUND". At 1 a single air column ahead — an ordinary two-deep
-     * step in broken terrain, which jungle and hills are full of — read as a gap worth leaping, so the yautja hurled
-     * itself several blocks at scenery it could simply have walked down. A gap you can cross by stepping into it is not
-     * a gap.
-     */
+    /** A one-column drop is just a step to walk down, not a gap to leap. */
     private static final int MIN_GAP = 2;
 
     /** Ticks on the ground before it will consider another jump. */
@@ -68,11 +53,8 @@ public final class YautjaJump {
     }
 
     /**
-     * Called once per server tick. Leaps when the yautja is walking into water or a drop with solid ground on the far
-     * side, within the range its current speed allows.
-     * <p>
-     * ⚠ Deliberately silent about WHY it is heading at the gap. A stalking yautja is there because going round cost
-     * more than 8x; a chasing one is following prey. Both should clear a stream rather than swim it.
+     * Called once per server tick. Leaps when the yautja walks into water or a drop with solid ground on the far side,
+     * within the range its current speed allows, so it clears a stream rather than swimming it.
      */
     public static void tick(Yautja yautja) {
         if (yautja.level().isClientSide || yautja.tickCount < yautja.getNextLeapTick()) {
@@ -83,17 +65,13 @@ public final class YautjaJump {
             return;
         }
 
-        // Oct 23 - the pathfinder now plans leaps too (YautjaPathing.LEAP), and BLib launches those itself at the
-        // take-off. On a step that is a planned leap this stands aside, so the two never both throw the yautja at the
-        // same edge. Everywhere else it is the fallback it always was: an edge the route did not plan a leap at.
+        // On a step the pathfinder planned as a leap, BLib launches it itself; stand aside so both never fire at once.
         var currentNode = yautja.getPathNavigator().getState().getCurrentNode();
         if (currentNode != null && currentNode.isLeap()) {
             return;
         }
 
-        // ⚠ Settled on its feet, not merely touching ground this tick. Without it a landing yautja can clip the
-        // ground for one tick, read the next drop as a gap and launch again — a chain of leaps across terrain
-        // that only ever needed walking down.
+        // Settled on its feet, not merely touching ground this tick, or a landing clips the next drop and chains leaps.
         if (yautja.getTicksSinceLanding() < SETTLE_TICKS) {
             return;
         }
@@ -125,7 +103,7 @@ public final class YautjaJump {
         yautja.hasImpulse = true;
         yautja.setLeapCooldown(COOLDOWN_TICKS);
 
-        // His exertion vocals: the long-jump grunt for a running leap, the climbing one for a standing hop.
+        // Exertion vocals: the long-jump grunt for a running leap, the climbing one for a standing hop.
         if (running) {
             com.predator.common.gameplay.entity.living.yautja.YautjaSounds.longJump(yautja);
         } else {
@@ -141,7 +119,7 @@ public final class YautjaJump {
         return heading.length() >= chase * RUNNING_SPEED_FRACTION;
     }
 
-    /** Water, or nothing to stand on. Both are gaps; only the first is his stated case, but a ravine reads the same. */
+    /** Water, or nothing to stand on: both are gaps. */
     private static boolean isGapAhead(Yautja yautja, Vec3 direction) {
         var ahead = BlockPos.containing(
             yautja.getX() + direction.x * LOOKAHEAD_BLOCKS,
@@ -158,10 +136,8 @@ public final class YautjaJump {
     }
 
     /**
-     * {@return how many blocks ahead the first solid landing is, or -1 if there is none in range}
-     * <p>
-     * ⚠ Every block in between has to be gap. A stretch that is part water and part solid is something to walk across,
-     * and leaping it would launch the yautja into the solid part.
+     * {@return how many blocks ahead the first solid landing is, or -1 if there is none in range} Every block in
+     * between must be gap; part water, part solid is walked, not leapt.
      */
     private static int findLanding(Yautja yautja, Vec3 direction, int maxGap) {
         var feet = yautja.blockPosition();

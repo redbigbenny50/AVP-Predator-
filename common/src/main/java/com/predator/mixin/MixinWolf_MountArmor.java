@@ -12,12 +12,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 8 - the Armorer's dog armour on wolves (and avp_human's marine dog, which is a Wolf).
- * <p>
- * ⚠ Vanilla hard-codes wolves to {@code Items.WOLF_ARMOR} (checked in Wolf's bytecode): {@code hasArmor} tests that one
- * item, and {@code mobInteract} only equips that one item. Everything else - the armour soaking up damage until it
- * breaks, the crack overlay, shears taking it off, the armour layer drawing it - goes through {@code hasArmor}, so
- * these two hooks are all a dog armour needs.
+ * The Armorer's dog armour on wolves (and avp_human's marine dog, which is a Wolf). Vanilla hard-codes
+ * {@code Items.WOLF_ARMOR} in {@code hasArmor} and {@code mobInteract}; everything else (damage soak, crack overlay,
+ * shearing, the armour layer) goes through {@code hasArmor}, so these two hooks are all dog armour needs.
  */
 @Mixin(Wolf.class)
 public abstract class MixinWolf_MountArmor {
@@ -32,7 +29,7 @@ public abstract class MixinWolf_MountArmor {
         }
     }
 
-    /** The owner puts dog armour on a grown, unarmoured wolf - vanilla's own rule for wolf armour. */
+    /** The owner puts dog armour on a grown, unarmoured wolf: vanilla's own rule for wolf armour. */
     @Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)
     private void avp_predator$equipDogArmor(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
         var wolf = (Wolf) (Object) this;

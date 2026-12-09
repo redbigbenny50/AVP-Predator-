@@ -23,25 +23,15 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Which mobs are currently caught in a net.
- * <h2>The net's whole job is to make a mob immobile</h2> His ruling: "the nets job is to make the mob immobile while
- * the chain attaches to the mob itself as normal." So this holds the netted set and switches the mob's AI off, and
- * deliberately does nothing about dragging.
- * <h2>⚠⚠ IT CANNOT INTERFERE WITH avp_alien'S CAPTURE CHAIN, AND IT DOES NOT</h2> Verified against the alien jar rather
- * than assumed: {@code CaptureHoldManager} moves a held mob with {@code setDeltaMovement} and
- * {@code move(MoverType.SELF, …)} and touches nothing else — no navigation, no rotation, no pose. So
- * {@code setNoAi(true)} stops the mob DECIDING to move while the chain can still PUSH it. The two systems never meet,
- * which is why neither needs to know the other exists.
- * <h2>Server map, not synched entity data</h2> ⚠ A net catches ANY mob, including ones from mods that know nothing
- * about this one, so there is no entity class to add a {@code SynchedEntityData} accessor to. A server map plus an
- * explicit payload is the shape avp_alien uses for its capture hold, and it works on everything.
+ * Which mobs and players are caught in a net. The net only makes its target immobile; it does nothing about dragging,
+ * so avp_alien's capture chain (which only pushes with velocity) still moves a netted mob. Kept in a server map plus a
+ * payload rather than synced entity data, since a net catches any mod's mob.
  */
 public final class PredatorNet {
 
     /** Ticks a netted mob stays caught before it works itself free. */
     public static final int ESCAPE_TICKS = 600;
 
-    /** Entity UUID to the tick its net expires. */
     /** Ticks between struggles. */
     public static int STRUGGLE_INTERVAL_TICKS = 45;
 
@@ -54,7 +44,7 @@ public final class PredatorNet {
     /** Degrees of body twist per struggle. */
     public static float STRUGGLE_TWIST = 26.0F;
 
-    /** How much of a struggle a CAPTURED creature manages — it has stopped fighting, it only shifts. */
+    /** How much of a struggle a captured creature manages: it has stopped fighting, it only shifts. */
     public static float CAPTURED_STRUGGLE_SCALE = 0.25F;
 
     /** Ticks a player is immune to the net after mashing free. */
@@ -63,12 +53,13 @@ public final class PredatorNet {
     /** Game time until which an entity cannot be netted again. Players only in practice. */
     private static final Map<UUID, Long> NET_IMMUNE_UNTIL = new HashMap<>();
 
-    private static final Map<UUID, Integer> NETTED = new HashMap<>();
+    /**
+     * Players in a net, by the game time it lets go. Game time, not tickCount, which restarts at 0 on a relog.
+     */
+    private static final Map<UUID, Long> NETTED = new HashMap<>();
 
     /**
-     * ⚠⚠ REMEMBERS WHETHER THE MOB WAS ALREADY noAi BEFORE THE NET. Blindly calling {@code setNoAi(false)} on release
-     * would un-freeze an armour-stand-style build or a deliberately disabled spawner mob that the player never netted —
-     * a permanent world change caused by a net thrown at something else nearby.
+     * Mobs that were already noAi before the net, so releasing one never unfreezes a deliberately disabled mob.
      */
     private static final Set<UUID> WAS_ALREADY_NO_AI = new HashSet<>();
 
@@ -84,8 +75,7 @@ public final class PredatorNet {
             return netted.avp_predator$isNetted();
         }
 
-        // Players only. They are not Mobs, and a player's net is a short mash-out rather than a capture —
-        // [stated] "players shouldnt be perma caught so the mash escape still counts."
+        // Players only: they are not Mobs, and a player's net is a short mash-out, never a capture.
         return entity != null && NETTED.containsKey(entity.getUUID());
     }
 
@@ -94,13 +84,6 @@ public final class PredatorNet {
         return entity instanceof NettedMob netted && netted.avp_predator$isCaptured();
     }
 
-    /**
-     * {@return whether a net can catch this at all}
-     * <p>
-     * ⚠ Driven by the {@code avp_predator:net_immune} entity tag, so modpacks and sibling mods add their own bosses
-     * without touching this code — avp_alien contributes its harbingers, queens and empresses from its own side, where
-     * the strain tags live and stay correct as castes are added.
-     */
     /** {@return whether this player is still inside the grace period from their last escape} */
     public static boolean hasEscapeGrace(Entity entity) {
         var until = NET_IMMUNE_UNTIL.get(entity.getUUID());
@@ -118,10 +101,12 @@ public final class PredatorNet {
         return true;
     }
 
+    /**
+     * {@return whether a net can catch this at all} Any living entity, players included, unless it is in the
+     * {@code avp_predator:net_immune} tag (avp_alien adds its harbingers, queens and empresses), already netted, or in
+     * its escape grace period.
+     */
     public static boolean canBeNetted(Entity entity) {
-        // ⚠⚠ LivingEntity, NOT Mob — PLAYERS ARE NOT MOBS. The first version tested instanceof Mob, which silently
-        // made players uncatchable: the net flew through them and dropped on the floor with no message and nothing to
-        // debug. A hunter's capture net that cannot catch the thing it hunts is the wrong shape entirely.
         return entity instanceof LivingEntity living
             && living.isAlive()
             && !living.getType().is(PredatorEntityTypeTags.NET_IMMUNE)
@@ -134,18 +119,15 @@ public final class PredatorNet {
             return;
         }
 
-        // ⚠⚠ TWO DIFFERENT WAYS TO HOLD SOMETHING STILL, because a player has no AI to switch off.
-        // A mob loses its brain; a player keeps theirs and loses their legs. Same outcome, and it has to be the
-        // attribute for a player because setNoAi does nothing to one.
+        // A mob has its AI held; a player has no AI to switch off, so it loses its walking speed instead.
         if (living instanceof Mob mob) {
             if (mob.isNoAi()) {
                 WAS_ALREADY_NO_AI.add(mob.getUUID());
             }
 
-            // ⚠⚠ NO LONGER setNoAi. See MixinMob_NettedHold: noAi makes isEffectiveAi() false and vanilla then zeroes
-            // the mob's velocity every tick, so it could not be pushed and could not be made to struggle. The hold is
-            // now serverAiStep cancellation (sensing/targeting/attacks off) plus the input clamp below, exactly as
-            // avp_alien holds an incapacitated royal.
+            // Not setNoAi: noAi makes vanilla zero the velocity every tick, so it could neither be pushed nor struggle.
+            // The hold is serverAiStep cancellation (MixinMob_NettedHold) plus this input clamp, as avp_alien holds an
+            // incapacitated royal.
             silenceMovement(mob);
             mob.getNavigation().stop();
 
@@ -155,31 +137,24 @@ public final class PredatorNet {
             netted.avp_predator$setFailedRolls(0);
             netted.avp_predator$setNextRollTime(living.level().getGameTime() + NetEscape.ROLL_INTERVAL_TICKS);
 
-            // [stated] "if its small you capture it no struggle, if its a passive creature ... it also is captured."
+            // Small or passive creatures are captured outright, with no struggle.
             netted.avp_predator$setCaptured(NetEscape.capturedOnContact(living));
 
-            // ⚠ A captured creature is someone's livestock now: it must never wander off or despawn.
+            // A captured creature is someone's livestock now: it must never wander off or despawn.
             mob.setPersistenceRequired();
         } else {
             holdStill(living);
 
             // Players stay in the timed map; everything else carries its own state.
-            NETTED.put(living.getUUID(), living.tickCount + ESCAPE_TICKS);
+            NETTED.put(living.getUUID(), living.level().getGameTime() + ESCAPE_TICKS);
         }
 
-        // ⚠ Horizontal only. Zeroing Y would freeze a falling mob in mid-air; the net stops it walking, not falling.
+        // Horizontal only: the net stops it walking, not falling.
         living.setDeltaMovement(0.0, living.getDeltaMovement().y, 0.0);
         broadcast(living, true);
     }
 
-    /**
-     * Pins a player in place with a movement-speed modifier.
-     * <p>
-     * ⚠ ADD_MULTIPLIED_TOTAL at -1.0, the same shape the roar stun uses: it scales speed to exactly zero whatever the
-     * player's base speed and potions are. A flat subtraction would have to guess a magnitude and would leave a
-     * speed-potioned player walking out of the net.
-     */
-    /** Stops a mob DECIDING to move, without taking it out of vanilla's movement pipeline. */
+    /** Stops a mob deciding to move, without taking it out of vanilla's movement pipeline. */
     private static void silenceMovement(Mob mob) {
         mob.getNavigation().stop();
         mob.setTarget(null);
@@ -206,11 +181,8 @@ public final class PredatorNet {
     }
 
     /**
-     * The struggle: a netted mob lurches every few seconds as it fights the mesh.
-     * <p>
-     * [stated] "is it possible to make netted entites shake a little bit every few seconds like its trying to
-     * struggle?" ⚠ This only works because the hold no longer uses noAi — under noAi vanilla wiped the velocity on the
-     * same tick it was written.
+     * The struggle: a netted mob lurches every few seconds as it fights the mesh. Works only because the hold does not
+     * use noAi, which would wipe the velocity.
      */
     private static void struggle(LivingEntity living, float scale) {
         var random = living.getRandom();
@@ -240,10 +212,9 @@ public final class PredatorNet {
     }
 
     /**
-     * One struggle, called from the mob's own tick every {@link NetEscape#ROLL_INTERVAL_TICKS}.
-     * <p>
-     * A captured creature only twitches — [stated] "still shakes but yes much weaker". One still fighting rolls to
-     * escape; a failed roll costs it blood, and three failures in a row close the net for good.
+     * One struggle, called from the mob's own tick every {@link NetEscape#ROLL_INTERVAL_TICKS}. A captured creature
+     * only twitches. One still fighting rolls to escape; a failed roll costs it health, and
+     * {@code NetEscape.ROLLS_BEFORE_CAPTURE} failures close the net for good.
      */
     public static void onStruggleTick(Mob mob) {
         var netted = (NettedMob) mob;
@@ -270,7 +241,7 @@ public final class PredatorNet {
             return;
         }
 
-        // [stated] "if it fails a roll it should take some damage like 10% or two hearts whichever is less"
+        // A failed roll hurts: 10% of max health or two hearts, whichever is less (NetEscape.struggleDamage).
         mob.hurt(mob.damageSources().generic(), NetEscape.struggleDamage(mob));
 
         var failed = netted.avp_predator$getFailedRolls() + 1;
@@ -291,6 +262,10 @@ public final class PredatorNet {
         }
     }
 
+    /**
+     * Pins a player in place: movement speed multiplied to zero (ADD_MULTIPLIED_TOTAL at -1), whatever potions they
+     * have.
+     */
     private static void holdStill(LivingEntity living) {
         var attribute = living.getAttribute(Attributes.MOVEMENT_SPEED);
 
@@ -301,7 +276,7 @@ public final class PredatorNet {
         }
     }
 
-    /** ⚠ Removing it is unconditional — a modifier left behind would leave the player permanently unable to walk. */
+    /** Unconditional, or a leftover modifier would leave the player unable to walk. */
     private static void letGo(LivingEntity living) {
         var attribute = living.getAttribute(Attributes.MOVEMENT_SPEED);
 
@@ -318,18 +293,13 @@ public final class PredatorNet {
         } else if (NETTED.remove(living.getUUID()) == null) {
             return;
         } else {
-            // ⚠⚠ A PLAYER WHO MASHED FREE GETS A GRACE PERIOD. Without it the hunter simply nets them again the
-            // instant they are out, and mashing free means nothing — [stated] "once a player escapes a net it cant
-            // be caught again for 90 seconds otherwise it would just keep happening." Mobs need no equivalent:
-            // escaping a net is a rare roll, and a recaptured one keeps rolling anyway.
+            // A released player gets a grace period, or the hunter would just net them again at once. Mobs need none.
             NET_IMMUNE_UNTIL.put(living.getUUID(), living.level().getGameTime() + ESCAPE_GRACE_TICKS);
         }
 
         if (living instanceof Mob mob) {
-            // Only hand the AI back if the net was the thing that took it away. ⚠ The hold itself is now
-            // serverAiStep cancellation, which simply stops applying — this restores the GOAP agent and clears any
-            // noAi flag left by a net from before that change.
-            // Nov 29 - unless Veritanium Shackles still hold it: they switch the same agent off.
+            // Hand the GOAP agent back unless Veritanium Shackles still hold it, and clear any noAi flag left by an
+            // older net, but only if the net was what took the AI away.
             setGoapEnabled(mob, !com.predator.common.gameplay.shackle.Shackles.isShackled(mob));
 
             if (!WAS_ALREADY_NO_AI.remove(mob.getUUID())) {
@@ -343,20 +313,14 @@ public final class PredatorNet {
     }
 
     /**
-     * Ages every net in this level and frees what has run out.
-     * <p>
-     * ⚠ Iterates a COPY of the key set — {@link #release} mutates the map, so a live iterator would throw the instant
-     * the first net expired: a crash appearing thirty seconds after the feature looked like it worked.
+     * Times out players' nets in this level. Iterates a copy of the key set, since {@link #release} mutates the map.
      */
     public static void tickLevel(Level level) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
 
-        // ⚠⚠ BEFORE THE EMPTY CHECK, NOT AFTER IT. NetStruggle has to see a player STOP being netted so it can
-        // tear its bar down — and the tick where that happens is exactly the tick the set may become empty. Put
-        // this behind the early-out and a player whose net expires keeps an orphaned bar on screen forever,
-        // with nothing left running to remove it.
+        // Before the empty check: NetStruggle must see a player stop being netted to remove its bar.
         for (var player : serverLevel.players()) {
             NetStruggle.tickPlayer(player);
         }
@@ -368,17 +332,13 @@ public final class PredatorNet {
         for (var id : Set.copyOf(NETTED.keySet())) {
             var entity = serverLevel.getEntity(id);
 
-            // ⚠ Absent from THIS level only means it is in another one. Forgetting it here would free a netted mob
-            // because someone ticked a different dimension.
+            // Absent from this level means it is in another one; do not forget it here.
             if (entity == null) {
                 continue;
             }
 
             if (!(entity instanceof LivingEntity living) || !living.isAlive()) {
-                // ⚠⚠ GIVE THE AI BACK TO THE CORPSE. A dead mob is still an entity for its death animation, and some
-                // spawn their successors from remove(): a slime copies ITS OWN noAi flag onto every small slime it
-                // splits into. Forgetting a netted slime here left it noAi=true, so the babies were born frozen as
-                // if netted — with no net entry to ever free them.
+                // Hand the AI back even to a dead mob: a slime copies its own noAi onto the slimes it splits into.
                 if (entity instanceof Mob mob && !WAS_ALREADY_NO_AI.contains(id)) {
                     mob.setNoAi(false); // legacy: nets from before this change persisted the flag
                     setGoapEnabled(mob, true);
@@ -390,20 +350,16 @@ public final class PredatorNet {
                 continue;
             }
 
-            // ⚠ MOBS ARE NOT IN THIS MAP ANY MORE — they carry their own state and tick themselves (see
-            // MixinMob_NettedHold), which is what makes a pen full of captured creatures cost nothing. Only players
-            // are timed out here, because only a player mashes free.
-            if (living.tickCount >= NETTED.get(id)) {
+            // Only players are timed out here, since only a player mashes free. Mobs carry their own state and tick
+            // themselves (MixinMob_NettedHold).
+            if (serverLevel.getGameTime() >= NETTED.get(id)) {
                 release(living);
             }
         }
     }
 
     /**
-     * Hands a newly-arrived observer the current state.
-     * <p>
-     * ⚠ Without this, walking into view of an already-netted mob draws it with no net until the state next changes —
-     * which for a mob nobody frees is never. The cloak needed exactly this hook for exactly this reason.
+     * Hands a newly arrived observer the current state, or an already-netted mob would be drawn with no net.
      */
     public static void onStartTracking(Entity tracked, Player observer) {
         if (observer instanceof ServerPlayer player && tracked instanceof LivingEntity living && isNetted(living)) {
@@ -411,7 +367,7 @@ public final class PredatorNet {
         }
     }
 
-    /** ⚠ Sent to everyone who can SEE the mob, not just the thrower — the overlay is on the world, not on a screen. */
+    /** Sent to everyone who can see the mob, not just the thrower. */
     private static void broadcast(LivingEntity living, boolean netted) {
         if (!(living.level() instanceof ServerLevel level)) {
             return;
@@ -420,5 +376,13 @@ public final class PredatorNet {
         for (var player : level.players()) {
             Predator.MOD.networking().sendToClient(player, new S2CNetStatePayload(living.getId(), netted));
         }
+    }
+
+    /**
+     * Server stopped: forget everything. These are this world's game times; another world's clock would misread them.
+     */
+    public static void clear() {
+        NET_IMMUNE_UNTIL.clear();
+        NETTED.clear();
     }
 }

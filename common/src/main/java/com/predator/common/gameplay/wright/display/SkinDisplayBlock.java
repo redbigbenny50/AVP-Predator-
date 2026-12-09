@@ -65,11 +65,8 @@ public class SkinDisplayBlock extends DisplayBlock {
     }
 
     /**
-     * Hung on the face that was clicked: it faces away from that wall. On a floor or ceiling, it faces the player.
-     * <p>
-     * Nov 8 - the parent now checks the room for every part with THIS facing (it used to check the player's facing
-     * first and then re-check, so a clear wall could be refused, and the re-check skipped the world border and build
-     * height).
+     * Hung on the face that was clicked, facing away from that wall; on a floor or ceiling it faces the player. The
+     * parent checks room for every part with this facing.
      */
     @Override
     protected Direction placementFacing(BlockPlaceContext context) {

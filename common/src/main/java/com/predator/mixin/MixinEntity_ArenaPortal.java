@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 8 - an arena mob never goes through a portal: it would leave the round without dying, and the round would count
- * it as killed.
+ * An arena mob never goes through a portal: it would leave the round without dying, and the round would count it as
+ * killed.
  */
 @Mixin(Entity.class)
 public abstract class MixinEntity_ArenaPortal {

@@ -11,9 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Yautja honor is paid when an advancement COMPLETES. {@code award} runs once per criterion; it returns true when it
- * changed something, and the advancement is complete when its progress reads done afterwards — that pair is checked
- * here, so a multi-criterion advancement pays exactly once, on its last criterion.
+ * Pays yautja honor when an advancement completes: {@code award} runs per criterion, so honor is paid when it changed
+ * something and the advancement reads done afterwards - once, on the last criterion.
  */
 @Mixin(PlayerAdvancements.class)
 public abstract class MixinPlayerAdvancements_Honor {

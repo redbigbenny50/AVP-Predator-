@@ -22,27 +22,16 @@ import net.minecraft.world.phys.EntityHitResult;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The thrown combi stick.
- * <h2>⚠⚠ IT ALWAYS COMES BACK</h2> ⚠⚠ IT NO LONGER DROPS WITH LOYALTY — his members did not want that, so the drop is
- * now PLAIN and a player adds the enchantment themselves if they want it back.
+ * The thrown combi stick. It drops plain; a Loyalty-enchanted stick or spear returns like a trident, using code copied
+ * from ThrownTrident since AbstractArrow has no return logic of its own.
  * <p>
- * 🚨 Nov 22 BUG FIX: A LOYALTY SPEAR NEVER CAME BACK. This comment used to claim that, being an {@code AbstractArrow},
- * vanilla would read Loyalty off the thrown stack "exactly as it does for a trident". THAT WAS WRONG AND NEVER CHECKED:
- * AbstractArrow has no return code at all. The whole return lives in {@code ThrownTrident} itself - its ID_LOYALTY
- * synced byte, its tick(), its tryPickup, playerTouch and tickDespawn. None of it is inherited. The return below is
- * copied from the 1.21.1 ThrownTrident source, read from the NeoForge sources jar, so an enchanted stick or spear now
- * returns exactly as a trident does and an unenchanted one still sticks where it lands.
- * <h2>Thrown by a yautja, it costs nothing</h2> ⚠ The yautja builds a FRESH stack for the projectile and never touches
- * its own hand — exactly what vanilla's Drowned does with its trident ({@code new ItemStack(Items.TRIDENT)}, hand slot
- * untouched). That is why a yautja can throw repeatedly and still visibly be holding its spear.
+ * A yautja throws a fresh stack and keeps its own, like vanilla's Drowned, so it can throw repeatedly.
  */
 public class CombiStickProjectile extends AbstractArrow {
 
     /**
-     * {@return whether the spear is embedded in a block}
-     * <p>
-     * ⚠ {@code inGround} is protected on AbstractArrow, so the RENDERER cannot read it — hence this accessor. It is
-     * used to pull the drawn model back out of the ground; see CombiStickRenderer.
+     * {@return whether the spear is embedded in a block} {@code inGround} is protected, so CombiStickRenderer reads it
+     * here to pull the model back out of the ground.
      */
     public boolean isStuckInGround() {
         // Not while it is flying back: the returning spear keeps its inGround flag but is no longer in the block.
@@ -50,8 +39,8 @@ public class CombiStickProjectile extends AbstractArrow {
     }
 
     /**
-     * The Loyalty level of the thrown stack, synced so the client flies the return too - ThrownTrident.ID_LOYALTY.
-     * Defined on this class, so every SpearProjectile carries it as well.
+     * The Loyalty level of the thrown stack, synced so the client flies the return too (ThrownTrident.ID_LOYALTY).
+     * Defined here, so every SpearProjectile carries it as well.
      */
     private static final EntityDataAccessor<Byte> ID_LOYALTY = SynchedEntityData.defineId(
         CombiStickProjectile.class,
@@ -61,14 +50,14 @@ public class CombiStickProjectile extends AbstractArrow {
     /** Counts the ticks of the flight home; the return sound plays on the first one. */
     private int returnTickCount;
 
-    /** ⚠ Above a trident's 8: this is a two-metre bladed shaft and the drop is meant to be worth hunting for. */
+    /** Above a trident's 8: a two-metre bladed shaft. */
     private static final float DAMAGE = 10.0F;
 
     public CombiStickProjectile(EntityType<? extends AbstractArrow> entityType, Level level) {
         super(entityType, level);
     }
 
-    /** Nov 8 - a thrown worshipper spear: its own entity type and thrown damage, the combi stick's flight and hit. */
+    /** A thrown worshipper spear: its own entity type and thrown damage, the combi stick's flight and hit. */
     protected CombiStickProjectile(
         EntityType<? extends AbstractArrow> entityType,
         Level level,
@@ -84,7 +73,7 @@ public class CombiStickProjectile extends AbstractArrow {
     public CombiStickProjectile(Level level, LivingEntity thrower, ItemStack stack) {
         super(PredatorEntityTypes.COMBI_STICK.get(), thrower, level, stack, null);
 
-        // ⚠ Scaled by the THROWER'S TIER — see YautjaTier.scaleThrown. A player's throw is unchanged.
+        // Scaled by the thrower's tier (YautjaTier.scaleThrown); a player's throw is unchanged.
         setBaseDamage(YautjaTier.scaleThrown(thrower, DAMAGE));
         entityData.set(ID_LOYALTY, loyaltyOf(stack));
     }
@@ -103,11 +92,9 @@ public class CombiStickProjectile extends AbstractArrow {
     }
 
     /**
-     * The flight home - ThrownTrident.tick, line for line. Once the spear has hit a mob, or has sat in a block for more
-     * than 4 ticks, a Loyalty spear drops its physics and accelerates toward its thrower's eyes, faster per level. If
-     * the thrower is dead, gone or spectating it drops as an item instead of hovering forever.
-     * <p>
-     * ⚠ A yautja's spear is thrown from a fresh, unenchanted stack, so its level is 0 and none of this runs for it.
+     * The flight home, as in ThrownTrident.tick. Once it has hit a mob or sat in a block for more than 4 ticks, a
+     * Loyalty spear drops its physics and flies toward its thrower's eyes, faster per level. If the thrower is dead,
+     * gone or spectating it drops as an item. A yautja's unenchanted spear never returns.
      */
     @Override
     public void tick() {
@@ -160,7 +147,7 @@ public class CombiStickProjectile extends AbstractArrow {
         return !(owner instanceof ServerPlayer) || !owner.isSpectator();
     }
 
-    /** Only its thrower can touch it - without this a returning spear is stopped by any player it flies through. */
+    /** Only its thrower can touch it, or a returning spear is stopped by any player it flies through. */
     @Override
     public void playerTouch(@NotNull Player player) {
         if (ownedBy(player) || getOwner() == null) {
@@ -168,7 +155,7 @@ public class CombiStickProjectile extends AbstractArrow {
         }
     }
 
-    /** A Loyalty spear that can be picked up never times out in the ground - it is on its way back. */
+    /** A Loyalty spear that can be picked up never times out in the ground; it is on its way back. */
     @Override
     protected void tickDespawn() {
         int loyalty = entityData.get(ID_LOYALTY);
@@ -179,8 +166,7 @@ public class CombiStickProjectile extends AbstractArrow {
     }
 
     /**
-     * ⚠ The stack it becomes when picked up, which is the stack it was THROWN with — enchantments and all. Returning a
-     * plain new item here would strip the Loyalty off the spear the first time anyone caught it.
+     * The fallback pickup stack. Normally AbstractArrow keeps the stack it was thrown with, enchantments and all.
      */
     @Override
     protected @NotNull ItemStack getDefaultPickupItem() {
@@ -192,16 +178,10 @@ public class CombiStickProjectile extends AbstractArrow {
         return SoundEvents.TRIDENT_HIT_GROUND;
     }
 
-    /**
-     * ⚠ A yautja's thrown spear must not be catchable, or a player would farm them by standing still. Only a spear a
-     * PLAYER threw can be picked back up, which is what the pickup rule set at construction already encodes — this only
-     * guards the case where the owner is gone.
-     */
+    /** Only the thrower can pick it up, so a yautja's thrown spears cannot be farmed. */
     @Override
     protected boolean tryPickup(@NotNull Player player) {
-        // ⚠⚠ A CREATIVE THROWER NEVER LOSES THE STACK, SO PICKING IT UP DUPLICATES IT. The throw only shrinks the
-        // held stack when the player is NOT in creative — so in creative you keep the spear AND collect the thrown
-        // one, and every throw-and-retrieve cycle mints a new item. Collect it silently instead.
+        // A creative thrower keeps the held stack, so collecting the thrown one would duplicate it: discard it.
         if (player.getAbilities().instabuild) {
             discard();
 
@@ -217,30 +197,23 @@ public class CombiStickProjectile extends AbstractArrow {
     }
 
     /**
-     * Set once the spear has hit something. Like a trident it then cannot hit again until it is picked up - it bounces
-     * off and falls instead of passing through.
+     * Set once the spear has hit something; like a trident it then bounces off and cannot hit again until picked up.
      */
     private boolean dealtDamage;
 
     /**
-     * 🚨 Oct 29 BUG FIX: thrown at an enemy, the combi stick DISAPPEARED. It used AbstractArrow's entity hit, and
-     * AbstractArrow.onHitEntity discards the projectile after a successful hit whenever its pierce level is 0 - an
-     * arrow is used up when it lands in a mob. A trident overrides the whole hit instead: it deals its damage, then
-     * bounces back off the target ({@code deltaMovement * (-0.01, -0.1, -0.01)}) and drops to the ground to be picked
-     * up. This now does exactly what ThrownTrident.onHitEntity does (read from the 1.21.1 source), with the spear's own
-     * flat damage, still scaled by a yautja thrower's tier.
-     */
-    /**
-     * Nov 8 - the thrown stick (or spear) IS the weapon, exactly as vanilla's ThrownTrident.getWeaponItem. Every
-     * constructor passes null as AbstractArrow's "fired from" weapon, and onHitEntity hands this straight to
-     * EnchantmentHelper.modifyDamage, which crashed the server on a null stack the moment a thrown spear hit anything.
-     * The pickup stack is saved with the projectile, so ones loaded from a world have it too.
+     * The thrown stick or spear is the weapon, as in ThrownTrident.getWeaponItem. Every constructor passes a null
+     * "fired from" weapon, and onHitEntity hands this to EnchantmentHelper.modifyDamage, which crashes on null.
      */
     @Override
     public @NotNull ItemStack getWeaponItem() {
         return getPickupItemStackOrigin();
     }
 
+    /**
+     * Copy of ThrownTrident.onHitEntity with the spear's own damage: deals damage, then bounces back and falls to be
+     * picked up. AbstractArrow's version would discard it after a hit.
+     */
     @Override
     protected void onHitEntity(@NotNull EntityHitResult result) {
         var entity = result.getEntity();
@@ -285,7 +258,7 @@ public class CombiStickProjectile extends AbstractArrow {
         playSound(SoundEvents.TRIDENT_HIT, 1.0F, 1.0F);
     }
 
-    /** Once it has hit something it cannot hit again - it is falling, not flying. Same as the trident. */
+    /** Once it has hit something it cannot hit again; it is falling, not flying. Same as the trident. */
     @Override
     protected @org.jetbrains.annotations.Nullable EntityHitResult findHitEntity(
         @NotNull net.minecraft.world.phys.Vec3 startVec,

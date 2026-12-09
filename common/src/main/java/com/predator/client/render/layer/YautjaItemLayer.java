@@ -15,44 +15,16 @@ import java.util.UUID;
 public class YautjaItemLayer extends AzBlockAndItemLayer<UUID, Yautja> {
 
     /**
-     * The bone the main-hand item is drawn on.
-     * <p>
-     * ⚠⚠ {@code gLeftHoldWeapon}, AND THAT IS NOT A TYPO. Verified against the game rather than the bone names: with
-     * {@code gRightHoldWeapon} the weapon appeared in the yautja's LEFT hand on screen. In this model the bones named
-     * "Right" sit at NEGATIVE x and render on the entity's left, the opposite of vanilla's humanoid convention. Trust
-     * the screenshot, not the label.
-     * <p>
-     * ⚠ It was {@code "rightHand_Item"} before that — a bone that has never existed in this geo — so a held item did
-     * not render at all for the entire life of the mod.
-     * <p>
-     * ⚠ WORTH KNOWING: {@code attack.melee.weapon} swings {@code gLeftArm} hardest (135 degrees against the right's
-     * 70), so the weapon clip and the weapon hand now agree. The blade clips, stab and slash, lead with
-     * {@code gRightArm} — the other arm — exactly as they should.
+     * The bone the main-hand item is drawn on. {@code gLeftHoldWeapon} is correct: in this model the "Right" bones sit
+     * at negative x and render on the entity's left. {@code attack.melee.weapon} swings {@code gLeftArm} hardest, so
+     * the clip and weapon hand agree.
      */
     private static final String WEAPON_HAND = "gLeftHoldWeapon";
 
-    // ---------------------------------------------------------------------------------------------------------------
-    // The battleaxe grip.
-    //
-    // [stated] "it has a group on the axe called grab here and it goes into the left hand of the yautja in the
-    // lefthandhold group." — and, after the first attempt, "looks like your holding it in the wrong spot ... its the
-    // complete opposite of the grabhere group location."
-    //
-    // 🚨🚨 WHY THE FIRST ATTEMPT HELD IT BY THE HEAD. It translated by the negative grab pivot and nothing else, but
-    // between this layer and the drawn model the item passes through THREE more transforms, none of which it undid:
-    // 1. the item model's thirdperson_righthand DISPLAY transform (and it was the COMBI STICK's, copied across —
-    // scale 0.75, shifted), applied by vanilla's renderStatic;
-    // 2. vanilla's translate(-0.5, -0.5, -0.5) centring for a builtin/entity item;
-    // 3. BLib's translate(+0.5, 0, +0.5) in AzItemRendererPipeline.preRender (no y term, because useNewOffset).
-    // Modelled numerically, that put the point 19 px up the haft on the hand — inside the axe head. Exactly the
-    // screenshot. The offset below undoes all three, so the grab point lands on the bone origin: checked numerically
-    // to land at (0, 0, 0), and to stay there at any BATTLEAXE_SCALE.
-    //
-    // ⚠ BLib bakes a geo pivot with X NEGATED (AzBuiltinBakedModelFactory: updatePivot(-pivot.x, ...)), so the
-    // grab's X is mirrored here. It is a tenth of a pixel on this model, but it is not left as a hidden error.
-    // ⚠⚠ DISPLAY_Y_PX MUST MATCH models/item/battleaxe.json's thirdperson_righthand translation. Change one, change
-    // both — that coupling is the whole reason the first attempt failed.
-    // ---------------------------------------------------------------------------------------------------------------
+    // Battleaxe grip: puts the axe's gGrabHere point on the hand bone by undoing the item display translation,
+    // vanilla's
+    // -0.5 centring and BLib's useNewOffset shift. BLib bakes pivots with X negated, so the grab X is mirrored.
+    // DISPLAY_Y_PX must match models/item/battleaxe.json's thirdperson_righthand translation.
 
     /** gGrabHere's pivot in the geo, in pixels, exactly as authored. */
     private static final float GRAB_X_PX = 0.1F;
@@ -62,11 +34,8 @@ public class YautjaItemLayer extends AzBlockAndItemLayer<UUID, Yautja> {
     private static final float GRAB_Z_PX = -0.1F;
 
     /**
-     * The item model's thirdperson_righthand translation Y, pixels. ⚠ Keep in step with battleaxe.json.
-     * <p>
-     * Was -3.75. Raised to +7.5 for the PLAYER's grip — [stated] "the 3rdparty player is holding the battleaxe too
-     * high. it needs to go up further" — which put the grab point 11.25 px below the player's hand. Changed HERE in the
-     * same step, so the yautja, which undoes this translation, holds it exactly where it did before.
+     * The item model's thirdperson_righthand translation Y, pixels. Keep in step with battleaxe.json; the yautja undoes
+     * it, so changing the player's grip does not move the yautja's.
      */
     private static final float DISPLAY_Y_PX = 7.5F;
 
@@ -98,7 +67,7 @@ public class YautjaItemLayer extends AzBlockAndItemLayer<UUID, Yautja> {
         pose.mulPose(Axis.ZP.rotationDegrees(BATTLEAXE_ROT_Z));
         pose.scale(BATTLEAXE_SCALE, BATTLEAXE_SCALE, BATTLEAXE_SCALE);
 
-        // The grab point as BLib bakes it — X mirrored — in blocks.
+        // The grab point as BLib bakes it - X mirrored - in blocks.
         var grabX = -GRAB_X_PX / 16.0F;
         var grabY = GRAB_Y_PX / 16.0F;
         var grabZ = GRAB_Z_PX / 16.0F;
@@ -137,10 +106,9 @@ public class YautjaItemLayer extends AzBlockAndItemLayer<UUID, Yautja> {
             context.poseStack().translate(0.0D, 0.1D, -0.1D);
         }
 
-        // ⚠⚠ MARKS THE DRAW SO THE CLOAK SKIPS IT. PredatorCloakRendering wraps the buffer for the entire
-        // entity render, so the shorting-out crackle was being inherited by the sword or axe in its hand.
-        // ⚠ try/finally, not a plain pair of calls: if the item render throws, an un-cleared flag would leave
-        // every subsequent entity uncloakable for the rest of the session.
+        // Mark the held-item draw so the cloak's crackle skips it (the cloak wraps the whole entity render).
+        // try/finally so
+        // a throw cannot leave every later entity uncloakable.
         PredatorCloakRendering.beginHeldItem();
 
         try {

@@ -20,9 +20,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 8 - a hearth you can cook on, like a campfire: the clay hearth (four on its spit) and the hearth mantel (two on
- * its grate). Right-click with anything that has a campfire recipe to put it on; it cooks in the recipe's time and pops
- * out in front. Smoke rises while something cooks. Breaking the hearth drops what was on it.
+ * A hearth you can cook on like a campfire: the clay hearth (four on its spit) and the hearth mantel (two on its
+ * grate). Right-click with anything that has a campfire recipe; it pops out in front when done. Breaking it drops what
+ * was on it.
  */
 public class HearthPieceBlock extends WrightPieceBlock implements EntityBlock {
 

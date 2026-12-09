@@ -5,14 +5,9 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import java.util.function.BooleanSupplier;
 
 /**
- * Runs another goal only while a condition holds, and stops it the moment the condition fails.
- * <p>
- * Built for the Hunter's bare-handed fight — [stated] "if the player has no weapons it will fight them bare handed
- * putting away all its weapons including wrist blades". Every weapon goal answers {@code canUse() = true} and makes its
- * own decisions inside {@code tick()}, so there is no single place in them to say "not now". Wrapping them here gates
- * all of them with one condition, without touching each goal: when the condition turns false the goal selector stops
- * the inner goal through its normal {@code stop()}, so a deployed caster folds away and a drawn bow is lowered exactly
- * as they would be any other time.
+ * Runs another goal only while a condition holds, and stops it the moment the condition fails. Used for the Hunter's
+ * bare-handed fight: the weapon goals decide everything inside {@code tick()}, so one wrapper gates them all without
+ * touching each goal.
  */
 public final class YautjaGatedGoal extends Goal implements com.blib.api.common.perf.v1.BLibPerf.Named {
 
@@ -22,7 +17,7 @@ public final class YautjaGatedGoal extends Goal implements com.blib.api.common.p
 
     private final Runnable onClosed;
 
-    /** Oct 6 - /blib perf reports the gate under the goal it guards, not as one lump "YautjaGatedGoal". */
+    /** /blib perf reports the gate under the goal it guards, not as one lump "YautjaGatedGoal". */
     private final String perfName;
 
     public YautjaGatedGoal(Goal inner, BooleanSupplier allowed) {
@@ -30,9 +25,8 @@ public final class YautjaGatedGoal extends Goal implements com.blib.api.common.p
     }
 
     /**
-     * ⚠ {@code onClosed} puts away whatever the inner goal left out. The weapon goals hold their state on the yautja
-     * itself (a deployed caster, a drawn bow, a hook in flight) and have no stop() of their own, so without this a gate
-     * closing mid-shot would leave the caster up and the bow drawn for the whole bare-handed fight.
+     * {@code onClosed} puts away whatever the inner goal left out (a deployed caster, a drawn bow, a hook in flight):
+     * the weapon goals keep that state on the yautja and do not clear it themselves.
      */
     public YautjaGatedGoal(Goal inner, BooleanSupplier allowed, Runnable onClosed) {
         this.inner = inner;

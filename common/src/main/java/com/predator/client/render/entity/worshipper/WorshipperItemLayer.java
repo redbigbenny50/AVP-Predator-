@@ -12,9 +12,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.UUID;
 
 /**
- * Nov 8 - what a worshipper holds, drawn at the model's hand bones ({@code gRightItem} main hand, {@code gLeftItem} off
- * hand), the way avp_human's marines and colonists hold theirs. During the stab and the throw the animation turns the
- * hand bone to keep the spear level and pointed along the facing.
+ * What a worshipper holds, drawn at the hand bones ({@code gRightItem} main hand, {@code gLeftItem} off hand) the way
+ * avp_human's marines hold theirs.
  */
 public class WorshipperItemLayer extends AzBlockAndItemLayer<UUID, WorshipperEntity> {
 
@@ -39,13 +38,11 @@ public class WorshipperItemLayer extends AzBlockAndItemLayer<UUID, WorshipperEnt
         ItemStack itemStack,
         WorshipperEntity animatable
     ) {
-        // The marines' proven hold: the item laid out of the fist along the arm's forward.
+        // Lay the item out of the fist along the arm's forward direction.
         context.poseStack().mulPose(Axis.XP.rotationDegrees(270));
         context.poseStack().translate(0.0D, 0.1D, -0.1D);
-        // Nov 8 - drawn here instead of through super: BLib's AzBlockAndItemLayer always passes leftHand=false, so the
-        // off-hand item was drawn with the RIGHT hand's display angles on the left arm ([stated] "warrior holds shield
-        // wrong"). Vanilla mirrors a left-hand item through this flag; item models keep identical left/right values and
-        // rely on it.
+        // Drawn here instead of through super: AzBlockAndItemLayer always passes leftHand=false, so off-hand items got
+        // the right hand's display angles. Vanilla mirrors left-hand items through this flag.
         var displayContext = getTransformTypeForStack(bone, itemStack, animatable);
         net.minecraft.client.Minecraft.getInstance()
             .getItemRenderer()

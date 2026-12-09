@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-/** The plasma bow's bolt. ⚠ Stand-in art: the dart's model recoloured red, as asked, until real art exists. */
+/** The plasma bow's bolt. Stand-in art: the dart's model recoloured red. */
 public class PlasmaBoltArrowRenderer extends ArrowRenderer<PlasmaBoltArrowProjectile> {
 
     private static final ResourceLocation TEXTURE = PredatorResources.entityTextureLocation("plasma_bolt_arrow");

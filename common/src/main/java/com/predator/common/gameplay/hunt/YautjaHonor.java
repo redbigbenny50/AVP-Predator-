@@ -21,31 +21,18 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Turns advancements into yautja honor, and awards the predator's own code-driven advancements.
- * <h2>How honor arrives</h2>
- * <ul>
- * <li><b>Live:</b> {@code MixinPlayerAdvancements_Honor} calls {@link #onAdvancementCompleted} the moment any
- * advancement completes.</li>
- * <li><b>Retroactively:</b> the first tick a player is seen in a session, every advancement on the honor list is
- * checked and any already-completed one is credited — [stated] players in existing worlds get credit once. The ledger
- * remembers what has paid out, so re-scanning on every login can never pay twice.</li>
- * </ul>
- * <h2>The code-awarded advancements</h2> Two of the new advancements have no vanilla trigger that can express them:
- * <ul>
- * <li>{@code hunt/live_fire} — hit a HOSTILE with an avp_human gun. Detected from the damage itself: avp_human's
- * bullets carry the {@code avp_human:bullet} damage type and the shooter as the source entity.</li>
- * <li>{@code hunt/wy_ape_set} — WEAR the full WY Ape set, checked every two seconds from item ids.</li>
- * </ul>
- * Both reference avp_human only by id, so without it they simply never fire.
+ * Turns advancements into yautja honor, live (via {@link #onAdvancementCompleted}) and retroactively on a player's
+ * first tick each session; a ledger stops anything paying twice. Also awards the code-driven advancements
+ * {@code hunt/live_fire} (hit a hostile with an avp_human bullet) and {@code hunt/wy_ape_set} (wear the full WY Ape
+ * set), which reference avp_human only by id.
  */
 public final class YautjaHonor {
 
     public static final ResourceLocation LIVE_FIRE = PredatorResources.location("hunt/live_fire");
 
     /**
-     * Oct 10 - [stated] "an achievement for when you hit 150 honor that says 'Hunt's Desire - Being deemed worthy of
-     * being hunted'". Granted the moment a player becomes WORTHY - honor reaching the unlock threshold (150 by default,
-     * {@code unlock_threshold} in the honor config) - by whatever route got them there. Pays no honor itself.
+     * Hunt's Desire: granted when a player becomes worthy, honor reaching {@code unlock_threshold} in the honor config
+     * (150 by default). Pays no honor itself.
      */
     public static final ResourceLocation HUNTS_DESIRE = PredatorResources.location("hunt/hunts_desire");
 
@@ -72,8 +59,8 @@ public final class YautjaHonor {
     private static final int ARMOR_CHECK_INTERVAL = 40;
 
     /**
-     * Players already scanned this session. ⚠ Weak, keyed by the ServerPlayer OBJECT: a new one is made on every login
-     * and respawn, so each of those rescans — cheap, and the ledger makes repeats harmless.
+     * Players already scanned this session, weakly keyed by the ServerPlayer object; a login or respawn makes a new one
+     * and rescans, which the ledger makes harmless.
      */
     private static final Map<ServerPlayer, Boolean> SCANNED = new WeakHashMap<>();
 
@@ -104,8 +91,8 @@ public final class YautjaHonor {
     }
 
     /**
-     * Oct 10 - grants Hunt's Desire if this player is (or has ever been) worthy and does not hold it yet. Called after
-     * every honor change and on login, so a player who was already worthy before this advancement existed gets it too.
+     * Grants Hunt's Desire if this player is (or has ever been) worthy and lacks it. Called after every honor change
+     * and on login.
      */
     public static void awardWorthyIfDue(ServerPlayer player) {
         if (HonorLedger.get(player.server).entry(player.getUUID()).worthy()) {
@@ -153,7 +140,7 @@ public final class YautjaHonor {
             return;
         }
 
-        // ⚠ Copied first: awarding a criterion changes the progress this is iterating.
+        // Copied first: awarding a criterion changes the progress this is iterating.
         var remaining = new ArrayList<String>();
         progress.getRemainingCriteria().forEach(remaining::add);
 

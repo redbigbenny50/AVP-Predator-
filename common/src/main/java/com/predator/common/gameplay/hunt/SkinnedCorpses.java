@@ -27,25 +27,11 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Skinned corpses: where they go, when a kill earns one, and the capture that moves a victim's drops into it.
- * <h2>When a yautja kill leaves a corpse</h2> [stated] "this is left when a predator kills a humanoid npc so a marine
- * colonist other human like creatures and the items they would drop go inside here. ... its only if they kill the npc
- * outside of the players view. ... the illusion we are trying to convey is that the predator killed and skinned these
- * people its not going to do that while the player is actively fighting or nearby."
- * <ul>
- * <li>The killer is a yautja (directly, or by its projectile — {@link DamageSource#getEntity} is the owner).</li>
- * <li>The victim is in {@code #avp_predator:skinnable} and is not a baby.</li>
- * <li>Nobody is watching — see {@link #isObserved}.</li>
- * <li>There is somewhere to put it — see {@link #findPlacement}. No spot, no corpse: the drops fall normally.</li>
- * </ul>
- * <h2>The capture</h2> Drops are taken at the one place every route converges: {@code ServerLevel.addFreshEntity}. Loot
- * tables and equipment go through {@code spawnAtLocation}; avp_human's marine adds its inventory with
- * {@code addFreshEntity} DIRECTLY; NeoForge collects everything and re-adds it after {@code LivingDropsEvent}. All
- * three end in {@code addFreshEntity}, inside {@code dropAllDeathLoot}. The capture is armed at the head of
- * {@code dropAllDeathLoot} and closed at its return; only {@code ItemEntity}s are taken, so experience still drops.
- * <p>
- * ⚠ A corpse never replaces anything: it only goes into air or replaceable plants, so it is not gated on
- * {@code mobGriefing}.
+ * Skinned corpses: when a yautja kill earns one (a skinnable, non-baby victim, killed by a yautja or its projectile
+ * while nobody watches, with somewhere to put it), where it goes, and the capture that moves the victim's drops into
+ * it. Drops are taken in {@code ServerLevel.addFreshEntity}, where loot, equipment, avp_human inventories and
+ * NeoForge's re-added drops all converge, armed around {@code dropAllDeathLoot}; only item entities are taken, so XP
+ * still drops. A corpse only goes into air or replaceable plants, so it isn't gated on {@code mobGriefing}.
  */
 public final class SkinnedCorpses {
 
@@ -78,9 +64,8 @@ public final class SkinnedCorpses {
     }
 
     /**
-     * An armed capture. {@code wholeDeath} marks a player's death, bracketed from the start of {@code die} to its end
-     * rather than only around the vanilla drops — so mods that drop their own slots from their death handlers are
-     * caught too. {@code trophyOnly} catches nothing: a grave mod is installed and owns the items.
+     * An armed capture. {@code wholeDeath} marks a player's death, bracketed around all of {@code die} so mods that
+     * drop their own slots are caught too. {@code trophyOnly} catches nothing: a grave mod owns the items.
      */
     private record Capture(
         LivingEntity victim,
@@ -94,9 +79,8 @@ public final class SkinnedCorpses {
     private static final double CAPTURE_RADIUS = 16.0;
 
     /**
-     * Grave and corpse mods. When one is installed it owns a dying player's items; the Hunter still leaves the skinned
-     * corpse, empty, as its trophy. ⚠ Ids as those mods publish them; any mod not listed is still safe — see
-     * {@link #tryCapture}, which TAKES items rather than copying them.
+     * Grave and corpse mods; when one is installed it owns a dying player's items and the Hunter's corpse is left empty
+     * as a trophy. Unlisted mods are still safe: {@link #tryCapture} takes items rather than copying them.
      */
     private static final List<String> GRAVE_MODS = List.of("corpse", "gravestone", "yigd", "universal_graves", "forgottengraves");
 
@@ -110,12 +94,11 @@ public final class SkinnedCorpses {
         return false;
     }
 
-    // ---------------------------------------------------------------- the player's own death (pass 3c)
+    // ---------------------------------------------------------------- the player's own death
 
     /**
-     * Head of the player's {@code die}: if their own Hunter killed them, everything they drop from now until the end of
-     * the death goes into a skinned corpse instead. [stated] "any kind of inventory on the player has to be stored" —
-     * vanilla's inventory, armour and off hand, and whatever accessory, curio, trinket or backpack mods drop.
+     * Head of the player's {@code die}: if their own Hunter killed them, everything dropped until the end of the death
+     * (inventory, armour, off hand, accessory and backpack mods) goes into a skinned corpse.
      */
     public static void beginPlayerDeath(ServerLevel level, net.minecraft.server.level.ServerPlayer player, DamageSource source) {
         if (!HuntDirector.isOwnHunterKill(level, player, source)) {
@@ -135,7 +118,7 @@ public final class SkinnedCorpses {
 
         CAPTURE.remove();
 
-        // ⚠ A mod may cancel a death (a totem-style save). Then nothing died, nothing dropped, and no corpse is left.
+        // A mod may cancel a death (a totem-style save): nothing died, so no corpse.
         if (player.getHealth() > 0.0F) {
             for (var stack : capture.items()) {
                 Containers.dropItemStack(level, player.getX(), player.getY(), player.getZ(), stack);
@@ -157,7 +140,7 @@ public final class SkinnedCorpses {
 
     /** Head of {@code dropAllDeathLoot}: arm the capture if this death earns a corpse. */
     public static void beginDeathDrops(ServerLevel level, LivingEntity victim, DamageSource source) {
-        // ⚠ A player's whole-death capture is already armed around this — leave it alone.
+        // A player's whole-death capture is already armed around this; leave it alone.
         var existing = CAPTURE.get();
 
         if (existing != null && existing.wholeDeath()) {
@@ -203,7 +186,7 @@ public final class SkinnedCorpses {
     public static void finishDeathDrops(ServerLevel level, LivingEntity victim) {
         var capture = CAPTURE.get();
 
-        // ⚠ A player's whole-death capture is finished at the end of die, not here.
+        // A player's whole-death capture is finished at the end of die, not here.
         if (capture != null && capture.wholeDeath()) {
             return;
         }
@@ -215,7 +198,7 @@ public final class SkinnedCorpses {
         }
 
         if (!place(level, capture.placement(), capture.items(), level.random)) {
-            // The spot was taken between the head and the return — give the drops back to the ground.
+            // The spot was taken between the head and the return: give the drops back to the ground.
             for (var stack : capture.items()) {
                 Containers.dropItemStack(level, victim.getX(), victim.getY(), victim.getZ(), stack);
             }
@@ -231,14 +214,8 @@ public final class SkinnedCorpses {
     }
 
     /**
-     * Is any player watching? [stated] "simulated battles or when the player isnt looking directly at the predator or
-     * nearby."
-     * <ul>
-     * <li>A player within {@link #NEARBY_RADIUS} of the victim counts as watching, eyes or not.</li>
-     * <li>Further out, up to {@link #SIGHT_RADIUS}: watching if they have clear line of sight to the victim OR the
-     * killer, AND that one is inside their view cone.</li>
-     * </ul>
-     * Spectators never count.
+     * Is any player watching? Within {@link #NEARBY_RADIUS} of the victim always; out to {@link #SIGHT_RADIUS} if they
+     * have line of sight to the victim or killer and it is inside their view cone. Spectators never count.
      */
     public static boolean isObserved(ServerLevel level, LivingEntity victim, @Nullable Entity killer) {
         var cosLimit = Math.cos(Math.toRadians(VIEW_HALF_ANGLE_DEGREES));
@@ -281,23 +258,21 @@ public final class SkinnedCorpses {
     // ---------------------------------------------------------------- placement
 
     /**
-     * Finds a spot near {@code origin}. Hanging is tried first everywhere in range — [stated] "hanging if possible if
-     * not then its on the ground" — and the nearest valid spot of the chosen kind wins.
+     * Finds a spot near {@code origin}: hanging preferred over lying, nearest wins. Failing that, the nearest bank
+     * within {@link #WIDE_SEARCH_RADIUS}, then floating on the water surface.
      */
     public static Optional<Placement> findPlacement(ServerLevel level, BlockPos origin, RandomSource random) {
         var near = findPlacement(level, origin, SEARCH_RADIUS, -2, 3);
 
-        // ⚠ Over water there is nothing to stand a body on within three blocks — water is never a free spot and has no
-        // sturdy top — so a kill over a lake or river left no corpse at all ([tester] "when above water preds dont
-        // create a corpse for the loot"). Widened to the nearest bank, with more depth for a body that sank. Only open
-        // water with no bank in reach still drops the loot loose.
+        // Water has no free spot or sturdy top, so a kill over a lake found nothing within three blocks; widen to the
+        // nearest bank, with more depth for a body that sank.
         if (near.isPresent()) {
             return near;
         }
 
         var bank = findPlacement(level, origin, WIDE_SEARCH_RADIUS, -WIDE_SEARCH_DEPTH, 4);
 
-        // [stated] the order: hanging, then the bank, "and then the water float if both fail".
+        // Hanging, then the bank, then the water float if both fail.
         return bank.isPresent() ? bank : findFloat(level, origin);
     }
 
@@ -305,9 +280,9 @@ public final class SkinnedCorpses {
     public static final int FLOAT_RISE = 16;
 
     /**
-     * The nearest water surface to {@code origin}: a water SOURCE with open air above it, within {@link #SEARCH_RADIUS}
-     * across and from {@link #WIDE_SEARCH_DEPTH} below to {@link #FLOAT_RISE} above. ⚠ Sources only — waterlogging a
-     * flowing block would turn it into a new source and change how the water runs.
+     * The nearest water source with open air above it, within {@link #SEARCH_RADIUS} across and from
+     * {@link #WIDE_SEARCH_DEPTH} below to {@link #FLOAT_RISE} above. Sources only: waterlogging a flowing block would
+     * make it a new source.
      */
     private static Optional<Placement> findFloat(ServerLevel level, BlockPos origin) {
         BlockPos best = null;
@@ -344,7 +319,7 @@ public final class SkinnedCorpses {
             && (above.isAir() || above.canBeReplaced());
     }
 
-    /** How far the search widens when nothing is within {@link #SEARCH_RADIUS} — enough to reach a bank. */
+    /** How far the search widens when nothing is within {@link #SEARCH_RADIUS}; enough to reach a bank. */
     public static final int WIDE_SEARCH_RADIUS = 10;
 
     /** How far down the widened search looks. */
@@ -420,8 +395,7 @@ public final class SkinnedCorpses {
             return false;
         }
 
-        // [stated] the flesh-tearing sound is for "breaking or placing the corpse".
-        // 0.8 pitch: the file is authored for vanilla's block-break pitch (see SkinnedCorpseSoundType).
+        // The flesh-tearing sound, at 0.8 pitch: the file is authored for vanilla's block-break pitch.
         level.playSound(null, pos, PredatorSoundEvents.CORPSE_BREAK.get(), SoundSource.BLOCKS, 1.0F, 0.8F);
 
         if (level.getBlockEntity(pos) instanceof SkinnedCorpseBlockEntity corpse) {
@@ -435,11 +409,11 @@ public final class SkinnedCorpses {
         return true;
     }
 
-    // ---------------------------------------------------------------- the Hunter's calling card (phase 1)
+    // ---------------------------------------------------------------- the Hunter's calling card
 
     /**
-     * What the phase-1 corpse carries. [stated] "the body will have an iron sword inside as well as dog tags with a
-     * random name and military rank up to captain." The tags need avp_human; without it the sword goes in alone.
+     * What the phase-1 corpse carries: an iron sword, plus dog tags with a random name and rank up to captain when
+     * avp_human is installed.
      */
     public static List<ItemStack> callingCardContents(RandomSource random) {
         var contents = new ArrayList<ItemStack>();
@@ -458,16 +432,15 @@ public final class SkinnedCorpses {
         return placeCallingCard(level, findPlacement(level, near, level.random));
     }
 
-    /** Nearest-to-the-bed is too tidy: the card goes this far from it — close enough to be found on waking. */
+    /** The calling card goes this far from the bed: not beside it, but close enough to be found on waking. */
     public static final int BED_CARD_MIN_DISTANCE = 3;
 
     public static final int BED_CARD_MAX_DISTANCE = 7;
 
     /**
-     * Leaves the calling card somewhere around a bed, not beside it — [tester] "corpses / calling cards should be
-     * placed in the vicinity of a bed rather than next to it". A random spot {@link #BED_CARD_MIN_DISTANCE} to
-     * {@link #BED_CARD_MAX_DISTANCE} blocks away, preferring one that can be seen from the bed, and hanging over lying,
-     * as everywhere else. Nowhere in that ring: as close to the bed as there is room, as before.
+     * Leaves the calling card at a random spot {@link #BED_CARD_MIN_DISTANCE} to {@link #BED_CARD_MAX_DISTANCE} blocks
+     * from a bed, preferring one visible from the bed and hanging over lying. Nowhere in that ring: as close to the bed
+     * as there is room.
      */
     public static Optional<BlockPos> placeCallingCardNearBed(ServerLevel level, BlockPos bed) {
         var random = level.random;

@@ -5,8 +5,8 @@ import com.blib.api.client.render.v1.item.AzItemRendererConfig;
 import com.predator.client.render.block.OvomorphPedestalRenderer;
 
 /**
- * Nov 10 - the ovomorph pedestal in the inventory, in hand and on the ground: its own model, shut, sized by the display
- * transforms in {@code models/item/ovomorph_pedestal.json}.
+ * The ovomorph pedestal as an item: its own model, shut, sized by the display transforms in
+ * {@code models/item/ovomorph_pedestal.json}.
  */
 public class OvomorphPedestalItemRenderer extends AzItemRenderer {
 

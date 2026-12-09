@@ -15,14 +15,9 @@ import java.util.Collection;
 import java.util.UUID;
 
 /**
- * {@code /avp_predator hunt exempt add <players> | remove <players> | list} - operators only.
- * <p>
- * Oct 16 - [stated] "a command ops can use to exempt a player from hunts". An exempted player never gets a Hunter's
- * Moon, and exempting one mid-hunt ends it at once. Honor still accrues, so removing the exemption puts them back in
- * line for the next full moon.
- * <p>
- * ⚠ Players are named like {@code /op} and {@code /whitelist} name them (a game profile, not an entity), so an offline
- * player can be exempted before they next log in.
+ * {@code /avp_predator hunt exempt add <players> | remove <players> | list} - operators only. An exempted player never
+ * gets a Hunter's Moon, and exempting one mid-hunt ends it. Honor still accrues. Players are named by game profile,
+ * like {@code /op}, so offline players can be exempted.
  */
 public final class PredatorHuntExemptCommand {
 
@@ -88,7 +83,7 @@ public final class PredatorHuntExemptCommand {
                 names.append(", ");
             }
 
-            // ⚠ The profile cache can be absent (or not know a long-gone player); fall back to the raw id.
+            // The profile cache can be absent (or not know a long-gone player); fall back to the raw id.
             var cache = server.getProfileCache();
             names.append(cache == null ? id.toString() : cache.get(id).map(GameProfile::getName).orElse(id.toString()));
         }

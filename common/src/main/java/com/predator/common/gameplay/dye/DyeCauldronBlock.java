@@ -28,9 +28,8 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * A cauldron full of one colour of dye (three levels, like water). Filled by pouring a FULL dye bucket into an empty
- * cauldron; an empty bucket takes a full cauldron back as a full dye bucket; dipping a dyeable item recolours it and
- * uses one level. Colours never mix - this cauldron only ever holds its own.
+ * A cauldron of one colour of dye (three levels, like water). A full dye bucket fills an empty cauldron; an empty
+ * bucket takes a full one back; dipping a dyeable item recolours it and uses one level. Colours never mix.
  */
 public class DyeCauldronBlock extends LayeredCauldronBlock {
 
@@ -101,8 +100,8 @@ public class DyeCauldronBlock extends LayeredCauldronBlock {
             return ItemInteractionResult.SUCCESS;
         }
 
-        // ⚠ Client side the dyeable table is not loaded (it is server data): answer SUCCESS for anything not already
-        // handled above that is not a bucket or empty hand, and let the server decide.
+        // Client side the dyeable table (server data) isn't loaded: answer SUCCESS for any non-empty hand and let the
+        // server decide.
         return stack.isEmpty() ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION : ItemInteractionResult.SUCCESS;
     }
 

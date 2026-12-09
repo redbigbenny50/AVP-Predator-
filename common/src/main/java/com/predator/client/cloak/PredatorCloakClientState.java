@@ -18,11 +18,8 @@ public final class PredatorCloakClientState {
     private static final Set<Integer> CLOAKED = ConcurrentHashMap.newKeySet();
 
     /**
-     * Oct 10 - WHICH ENTITY each cloaked id belonged to. Network ids are reused, and a cloaked mob that died or left
-     * tracking range never gets an "uncloaked" packet, so its id stayed in {@link #CLOAKED} - and the next entity the
-     * client was handed that id rendered as a cloak shimmer (and kept the cloak's screen copy running for nothing).
-     * Same flaw as the capture chain drawn to a stranger in avp_alien. The UUID is bound the first time the id is
-     * resolved and a mismatch drops the entry.
+     * The UUID each cloaked id belonged to. Network ids are reused and a mob that dies or leaves tracking never sends
+     * an uncloak packet, so a mismatched UUID drops the stale entry instead of cloaking the id's next owner.
      */
     private static final java.util.Map<Integer, java.util.UUID> OWNER = new ConcurrentHashMap<>();
 
@@ -69,12 +66,12 @@ public final class PredatorCloakClientState {
         return true;
     }
 
-    /** Dropped on world change — ids are only meaningful within one level. */
     /** {@return the entity ids currently believed cloaked} Used by the wet-loop sound manager. */
     public static java.util.Set<Integer> cloakedIds() {
         return CLOAKED;
     }
 
+    /** Dropped on world change; ids are only meaningful within one level. */
     public static void clear() {
         CLOAKED.clear();
         OWNER.clear();
@@ -83,16 +80,8 @@ public final class PredatorCloakClientState {
     /**
      * {@return {@code true} when the local player should see through {@code entity}'s cloak anyway}
      * <p>
-     * A cloaked predator is invisible to other predators' normal sight — that is the film's rule and it is what makes
-     * two hunters in one world interesting. EM vision is the counter: the cloak defeats thermal by design but leaks an
-     * EM signature, which is handled in {@code PredatorVisionClassification} rather than here.
-     * <p>
-     * ⚠ THE WEARER IS NOT EXEMPT. An earlier version returned {@code true} for {@code camera == entity}, reasoning that
-     * a hunter sees their own body normally — and that made the whole feature invisible to the only person who can
-     * confirm it works. In third person you must see your own cloak, exactly as vanilla invisibility shows you a
-     * translucent self, or there is no feedback that the device did anything. First-person hands are unaffected either
-     * way: they render through {@code ItemInHandRenderer}, not {@code EntityRenderDispatcher}, so this hook never
-     * touches them.
+     * True only when the local player is cloak-immune ({@code avp_predator:cloak_immune} tag). The wearer is not
+     * exempt: in third person they must see their own cloak, or there is no feedback that it works.
      */
     public static boolean seesThrough(LivingEntity entity) {
         return PredatorCloak.isImmune(Minecraft.getInstance().player);

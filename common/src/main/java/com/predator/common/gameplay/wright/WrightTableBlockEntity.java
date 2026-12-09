@@ -26,19 +26,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * The Wright Table: an 18-slot store, four output slots and a one-design craft queue.
- * <h2>Crafting</h2> CRAFT picks a design and a count. Materials are CHECKED when crafting starts and PAID when each
- * piece finishes, from this table's own store first and then from any chest or barrel touching it
- * ({@link WrightTableSources}). Nothing is ever paid for a piece that is not made. A player in creative mode crafts
- * free.
- * <ul>
- * <li>Not enough materials when a piece finishes: the run stops (status MISSING) and nothing is taken.</li>
- * <li>No room in the outputs: the finished piece waits (status FULL) and is delivered as soon as there is room.</li>
- * </ul>
- * <h2>Automation</h2> Hoppers and pipes may put items into the store and take finished pieces out of the outputs; they
- * can never take materials out of the store or put anything into the outputs.
- * <h2>TPS</h2> The ticker does nothing while idle. While crafting it counts ticks; the touching containers are read
- * only when a piece finishes (once every {@value WrightCatalog#CRAFT_TICKS} ticks), never every tick.
+ * The Wright Table: an 18-slot store, four output slots and a one-design craft queue. Materials are checked when a run
+ * starts and paid as each piece finishes, from the store then touching chests ({@link WrightTableSources}); a missing
+ * material stops the run (MISSING), full outputs hold the piece (FULL), creative crafts free. Automation may fill the
+ * store and empty the outputs only. Idle tables do nothing; containers are read only when a piece finishes.
  */
 public class WrightTableBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
 
@@ -66,7 +57,7 @@ public class WrightTableBlockEntity extends BlockEntity implements WorldlyContai
 
     private int design = -1;
 
-    /** Nov 8 - the Mason's chosen weapon replica for the run (StatueReplica index); ignored by other tables. */
+    /** The Mason's chosen weapon replica for the run (StatueReplica index); ignored by other tables. */
     private int replica = 1;
 
     private int remaining;
@@ -85,7 +76,7 @@ public class WrightTableBlockEntity extends BlockEntity implements WorldlyContai
     // Crafting
     // ------------------------------------------------------------------------------------------------------------
 
-    /** Nov 8 - which catalog this table works from: its block decides (Wright or Armorer). */
+    /** Which catalog this table works from: its block decides (Wright or Armorer). */
     public CatalogKind kind() {
         return CatalogKind.of(getBlockState().getBlock());
     }

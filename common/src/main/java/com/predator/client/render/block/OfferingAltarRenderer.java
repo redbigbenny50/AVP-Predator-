@@ -11,11 +11,8 @@ import net.minecraft.world.item.ItemDisplayContext;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 29 - the skull offered on an Offering Altar, sitting on its top slab (16 px) between the five small posts and
- * facing the altar's front, drawn as an item frame draws one (FIXED, half size).
- * <p>
- * The turn matches the block model: blockstate y 90 / 180 / 270 for east / south / west is a clockwise turn seen from
- * above, i.e. Y rotation -90 / -180 / -270 here (as the hearth renderer).
+ * Draws the skull offered on an Offering Altar on its top slab, facing the altar's front, as an item frame draws one
+ * (FIXED, half size). The Y turn matches the block model's blockstate rotation (east -90, south -180, west -270).
  */
 public class OfferingAltarRenderer implements BlockEntityRenderer<OfferingAltarBlockEntity> {
 

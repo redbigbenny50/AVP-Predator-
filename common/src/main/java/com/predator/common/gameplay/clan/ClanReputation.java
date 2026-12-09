@@ -19,18 +19,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Nov 29 - every player's reputation with each yautja clan, saved with the world (one ledger per world, on the
- * overworld's storage like the honor ledger).
- * <h2>How it is kept (the team doc)</h2>
- * <ul>
- * <li>[stated] "clans each have their own rep".</li>
- * <li>[stated] "some actions increase rep across all clans which are the low amounts with the caps": {@link #all}.</li>
- * <li>Fighting a clan's yautja: "the yautja's own clan gets the full amount and every other clan gets one tenth":
- * {@link #spread}.</li>
- * <li>Daily limits reset with the in-game day (the overworld's day number), per player.</li>
- * <li>[stated] "reputation gains and loses appear in chat", turned off for every module by the {@code repnotice} game
- * rule.</li>
- * </ul>
+ * Every player's reputation with each yautja clan, saved with the world on the overworld's storage like the honor
+ * ledger. Some small capped gains apply to every clan ({@link #all}); fighting a clan's yautja gives that clan the full
+ * amount and every other a tenth ({@link #spread}). Daily limits reset with the overworld's day, per player. Changes
+ * are announced in chat unless the {@code repnotice} game rule is off.
  */
 public final class ClanReputation extends SavedData {
 
@@ -127,7 +119,7 @@ public final class ClanReputation extends SavedData {
         return given;
     }
 
-    /** [stated] the clan involved gets the full amount, "every other clan gets one tenth". */
+    /** The clan involved gets the full amount, every other clan one tenth. */
     public static void spread(ServerPlayer player, YautjaClan clan, int amount, String reason) {
         var ledger = get(player.server);
         ledger.apply(player, clan, amount, reason);
@@ -163,7 +155,7 @@ public final class ClanReputation extends SavedData {
         ledger.setDirty();
     }
 
-    /** Nov 29 - admin: every clan back to 0 and today's limits cleared. */
+    /** Admin: every clan back to 0 and today's limits cleared. */
     public static void resetAll(ServerPlayer player) {
         var ledger = get(player.server);
         var entry = ledger.entry(player.getUUID());
@@ -172,14 +164,14 @@ public final class ClanReputation extends SavedData {
         ledger.setDirty();
     }
 
-    /** Nov 29 - admin: today's limits (trophy sales, altar offerings, trades, defending, worthy kills) start again. */
+    /** Admin: today's limits (trophy sales, altar offerings, trades, defending, worthy kills) start again. */
     public static void clearToday(ServerPlayer player) {
         var ledger = get(player.server);
         ledger.fresh(player).today.clear();
         ledger.setDirty();
     }
 
-    /** Nov 29 - admin: what has been used of today's limits, by limit name. */
+    /** Admin: what has been used of today's limits, by limit name. */
     public static java.util.Map<String, Integer> today(ServerPlayer player) {
         return new java.util.TreeMap<>(get(player.server).fresh(player).today);
     }
@@ -258,10 +250,8 @@ public final class ClanReputation extends SavedData {
     }
 
     /**
-     * Dec 6 - [stated] "New rule for rep gains round down and penalties round up." THE one way a reputation amount that
-     * is not a whole number becomes one: a gain of 2.5 gives 2, a penalty of 2.5 costs 3. (Both are the same step -
-     * down the number line.) ⚠ Every share, tenth or percentage of reputation goes through here; plain whole-number
-     * division cuts a penalty short (25 / 10 was 2).
+     * The one way a fractional reputation amount becomes whole: floor, so gains round down and penalties round up (2.5
+     * gives 2, -2.5 costs 3). Every share or tenth of reputation goes through here.
      */
     public static int rounded(double amount) {
         return (int) Math.floor(amount);
@@ -282,10 +272,9 @@ public final class ClanReputation extends SavedData {
     private static final Map<UUID, Waiting> WAITING = new HashMap<>();
 
     /**
-     * Dec 6 - [stated] "One line with a total". A rocket into a crowd printed one line per kill and buried the chat. A
-     * change is not shown at once: changes with the same wording inside half a second are added up and shown as one
-     * line, with how many there were ("-12 reputation with every clan (killed a colonist) x4"). The reputation itself
-     * has already changed by the time this is called; only the message waits.
+     * Queues a chat line: changes with the same wording within half a second are summed into one line with a count
+     * ("-12 reputation with every clan (killed a colonist) x4"). The reputation has already changed; only the message
+     * waits.
      */
     private static void notice(ServerPlayer player, int amount, String wording) {
         var waiting = WAITING.computeIfAbsent(player.getUUID(), ignored -> new Waiting());
@@ -315,8 +304,7 @@ public final class ClanReputation extends SavedData {
             var entry = iterator.next();
             var waiting = entry.getValue();
 
-            // Still gathering. (A due time far ahead is left over from another world in the same game session, whose
-            // tick count was higher: it is shown now rather than kept waiting.)
+            // Still gathering. A due time far ahead is left from another world with a higher tick count: show it now.
             if (now < waiting.dueTick && waiting.dueTick - now <= NOTICE_GATHER_TICKS) {
                 continue;
             }
@@ -374,8 +362,7 @@ public final class ClanReputation extends SavedData {
                     continue;
                 }
 
-                // Dec 1 - a clan renamed since this was saved (the Pyro Clan is now the Midnight Clan) keeps its
-                // points.
+                // A clan renamed since this was saved (Pyro is now Midnight) keeps its points.
                 for (var legacy : clan.legacyIds()) {
                     if (points.contains(legacy)) {
                         entry.points.put(clan, points.getInt(legacy));

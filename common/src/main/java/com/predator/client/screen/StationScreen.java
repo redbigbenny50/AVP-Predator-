@@ -10,10 +10,9 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - the 176x182 worshipper workstation screens (Metalsmith, Butcher, Spirit Totem, Tracker), drawn exactly like
- * the Gatherer Station: vanilla border, village brick frame, the carved-stone panel (grey frame, red-stone edge) at
- * (7,17)-(169,87) with the darkened plank inside, "Inventory" at (8,90), the slot sprites, the title at (8,6). Each
- * screen draws its own panel contents in {@link #drawPanel}. Text is always the vanilla font at its own size.
+ * The 176x182 worshipper workstation screens (Metalsmith, Butcher, Spirit Totem, Tracker), drawn like the Gatherer
+ * Station: village brick frame, carved-stone panel at (7,17)-(169,87) with darkened plank inside, "Inventory" at
+ * (8,90), title at (8,6). Each screen draws its panel contents in {@link #drawPanel}, always in the vanilla font.
  */
 public abstract class StationScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
 

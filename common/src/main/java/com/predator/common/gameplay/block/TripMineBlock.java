@@ -35,17 +35,10 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * A proximity mine that attaches to ANY surface — floor, ceiling, or any wall.
- * <h2>⚠⚠ THE PROPERTY IS "mount", DELIBERATELY NOT VANILLA'S "facing"</h2> {@link #MOUNT} is the direction the mine
- * points OUT from the surface it is stuck to: UP on a floor (the pose the geo is authored in), DOWN under a ceiling,
- * NORTH on the south face of a wall block, and so on. BLib's block renderer auto-rotates any block that carries
- * vanilla's {@code facing} property — and {@code Property.equals} matches by class AND NAME, so even a freshly created
- * {@code DirectionProperty.create("facing")} would trip it. That auto-rotation assumes a model authored facing NORTH
- * and turns UP by 90 degrees about X, which would lay a floor-authored mine on its side. Naming the property
- * differently keeps BLib's hands off; {@code TripMineRenderer} does the rotation itself, with the same table as
- * {@link #rotateFromUp}, so the hitbox and the picture cannot disagree.
- * <h2>Placement rules</h2> Sticks to the face you click, needs a sturdy face behind it, and pops off (drops itself)
- * when that support block is removed — the same rules as a button or a lever.
+ * A proximity mine that sticks to any surface, like a button: needs a sturdy face behind it and drops when that goes.
+ * {@link #MOUNT} is the direction it points out from the surface (UP on a floor, the authored pose). Not named
+ * "facing": BLib auto-rotates any property by that name as if the model faced north. {@code TripMineRenderer} rotates
+ * it with the same table as {@link #rotateFromUp}.
  */
 public class TripMineBlock extends BaseEntityBlock {
 
@@ -88,8 +81,7 @@ public class TripMineBlock extends BaseEntityBlock {
             return state;
         }
 
-        // ⚠ Clicked a face with nothing sturdy behind it (a slab edge, a fence): try the other faces, floor first,
-        // so a click on an awkward block still places SOMEWHERE sensible instead of failing silently.
+        // Clicked a face with nothing sturdy behind it: try the other faces, floor first, rather than fail silently.
         for (var fallback : Direction.values()) {
             if (fallback == mount) {
                 continue;
@@ -113,7 +105,7 @@ public class TripMineBlock extends BaseEntityBlock {
         return level.getBlockState(supportPos).isFaceSturdy(level, supportPos, mount);
     }
 
-    /** ⚠ Support gone → the mine drops as an item, like a lever. Explodes on nothing; that is a deliberate choice. */
+    /** Support gone: the mine drops as an item, like a lever, and does not explode. */
     @Override
     protected @NotNull BlockState updateShape(
         @NotNull BlockState state,
@@ -201,9 +193,8 @@ public class TripMineBlock extends BaseEntityBlock {
     }
 
     /**
-     * Rotates a point (block-local, 0..1) about the block centre so that the floor pose's UP ends up pointing along
-     * {@code mount}. ⚠⚠ THIS IS THE ONE TABLE. {@code TripMineRenderer} applies the identical rotations with
-     * {@code Axis}; if one changes, change both. Right-handed: {@code Rx(+90)} takes +Y to +Z.
+     * Rotates a block-local point (0..1) about the block centre so the floor pose's UP points along {@code mount}.
+     * {@code TripMineRenderer} applies the same rotations; change both together. {@code Rx(+90)} takes +Y to +Z.
      */
     public static double[] rotateFromUp(Direction mount, double x, double y, double z) {
         x -= 0.5;

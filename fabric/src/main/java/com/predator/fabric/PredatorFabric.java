@@ -13,7 +13,7 @@ public class PredatorFabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        // Oct 24 - the music disc fragments in ancient city and dungeon chests (PredatorVanillaLoot, both loaders).
+        // The music disc fragments in ancient city and dungeon chests (PredatorVanillaLoot, both loaders).
         net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY.register((key, builder, source, provider) -> {
             if (!source.isBuiltin()) {
                 return;
@@ -23,33 +23,28 @@ public class PredatorFabric implements ModInitializer {
             }
         });
 
-        // ⚠⚠ THE MenuType IS BUILT HERE, NOT IN :common. Its constructor is private in vanilla and its
-        // MenuSupplier is package-private, and the common module compiles against UNPATCHED vanilla — an access
-        // widener or transformer declared by this mod does not reach it. Proven the hard way: both files were
-        // added and :common:compileJava failed identically. This module has the access, so this is where it goes.
-        // ⚠ BEFORE Predator.initialize(), which is what flushes the registry.
+        // MenuTypes are built here, not in :common: the constructor is private and :common compiles against
+        // unpatched vanilla. Must run before Predator.initialize(), which flushes the registry.
         PredatorMenuTypes.registerGauntlet(() -> new MenuType<>(GauntletMenu::new, FeatureFlagSet.of()));
 
-        // The creative-only yautja debug inventory — same reason it lives here: MenuType's constructor is not
-        // reachable from :common. ⚠ Also BEFORE Predator.initialize().
+        // The creative-only yautja debug inventory; same reason, also before Predator.initialize().
         PredatorMenuTypes.registerYautjaInventory(
             () -> new MenuType<>(com.predator.common.gameplay.debug.yautja.YautjaInventoryMenu::new, FeatureFlagSet.of())
         );
 
-        // A skinned corpse bigger than a six-row chest — same reason as the two above. ⚠ Also BEFORE
-        // Predator.initialize().
+        // A skinned corpse bigger than a six-row chest; same reason, also before Predator.initialize().
         PredatorMenuTypes.registerCorpseScroll(
             () -> new MenuType<>(com.predator.common.gameplay.menu.CorpseScrollMenu::new, FeatureFlagSet.of())
         );
 
-        // Nov 7 - the Wright Table, same reason as the three above. ⚠ Also BEFORE Predator.initialize().
+        // The Wright Table; same reason, also before Predator.initialize().
         PredatorMenuTypes.registerWrightTable(
             () -> new MenuType<>(com.predator.common.gameplay.wright.WrightTableMenu::new, FeatureFlagSet.of())
         );
         PredatorMenuTypes.registerGathererStation(
             () -> new MenuType<>(com.predator.common.gameplay.gatherer.GathererStationMenu::new, FeatureFlagSet.of())
         );
-        // Nov 8 - the Armorer, Metalsmith, Butcher, Spirit Totem and Tracker screens, in one call.
+        // The Armorer, Metalsmith, Butcher, Spirit Totem and Tracker screens, in one call.
         PredatorMenuTypes.registerWorkstations(new PredatorMenuTypes.MenuMaker() {
 
             @Override

@@ -14,13 +14,12 @@ import java.util.WeakHashMap;
 /**
  * Plays "handcaster.fire" once per shot, "handcaster.idle" otherwise.
  * <p>
- * ⚠ Keyed on the FIRE TIME the item carries, not on the ItemStack object: when the server changes a component the
- * client receives a NEW object, so "has this object fired" would never trigger. Any object whose fire time is recent,
- * and not yet played, plays the clip.
+ * Keyed on the fire time the item carries, not the ItemStack object: a component change from the server gives the
+ * client a new object, so a per-object "has fired" flag would never trigger.
  */
 public final class HandCasterAnimationDispatcher {
 
-    /** The fire clip is 0.5 s. */
+    /** The fire clip's length: 10 ticks (0.5 s). */
     private static final long FIRE_CLIP_TICKS = 10L;
 
     private static final Map<ItemStack, Long> LAST_PLAYED = new WeakHashMap<>();

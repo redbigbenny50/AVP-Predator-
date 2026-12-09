@@ -13,11 +13,9 @@ import net.minecraft.world.damagesource.DamageTypes;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Damage types that never count toward the cloak's four-heart break threshold.
- * <p>
- * The dividing line is impact versus attrition. A bullet, a blade or a bad landing shorts the field; starving, being
- * poisoned or slowly drowning does not. That matches how a cloaked hunter behaves on screen — hit, and still walking —
- * without making the field immune to being shot off.
+ * Damage type tags: the self-destruct's bypass tags, the acid tag that veritanium animal armour reads, and the damage
+ * types that never count toward the cloak's break threshold (attrition such as starving, magic or drowning, as opposed
+ * to impacts).
  */
 public class PredatorDamageTypeTagProvider extends FabricTagProvider<DamageType> {
 
@@ -27,11 +25,8 @@ public class PredatorDamageTypeTagProvider extends FabricTagProvider<DamageType>
 
     @Override
     protected void addTags(HolderLookup.Provider wrapperLookup) {
-        // The self-destruct kills outright: nothing soaks it, nothing dodges it, nothing is immune.
-        // ⚠ addOptional, not add: plasma_detonation is a HAND-WRITTEN damage-type JSON, and the datagen tag provider
-        // validates plain entries against a registry lookup that only knows datagen'd types — "Couldn't define tag
-        // minecraft:bypasses_armor as it is missing following references". An optional entry skips that check and
-        // resolves at runtime exactly like a required one, where the JSON does exist.
+        // The self-destruct kills outright: nothing soaks it, nothing dodges it, nothing is immune. addOptional because
+        // plasma_detonation is hand-written JSON that datagen's registry lookup does not know; it resolves at runtime.
         var plasma = PredatorDamageTypes.PLASMA_DETONATION.location();
 
         getOrCreateTagBuilder(DamageTypeTags.BYPASSES_ARMOR).addOptional(plasma);
@@ -39,7 +34,7 @@ public class PredatorDamageTypeTagProvider extends FabricTagProvider<DamageType>
         getOrCreateTagBuilder(DamageTypeTags.BYPASSES_EFFECTS).addOptional(plasma);
         getOrCreateTagBuilder(DamageTypeTags.IS_EXPLOSION).addOptional(plasma);
 
-        // Nov 8 - xenomorph acid, which veritanium horse and dog armour keep off the animal. Optional: avp_alien's.
+        // Xenomorph acid, which veritanium horse and dog armour keep off the animal. Optional: avp_alien's.
         getOrCreateTagBuilder(net.minecraft.tags.TagKey.create(Registries.DAMAGE_TYPE, com.predator.PredatorResources.location("acid")))
             .addOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("avp_alien", "acid"))
             .addOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("avp_alien", "acid_spit"));

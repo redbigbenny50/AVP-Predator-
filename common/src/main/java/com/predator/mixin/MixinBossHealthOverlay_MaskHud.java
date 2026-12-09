@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Nov 21 - while the predator mask's HUD shows, the boss bars move down under its compass, as in his concept - vanilla
- * draws them at the very top, right over it. Everything the overlay draws is shifted, on both loaders.
+ * While the predator mask's HUD shows, boss bars are shifted down under its compass instead of drawing over it at the
+ * top of the screen.
  */
 @Mixin(BossHealthOverlay.class)
 public abstract class MixinBossHealthOverlay_MaskHud {

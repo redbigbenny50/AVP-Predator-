@@ -4,13 +4,9 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The twelve skin displays, each drawn from the mob's OWN vanilla texture (so resource packs change them too): the body
- * skin stretched across the frame, and the head (with its nose or snout where the mob has one) mounted at the top.
- * <p>
- * Regions are pixel rectangles {u0, v0, u1, v1} in the mob's texture, read from vanilla's model layouts and checked
- * against the textures. Frame size is in blocks: worthy hunts 2x2 or 1x2 tall, hides 2x1 wide, small mobs 1x1.
- * <p>
- * Each skin also carries its head depth in pixels, and how far its nose or snout sticks out in pixels (0 = none).
+ * The twelve skin displays, each drawn from the mob's own vanilla texture (so resource packs change them too): the body
+ * skin across the frame and the head (with any nose or snout) at the top. Regions are pixel rectangles {u0, v0, u1, v1}
+ * from vanilla's model layouts; frame size is in blocks, head and nose depths in pixels (0 = none).
  */
 public enum Skin {
 

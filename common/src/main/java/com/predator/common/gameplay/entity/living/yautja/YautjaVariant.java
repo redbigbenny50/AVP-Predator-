@@ -3,16 +3,11 @@ package com.predator.common.gameplay.entity.living.yautja;
 import java.util.Locale;
 
 /**
- * The yautja's SKIN - the body texture it is drawn with.
+ * The yautja's skin texture. Which skins a yautja may roll is decided by its {@link YautjaClass}. NORMAL (the classic
+ * Jungle skin), TIGER and BRUSH keep their old saved names so existing yautja keep their look.
  * <p>
- * Nov 23 - [stated] the team added the tier bodies and their skins (TEXTURE_DISTRIBUTION.txt). Which skins a yautja may
- * roll is decided by its {@link YautjaClass}; this enum only names them and says where each texture lives.
- * <p>
- * ⚠ NORMAL, TIGER and BRUSH keep their old saved names ("normal", "tiger", "brush") so every yautja already in a world
- * keeps its look. NORMAL is the classic Jungle skin.
- * <p>
- * ⚠ The Jungle and Brute bodies share one UV layout (checked cube by cube on Nov 23), so any of their skins draws
- * correctly on either. The Elder, Brute Leader, Ancient and Wolf skins belong to their own body only.
+ * Jungle and Brute bodies share one UV layout, so their skins work on either; the Elder, Brute Leader, Ancient and Wolf
+ * skins fit their own body only.
  */
 public enum YautjaVariant {
 
@@ -54,7 +49,7 @@ public enum YautjaVariant {
             }
         }
 
-        // Nov 23 - the classic skin is also accepted under its new name.
+        // The classic skin is also accepted as "jungle".
         if ("jungle".equalsIgnoreCase(name)) {
             return NORMAL;
         }

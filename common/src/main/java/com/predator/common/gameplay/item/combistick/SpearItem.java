@@ -9,16 +9,9 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - the worshipper warriors' spears. [stated] "another spear weapon same mechanics as the combistick but faster
- * and less damage", with the numbers "9 for veritanium 10 for xeno and 11 for combistick" (tooltip totals, the trident
- * being 9).
- * <ul>
- * <li>Everything a combi stick does - left-click swipe, swipe, stab combo, the right-click charged throw, the poses and
- * swing timing - comes from {@link CombiStickItem}; every mixin tests {@code instanceof CombiStickItem}.</li>
- * <li>A spear is fixed-length: always out, nothing to extend ({@link CombiStickItem#stateOf} answers EXTENDED).</li>
- * <li>Thrown, each spear flies as its own {@link SpearProjectile} and lands as itself.</li>
- * <li>[stated] Warrior drops only: there is no recipe.</li>
- * </ul>
+ * The worshipper warriors' spears: combi stick mechanics (combo, charged throw, poses, timing, all from
+ * {@link CombiStickItem}), faster and weaker. Fixed-length, so {@link CombiStickItem#stateOf} answers EXTENDED. Each
+ * throws as its own {@link SpearProjectile}. Warrior drops only; no recipe.
  */
 public class SpearItem extends CombiStickItem {
 

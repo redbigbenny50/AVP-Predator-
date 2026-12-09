@@ -6,12 +6,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Client-side cache of which entity ids are currently winding up a hand-caster shot, fed by
- * {@code S2CCasterChargePayload}. Read by the third-person arm pose.
- * <p>
- * ⚠ Keyed by ENTITY ID, not by "is this me". The pose mixin runs once per rendered player, so it has to be able to ask
- * about any of them - including remote players, which is the entire reason the state is synced.
- * </p>
+ * Client cache of entity ids winding up a hand-caster shot, fed by {@code S2CCasterChargePayload} and read by the
+ * third-person arm pose. Keyed by entity id because the pose mixin runs for every rendered player, remote ones too.
  */
 public final class CasterChargeClientState {
 
@@ -33,7 +29,7 @@ public final class CasterChargeClientState {
         return entity != null && CHARGING.contains(entity.getId());
     }
 
-    /** ⚠ Called on disconnect: ids are per-session and a stale one would raise a stranger's arm next world. */
+    /** Called on disconnect: ids are per-session and a stale one would raise a stranger's arm next world. */
     public static void clear() {
         CHARGING.clear();
     }

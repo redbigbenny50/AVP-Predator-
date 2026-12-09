@@ -27,22 +27,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A skinned body left behind by a yautja. A container: right-click opens it, mining it (hand or tool) spills everything
- * inside, and both make a fleshy sound. [stated] "this can count as a container. when mined either by hand or tool it
- * drops all stored items and it makes a fleshy sound. it makes the sound when opening it too."
- * <h2>Pose</h2> [stated] "hanging if possible if not then its on the ground."
- * <ul>
- * <li>{@link #HANGING}: strung upside down from the block above — feet at the ceiling, the body hanging down into the
- * block below. Only placed where the block above has a solid underside and two blocks of open air below it.</li>
- * <li>Otherwise lying on the ground, centred on this block.</li>
- * </ul>
- * The renderer reads both properties; the block itself is one block and nothing more.
- * <h2>⚠ The orientation property is NOT called "facing"</h2> BLib's block renderer auto-rotates any block carrying
- * vanilla's facing property, assuming a model that faces north. This model hangs and lies down, so the renderer owns
- * every rotation — same reasoning as the trip mine's {@code mount}.
- * <h2>Nothing about it is solid</h2> No collision at all, so a body hanging in a doorway never traps anyone. It still
- * has a selection shape, so it can be clicked and mined. Immovable by pistons, which would otherwise duplicate or
- * delete the contents.
+ * A skinned body left by a yautja: a container that spills its contents when mined, with a fleshy sound on open and
+ * break. It hangs ({@link #HANGING}) from a solid ceiling with two blocks of air below, else lies on the ground. The
+ * orientation property is not named "facing" so BLib's renderer doesn't auto-rotate it. No collision, so it never traps
+ * anyone; pistons can't move it, which would duplicate or delete the contents.
  */
 public class SkinnedCorpseBlock extends BaseEntityBlock implements net.minecraft.world.level.block.SimpleWaterloggedBlock {
 
@@ -56,9 +44,8 @@ public class SkinnedCorpseBlock extends BaseEntityBlock implements net.minecraft
     );
 
     /**
-     * Floating on the water's surface — [stated] Oct 4: "for corpses in water can we make them float? water logged on
-     * at the waters surface". Only ever placed in a water source with open air above, and always {@link #WATERLOGGED}.
-     * The renderer lifts the lying pose to the surface; a floating corpse never falls (it is on water, not on a floor).
+     * Floating on the water's surface: only in a water source with open air above, always {@link #WATERLOGGED}. A
+     * floating corpse never falls.
      */
     public static final BooleanProperty FLOATING = BooleanProperty.create("floating");
 
@@ -128,10 +115,7 @@ public class SkinnedCorpseBlock extends BaseEntityBlock implements net.minecraft
             : super.getFluidState(state);
     }
 
-    /**
-     * ⚠ The water under a floating corpse cannot be bucketed out: it would leave the body floating on nothing. The
-     * water put into a dry corpse with a bucket can be taken back as normal.
-     */
+    /** A floating corpse's water can't be bucketed out, or the body would float on nothing; bucketed-in water can. */
     @Override
     public net.minecraft.world.item.@NotNull ItemStack pickupBlock(
         @Nullable Player player,
@@ -173,10 +157,7 @@ public class SkinnedCorpseBlock extends BaseEntityBlock implements net.minecraft
         return InteractionResult.CONSUME;
     }
 
-    /**
-     * The ceiling it hangs from is gone: it drops to the lying pose instead of floating. Nothing is lost — only the
-     * pose changes.
-     */
+    /** The ceiling it hangs from is gone: it drops to the lying pose. Nothing is lost. */
     @Override
     protected @NotNull BlockState updateShape(
         @NotNull BlockState state,
@@ -200,8 +181,7 @@ public class SkinnedCorpseBlock extends BaseEntityBlock implements net.minecraft
         }
 
         if (direction == Direction.UP && state.getValue(HANGING) && !canHangAt(level, pos)) {
-            // ⚠ It was hanging two blocks up: dropping to the lying pose in place would leave it lying on air. The
-            // tick below drops it to the ground.
+            // It was hanging two blocks up, so lying in place would be on air; the tick below drops it to the ground.
             level.scheduleTick(pos, this, 2);
             return state.setValue(HANGING, false);
         }
@@ -222,8 +202,8 @@ public class SkinnedCorpseBlock extends BaseEntityBlock implements net.minecraft
     private static final int MAX_FALL = 64;
 
     /**
-     * Lying on nothing — its ceiling or its floor gone: it falls to the first ground below, contents and all, so a
-     * corpse never floats. Nothing below at all (the void): it comes apart and its contents spill where it was.
+     * Lying on nothing: it falls to the first ground below, contents and all. Over the void it comes apart and its
+     * contents spill where it was.
      */
     @Override
     protected void tick(
@@ -273,7 +253,7 @@ public class SkinnedCorpseBlock extends BaseEntityBlock implements net.minecraft
             return;
         }
 
-        // ⚠ Contents taken out FIRST, so removing the old block spills nothing; then the new one is filled.
+        // Contents taken out first, so removing the old block spills nothing; then the new one is filled.
         var contents = corpse.takeAll();
 
         level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
@@ -304,8 +284,7 @@ public class SkinnedCorpseBlock extends BaseEntityBlock implements net.minecraft
         @NotNull BlockState newState,
         boolean movedByPiston
     ) {
-        // ⚠ No sound here: a player breaking it already gets the BREAK sound from SkinnedCorpseSoundType through
-        // vanilla's block-break event, and playing it here as well doubled it.
+        // No sound here: SkinnedCorpseSoundType already plays the break sound, so a second one would double it.
         Containers.dropContentsOnDestroy(state, newState, level, pos);
 
         super.onRemove(state, level, pos, newState, movedByPiston);

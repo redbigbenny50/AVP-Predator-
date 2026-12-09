@@ -10,16 +10,9 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Mud status effect — a thermal-vision cloak. Caked-on mud insulates the wearer's heat signature so a predator's
- * thermal vision reads them as world-cold instead of as a foreground entity (game-world reference: Dutch in the 1987
- * film). The effect is consumed by {@link com.predator.client.vision.PredatorVisionClassification}, which downgrades a
- * THERMAL-visible classification to BACKGROUND while the effect is active. Other vision modes are unaffected, so an
- * em-tagged mob covered in mud still shows up under EM.
- * <p>
- * Particles are suppressed entirely by tagging this effect into {@code BLibMobEffectTags#NO_PARTICLES} (the mud should
- * be silent, not announced by an obvious purple swirl). Milk does NOT cure mud — handled the same way, via
- * {@code BLibMobEffectTags#MILK_IMMUNE}. Mud washes off the moment the wearer goes underwater, handled by the per-tick
- * check below.
+ * Mud hides the wearer from thermal vision: {@link com.predator.client.vision.PredatorVisionClassification} treats them
+ * as background under thermal only, so EM still sees them. No particles and no milk cure (via the
+ * {@code BLibMobEffectTags} NO_PARTICLES and MILK_IMMUNE tags). Going underwater washes it off at once.
  */
 public class MudStatusEffect extends MobEffect {
 
@@ -29,16 +22,14 @@ public class MudStatusEffect extends MobEffect {
 
     @Override
     public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-        // Default for most effects is "tick rarely" (gated by amplifier). We want to check water state every tick
-        // so the cloak washes off the instant the wearer dives in.
+        // Every tick, so the mud washes off the instant the wearer dives in.
         return true;
     }
 
     @Override
     public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         if (entity.isUnderWater()) {
-            // removeEffect inside applyEffectTick mid-iteration of LivingEntity.tickEffects can trigger CME, but
-            // tickEffects has a try/catch around the iteration specifically for this case. Safe in practice.
+            // Removing mid-iteration of tickEffects can throw a CME, but tickEffects catches exactly that.
             entity.removeEffect(PredatorMobEffects.getMudHolder());
             broadcast(entity, 0);
             return true;
@@ -50,16 +41,8 @@ public class MudStatusEffect extends MobEffect {
     }
 
     /**
-     * Rain and standing water rinse mud off at roughly double speed.
-     * <p>
-     * Full submersion is still the hard reset above — go under and it is gone in one tick, no matter how thick. This is
-     * the softer case: getting rained on, or wading through the shallows, where the mud survives but visibly does not
-     * last. Vanilla ticks the duration down by one in {@code MobEffectInstance.tick} immediately after this method
-     * returns, so taking one extra tick here is exactly a 2x drain.
-     * <p>
-     * {@code isInRain()} is private on {@code Entity}, so rain is derived as "in water or rain, but not in water" —
-     * which resolves to the same thing without another accessor. Shallow water is folded in at the same rate on the
-     * reasoning that wading should not preserve mud better than drizzle does.
+     * Rain and shallow water rinse mud off at double speed: one extra tick off here on top of vanilla's own. Being
+     * under water is handled above and removes it at once.
      *
      * @return {@code true} when the mud is being washed away faster than normal
      */
@@ -80,14 +63,8 @@ public class MudStatusEffect extends MobEffect {
     }
 
     /**
-     * ⚠ Mud has to be broadcast by hand. Vanilla never sends mob-effect packets to tracking clients — only to an
-     * entity's passengers, plus {@code ServerPlayer} to itself — and {@code ServerEntity.sendPairingData} sends none at
-     * all. Without this, an observing predator's client sees an empty effect map on every muddy mob and the thermal
-     * cloak silently does nothing, which is exactly how it behaved before this was added.
-     * <p>
-     * This hook is the right home for it because {@link #shouldApplyEffectTickThisTick} already forces a tick every
-     * tick for the water check, so the set of entities reaching here is precisely the set that has mud — no sweep, no
-     * bookkeeping.
+     * Broadcasts mud to tracking clients by hand: vanilla never sends mob effects to trackers, so an observer's thermal
+     * vision would not know the mob is muddy. Only muddy entities reach this tick, so no sweep is needed.
      */
     private void broadcastPeriodically(LivingEntity entity, boolean washingFast) {
         if (entity.level().isClientSide) {
@@ -100,8 +77,7 @@ public class MudStatusEffect extends MobEffect {
             return;
         }
 
-        // Halve the interval while the mud is washing off fast: the client derives remaining duration from an expiry
-        // stamp, so an accelerated drain makes its estimate run long until the next refresh corrects it.
+        // Halve the interval while washing off fast, or the client's expiry estimate runs long between refreshes.
         var interval = washingFast ? PredatorMud.SYNC_INTERVAL_TICKS / 2 : PredatorMud.SYNC_INTERVAL_TICKS;
 
         // Offset by entity id so a herd of muddy mobs spreads its packets across the interval instead of spiking.

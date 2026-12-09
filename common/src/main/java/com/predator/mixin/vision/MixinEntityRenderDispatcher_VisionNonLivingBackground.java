@@ -17,16 +17,10 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * Background-flag push for non-LivingEntity entities (item entities, projectiles, minecarts, boats, paintings, item
- * frames, experience orbs, lightning bolts, etc.). They render via {@code EntityRenderer} subclasses that aren't
- * {@code LivingEntityRenderer}, so {@code MixinLivingEntityRenderer_VisionPerBoneLight} doesn't fire for them. Without
- * this mixin their pixels arrive in the gbuffer with {@code mask.g = 0} and the vision shader routes them through the
- * foreground-entity branch — making dropped items glow warm in thermal, etc.
- * <p>
- * LivingEntities are skipped here so the per-bone-light/visibility-tag logic in
- * {@code MixinLivingEntityRenderer_VisionPerBoneLight} can run with the right semantics. RETURN pops based on what HEAD
- * actually pushed (recorded on a per-render stack) rather than recomputing — recomputation is unsafe because the
- * transition state can change mid-render and would produce mismatched pop counts that leak BLib lane depth.
+ * Background-flag push for entities the living-entity vision mixins do not cover (items, projectiles, minecarts,
+ * paintings, and living entities drawn by another library's renderer). Without it they reach the gbuffer with
+ * {@code mask.g = 0} and the shader draws them as foreground. RETURN pops what HEAD recorded pushing rather than
+ * recomputing, since the transition can change mid-render and would unbalance BLib's lane depth.
  */
 @Mixin(EntityRenderDispatcher.class)
 public abstract class MixinEntityRenderDispatcher_VisionNonLivingBackground {
@@ -47,17 +41,17 @@ public abstract class MixinEntityRenderDispatcher_VisionNonLivingBackground {
         CallbackInfo ci
     ) {
         if (predator$handledElsewhere(entity)) {
-            // Living entities drawn by a LivingEntityRenderer or BLib's AzEntityRenderer are classified by those
-            // mixins instead. Don't push a frame here so RETURN also bails for them — keeps stack push/pop balanced.
+            // Classified by the LivingEntityRenderer / AzEntityRenderer mixins instead. No frame pushed, so RETURN
+            // bails too.
             return;
         }
 
         var frame = new int[3];
         FRAME_STACK.get().push(frame);
 
-        // ⚠ A SHADER PACK NO LONGER MEANS "DO NOTHING". BLib's classification pass is the one point under a pack
-        // where this per-entity work IS wanted — it draws into BLib's own private framebuffer, which the vision then
-        // samples. Bail for the pack's own passes; take part in ours.
+        // Under a shader pack, bail for the pack's own passes but take part in BLib's classification pass, which draws
+        // into
+        // BLib's private framebuffer that the vision samples.
         if (
             BLibPostEffectFramework.isShaderModActive()
                 && !BLibPostEffectFramework.isClassificationPassActive()
@@ -65,23 +59,20 @@ public abstract class MixinEntityRenderDispatcher_VisionNonLivingBackground {
             return;
         }
 
-        // Oct 7: a living entity reaching here has a renderer neither vision mixin covers - another mod's AzureLib or
-        // GeckoLib renderer (Gigeresque's whole bestiary). It is classified by its tags like any other mob, instead of
-        // drawing as a bright foreground entity in every mode, which is how Gigeresque's xenomorphs showed on thermal.
+        // A living entity reaching here has a renderer neither vision mixin covers (e.g. Gigeresque's AzureLib
+        // renderers),
+        // so it is classified by its tags like any other mob rather than drawn as bright foreground.
         var classification = entity instanceof LivingEntity living
             ? PredatorVisionClassification.classify(living)
             : PredatorVisionClassification.nonLivingClassification();
         var pushLaneA = classification.isBackgroundUnderOld();
         var pushLaneB = classification.isBackgroundUnderNew();
 
-        // Projectiles carry heat too: a ghast's fireball should streak across a gorge, and a predator that can see the
-        // ghast but not the shot has it backwards. Deliberately ABOVE the early return below — most projectiles are in
-        // neither background lane, so putting it after would skip nearly all of them.
+        // Projectiles carry heat too (a ghast's fireball). Above the early return below, which most projectiles take.
         var materialId = PredatorHeatMaterials.materialIdFor(entity);
 
         if (materialId != 0) {
-            // Same flush discipline as the lanes: without it, every projectile in a batch samples whichever id
-            // happened to be current when the batch flushed.
+            // Flush like the lanes, or every projectile in a batch samples whichever id is current at flush.
             com.predator.client.vision.VisionBatchFlush.flush(buffer);
 
             BLibPostEffectFramework.pushMaterialId(materialId);
@@ -106,10 +97,9 @@ public abstract class MixinEntityRenderDispatcher_VisionNonLivingBackground {
     }
 
     /**
-     * Oct 7 - true for living entities the LivingEntityRenderer and BLib AzEntityRenderer vision mixins classify
-     * themselves. Anything else - non-living entities, and living ones drawn by a renderer from another library
-     * (Gigeresque uses AzureLib's own AzEntityRenderer, which BLib's fork is not) - is classified here. The renderer
-     * for an entity does not change between HEAD and RETURN of one render call, so both sides agree.
+     * True for living entities the LivingEntityRenderer and BLib AzEntityRenderer vision mixins classify themselves.
+     * Anything else, including living entities drawn by another library's renderer, is classified here. The renderer
+     * does not change between HEAD and RETURN, so both sides agree.
      */
     @org.spongepowered.asm.mixin.Unique
     private boolean predator$handledElsewhere(Entity entity) {

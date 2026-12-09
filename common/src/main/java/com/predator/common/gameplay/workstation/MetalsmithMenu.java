@@ -13,13 +13,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - the Metalsmith Table: sharpening. Every position is the approved mock's (176x182).
- * <ul>
- * <li>WEAPON (14,33): any melee weapon ({@link Sharpening#isWeapon}).</li>
- * <li>EDGE (14,64): flint, an iron ingot, a diamond or a veritanium shard.</li>
- * <li>HONE moves the weapon into the output (68,48) with a fresh edge and uses one edge material. It does nothing while
- * the output still holds the last weapon.</li>
- * </ul>
+ * The Metalsmith Table: sharpening, laid out to the approved 176x182 mock. WEAPON (14,33) takes any melee weapon, EDGE
+ * (14,64) flint, iron, diamond or a veritanium shard. HONE moves the weapon to the output (68,48) with a fresh edge and
+ * uses one edge material; it does nothing while the output is occupied.
  */
 public class MetalsmithMenu extends StationMenu {
 

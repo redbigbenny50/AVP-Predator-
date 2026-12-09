@@ -11,29 +11,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 /**
- * The chain whip: hook the target and drag it in — over a trip mine when one can be laid.
- * <h2>His rulings</h2>
- * <ul>
- * <li>[stated] "chained whip(to grapple and pull enemies to it or to pull enemies over trip mines)".</li>
- * <li>[stated] "the grapple should have a cooldown so the yautja doesnt spam it" — {@link #COOLDOWN_TICKS}.</li>
- * <li>[agreed] THE COMBO: when it may lay a mine, it drops one at its own feet, LEAPS BACK, and only then hooks the
- * target in — dragged straight across the mine.</li>
- * <li>[stated] "the yautja drops the mine at its feet but it should back up or jump back 4 blocks. it doesnt want to be
- * too close to the explosion even if its immune." A 4-block leap away from the target, then the hook. The yank stops
- * the prey about 2 blocks short of the yautja — about 2 from the mine, inside its 3-block trigger — while the yautja
- * waits 4 blocks clear. (It is immune to its own mine regardless: trigger and blast.)</li>
- * </ul>
- * ⚠ Same gauntlet rules as the dart and the net: a gauntlet shot, so never with the battleaxe in hand (two hands);
- * needs a chain whip in the rack, never spends it; checked every tick in tick(), not canUse (canUse runs once). ⚠ The
- * yautja only ever YANKS. A missed hook (a block) or a catch too heavy to move is simply let go — see
- * WhipGrapple.tickMob.
+ * The chain whip: hook the target and drag it in, on a {@link #COOLDOWN_TICKS} cooldown. When it may lay a trip mine,
+ * it drops one at its feet, leaps 4 blocks back, then hooks the prey across the mine. A gauntlet shot like the dart and
+ * net: never with the battleaxe, needs a whip in the rack, checked in tick(). It only yanks; a miss or a catch too
+ * heavy is let go (see WhipGrapple.tickMob).
  */
 public class YautjaWhipGoal extends Goal {
 
-    /** [stated] a cooldown so it does not spam it. Ten seconds between hooks. */
+    /** Ten seconds between hooks, so it does not spam it. */
     public static int COOLDOWN_TICKS = 200;
 
-    /** Closer than this it is already in reach of its weapon — no point dragging. */
+    /** Closer than this it is already in reach of its weapon, so no point dragging. */
     private static final double MIN_RANGE = 5.0D;
 
     /** Further than this and the pull is a long, slow drag across open ground. The hook itself reaches 32. */
@@ -54,18 +42,15 @@ public class YautjaWhipGoal extends Goal {
     /** The mine is down and it is in the air; the hook goes out once it lands. -1 when not leaping. */
     private int leapStartTick = -1;
 
-    /** [stated] four blocks back from its own mine. */
+    /** Four blocks back from its own mine. */
     private static final double COMBO_LEAP_DISTANCE = 4.0D;
 
-    /**
-     * Carries 4.0 blocks: 3.84 in the air plus ~0.2 of slide on landing (worked out from vanilla's drag, gravity and
-     * ground friction, the same way the fall-back's own leap was sized).
-     */
+    /** Carries about 4 blocks: 3.84 in the air plus ~0.2 of slide (from vanilla's drag, gravity and friction). */
     public static double COMBO_LEAP_POWER = 0.51D;
 
     private static final double COMBO_LEAP_LIFT = 0.42D;
 
-    /** Gives up waiting to land after this — the hook goes out anyway if it still can. */
+    /** Gives up waiting to land after this; the hook goes out anyway if it still can. */
     private static final int MAX_LEAP_TICKS = 30;
 
     /** The chase is held off this long after the hook goes out, so it does not walk straight back onto its mine. */
@@ -135,7 +120,7 @@ public class YautjaWhipGoal extends Goal {
         var distanceSqr = yautja.distanceToSqr(target);
         var overhead = com.predator.common.gameplay.entity.living.yautja.caster.PlasmaCaster.isWhipTarget(yautja, target);
 
-        // ⚠ A flyer or something above it may be close: nothing else reaches it, so the near limit does not apply.
+        // A flyer or something above may be close: nothing else reaches it, so the near limit does not apply.
         var minRange = overhead ? OVERHEAD_MIN_RANGE : MIN_RANGE;
 
         if (distanceSqr < minRange * minRange || distanceSqr > MAX_RANGE * MAX_RANGE) {
@@ -145,16 +130,15 @@ public class YautjaWhipGoal extends Goal {
         nextShotTick = yautja.tickCount + COOLDOWN_TICKS;
         yautja.setWhipReadyTick(nextShotTick);
 
-        // [stated] up there "it will grapple you instead of shooting you and when it does you get pulled to it" —
-        // straight to the hook, no mine-and-leap combo.
+        // Up there it grapples straight away, with no mine-and-leap combo.
         if (overhead) {
             hook(level, target);
 
             return;
         }
 
-        // THE COMBO. On the ground, allowed another mine, AND somewhere safe to land 4 blocks back: mine, leap, hook.
-        // ⚠ The landing is checked BEFORE the mine goes down — no mine is ever laid that it cannot then get clear of.
+        // The combo: on the ground, allowed another mine, and somewhere safe to land 4 blocks back. The landing is
+        // checked before the mine goes down, so it never lays one it can't get clear of.
         if (yautja.onGround() && YautjaMines.canPlace(level, yautja)) {
             var bearing = YautjaFallBackGoal.clearBearingAway(yautja, target, COMBO_LEAP_DISTANCE);
 
@@ -173,7 +157,7 @@ public class YautjaWhipGoal extends Goal {
         hook(level, target);
     }
 
-    /** Waits to land, then hooks — the prey is dragged across the mine it just left. */
+    /** Waits to land, then hooks; the prey is dragged across the mine it just left. */
     private void tickLeap(ServerLevel level) {
         var target = yautja.getTarget();
 
@@ -183,7 +167,7 @@ public class YautjaWhipGoal extends Goal {
 
         var airborne = yautja.tickCount - leapStartTick;
 
-        // ⚠ A few ticks first: on the tick it jumps it is still standing on the ground it is leaving.
+        // A few ticks first: on the tick it jumps it is still standing on the ground it is leaving.
         if (airborne < 3 || (!yautja.onGround() && airborne < MAX_LEAP_TICKS)) {
             return;
         }
@@ -204,9 +188,8 @@ public class YautjaWhipGoal extends Goal {
     }
 
     /**
-     * Where to throw the hook. A flyer is LED, like the caster's shots: its motion this tick (read from its position —
-     * a player's server-side delta movement is not their real velocity) times the hook's flight time. Anything on the
-     * ground is aimed at directly, as before.
+     * Where to throw the hook. A flyer is led by its motion this tick (from its position, since a player's server-side
+     * delta movement is not real) times the hook's flight time; anything on the ground is aimed at directly.
      */
     private net.minecraft.world.phys.Vec3 leadFor(net.minecraft.world.entity.LivingEntity target) {
         var point = new net.minecraft.world.phys.Vec3(target.getX(), target.getY(0.5D), target.getZ());

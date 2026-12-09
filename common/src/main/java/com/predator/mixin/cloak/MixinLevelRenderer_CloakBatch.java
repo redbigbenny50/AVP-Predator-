@@ -11,11 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Brackets the level's entity pass so cloaked entities' replay lanes can be drawn together instead of per entity. See
  * the cross-entity batching note in {@link PredatorCloakRendering}.
  * <p>
- * The flush is anchored on the {@code "blockentities"} profiler section rather than a bytecode offset: it is the first
- * thing {@code renderLevel} does after its entity loop, it survives mapping differences between loaders, and the string
- * has been stable for many versions. If it ever stops matching, {@code endLevelFrame} notices held lanes at the end of
- * the frame and switches the cloak back to per-entity replay, logging once - nothing goes missing for more than that
- * one frame.
+ * The flush is anchored on the {@code "blockentities"} profiler section, right after the entity loop and stable across
+ * loaders. If it stops matching, {@code endLevelFrame} falls back to per-entity replay and logs once.
  */
 @Mixin(LevelRenderer.class)
 public abstract class MixinLevelRenderer_CloakBatch {

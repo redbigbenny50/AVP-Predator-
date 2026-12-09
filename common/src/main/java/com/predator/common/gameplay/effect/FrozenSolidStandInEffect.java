@@ -18,7 +18,7 @@ public class FrozenSolidStandInEffect extends MobEffect {
         super(MobEffectCategory.HARMFUL, 0x9FE6FF);
     }
 
-    /** avp_alien's capture chain, looked up once by name — there is no compile dependency on avp_alien. */
+    /** avp_alien's capture chain, looked up once by name: there is no compile dependency on avp_alien. */
     private static java.lang.reflect.Method chainHeld;
 
     private static java.lang.reflect.Method chainLinked;
@@ -68,9 +68,9 @@ public class FrozenSolidStandInEffect extends MobEffect {
             return false;
         }
 
-        // ⚠ Pinned only when nothing is pulling it — the same rule as avp_human's own effect, so a lead or avp_alien's
-        // capture chain can drag a frozen mob ([stated] Oct 4: "another way of capturing them and transporting").
-        // Leading a frozen HOSTILE needs avp_human, which owns that rule; without it vanilla's lead rules stand.
+        // Pinned only when nothing is pulling it (as avp_human's own effect), so a lead or capture chain can drag a
+        // frozen
+        // mob. Leading a frozen hostile needs avp_human, which owns that rule.
         if (!isTethered(entity)) {
             var motion = entity.getDeltaMovement();
             entity.setDeltaMovement(0.0, Math.min(0.0, motion.y), 0.0);

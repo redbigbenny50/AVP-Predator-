@@ -15,16 +15,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * avp_predator in JEI, REI and EMI - through BLib's viewer pages, so avp_predator needs no viewer dependency of its
- * own.
- * <ul>
- * <li>Phase 1 - every avp_predator mob's and block's drops, read from its loot tables.</li>
- * <li>Phase 3 - <b>World Interactions</b>: bottling yautja blood, and what plasma blasts turn blocks into (read from
- * the plasma conversion table - empty by default, so it shows whatever a data pack adds).</li>
- * <li>Phase 4 - <b>Information</b> pages for the yautja gear nothing else explains: the Hunter-only armour and the
- * gauntlet a dead Hunter leaves armed. (The weapons yautja DROP are in their loot table, so Mob Drops shows them - the
- * hand caster among them since Oct 24. Their held weapon never drops: vanilla's equipment drop is switched off.)</li>
- * </ul>
+ * avp_predator in JEI, REI and EMI through BLib's viewer pages, so no viewer dependency of its own: loot drops, the
+ * Wright Table tab, world interactions (bottling yautja blood, plasma block conversions from the data table) and
+ * information pages for gear nothing else explains. A yautja's held weapon never drops; vanilla's equipment drop is
+ * off.
  */
 public final class PredatorViewers {
 
@@ -32,21 +26,21 @@ public final class PredatorViewers {
 
     public static void register() {
         BLibViewers.registerLootDrops(Predator.MOD_ID, Predator.class);
-        // Nov 2 - the approved information pages (where each item comes from, how each mechanic works).
+        // Information pages: where each item comes from and how each mechanic works.
         PredatorInfoPages.register();
-        // Nov 7 - the Wright Table tab: every catalog design, its materials and the piece it makes.
+        // The Wright Table tab: every catalog design, its materials and the piece it makes.
         WrightViewerPages.register();
 
         BLibViewers.worldInteractions();
         BLibViewers.registerPages(PredatorViewers::worldInteractions);
 
-        // Nov 8 - [stated] the worshipper spears are warrior drops only.
+        // The worshipper spears are warrior drops only.
         info(
             "worshipper_spears",
             List.of("veritanium_spear", "xeno_spear", "worshipper_shield", "war_painted_drone_shield"),
             "Carried by worshipper warriors and dropped when one dies - there is no recipe. Fights like the combi stick (swipe, swipe, stab; hold right click to throw) but is always out. Veritanium spear 9 damage, fastest; xeno spear 10. The shields block like a vanilla shield."
         );
-        // Nov 8 - the worshippers: who they are, and every trade, on the workstation that gives the job.
+        // The worshippers, and every trade on the workstation that gives the job.
         info(
             "worshippers",
             List.of("worshipper_spawn_egg", "worshipper_warrior_spawn_egg"),

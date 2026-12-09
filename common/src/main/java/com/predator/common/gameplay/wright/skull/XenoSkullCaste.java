@@ -3,21 +3,10 @@ package com.predator.common.gameplay.wright.skull;
 import java.util.Locale;
 
 /**
- * The fifteen xenomorph skull trophies, one per avp_alien caste (every strain cooks into its caste's skull; boiler
- * heads make a drone skull and burster heads a runner skull, so neither has its own).
- * <p>
- * Nov 29 - and the boss heads and trophies. [stated] "for the heads you cook them in a furnace to make them into
- * trophies. basically their skulls. the skulls should use the same display properties their heads do": the Warden,
- * Elder Guardian and Ravager Beast heads (the vanilla Ravager, named so it does not clash with the xenomorph Ravager),
- * their trophies, the Ender Dragon trophy (cooked from the vanilla Dragon Head) and the Wither trophy (the Wither drops
- * it directly). They share all of the xeno skull machinery - floor and wall blocks, the one item, the block entity and
- * its renderer - so they are entries here. Their models are his .bbmodels, converted unchanged apart from the z-fight
- * fix on two jaws; {@link Kind} names the blocks and says which can be worn and which mount on a stand.
- * </p>
- * <p>
- * Each skull is that caste's own head model, unchanged in shape, size and position, re-centred so its lowest point sits
- * on y=0 and its footprint is centred on the block. {@code back} is how far it reaches behind its centre and
- * {@code height} how tall it stands, both in model pixels, measured from the shipped geo as the game draws it.
+ * The xenomorph skull trophies, one per avp_alien caste (boiler heads cook to a drone skull, burster heads to a runner
+ * skull), plus the boss heads and trophies, which share the same blocks, item and renderer. Each skull is its head
+ * model unchanged, re-centred on the block with its lowest point at y=0; {@code back} and {@code height} are in model
+ * pixels, measured from the shipped geo. {@link Kind} says which can be worn and which mount on a stand.
  */
 public enum XenoSkullCaste {
 
@@ -34,13 +23,12 @@ public enum XenoSkullCaste {
     CHRYSALIS("chrysalis", "Chrysalis", TrophyStandSize.MEDIUM, 17.02F, 19.26F),
     PREDALIEN("predalien", "Predalien", TrophyStandSize.MEDIUM, 15.08F, 21.54F),
     HARBINGER("harbinger", "Harbinger", TrophyStandSize.LARGE, 19.72F, 46.4F),
-    // [stated] Nov 8 - the empress outranks the queen, so her skull must be the bigger one: queen 90%, empress 115%.
+    // The empress outranks the queen, so her skull is bigger: queen 90%, empress 115%.
     QUEEN("queen", "Queen", TrophyStandSize.LARGE, 31.09F, 47.9F, 0.9F),
     EMPRESS("empress", "Empress", TrophyStandSize.LARGE, 36.59F, 39.23F, 1.15F),
 
-    // Nov 29 - the boss heads (worn, placed, cooked) and trophies (placed, mounted, sold). back / height / lift are
-    // measured from his .bbmodels: lift is how far the model reaches below its own base (the elder guardian's lower
-    // spines, the ravager's snout), so a placed head sits on the block instead of sinking into it.
+    // The boss heads (worn, placed, cooked) and trophies (placed, mounted, sold). lift is how far the model reaches
+    // below its own base, so a placed head sits on the block instead of sinking into it.
     WARDEN_HEAD("warden_head", "Warden Head", Kind.HEAD, null, 4.0F, 25.0F, 0.0F),
     ELDER_GUARDIAN_HEAD("elder_guardian_head", "Elder Guardian Head", Kind.HEAD, null, 9.12F, 18.24F, 1.12F),
     RAVAGER_BEAST_HEAD("ravager_beast_head", "Ravager Beast Head", Kind.HEAD, null, 8.1F, 24.6F, 1.0F),
@@ -50,13 +38,12 @@ public enum XenoSkullCaste {
     ENDER_DRAGON_TROPHY("ender_dragon_trophy", "Ender Dragon Trophy", Kind.TROPHY, TrophyStandSize.LARGE, 8.0F, 20.0F, 0.0F),
     WITHER_TROPHY("wither_trophy", "Wither Trophy", Kind.TROPHY, TrophyStandSize.MEDIUM, 4.0F, 10.9F, 0.0F);
 
-    /** Nov 29 - what an entry is: a xenomorph skull, a boss head, or a boss trophy. */
+    /** What an entry is: a xenomorph skull, a boss head, or a boss trophy. */
     public enum Kind {
         /** {@code <id>_skull} / {@code <id>_wall_skull}; model under {@code xeno_skull/}. */
         XENO_SKULL,
         /**
-         * {@code <id>} / {@code <id>} with {@code _head} turned to {@code _wall_head}; worn like a mob head; never on a
-         * stand.
+         * {@code <id>} / {@code <id>} with {@code _head} turned to {@code _wall_head}; worn like a mob head; no stand.
          */
         HEAD,
         /** {@code <id>} / {@code <id>} with {@code _trophy} turned to {@code _wall_trophy}; mounts on a stand. */

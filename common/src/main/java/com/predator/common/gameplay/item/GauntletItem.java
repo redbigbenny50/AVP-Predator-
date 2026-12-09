@@ -31,13 +31,9 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The player's wrist gauntlet.
- * <h2>His spec</h2> "the gauntlet is only equipped if its in the offhand slot. if the player only selects the item in
- * the menu then they are holding it like a normal item." Right-click fires, shift+right-click cycles the selection, G
- * opens the GUI, C toggles the cloak.
- * <h2>⚠⚠ EQUIPPED MEANS OFFHAND, AND NOTHING ELSE</h2> Everything hangs off {@link #isEquipped}: which model renders,
- * whether arms draw, whether it fires. Held in the main hand it is inert cargo. That one rule is what keeps a gauntlet
- * from competing with the weapon you are actually swinging.
+ * The player's wrist gauntlet. Equipped means in the offhand and nothing else ({@link #isEquipped}): only then does it
+ * render on the arm and fire. In the main hand it is inert cargo. Right-click fires, shift+right-click cycles the
+ * selection.
  */
 public class GauntletItem extends Item {
 
@@ -46,20 +42,9 @@ public class GauntletItem extends Item {
     }
 
     /**
-     * {@return whether this stack is the one worn in the player's offhand} <strong>⚠⚠ NOT REFERENCE EQUALITY, AND THAT
-     * IS DELIBERATE</strong> This first compared {@code player.getOffhandItem() == stack}, which is right for the MENU
-     * — {@code stillValid} must reject a stack that was swapped out from under it. It is WRONG for rendering: the
-     * render pipeline makes no promise that the renderer receives the same object the player is holding, and against a
-     * copy this returned false. That cascaded into everything: the item geo was chosen instead of the player geo, so
-     * there were no arm bones; the dispatcher never started {@code ready}, so nothing was playing; and BLib only draws
-     * arms when {@code isArmBone(bone) && isAnimationPlaying}. No arm, no gauntlet, in first person.
-     * <p>
-     * ⚠ Value comparison means two identical gauntlets, one in each hand, both report equipped. That is harmless — they
-     * render the same and the offhand one is the one that fires — and it is a far better failure than the whole model
-     * vanishing.
-     * <p>
-     * ⚠ The MENU still uses strict identity in its own {@code stillValid}. Do not "unify" these: they answer different
-     * questions, and loosening the menu's check is how a container starts writing into the wrong stack.
+     * {@return whether this stack is the one worn in the player's offhand} Compared by value, not reference: the
+     * renderer may get a copy of the stack, and a false result there hid the whole arm model. Two identical gauntlets
+     * both report equipped, which is harmless. The menu's {@code stillValid} keeps strict identity on purpose.
      */
     public static boolean isEquipped(Player player, ItemStack stack) {
         if (stack.isEmpty()) {
@@ -73,19 +58,8 @@ public class GauntletItem extends Item {
     }
 
     /**
-     * Keeps the worn gauntlet's idle loop alive. <strong>⚠⚠ SERVER-SIDE, FROM inventoryTick — THE PATTERN AZURELIB'S
-     * OWN EXAMPLE USES</strong> Its gun-with-arm example drives the idle loop from {@code Item.inventoryTick} with
-     * {@code !level.isClientSide()} and a NETWORKED send. Every client-side attempt I made failed for a measured
-     * reason: BLib hands out a NEW ANIMATOR INSTANCE EVERY FRAME for a held item, because
-     * {@code AzProvider.provideAnimator} caches on the ItemStack and the renderer receives a different stack object
-     * each frame. A locally dispatched loop was discarded before it could play — the diagnostic showed a different
-     * animator id every line and {@code playing=false} throughout.
-     * <p>
-     * ⚠ BLib 0.3.10 had no networked dispatch at all, so it is added in {@code com.blib.mod.common.animation_sync} —
-     * one self-contained package plus two registration lines.
-     * <p>
-     * ⚠ Sent every tick, not once. The loop is idempotent on the client, so a repeat does not restart it, and a player
-     * who re-logs or comes back into view still gets it.
+     * Keeps the worn gauntlet's idle loop alive, sent from the server every tick (the clip is idempotent, so it does
+     * not restart). A client-side dispatch is lost because BLib hands out a new animator each frame for a held item.
      */
     @Override
     public void inventoryTick(
@@ -101,9 +75,8 @@ public class GauntletItem extends Item {
             return;
         }
 
-        // ⚠⚠ A COUNTING GAUNTLET IN A POCKET. It keeps counting (the registry is refreshed from here), it ticks
-        // audibly, and it will NOT stay in the offhand: [stated] "cant be worn in the offhand, you still hear the
-        // countdown sound and it keeps counting down." Ejected to the main inventory or dropped if that is full.
+        // A counting gauntlet keeps counting and ticking in a pocket, but cannot be worn: it is moved off the offhand
+        // into the inventory, or dropped if that is full.
         if (GauntletSelfDestruct.isCounting(stack) && level instanceof ServerLevel serverLevel) {
             if (isEquipped(player, stack)) {
                 player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
@@ -118,9 +91,8 @@ public class GauntletItem extends Item {
 
             GauntletSelfDestruct.observe(serverLevel, stack, player.position(), () -> stack.setCount(0));
 
-            // [stated] findable through walls "like spectral arrows": whoever is carrying a counting gauntlet glows.
-            // Topped
-            // up before it runs out rather than every tick, so the effect is not resent twenty times a second.
+            // Whoever carries a counting gauntlet glows, so it can be found through walls. Topped up before it runs
+            // out rather than every tick.
             if (!stack.isEmpty() && GauntletSelfDestruct.isCounting(stack)) {
                 var glowing = player.getEffect(net.minecraft.world.effect.MobEffects.GLOWING);
 
@@ -145,16 +117,15 @@ public class GauntletItem extends Item {
             return;
         }
 
-        // Nov 18 - the shoulder caster's charge, sparks and target are kept honest from the worn gauntlet's tick.
+        // The shoulder caster's charge, sparks and target are kept up to date from the worn gauntlet's tick.
         com.predator.common.gameplay.item.gauntlet.ShoulderCaster.tick(player, stack);
 
         syncClip(player, "ready", AzPlayBehaviors.LOOP);
     }
 
     /**
-     * Sends one of the worn gauntlet's clips to every tracking client and the wearer, on the side the wearer's offhand
-     * is on. SERVER ONLY (the sync ignores client calls). ⚠ Every clip the world should see goes through here — ready,
-     * fire, open, close — so the clip name is built in exactly one place.
+     * Sends one of the worn gauntlet's clips (ready, fire, open, close) to every tracking client and the wearer, for
+     * the side the offhand is on. Server only; the clip name is built only here.
      */
     public static void syncClip(Player player, String clip, AzPlayBehavior behavior) {
         var side = arm(player) == HumanoidArm.LEFT ? "left" : "right";
@@ -176,11 +147,7 @@ public class GauntletItem extends Item {
     }
 
     /**
-     * {@return which arm wears the gauntlet}
-     * <p>
-     * ⚠ The OPPOSITE of the main arm, read from the player rather than hardcoded. Vanilla has a left-handed setting
-     * under Skin Customisation, so both sets of clips genuinely get used — this is not just insurance against a
-     * third-party mod.
+     * {@return which arm wears the gauntlet} The opposite of the main arm, so left-handed players use the other clips.
      */
     public static HumanoidArm arm(Player player) {
         return player.getMainArm().getOpposite();
@@ -195,15 +162,8 @@ public class GauntletItem extends Item {
     }
 
     /**
-     * ⚠⚠ THIS ONLY RUNS IF THE MAIN HAND PASSED. Vanilla tries the main hand first and only reaches the offhand when
-     * that returned PASS — so a gun that aims down sights, a shield that raises, or a bow that draws all keep their
-     * right-click and the gauntlet stays quiet. A sword has no use action, passes, and the gauntlet fires. That is his
-     * rule, and it is enforced by vanilla's own ordering rather than by guessing at what an item does.
-     */
-    /**
-     * ⚠⚠ RIGHT-CLICK THE GROUND WHILE HOLDING (not wearing) = SET IT DOWN AS A BLOCK. [stated] "the gauntlet needs to
-     * be placeable like a block if you rightclick the ground while holding it NOT wearing it." Placing an ARMED one is
-     * what starts the countdown. Top faces only; the exact stack moves into the block, contents and all.
+     * Right-clicking the ground while holding (not wearing) it places it as a block, moving the exact stack in. Placing
+     * an armed one starts the countdown. Top faces only.
      */
     @Override
     public @NotNull InteractionResult useOn(@NotNull UseOnContext context) {
@@ -245,11 +205,15 @@ public class GauntletItem extends Item {
         return InteractionResult.CONSUME;
     }
 
+    /**
+     * Fires or cycles when worn. Vanilla only reaches the offhand when the main hand passed, so a bow, shield or aiming
+     * gun keeps its right-click and a sword lets the gauntlet fire.
+     */
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
         var stack = player.getItemInHand(hand);
 
-        // ⚠ Main hand means carried, not worn. No firing, no cycling — it is cargo.
+        // Main hand means carried, not worn: no firing, no cycling.
         if (hand != InteractionHand.OFF_HAND) {
             return InteractionResultHolder.pass(stack);
         }
@@ -259,21 +223,19 @@ public class GauntletItem extends Item {
                 cycle(player, stack);
             }
 
-            // ⚠ CONSUME, not SUCCESS. InteractionResult.shouldSwing() is true only for SUCCESS, and that swing is
-            // vanilla's punch — cycling ammunition should not throw a fist.
+            // CONSUME, not SUCCESS: SUCCESS makes vanilla swing the arm.
             return InteractionResultHolder.consume(stack);
         }
 
-        // ⚠ The main hand owns this click — see PredatorItemTags.BLOCKS_GAUNTLET_FIRE.
+        // The main hand owns this click (see PredatorItemTags.BLOCKS_GAUNTLET_FIRE).
         if (player.getMainHandItem().is(PredatorItemTags.BLOCKS_GAUNTLET_FIRE)) {
             return InteractionResultHolder.pass(stack);
         }
 
-        // Nov 18 - THE SHOULDER CASTER DOES NOT FIRE ON THE CLICK. [stated] hold right-click to charge, let go to
-        // fire. Reaching here means the main hand passed on this click, which is what lets the client arm its
-        // trigger; the charge itself is held and released through ShoulderCaster. CONSUME, so no arm swing.
+        // The shoulder caster does not fire on the click: hold to charge, release to fire (ShoulderCaster). Reaching
+        // here means the main hand passed, which lets the client arm its trigger. CONSUME, so no arm swing.
         if (selected(stack) == GauntletAmmo.PLASMA_CASTER) {
-            // Nov 21 - stood down it does nothing; PASS (not CONSUME) so a held button does not keep dipping the arm.
+            // Stood down it does nothing; PASS (not CONSUME) so a held button does not keep dipping the arm.
             if (com.predator.common.gameplay.item.gauntlet.ShoulderCaster.isStoodDown(stack)) {
                 return InteractionResultHolder.pass(stack);
             }
@@ -291,30 +253,21 @@ public class GauntletItem extends Item {
 
         var fired = GauntletLauncher.fire(level, player, stack);
 
-        // ⚠ The recoil is sent from the SERVER, like the idle loop, for the same reason: a client-side dispatch
-        // lands on an animator that is discarded the next frame.
+        // The recoil is sent from the server, like the idle loop.
         if (fired) {
             syncClip(player, "fire", AzPlayBehaviors.PLAY_ONCE);
         }
 
-        // ⚠⚠ CONSUME, NOT SUCCESS, AND THIS IS THE PUNCH HE SAW. InteractionResult.shouldSwing() returns true only
-        // for SUCCESS, and that is vanilla's arm swing. Firing a wrist launcher must not swing the arm — the
-        // gauntlet's own fire clip is the animation, and the two were fighting.
+        // CONSUME, not SUCCESS, so vanilla does not swing the arm over the gauntlet's own fire clip.
         return level.isClientSide || fired
             ? InteractionResultHolder.consume(stack)
             : InteractionResultHolder.fail(stack);
     }
 
     /**
-     * Steps to the next ammunition type that is actually LOADED and reports it above the hotbar.
-     * <p>
-     * [stated] Nov 1: "can we have it only change modes for whats actually loaded so it skips over options you have no
-     * ammo for." It walks on from the current type, wrapping round, and stops at the first one the gauntlet holds - the
-     * same check firing uses ({@link GauntletContents#countOf}), so the chain whip counts while it is fitted. With only
-     * one type loaded the selection stays on it; with NOTHING loaded it does not move and says so, with the empty
-     * sound. This replaces "select even when the round is missing": skipping the empties means no one can be stuck on a
-     * slot they cannot use.
-     * </p>
+     * Steps to the next ammunition type that is actually loaded (same check as firing,
+     * {@link GauntletContents#countOf}) and reports it above the hotbar. With nothing loaded it stays put and plays the
+     * empty sound.
      */
     private void cycle(Player player, ItemStack stack) {
         var contents = new GauntletContents(stack);
@@ -331,7 +284,7 @@ public class GauntletItem extends Item {
 
         if (next != null) {
             select(stack, next);
-            // Nov 18 - swinging the shoulder caster up or stowing it: its sound, and any charge dropped.
+            // Swinging the shoulder caster up or stowing it: its sound, and any charge dropped.
             com.predator.common.gameplay.item.gauntlet.ShoulderCaster.onSelectionChanged(player, stack, current, next);
         }
 

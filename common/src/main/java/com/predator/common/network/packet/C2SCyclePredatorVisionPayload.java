@@ -7,11 +7,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Sent by the client when the player presses the {@code toggle_vision} keybind while wearing a predator helmet. The
- * server-side handler rotates the helmet's stored vision mode through
- * {@link com.predator.common.gameplay.component.PredatorVisionMode#cycleNext()}.
- * <p>
- * Carries no payload — the action is self-explanatory from the packet type.
+ * Sent when the player presses the {@code toggle_vision} keybind while wearing a predator helmet; the server steps the
+ * helmet's vision mode with {@link com.predator.common.gameplay.component.PredatorVisionMode#cycleNext()}. No payload.
  */
 public class C2SCyclePredatorVisionPayload implements CustomPacketPayload {
 

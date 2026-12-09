@@ -94,58 +94,45 @@ import org.jetbrains.annotations.Nullable;
 
 public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathNavigatorUser, BLibInventoryHolder {
 
-    /**
-     * Body markings, synced so every observer draws the same yautja.
-     * <p>
-     * Synched data rather than a mob effect or a server-side map: vanilla broadcasts this to every tracking client
-     * automatically, including on first pairing, which is exactly what a per-entity texture choice needs.
-     */
-    /**
-     * ⚠ A SECOND, INDEPENDENT roll from {@link #DATA_VARIANT}, which is the skin. His ruling: a spawn egg can give
-     * regular, brush or tiger with EITHER armour set, so all six combinations occur.
-     */
-    /**
-     * The class rank. ⚠ Synced because the client needs it for the deflect chance and, later, a name plate or boss bar
-     * — and retrofitting a synced field after those exist is worse than carrying it now.
-     */
+    /** The class rank. Synced because the client needs it (deflect chance, names). */
     private static final EntityDataAccessor<String> DATA_TIER =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.STRING);
 
+    /**
+     * Armour set, rolled independently of the skin ({@link #DATA_VARIANT}), so every skin/armour combination occurs.
+     */
     private static final EntityDataAccessor<String> DATA_ARMOR_VARIANT =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.STRING);
 
+    /** Body markings (the skin), synced data so every observer, including on first pairing, draws the same yautja. */
     private static final EntityDataAccessor<String> DATA_VARIANT =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.STRING);
 
     /**
-     * Nov 23 - what KIND of yautja this is (YautjaClass: Unblooded ... Ancient, and the Champions). Synced so the
-     * client can show the right name; the tier itself stays in {@link #DATA_TIER}.
+     * What kind of yautja this is (YautjaClass: Unblooded ... Ancient, and the Champions). Synced so the client shows
+     * the right name; the tier itself is {@link #DATA_TIER}.
      */
     private static final EntityDataAccessor<String> DATA_CLASS =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.STRING);
 
-    /** Nov 23 - which body model it is drawn with (YautjaBody). Synced: the renderer picks the geo from it. */
+    /** Which body model it is drawn with (YautjaBody). Synced: the renderer picks the geo from it. */
     private static final EntityDataAccessor<String> DATA_BODY =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.STRING);
 
     /**
-     * Where the shoulder caster is in its cycle. Synced for the same reason the variant is: the client has to know the
-     * moment it changes so it can play the matching clip, and {@code caster.shoot} plays once — a state the client
-     * merely guessed at would drop shots or replay them.
+     * Where the shoulder caster is in its cycle. Synced so the client plays the matching clip the moment it changes;
+     * {@code caster.shoot} plays once, so guessing would drop or replay shots.
      */
     private static final EntityDataAccessor<Byte> DATA_CASTER_STATE =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BYTE);
 
-    /** Dec 2 - shackled once, disarmed for good: synced so the model hides its shoulder caster. See {@link #disarm}. */
+    /** Shackled once, disarmed for good: synced so the model hides its shoulder caster. See {@link #disarm}. */
     private static final EntityDataAccessor<Boolean> DATA_DISARMED =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BOOLEAN);
 
     /**
-     * Where the caster is pointing, in world degrees.
-     * <p>
-     * Separate from the yautja's own head and body rotation on purpose — the caster tracks its own target, so these two
-     * floats are the only thing that tells an observing client that the gun is aimed somewhere the hunter is not
-     * looking.
+     * Where the caster is pointing, in world degrees. Separate from head and body rotation: the caster tracks its own
+     * target, and these tell observing clients where the gun is aimed.
      */
     private static final EntityDataAccessor<Float> DATA_CASTER_AIM_YAW =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.FLOAT);
@@ -154,22 +141,16 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.FLOAT);
 
     /**
-     * Whether the yautja is currently holding a wall.
-     * <p>
-     * ⚠ The one piece of locomotion state that HAS to be synced. Everything else the animation selector needs — speed,
-     * swimming, airtime — a client can observe for itself, but nothing observable distinguishes ascending a wall from
-     * being shoved upward, and the client has to know which clip to play.
+     * Whether the yautja is holding a wall. Synced because, unlike speed or swimming, a client cannot tell climbing
+     * from being shoved upward.
      */
     private static final EntityDataAccessor<Boolean> DATA_CLIMBING =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BOOLEAN);
 
     /**
-     * The last attack animation, stamped with a sequence number.
-     * <p>
-     * ⚠⚠ THE SEQUENCE IS NOT DECORATION. Every attack decision happens on the SERVER while Az commands dispatch on the
-     * CLIENT, so the event has to cross as synched data. Sending only the clip id would mean two identical stabs in a
-     * row wrote the same byte twice — no change, no packet, and the second stab plays nothing. The low three bits carry
-     * the clip, the rest a counter that makes every attack a distinct value.
+     * The last attack animation, stamped with a sequence number. Attacks are decided on the server but Az clips
+     * dispatch on the client; without the counter two identical stabs in a row would write the same byte and the second
+     * would not play. Low three bits carry the clip, the rest the counter.
      */
     private static final EntityDataAccessor<Byte> DATA_ATTACK_ANIMATION =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BYTE);
@@ -195,50 +176,36 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private static final String BODY_TAG = "Body";
 
     /**
-     * Nov 23 - set by a spawn egg's entity data, or {@code /summon avp_predator:yautja_jungle ~ ~ ~
-     * {SpawnClass:"elder"}}.
-     * <p>
-     * ⚠⚠ A SEPARATE KEY FROM "Class", AND NEVER SAVED. Vanilla spawns an egg's mob in this order: finalizeSpawn first,
-     * THEN the egg's entity data is merged into the mob's own freshly-saved tag and loaded (checked in
-     * EntityType.create, Nov 23). That fresh tag already holds Class, Variant and Tier, so "Class" alone cannot say "an
-     * egg asked for this". SpawnClass can: it only ever comes from outside, and when it is there the class, tier, body,
-     * skin, armour and grenades are all rolled again for that class.
+     * Set by a spawn egg's entity data, or {@code /summon avp_predator:yautja_jungle ~ ~ ~ {SpawnClass:"elder"}}. A
+     * separate key from "Class", never saved: a spawn egg's data is merged after finalizeSpawn into a tag that already
+     * holds Class, so only SpawnClass says "an egg asked for this". When present, class, tier, body, skin, armour and
+     * grenades are rolled again for that class.
      */
     private static final String SPAWN_CLASS_TAG = "SpawnClass";
 
     /**
-     * Nov 23 - the look was already given by saved data, so finalizeSpawn must not roll over it. ⚠ /summon loads its
-     * NBT BEFORE finalizeSpawn (the opposite order to a spawn egg), so {@code /summon ... {Variant:"tiger"}} would
-     * otherwise be re-rolled away. Not saved.
+     * The look came from saved data, so finalizeSpawn must not roll over it: /summon loads NBT before finalizeSpawn, so
+     * {@code {Variant:"tiger"}} would otherwise be lost. Not saved.
      */
     private boolean lookFromSave;
 
     private final YautjaAnimationDispatcher animationDispatcher;
 
     /**
-     * Client-side only: the caster state the animation track was last told about.
-     * <p>
-     * ⚠ Not synced and not saved. Az animation commands are dispatched from the client, so the client needs an edge
-     * detector — dispatching every tick would restart {@code caster.shoot} on each frame of its own playback.
+     * Client-side only: the caster state the animation track was last told about. An edge detector, since dispatching
+     * every tick would restart {@code caster.shoot} each frame.
      */
     private CasterState lastDispatchedCasterState = CasterState.STOWED;
 
     /**
-     * Client-side only: the locomotion clip the full-body track was last told about.
-     * <p>
-     * Starts null rather than IDLE so the very first client tick always dispatches. Without that, a yautja that spawns
-     * standing still would sit in the model's bind pose until it happened to move — the T-pose bug, arrived at by an
-     * edge detector that thought it had already sent the idle.
+     * Client-side only: the locomotion clip the full-body track was last told about. Starts null so the first client
+     * tick always dispatches; otherwise a yautja spawning still would sit in its bind pose (T-pose).
      */
     private YautjaBodyState lastDispatchedBodyState;
 
     /**
-     * Client-side only: how steeply the body is tipped for swimming, in degrees, positive nose-down.
-     * <p>
-     * ⚠ SMOOTHED rather than read raw each frame. The raw travel angle comes from a one-tick position delta, which
-     * jitters hard when the navigator corrects course or the entity clips a block — applied straight to the model that
-     * reads as the yautja shuddering. It also has to ease back to level on leaving the water, which a raw value cannot
-     * do because there is no travel direction to read once it is standing still.
+     * Client-side only: swim tilt in degrees, positive nose-down. Smoothed, since the one-tick travel angle jitters and
+     * cannot ease back to level once the yautja stops.
      */
     private float clientSwimPitch;
 
@@ -291,22 +258,22 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * ⚠ Applies the tier's attributes immediately, and HEALS TO FULL. Raising max health leaves current health where it
-     * was, so promoting a wounded yautja would otherwise produce one at 150/550 — technically correct and
-     * indistinguishable from a bug.
+     * Applies the tier's attributes at once and heals to full; raising max health alone would leave a promoted yautja
+     * badly wounded.
      */
     public void setTier(YautjaTier tier) {
-        // Nov 23 audit - [stated] "there are no unblooded hunters". setHunter already raises an Unblooded; this covers
-        // the other order (a Hunter told to be Unblooded - an old hunt record, or the debug command).
+        // There are no Unblooded Hunters. setHunter raises an Unblooded; this covers the other order (a Hunter told to
+        // be
+        // Unblooded by an old hunt record or the debug command).
         if (tier == YautjaTier.UNBLOODED && isHunter()) {
             tier = YautjaTier.YOUNGBLOOD;
         }
 
         entityData.set(DATA_TIER, tier.serializedName());
 
-        // Nov 23 - ⚠ the look follows the rank. The hunt sets a tier (a Youngblood for a first hunt, say) and the
-        // yautja must then look like one: a Youngblood is a Brute in Youngblood skin, never a Jungle in tiger stripes.
-        // A class that already has this tier (Clan Leader or Ancient for CLAN_LEADER) is left alone.
+        // The look follows the rank: a hunt-set Youngblood must look like one (a Brute in Youngblood skin). A class
+        // that
+        // already has this tier is left alone.
         if (getYautjaClass().tier() != tier) {
             setClassAndRollLook(YautjaClass.randomForTier(tier, random));
 
@@ -333,9 +300,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * Nov 23 - makes this yautja a member of {@code yautjaClass}: its tier, and a body, skin and armour set rolled from
-     * that class's lists. ⚠ Writes the tier straight to the data and does NOT heal or apply attributes - the callers do
-     * that, so setTier and this cannot call each other in a loop.
+     * Makes this yautja a member of {@code yautjaClass}: its tier, and a body, skin and armour set rolled from that
+     * class's lists. Writes the tier straight to the data without healing or applying attributes - the callers do that,
+     * so this and setTier cannot loop.
      */
     public void setClassAndRollLook(YautjaClass yautjaClass) {
         entityData.set(DATA_CLASS, yautjaClass.serializedName());
@@ -346,8 +313,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * Nov 23 - [stated] "champions have a 15% bonus to their tier". 1.0 for everyone else. Applied to health, armour,
-     * toughness, melee, caster, thrown and tech damage; read from avp_predator-tiers.json ({@code champion_bonus}).
+     * Champions get a bonus to their tier; 1.0 for everyone else. Applied to health, armour, toughness, melee, caster,
+     * thrown and tech damage; read from avp_predator-tiers.json ({@code champion_bonus}).
      */
     public double championScale() {
         return getYautjaClass().isChampion()
@@ -356,9 +323,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * Nov 23 audit - pick-block (middle click in creative) gives the egg for THIS yautja's class. ⚠ Vanilla looks the
-     * egg up by entity type, and all eight yautja eggs share one type, so it would hand back whichever egg registered
-     * last (the Wolf's) for every yautja.
+     * Pick-block gives the egg for this yautja's class. Vanilla looks it up by entity type, and all yautja eggs share
+     * one type.
      */
     @Override
     public @Nullable ItemStack getPickResult() {
@@ -376,18 +342,15 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         return new ItemStack(egg.get());
     }
 
-    /** Nov 23 - the name shown for it (Jade, death messages, a name tag-less mob) follows its class. */
+    /** The name shown for it (Jade, death messages, an unnamed mob) follows its class. */
     @Override
     protected net.minecraft.network.chat.@NotNull Component getTypeName() {
         return net.minecraft.network.chat.Component.translatable(getYautjaClass().translationKey());
     }
 
     /**
-     * Writes the tier's numbers onto the live attributes.
-     * <p>
-     * ⚠⚠ SET AT RUNTIME, NOT IN createYautjaAttributes(). That method is STATIC and builds ONE supplier shared by every
-     * yautja of this type — there is no entity there to ask what tier it is. Anything per-instance has to be written
-     * here, after the entity exists.
+     * Writes the tier's numbers onto the live attributes. Done here, not in the static createYautjaAttributes(), which
+     * is shared by every yautja and knows no tier.
      */
     public void applyTierAttributes() {
         var tier = getTier();
@@ -419,11 +382,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     // -----------------------------------------------------------------------------------------------------------
 
     /**
-     * Dry-ground routing, used while hunting rather than chasing.
-     * <p>
-     * ⚠ Water pathing is DISABLED on this one, so a stalking yautja will not plan a route that gets it wet. That is not
-     * fussiness: water shorts the cloak out and starts the overload, so a cloaked hunter walking into a river gives
-     * itself away. See {@link YautjaPathing}.
+     * Dry-ground routing, used while hunting rather than chasing. Water pathing is off so a stalking yautja never walks
+     * into water, which shorts the cloak. See {@link YautjaPathing}.
      */
     private PathNavigator stalkNavigator;
 
@@ -433,20 +393,16 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private int lastMeleeAttackTick;
 
     /**
-     * ⭐⭐ THIS METHOD IS THE SWITCH OFF VANILLA NAVIGATION. {@code NeoMoveToPosAction} chooses BLib's pathfinder purely
-     * on {@code instanceof PathNavigatorUser} — there is no config flag — so implementing this interface is what routes
-     * the yautja through the section-corridor planner, the water features and the terrain cache.
-     * <p>
-     * ⚠ Which navigator comes back is his water ruling, and it cannot be a cost dial: the same crossing must be
-     * unwalkable while stalking and free while chasing, and no single number does both.
+     * Implementing PathNavigatorUser is what routes the yautja through BLib's pathfinder ({@code NeoMoveToPosAction}
+     * checks the interface). Which navigator comes back decides water: the same crossing must be off-limits while
+     * stalking and fine while chasing, which no single cost can do.
      */
     @Override
     public PathNavigatorApi getPathNavigator() {
         var pursuing = getTarget() != null;
 
-        // ⚠ Built on FIRST USE, not in the constructor. Entities are constructed on the client too, and each
-        // navigator registers a terrain-classification cache for its level — two caches per yautja that no client
-        // ever paths with. Nothing calls this outside server-side GOAP, so lazily is also never.
+        // Built on first use, not in the constructor: entities exist on the client too, and each navigator registers a
+        // terrain cache. Only server-side GOAP calls this.
         if (pursuing) {
             if (pursuitNavigator == null) {
                 pursuitNavigator = YautjaPathing.createPursuitNavigator(level(), (float) getAttributeValue(Attributes.FOLLOW_RANGE));
@@ -473,14 +429,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * Server tick before which the yautja counts as NOT bored, so it stands still instead of roaming.
-     * <p>
-     * ⚠⚠ WITHOUT THIS THE IDLE CLIP NEVER PLAYS. The boredom goal is satisfied by {@code IS_BORED} going false, and
-     * IS_BORED was defined purely as "has no target" — which wandering can never change. The wander action's effect was
-     * therefore unsatisfiable, the plan never completed, and the yautja roamed non-stop from spawn to death. The wander
-     * action sets this on arrival, which lets the plan finish and the hunter rest.
-     * <p>
-     * Not saved: a yautja loading into a world has nowhere it was going, and resting is the safe default anyway.
+     * Server tick before which the yautja counts as not bored, so it rests instead of roaming. The wander action sets
+     * it on arrival; without it IS_BORED (no target) could never go false and the yautja would roam forever without
+     * idling. Not saved.
      */
     private int restUntilTick;
 
@@ -491,35 +442,21 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private static final String NBT_INVENTORY = "inventory";
 
     /**
-     * Slots on the yautja's belt. Six is enough for the whole kit — sword, axe, disc, shuriken and room to grow —
-     * without pretending a hunter carries a chest.
-     */
-    /**
-     * ⚠ EIGHT, not six. The spawn kit is five stacks, so a six-slot rack was full after a single stow and the next swap
-     * would have had nowhere to put the weapon coming off the hand. Headroom is cheaper than the bug.
-     */
-    /** ⚠ Public: the debug inventory menu sizes itself from this. */
-    /**
-     * SIXTEEN — two rows of eight, [stated] as drawn in his mockup for the reworked yautja screen, with room for tribe
-     * gear later. The loadout needs nine at worst (potions do not stack). The held weapon sits in the HAND, not here. ⚠
-     * Old saves load safely: loading COPIES each saved stack into this inventory, so an 8-slot save fills 8 of 16.
+     * Rack slots: two rows of eight. The loadout needs nine at worst (potions do not stack); the held weapon is in the
+     * hand. Smaller old saves load into the first slots. Public: the debug inventory menu sizes itself from this.
      */
     public static final int INVENTORY_SIZE = 16;
 
-    /** findHealingSlot's answer when the healing item is the one in the HAND rather than the rack. */
+    /** findHealingSlot's answer when the healing item is the one in hand rather than on the rack. */
     public static final int HAND_HEALING_SLOT = -2;
 
     /**
-     * What it is carrying but not currently holding.
-     * <p>
-     * ⭐ Same shape as the marine's: a {@code BLibInventory} behind {@code BLibInventoryHolder}, so anything already
-     * written against that interface works on a yautja too. What it does NOT copy is the marine's menu, container and
-     * screen — see {@code swapToBestWeaponFor}: this rack exists so the hunter can change weapons mid-fight, and a
-     * hostile mob has no interaction that would ever open a GUI.
+     * What it carries but is not holding: a {@code BLibInventory} behind {@code BLibInventoryHolder}, like the
+     * marine's, so code written against that interface works here. The rack exists so it can change weapons mid-fight.
      */
     private final BLibInventory inventory = new BLibInventory(INVENTORY_SIZE);
 
-    /** Server-side: whether caster test mode has this yautja pinned. Not saved — a debug state, not world state. */
+    /** Server-side: whether caster test mode has this yautja pinned. Not saved. */
     private boolean casterTestFrozen;
 
     public boolean isCasterTestFrozen() {
@@ -535,11 +472,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private LivingEntity lastMatchedTarget;
 
     /**
-     * Set when a player puts something in this yautja's HAND through the debug menu; cleared when they take it out.
-     * <p>
-     * [stated] "if i place a weapon in its main hand it has to use that. this is essential for testing." Only the menu
-     * sets or clears it — the yautja's own weapon handling never touches it — so the lock always reflects what the
-     * tester chose, and a yautja whose hand was left empty swaps freely from its rack as before.
+     * Set when a player puts something in this yautja's hand through the debug menu; cleared when they take it out.
+     * While set, the yautja must use that item. Only the menu touches it.
      */
     private boolean debugWeaponLocked;
 
@@ -552,8 +486,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private boolean huntReturn;
 
     /**
-     * Set by the director each second from the prey's hotbar: [stated] "if the player has no weapons it will fight them
-     * bare handed putting away all its weapons including wrist blades". Not saved — it is re-judged within a second.
+     * Set by the director each second from the prey's hotbar: a weaponless prey is fought bare-handed, all weapons put
+     * away, wrist blades included. Not saved.
      */
     private boolean huntBareHanded;
 
@@ -586,24 +520,20 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         }
     }
 
-    /** {@return whether its weapons may come out} — everything except a bare-handed fight. */
+    /** {@return whether its weapons may come out} Everything except a bare-handed fight. */
     public boolean mayUseWeapons() {
         return !huntBareHanded;
     }
 
     /**
-     * {@return whether the shoulder caster may come out} — not in a bare-handed fight, and not once the chest piece has
-     * broken off: [stated] the chest loss "also disables the caster". Nov 30 - every yautja loses its chest now, not
-     * only Hunters, so this holds for all of them.
+     * {@return whether the shoulder caster may come out} Not in a bare-handed fight, and not once the chest piece has
+     * broken off.
      */
     public boolean mayUseCaster() {
         return carriesCaster() && mayUseWeapons() && hasChestPiece();
     }
 
-    /**
-     * Dec 1 - {@return whether it belongs to a clan that always closes to melee} [stated] the Midnight Clan "prefer
-     * melee weapons and fighting so will always opt to get in close". See YautjaClan.MIDNIGHT for the full rule.
-     */
+    /** {@return whether it belongs to a clan that always closes to melee} See YautjaClan.MIDNIGHT. */
     public boolean closesIn() {
         return com.predator.common.gameplay.clan.YautjaClan.ofYautja(this).closesIn();
     }
@@ -615,14 +545,13 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * {@return whether the bow, darts, plasma shuriken and thrown spear may come out} Never for a clan that closes in:
-     * [stated] the Midnight "would only use a smart disc or castor if they couldnt reach the enemy".
+     * {@return whether the bow, darts, plasma shuriken and thrown spear may come out} Never for a clan that closes in.
      */
     public boolean mayUseRangedWeapons() {
         return mayUseWeapons() && !closesIn();
     }
 
-    /** {@return whether the whip may come out} Never for a clan that closes in: [stated] "its to girly for them". */
+    /** {@return whether the whip may come out} Never for a clan that closes in. */
     public boolean mayUseWhip() {
         return mayUseWeapons() && !closesIn();
     }
@@ -633,15 +562,11 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * Nov 23 - [stated] "The youngbloods and unblooded have no castors on their models so that group should be turned
-     * off if its in the model. the youngblood hunters do have a castor." So an Unblooded or Youngblood carries no
-     * shoulder caster - it is hidden on the model (YautjaAnimator) and never deployed - unless it is a Hunter. Blooded
-     * and up always carry one.
-     * <p>
-     * ⚠ There are no Unblooded Hunters (setHunter raises one to Youngblood), so a Hunter always carries one.
+     * Unblooded and Youngblood carry no shoulder caster (hidden on the model and never deployed) unless they are a
+     * Hunter; Blooded and up always do. A shackled yautja never does.
      */
     public boolean carriesCaster() {
-        // Dec 2 - a yautja that has been shackled has no caster any more (see disarm).
+        // A shackled yautja has no caster any more (see disarm).
         if (isDisarmed()) {
             return false;
         }
@@ -649,18 +574,15 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         return isHunter() || getTier().ordinal() > YautjaTier.YOUNGBLOOD.ordinal();
     }
 
-    /** Dec 2 - {@return whether it has been shackled and stripped of its weapons} Saved; never undone. */
+    /** {@return whether it has been shackled and stripped of its weapons} Saved; never undone. */
     public boolean isDisarmed() {
         return entityData.get(DATA_DISARMED);
     }
 
     /**
-     * Dec 2 - [stated] "Basically a yautja once shackled is disarmed": "The caster vanishes from the armor and their
-     * weapons vanish too." Called when the shackles go on (Shackles.bind). Everything in its hands and on its rack goes
-     * - blades, spear, disc, bow, net, grenades, mines, pellets - and its shoulder caster with them, for good:
-     * released, it still has none, and nothing gives them back (rollLoadout is skipped). Its healing items stay, since
-     * a bound yautja still heals itself (Shackles.tickBoundYautja). Its armour stays as it is. It still fights with its
-     * bare hands.
+     * Called when the shackles go on (Shackles.bind): everything in its hands and on its rack goes, and its shoulder
+     * caster, for good - released, it still has none (rollLoadout is skipped). Healing items stay (a bound yautja still
+     * heals) and so does its armour. It still fights bare-handed.
      */
     public void disarm() {
         if (level().isClientSide) {
@@ -689,13 +611,13 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
     // ---------------------------------------------------------------- the wounded escape (see HuntDirector.escape)
 
-    /** [stated] "damaged near death it escapes" — at 10% of its health. */
+    /** It escapes when damaged near death: at 10% of its health. */
     public static final float ESCAPE_HEALTH_FRACTION = 0.10F;
 
     /** The phase-2 escape has been used (or could not be). Saved. */
     private boolean huntEscaped;
 
-    /** Dec 1 - this death is already on its killer's clan record. Not saved: a death happens once. */
+    /** This death is already on its killer's clan record. Not saved: a death happens once. */
     private boolean clanKillCounted;
 
     /** Set only while a /kill-class hit is being applied, so the escape clamp never refuses one. */
@@ -709,15 +631,14 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         this.huntEscaped = escaped;
     }
 
-    /** {@return whether a hit may not take it below the escape threshold yet} — a phase-2 Hunter that has not fled. */
+    /** {@return whether a hit may not take it below the escape threshold yet} - a phase-2 Hunter that has not fled. */
     private boolean holdsForEscape() {
         return huntedPlayer != null && !huntReturn && !huntEscaped && !bypassingDamage && !level().isClientSide;
     }
 
     /**
-     * ⚠⚠ THE ESCAPE CANNOT BE SKIPPED BY ONE BIG HIT. A blow that would take a phase-2 Hunter from 30% to dead leaves
-     * it at 10% instead, and it flees on its next tick. Only health LOSS is clamped — healing and spawning pass
-     * straight through — and a /kill (bypasses_invulnerability) is never held back.
+     * One big hit cannot skip the escape: a blow that would take a phase-2 Hunter past the threshold leaves it there,
+     * and it flees next tick. Only health loss is clamped, and /kill (bypasses_invulnerability) is never held back.
      */
     @Override
     public void setHealth(float health) {
@@ -764,26 +685,22 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             stopUsingItem();
         }
 
-        // ⚠ The bow goal raises and lowers the bow through animation, not item use, and cannot lower it itself once it
-        // is gated off — so it is put away here (the command is idempotent).
+        // The bow goal cannot lower the bow once gated off, so it is put away here (idempotent).
         getAnimationDispatcher().bowPutaway();
 
         com.predator.common.gameplay.whip.WhipGrapple.release(this);
     }
 
     /**
-     * 🚨 NOTHING FROM VANILLA'S EQUIPMENT DROP — armour or weapon. Every mob drops each worn piece with an 8.5% chance
-     * (more with Looting) unless told otherwise, so every ordinary yautja could drop its jungle armour — [stated]
-     * "Hunters are the ONLY source of armour drops". A Hunter's one random piece is dropped by hand
-     * (dropHunterArmourPiece). And the weapon in its hand would be a second weapon on top of the loot table's one —
-     * [stated] "one weapon max". Every drop comes from YautjaLootTable and the Hunter's armour piece, nothing else.
+     * No vanilla equipment drops (armour or weapon): every drop comes from YautjaLootTable, plus a Hunter's one random
+     * armour piece (dropHunterArmourPiece). Hunters are the only source of armour, and one weapon at most drops.
      */
     @Override
     protected float getEquipmentDropChance(@NotNull EquipmentSlot slot) {
         return 0.0F;
     }
 
-    /** Phase 3's buff: [stated] "an additional 10% to all stats", every Hunter tier. */
+    /** The Hunter's return buff: +10% to all stats, every Hunter tier. */
     public static final double HUNT_RETURN_BONUS = 1.10;
 
     /** A Hunter can follow its prey this far, so one sent from out of sight does not forget the player on arrival. */
@@ -799,7 +716,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
     private int pendingStrikeTick;
 
-    /** Holds a blow until its clip's impact frame. ⚠ A new blow replaces a pending one — only one swing at a time. */
+    /** Holds a blow until its clip's impact frame. A new blow replaces a pending one. */
     public void setPendingStrike(LivingEntity prey, float damage, YautjaAttackAnimation step, int tick) {
         this.pendingStrikePrey = prey;
         this.pendingStrikeDamage = damage;
@@ -837,30 +754,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * Draws whichever weapon suits the prey, stowing whatever was in hand.
-     * <p>
-     * <b>His rule.</b> "if a player also fights with a sword or axe the predator will match them." So the choice is
-     * made from what the TARGET is holding, not from what the yautja happens to have drawn.
-     * <p>
-     * <b>⚠ Matching is courtesy, not tactics.</b> A yautja meeting a swordsman with a sword is the honor code showing
-     * up in the fight — it is deliberately NOT the optimal choice, and it should not be "improved" into picking
-     * whatever does the most damage. An unarmed or gun-carrying target gets the blades, because there is nothing to
-     * match.
-     * <p>
-     * ⚠ Silent when the rack does not hold the answer. A yautja that spawned without an axe faces an axeman with what
-     * it has rather than conjuring one.
-     */
-    /**
-     * Forces a fresh weapon pick on the next tick.
-     * <p>
-     * ⚠ Weapons are only re-matched when the TARGET CHANGES, so kit swapped into an idle yautja would sit unused until
-     * something provoked it. The debug inventory calls this on close so what you put in is what it draws.
-     */
-    /**
-     * The debug inventory hook — see YautjaInventoryMenu.
-     * <p>
-     * ⚠⚠ GATED THREE WAYS and it FALLS THROUGH when any gate fails, so ordinary play is untouched: creative mode, an
-     * empty main hand, and the yautjaDebugInventory gamerule (default off).
+     * The debug inventory hook (YautjaInventoryMenu). Only in creative, with an empty main hand and the
+     * yautjaDebugInventory game rule on; otherwise ordinary interaction.
      */
     @Override
     public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
@@ -871,8 +766,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
                 && PredatorGameRules.isYautjaDebugInventoryEnabled(level())
         ) {
             if (!level().isClientSide && player instanceof ServerPlayer serverPlayer) {
-                // ⚠ ONE ARGUMENT. The two-arg openMenu(provider, buffer) is a NeoForge extension and does not
-                // exist in :common; the yautja's id reaches the client through the menu's data slot instead.
+                // One argument: the two-arg openMenu is NeoForge-only; the yautja's id reaches the client through the
+                // menu's data
+                // slot.
                 serverPlayer.openMenu(
                     new SimpleMenuProvider(
                         (containerId, playerInventory, ignored) -> new YautjaInventoryMenu(
@@ -892,35 +788,14 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         return super.mobInteract(player, hand);
     }
 
-    /**
-     * {@return this yautja's animation dispatcher}
-     * <p>
-     * ⚠ Public because a GOAL needs it — the bow goal drives raise/loose/lower around its shots. Everything else that
-     * animates the yautja lives inside this class, so this is the first outside caller.
-     */
+    /** {@return this yautja's animation dispatcher} Public for the bow goal, which drives raise/loose/lower. */
     public YautjaAnimationDispatcher getAnimationDispatcher() {
         return animationDispatcher;
     }
 
     /**
-     * {@return whether this yautja must keep what is in its hand}
-     * <p>
-     * ⚠ GATED ON THE GAMERULE AS WELL AS THE FLAG. [stated] "when in inventory mode with creative and the gamerule on".
-     * Switch the gamerule off and every locked yautja goes back to choosing its own weapons, with the flag still
-     * remembered for when it comes back on.
-     * <p>
-     * ⚠ The lock holds even if the hand goes EMPTY — a thrown disc in flight, the last shuriken used up. It will not
-     * draw something else in its place; that is what "it has to use that" means, and a disc in flight comes back to the
-     * same hand anyway. Taking the item out through the menu is what releases it.
-     */
-    /**
-     * {@return whether this yautja carries any of {@code item}, in its rack or its hand}
-     * <p>
-     * [stated] "any kind of ammo the yautja spawns with they have infinite as long as the item is in the inventory". ⚠⚠
-     * PRESENCE, NEVER COUNT — a single dart is as good as sixteen, and nothing a yautja fires is ever taken from it.
-     * What this gates is whether it may fire that ammunition AT ALL, which it previously never checked: darts and nets
-     * came out of the wrist launcher with nothing in the rack — [stated] "the yautja keeps shooting nets even though i
-     * emptied its inventory".
+     * {@return whether this yautja carries any of {@code item}, in its rack or its hand} Presence, never count: a
+     * yautja's ammunition is infinite while it carries at least one, and nothing it fires is taken from it.
      */
     public boolean hasAmmo(net.minecraft.world.item.Item item) {
         return getMainHandItem().is(item) || inventory.hasItem(item);
@@ -931,7 +806,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         return getHealth() <= getMaxHealth() * RECOVERY_HEALTH_FRACTION;
     }
 
-    /** {@return whether it carries anything it can heal with — see PredatorItemTags.YAUTJA_HEALING_ITEMS} */
+    /** {@return whether it carries anything it can heal with} */
     public boolean hasHealingItem() {
         if (isHealingItem(getMainHandItem())) {
             return true;
@@ -947,21 +822,10 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * {@return whether a yautja can heal itself with this stack}
-     * <p>
-     * [stated] "add healthpotion II, enchanted golden apple, regeneration 2 potion to the yautja healing items."
-     * [stated] Oct 24 - "lets remove regen items from the pred healing items", and Oct 25 - "you kept the golden apples
-     * remove those too please": neither the Regeneration II potion nor the enchanted golden apple is one now. Healing
-     * II is the only healing item (plus anything a data pack adds to the healing tag).
-     * <p>
-     * ⚠⚠ THE POTIONS CANNOT LIVE IN THE TAG. Every potion in the game is the SAME item, minecraft:potion; which potion
-     * it is lives in its POTION_CONTENTS data. Tagging minecraft:potion would make a water bottle or a Potion of Poison
-     * count as healing. So the tag (PredatorItemTags.YAUTJA_HEALING_ITEMS) holds real items — the enchanted golden
-     * apple, now empty — and the potion is recognised here by TYPE: Healing II, drinkable only.
-     * <p>
-     * ⚠ The Potions constants are read HERE, when the check runs, never held in a static field: vanilla's Potions
-     * registers itself the first time it is touched, and a static reference on this class could trigger that during mod
-     * registration, before vanilla's registries are ready.
+     * {@return whether a yautja can heal itself with this stack} A drinkable Healing II potion, or anything in
+     * PredatorItemTags.YAUTJA_HEALING_ITEMS (empty unless a data pack fills it). Potions are recognised by contents,
+     * since every potion is the same item. Potions constants are read here, not held statically, so this class never
+     * forces vanilla's Potions to register early.
      */
     public static boolean isHealingItem(ItemStack stack) {
         if (stack.is(com.predator.common.registry.tag.PredatorItemTags.YAUTJA_HEALING_ITEMS)) {
@@ -978,7 +842,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * Share of its damage a yautja deals to a PLAYER — 20% less than to anything else. Applied in one place,
+     * Share of its damage a yautja deals to a player (20% less than to anything else). Applied in
      * MixinPlayer_YautjaDamageToPlayers, so it covers every weapon.
      */
     public static float DAMAGE_TO_PLAYERS_MULTIPLIER = 0.8F;
@@ -999,12 +863,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private boolean selfDestructLeft;
 
     /**
-     * [agreed] Its mines go with it — removed, dropping nothing, unless one is already counting down.
-     * <p>
-     * A HUNTER leaves its gauntlet behind with the self-destruct already counting: [stated] "when it despawns from
-     * death it leaves behind the gauntlet with the self destruct armed." It is SET DOWN as a block where it fell and
-     * runs the usual 20-second countdown, panels, beeps and laugh, and can be disarmed like any other. With the
-     * self-destruct game rule off it is left as a plain, unarmed gauntlet block.
+     * Its mines go with it, dropping nothing, unless one is already counting down. A Hunter sets its gauntlet down as a
+     * block where it fell with the self-destruct counting (the usual countdown, and it can be disarmed); with the
+     * self-destruct game rule off the gauntlet is left unarmed.
      */
     @Override
     public void die(net.minecraft.world.damagesource.@NotNull DamageSource damageSource) {
@@ -1013,8 +874,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         if (level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             YautjaMines.disarmAll(serverLevel, this);
 
-            // Dec 1 - the Clan History page's record: a yautja of this clan killed by a player (a projectile or
-            // grenade counts for whoever fired it). Once per death.
+            // Clan History record: a yautja of this clan killed by a player (a projectile or grenade counts for its
+            // thrower).
+            // Once per death.
             if (!clanKillCounted && damageSource.getEntity() instanceof net.minecraft.server.level.ServerPlayer killer) {
                 clanKillCounted = true;
                 com.predator.common.gameplay.hunt.HuntLedger.get(serverLevel.getServer())
@@ -1043,10 +905,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         }
     }
 
-    /**
-     * [stated] Hunters are the only source of yautja armour, and drop "a random piece regardless if it broke or not":
-     * one of the four, chosen at random, whatever the fight knocked off.
-     */
+    /** Hunters are the only source of yautja armour: one of the four pieces at random, whether or not it broke off. */
     private void dropHunterArmourPiece() {
         var pieces = new net.minecraft.world.item.Item[] {
             com.predator.common.registry.init.item.PredatorArmorItems.JUNGLE_PREDATOR_HELMET.get(),
@@ -1061,18 +920,18 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private void leaveArmedGauntlet(net.minecraft.server.level.ServerLevel level) {
         var gauntlet = new net.minecraft.world.item.ItemStack(com.predator.common.registry.init.item.PredatorItems.GAUNTLET.get());
 
-        // ⚠ With the self-destruct rule off it is left UNARMED. An armed one would sit waiting, and the first time a
-        // player placed it after the rule was turned on it would start counting under them — a bomb they never set.
+        // With the self-destruct rule off it is left unarmed, so it cannot start counting under a player later.
         if (com.predator.common.registry.init.PredatorGameRules.isSelfDestructEnabled(level)) {
-            // ⚠ Armed by hand rather than through GauntletSelfDestruct.arm, which takes a Player. These are the same
-            // two components arm() sets; the armer is this Hunter, so the blast is credited to it.
+            // Armed by hand, not through GauntletSelfDestruct.arm (which takes a Player): the same two components, with
+            // this
+            // Hunter as the armer so the blast is credited to it.
             gauntlet.set(com.predator.common.registry.init.PredatorDataComponents.DESTRUCT_ARMED.get(), true);
             gauntlet.set(com.predator.common.registry.init.PredatorDataComponents.DESTRUCT_ARMER.get(), getUUID());
         }
 
-        // [stated] "it should be placed like a block when they die not dropped". Set down exactly as a player sets one
-        // down — the gauntlet block, the stack inside it — and placing an armed one is what starts the countdown
-        // (GauntletBlockEntity.placeGauntlet), the panels, the beeps, the laugh and the through-walls marker.
+        // Set down exactly as a player sets one down; placing an armed one starts the countdown, panels, beeps, laugh
+        // and
+        // marker (GauntletBlockEntity.placeGauntlet).
         var spot = findGauntletSpot(level);
 
         if (spot != null) {
@@ -1092,8 +951,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             }
         }
 
-        // ⚠ Nowhere to set it down (it died in mid-air over a drop, in deep water, wedged in a tunnel): it falls as an
-        // item instead, and an armed one is started here so it still counts, glows and goes off exactly the same.
+        // Nowhere to set it down (mid-air, deep water, a tight tunnel): it falls as an item, and an armed one starts
+        // counting
+        // here so it behaves the same.
         com.predator.common.gameplay.gauntlet.destruct.GauntletSelfDestruct.startCountdown(level, gauntlet, position());
         spawnAtLocation(gauntlet);
     }
@@ -1102,9 +962,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private static final int GAUNTLET_SPOT_RADIUS = 3;
 
     /**
-     * The nearest spot to where it died that a player could set a gauntlet down: replaceable (air, grass, water…),
-     * standing on the sturdy top of a block — the same test GauntletItem.useOn makes. Searched from its feet outward, a
-     * few blocks down first so a Hunter killed mid-leap leaves it on the ground below.
+     * The nearest spot to where it died that a player could set a gauntlet down (replaceable, on a sturdy top face, as
+     * GauntletItem.useOn checks). Searched outward from its feet, a few blocks down first.
      */
     private @org.jetbrains.annotations.Nullable net.minecraft.core.BlockPos findGauntletSpot(net.minecraft.server.level.ServerLevel level) {
         var feet = blockPosition();
@@ -1200,6 +1059,10 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     /** At or below this share of max health a yautja counts as needing to recover. */
     public static float RECOVERY_HEALTH_FRACTION = 0.5F;
 
+    /**
+     * {@return whether this yautja must keep what is in its hand} The debug-menu flag, and only while the game rule is
+     * on. The lock holds even if the hand empties (a disc in flight); taking the item out through the menu releases it.
+     */
     public boolean isWeaponLocked() {
         return debugWeaponLocked && PredatorGameRules.isYautjaDebugInventoryEnabled(level());
     }
@@ -1208,20 +1071,29 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         this.debugWeaponLocked = locked;
     }
 
+    /**
+     * Forces a fresh weapon pick on the next tick. Weapons are otherwise only re-matched when the target changes; the
+     * debug inventory calls this on close.
+     */
     public void forceWeaponRepick() {
-        // 🚨🚨 A FLAG, NOT A NULLED CACHE. Clearing lastMatchedTarget only works if the yautja HAS a target: an idle
-        // one has getTarget() == null too, so "target != lastMatchedTarget" was false and the repick never ran. That
-        // is why stripping a yautja's kit changed nothing until something attacked it.
+        // A flag, not just a cleared cache: an idle yautja has no target, so "target != lastMatchedTarget" would stay
+        // false
+        // and the repick would never run.
         weaponRepickQueued = true;
         lastMatchedTarget = null;
     }
 
+    /**
+     * Draws the weapon that suits the prey, stowing whatever was in hand. Honour first: it matches the prey's weapon
+     * (sword for sword, axe for axe), a courtesy rather than the optimal choice; otherwise it picks by range. If the
+     * rack lacks the answer it keeps what it has.
+     */
     public void matchWeaponTo(@Nullable LivingEntity target) {
         if (level().isClientSide) {
             return;
         }
 
-        // ⚠⚠ A WEAPON PLACED IN ITS HAND BY THE DEBUG MENU STAYS THERE. See isWeaponLocked.
+        // A weapon placed in its hand by the debug menu stays there. See isWeaponLocked.
         if (isWeaponLocked()) {
             return;
         }
@@ -1239,10 +1111,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             return;
         }
 
-        // ⚠ HONOUR FIRST — sword against sword, axe against axe, the spear against tridents and bows. Only when that
-        // asks for something this yautja is not carrying does it fall back to RANGE: the ranged weapon at a distance,
-        // the melee one up close. With one of each in the loadout, the honour match alone would rarely have an answer,
-        // and nothing else ever drew a bow out of the rack.
+        // Honour first (sword against sword, axe against axe, the spear against tridents and bows); only when that asks
+        // for
+        // something it lacks does it pick by range: ranged weapon at a distance, melee up close.
         var honour = weaponMatching(target);
         var wanted = honour != null && (getMainHandItem().is(honour) || inventory.hasItem(honour)) ? honour : weaponForRange(target);
 
@@ -1250,25 +1121,21 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             return;
         }
 
-        // 🚨🚨 NO "EMPTY RACK MEANS EMPTY HANDS" RULE. There was one, and it was wrong: equipping a weapon REMOVES it
-        // from the rack, so a yautja holding its only weapon has an empty rack by design. The rule put that weapon
-        // straight back the next time the target changed — [stated] "it lightning fast equipped the combi stick and
-        // then unequipped it and did a sideways punch". Disarming a yautja is what the debug menu's HAND SLOT is for.
+        // No "empty rack means empty hands" rule: drawing a weapon removes it from the rack, so a yautja holding its
+        // only
+        // weapon has an empty rack by design.
         if (!inventory.hasItem(wanted)) {
             return;
         }
 
-        // ⚠ RemoveResult is a SEALED interface — Success, Partial or InventoryEmpty — never null. A null check
-        // here would always pass and the draw would proceed even when the rack refused, so the outcome is
-        // matched properly instead.
+        // RemoveResult is sealed (Success, Partial, InventoryEmpty) and never null, so match on Success.
         if (!(inventory.removeItem(wanted) instanceof BLibInventory.RemoveResult.Success)) {
             return;
         }
 
-        // ⚠⚠ STOW FIRST, AND PROVE IT LANDED. setItemSlot OVERWRITES the main hand, so a stow that silently
-        // failed on a full rack would destroy the weapon being put away. If it cannot be stored, the swap is
-        // abandoned and the drawn weapon is handed back — a yautja keeps what it is holding rather than
-        // losing it to a bookkeeping failure.
+        // Stow first and check it landed: setItemSlot overwrites the main hand, so a failed stow on a full rack would
+        // destroy
+        // the weapon. If it cannot be stored, the swap is abandoned and the drawn weapon goes back.
         var stowed = getMainHandItem().copy();
 
         if (!stowed.isEmpty() && !(inventory.addItemStack(stowed) instanceof BLibInventory.AddResult.Success)) {
@@ -1279,9 +1146,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
         setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(wanted));
 
-        // Oct 10 - his equip / put-away sounds when the yautja draws a weapon from or returns it to the rack. Only
-        // here, where the yautja actually swaps weapons: the spawn loadout and the debug menu also set the hand, and a
-        // freshly spawned yautja should not announce its weapon. Drawing one that has a sound wins over stowing one.
+        // Equip / put-away sounds, only here where it actually swaps weapons (spawn loadout and debug menu stay
+        // silent).
+        // Drawing one with a sound wins over stowing one.
         if (!playWeaponSwapSound(wanted, true)) {
             playWeaponSwapSound(stowed.getItem(), false);
         }
@@ -1321,7 +1188,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
         var distance = distanceTo(target);
 
-        // Dec 1 - a clan that closes in keeps its blade out unless the prey is out of reach (YautjaClan.MIDNIGHT).
+        // A clan that closes in keeps its blade out unless the prey is out of reach (YautjaClan.MIDNIGHT).
         if (closesIn()) {
             return com.predator.common.gameplay.entity.living.yautja.caster.PlasmaCaster.isOutOfReach(target)
                 ? firstCarried(true)
@@ -1364,7 +1231,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         var item = stack.getItem();
 
         if (ranged) {
-            // ⚠ [stated] "if the veritanium bow is chosen it also needs arrows" — no arrows, not a ranged option.
+            // The veritanium bow needs arrows; without them it is not a ranged option.
             if (item == PredatorItems.VERITANIUM_BOW.get()) {
                 return hasAmmo(net.minecraft.world.item.Items.ARROW) || hasAmmo(PredatorItems.VERITANIUM_ARROW.get());
             }
@@ -1373,7 +1240,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         }
 
         return item instanceof SwordItem || item instanceof AxeItem || item instanceof CombiStickItem;
-        // ⚠ The plasma sword IS a SwordItem, so it counts as melee here with no change.
+        // The plasma sword is a SwordItem, so it counts as melee here.
     }
 
     private @Nullable Item weaponMatching(@Nullable LivingEntity target) {
@@ -1391,15 +1258,12 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             return PredatorItems.VERITANIUM_SWORD.get();
         }
 
-        // ⚠ A spear answers a spear. TridentItem covers vanilla's, and a player who has taken a combi stick off a
-        // yautja gets met with one — which is the fight that story earns.
+        // A spear answers a spear (a trident or a combi stick taken off a yautja).
         if (held instanceof TridentItem || held instanceof CombiStickItem) {
             return PredatorItems.COMBI_STICK.get();
         }
 
-        // ⚠⚠ AND IT ANSWERS A BOW. Nothing else in the rack has reach: against an archer a yautja could only close
-        // the distance and take the shots. The combi stick is the one weapon it can throw back, so a ranged target
-        // is exactly when it should be drawn.
+        // And it answers a bow: the combi stick is the one weapon it can throw back at an archer.
         if (held instanceof BowItem || held instanceof CrossbowItem) {
             return PredatorItems.COMBI_STICK.get();
         }
@@ -1412,83 +1276,51 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     // -----------------------------------------------------------------------------------------------------------
 
     /**
-     * Whether the navigator wants this yautja on its belly.
-     * <p>
-     * ⚠ Synced, for the same reason climbing is: nothing observable distinguishes crawling from standing in a low
-     * space, and the client has to know which clip to play and which hitbox to draw.
+     * Whether the navigator wants this yautja on its belly. Synced: the client cannot tell crawling from standing in a
+     * low space, and needs the right clip and hitbox.
      */
     private static final EntityDataAccessor<Boolean> DATA_CRAWLING =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BOOLEAN);
 
     /**
-     * True during the short hop over a one-block overhang.
-     * <p>
-     * ⚠ Synced only so the CLIENT can pick the fast climb clip for it — his "play the fast climb animation". The vault
-     * itself is entirely server-side; without this the client would show the slow clip whenever the yautja happened to
-     * have no target, which is exactly when a vault looks most like a glitch.
+     * True during the short hop over a one-block overhang. Synced only so the client plays the fast climb clip; the
+     * vault itself is server-side.
      */
     private static final EntityDataAccessor<Boolean> DATA_CLIMB_VAULTING =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BOOLEAN);
 
-    /**
-     * True while clinging under a one-block lip.
-     * <p>
-     * ⚠ Synced because it changes BOTH the hitbox and the pose. The client has to shrink the box to match, or the
-     * yautja is unclickable where it is drawn, and it has to tilt the model or the head visibly sits inside stone.
-     */
+    /** True while clinging under a one-block lip. Synced because it changes the hitbox and the pose on the client. */
     private static final EntityDataAccessor<Boolean> DATA_CLIMB_HANGING =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BOOLEAN);
 
-    /**
-     * Bumped per dodge, so tracking clients play the roll. A counter, not a flag — two rolls in a row must both fire.
-     */
+    /** Bumped per dodge so tracking clients play the roll; a counter, so two rolls in a row both fire. */
     private static final EntityDataAccessor<Byte> DATA_DODGE_SEQUENCE =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BYTE);
 
-    /** Oct 16: WHICH evade clip the last bump of DATA_DODGE_SEQUENCE plays. See YautjaEvadeClip. */
+    /** Which evade clip the last bump of DATA_DODGE_SEQUENCE plays. See YautjaEvadeClip. */
     private static final EntityDataAccessor<Byte> DATA_EVADE_CLIP =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BYTE);
 
     /**
-     * Whether this yautja is a HUNTER — the boss-grade variant that actively hunts a player.
-     * <p>
-     * ⚠ Synced because the client will need it long before the hunting system lands: a boss bar, a different name
-     * plate, a marker on the tracker. Cheap to carry now, awkward to retrofit later.
-     * <p>
-     * ⚠⚠ NOTHING SETS THIS YET. The tier system is still a design table, so every yautja spawns as a normal one and the
-     * hunter resistance below is inert until something flips this. That is deliberate — the mechanism is here and
-     * testable, but no spawn path pretends to know what a hunter is.
+     * Whether this yautja is a Hunter - the boss-grade variant sent after a player by the hunt (it takes 10% less
+     * damage). Synced for the client.
      */
     private static final EntityDataAccessor<Boolean> DATA_HUNTER =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BOOLEAN);
 
-    /**
-     * Bumped once per roar so tracking clients can play it.
-     * <p>
-     * ⚠ A COUNTER, not a boolean, for the same reason the attack animations use one: the server has to be able to say
-     * "roar again" and a boolean that is already true is not a change, so nothing would fire.
-     */
+    /** Bumped once per roar so tracking clients play it; a counter, since a boolean already true is no change. */
     private static final EntityDataAccessor<Byte> DATA_ROAR_SEQUENCE =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BYTE);
 
     /**
-     * Height while crawling, in blocks. Standing is 2.48.
-     * <p>
-     * ⚠⚠ MUST STAY UNDER THE 1-BLOCK GAP THE PATHFINDER PLANS FOR. CRAWL_HEIGHT in YautjaPathing is 1, so the planner
-     * will happily route through a 1-block gap; if the hitbox does not actually fit, the yautja plans a path it then
-     * cannot walk and grinds against the ceiling. avp_alien hit exactly this — its crawl hitbox and its crawl clearance
-     * disagreed and xenos jammed in doorways.
+     * Height while crawling, in blocks (standing is 2.48). Must fit the 1-block gap the pathfinder plans for
+     * (CRAWL_HEIGHT in YautjaPathing), or the yautja plans paths it cannot walk.
      */
     private static final float CRAWL_HEIGHT = 0.9F;
 
-    /** ⚠ Must match the entity type's sized(...) height, or the obstruction test checks the wrong block. */
     /**
-     * ⚠⚠ THE CLIMB MEASURES AGAINST THIS, NOT AGAINST getBbHeight(). The hitbox shrinks when the yautja ducks or hangs,
-     * and every climb check that read the LIVE height would then answer differently the instant the posture changed —
-     * head blocked, duck, head no longer blocked, stand up, head blocked — oscillating every tick. A fixed reference
-     * makes the geometry independent of the pose it produces.
-     * <p>
-     * ⚠ Must match the entity type's sized(...) height.
+     * Fixed standing height that the climb checks measure against, not getBbHeight(): the box shrinks when the yautja
+     * ducks or hangs, and live height would make the checks oscillate. Must match the entity type's sized(...) height.
      */
     public static final double STANDING_HEIGHT = 2.48;
 
@@ -1506,20 +1338,13 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * {@return whether a block occupies the space this yautja's head is in}
-     * <p>
-     * ⚠ Tested at standing height, NOT at the current height. Asked at the crawl height it would answer "no" the moment
-     * it ducked, the yautja would stand back up into the ceiling, and it would oscillate every tick.
+     * {@return whether this yautja's standing body would collide with anything} Tested at standing height, not the
+     * current one, so a crouched yautja does not stand back up into the ceiling.
      */
     private boolean isHeadObstructed() {
-        // 🚨🚨 THE WHOLE STANDING BODY, NOT ONE BLOCK ABOVE THE CENTRE. [stated] "when it tries to crawl through a 1
-        // block high height it seems to get up too soon and take suffocation damage." This used to test a single
-        // block, at feet + 2.38, straight above the middle. That fails twice in a low tunnel: in a ONE-high gap that
-        // block is ABOVE the ceiling — air, if the roof is one block thick — so it read clear and stood with its head
-        // in the roof; and it looked only at the centre, so halfway out of a tunnel the back of the body was still
-        // under the ceiling when it stood. This asks vanilla the real question — would the full standing hitbox
-        // collide with anything — so every tunnel height, width and exit angle is covered.
-        // ⚠ Deflated a hair so resting on the floor does not count as a collision.
+        // The whole standing hitbox, not one block above the centre: a single block misses one-high tunnels and the
+        // back of
+        // the body still under the roof. Deflated a hair so resting on the floor does not count.
         var halfWidth = getBbWidth() / 2.0D;
         var standing = new net.minecraft.world.phys.AABB(
             getX() - halfWidth,
@@ -1538,15 +1363,13 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     // -----------------------------------------------------------------------------------------------------------
 
     /**
-     * Ticks of continuous fire exposure before it takes any damage at all — his turtle-helmet grace.
-     * <p>
-     * A yautja steps through flame and out the other side unharmed; standing in it is what hurts.
+     * Ticks of continuous fire exposure before it takes any fire damage. Exposure resets after
+     * {@value #FIRE_EXPOSURE_RESET_TICKS} ticks without a fire hit, so it steps through flame unharmed; counted in
+     * ticks, not hits, so lava does not reach it faster.
      */
     private static final int FIRE_GRACE_TICKS = 60;
 
-    /**
-     * ⚠ His 80% resistance expressed as what SURVIVES it. Fire still kills a yautja, it just takes five times longer.
-     */
+    /** The fire damage that gets through (80% resistance): sustained fire still kills, five times slower. */
     private static final float FIRE_DAMAGE_MULTIPLIER = 0.2F;
 
     /** Ticks without a fire hit before the grace resets. Two seconds, so walking through a fire line does not stack. */
@@ -1557,11 +1380,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private int lastFireDamageTick = Integer.MIN_VALUE / 2;
 
     /**
-     * ⚠⚠ NEVER CATCHES FIRE. {@code igniteForSeconds} is final, but it routes through this, so overriding here stops
-     * every ignition source — lava, flint and steel, a fire aspect blade — without needing to know which.
-     * <p>
-     * ⚠ NOT {@code fireImmune()}. That would make fire damage zero as well, and he wants sustained fire to still kill:
-     * "fire can still hurt it but it has to be a prolonged period". This kills only the BURNING, not the harm.
+     * Never catches fire: every ignition source routes through here. Not {@code fireImmune()}, which would also zero
+     * fire damage; prolonged fire must still hurt.
      */
     @Override
     public void setRemainingFireTicks(int ticks) {
@@ -1569,24 +1389,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * Fire hurts a yautja late and lightly.
-     * <p>
-     * Three seconds of grace, then 20% of what the fire would otherwise do. The exposure counter resets after
-     * {@value #FIRE_EXPOSURE_RESET_TICKS} ticks without a fire hit, so crossing a fire line repeatedly does not
-     * accumulate toward the threshold the way standing in one does.
-     * <p>
-     * ⚠ Counts TICKS OF EXPOSURE, not hits. Fire ticks damage every 20 ticks while lava is every 10, so counting hits
-     * would make lava reach the threshold twice as fast — which is backwards, since lava is the thing a volcanic-world
-     * hunter should be most at home in.
-     */
-    /**
-     * Caliber resistances. Thick scaly hide shrugs off small rounds; a heavy slug still tells.
-     * <p>
-     * ⚠ These are the SURVIVING fraction, not the resistance. small 75% resistant = 0.25 gets through.
-     * <p>
-     * ⚠⚠ SHELL AND "OTHER" ARE NOT IN HIS SPEC AND DEFAULT TO NO RESISTANCE. Left explicit rather than guessed:
-     * shotguns are 128 raw dps and rockets 5.3, so a value invented here would quietly decide whether the shotgun is
-     * the best gun in the game. Say the numbers and they go in.
+     * Caliber resistances, as the fraction that gets through (small: 75% resisted = 0.25). Shell and "other" have no
+     * resistance set.
      */
     private static final float SMALL_CALIBER_TAKEN = 0.25F;
 
@@ -1596,55 +1400,23 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
     private static final float CASELESS_CALIBER_TAKEN = 0.50F;
 
-    /**
-     * Extra reduction for drum-fed weapons, applied ON TOP of their caliber.
-     * <p>
-     * ⚠ 20% at his instruction. Worth knowing where that lands: Old Painless goes from 64s to 80s on a Clan Leader
-     * against a sword's 83s, so it is still MARGINALLY the faster weapon. 23% is the exact tipping point and 25% would
-     * put melee back on top — if the goal was "a sword should beat a minigun", this number is three points short of it.
-     */
+    /** Extra reduction for drum-fed weapons, on top of their caliber. */
     private static final float DRUM_EXTRA_RESISTANCE = 0.20F;
 
     /**
-     * Fraction of incoming hits the armour turns aside outright.
-     * <p>
-     * ⚠ Applies to EVERYTHING including melee and arrows — it is armour deflecting a blow, not a gun-specific rule.
-     * Raise it per tier when the class levels land.
-     */
-    /**
-     * ⚠ SUPERSEDED by {@link YautjaTier#deflectChance()} — kept only as the documented baseline. The live value is per
-     * tier (10% at Youngblood rising to 20% at Clan Leader); a constant here would silently override the table.
+     * Baseline share of hits the armour deflects outright (melee and arrows included). Not used: the live value is per
+     * tier, {@link YautjaTier#deflectChance()}.
      */
     private static final float BASE_DEFLECT_CHANCE = 0.10F;
 
-    /** ⚠ 1.10, down from the 1.20 he first proposed — it tested too strong. Melee only; a bow does not get it. */
+    /** Close-quarters bonus: melee only, a bow does not get it. */
     private static final float MELEE_DAMAGE_BONUS = 1.10F;
 
     /**
-     * ⚠⚠ THIS IS THE NUMBER THAT MAKES THE CALIBER RULE WORK AT ALL. avp_human sets
-     * {@code LivingEntity.invulnerableTime = 0} immediately before its hurt call (verified in
-     * EntityGunHitResultHandler), so guns bypass vanilla's hit window entirely while melee does not. That single
-     * asymmetry is why Old Painless reaches 160 dps against a sword's 18.
-     * <p>
-     * Re-imposing even five ticks collapses every high-rate weapon to its per-hit damage and leaves slow weapons
-     * untouched: Old Painless 160 -> 32 dps, smartgun 80 -> 16, sword and sniper unchanged because neither ever fired
-     * faster than the window.
-     * <p>
-     * ⚠⚠ TWO, LOWERED FROM FIVE AT HIS TESTERS' REQUEST — five made full-auto not worth carrying. Two caps the fire
-     * rate at 10 hits per second instead of 4, which roughly TRIPLES what automatic weapons do: Old Painless 32 -> 80
-     * dps M56 smartgun 16 -> 40 dps
-     * <p>
-     * ⚠ AND IT CHANGES WHICH WEAPON IS BEST. At five ticks melee was the fastest way to kill a yautja at every tier; at
-     * two, Old Painless beats a sword on a Clan Leader (64s against 83s). That may be the right call — a minigun SHOULD
-     * beat a sword — but it reverses the "reward fighting close" goal the melee bonus was added for, so it is a
-     * deliberate trade rather than a side effect.
-     * <p>
-     * ⚠ Weapons firing every 2 ticks or slower — the M4RA and F903WE — are now completely UNCAPPED, so the window no
-     * longer applies to them at all. Three ticks would be the middle ground: automatics roughly double instead of
-     * tripling, and melee stays ahead.
-     * <p>
-     * ⚠ The shotgun is unaffected by this number either way. It fires every 20 ticks, slower than any window; what
-     * limits it is the separate fact that its 8 pellets all resolve in ONE tick, so only the first lands.
+     * The yautja's own hit window. avp_human zeroes {@code invulnerableTime} before every gun hit, so without this
+     * high-rate guns would bypass any window while melee does not. Two ticks caps fire at 10 hits a second; weapons
+     * firing every 2 ticks or slower are unaffected. The shotgun's pellets all resolve in one tick, so only the first
+     * lands.
      */
     private static final int HURT_COOLDOWN_TICKS = 2;
 
@@ -1652,12 +1424,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private int lastHurtTick = Integer.MIN_VALUE / 2;
 
     /**
-     * ⚠⚠ THE TIER'S ARMOUR IS THE WHOLE ARMOUR. Vanilla adds every worn armour item's modifiers to the ARMOR and
-     * ARMOR_TOUGHNESS attributes of whoever wears it, and a yautja spawns in its plates — so a Blooded read 30 on the
-     * HUD (tier 11 + a 19-point set), and at 30 the vanilla formula sits on its 80% cap for anything but a heavy slug.
-     * Old Painless landed 0.45 per round instead of 1.31; a tester's 13-second burst took a third of its health. The
-     * plates on the mob are a costume: the class tier already prices them in. Both the absorb step and the displayed
-     * value read the tier and only the tier.
+     * The tier's armour is the whole armour: worn plates would otherwise add their own modifiers on top (a Blooded read
+     * 30) and hit vanilla's 80% cap against most guns. The plates are a costume priced into the tier, so both
+     * absorption and the displayed value read the tier only.
      */
     @Override
     protected float getDamageAfterArmorAbsorb(@NotNull DamageSource source, float amount) {
@@ -1665,8 +1434,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             return amount;
         }
 
-        // [stated] veritanium arrows "bypass armor defense" — a yautja's tier armour included. This override replaces
-        // LivingEntity's, so MixinLivingEntity_VeritaniumArrowArmor never reaches a yautja; the check is repeated here.
+        // Veritanium arrows bypass armour, tier armour included. This override replaces LivingEntity's, so
+        // MixinLivingEntity_VeritaniumArrowArmor never reaches a yautja; the check is repeated here.
         if (source.getDirectEntity() instanceof com.predator.common.gameplay.entity.projectile.VeritaniumArrowEntity) {
             return amount;
         }
@@ -1675,9 +1444,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         var hunter = isHunter();
         var defence = huntDefenceScale() * championScale();
 
-        // [stated] Oct 30: a plasma caster bolt "bypasses 80% armor and ignores toughness" - a yautja's tier armour
-        // too.
-        // This override replaces LivingEntity's, so MixinLivingEntity_PlasmaArmor never reaches a yautja.
+        // A plasma caster bolt bypasses 80% of armour and ignores toughness, tier armour included. This override
+        // replaces
+        // LivingEntity's, so MixinLivingEntity_PlasmaArmor never reaches a yautja.
         if (source.getDirectEntity() instanceof com.predator.common.gameplay.entity.projectile.PlasmaBoltProjectile) {
             return CombatRules.getDamageAfterAbsorb(this, amount, source, (float) (tier.armor(hunter) * defence) * 0.2F, 0.0F);
         }
@@ -1697,25 +1466,11 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * The mask is the yautja's breather. [stated] Sep 22: "predators with their mask on should be able to survive in
-     * space without oxygen ... if a yautja loses its mask then it will suffocate." And, same day: "this goes for
-     * drowning too. the predator with mask wont drown" - so vanilla drowning is refused on the same condition, and
-     * {@link #canBreatheUnderwater} keeps the air bar from draining in the first place.
-     * <p>
-     * ⚠ THE YAUTJA MOB ONLY. [stated] "the player does not benefit from breathing from the yautja mask only the
-     * predator does ... a player with the mask can [drown]." Nothing here touches the mask ITEM, and the item is in
-     * none of the space mods' armor tags, so a player wearing it gets no air from it anywhere.
-     * <p>
-     * Both space mods suffocate a creature by dealing their own {@code <mod>:oxygen} damage type through {@code hurt}
-     * (Ad Astra {@code OxygenApiImpl.entityTick}, Stellaris {@code LivingEntityMixin} after
-     * {@code DimensionOxygenManager.breath} fails - read from the 1.16.26 and 1.4.25 jars). Neither offers a per-entity
-     * "can breathe" hook beyond entity-type tags, and a tag cannot see the mask, so the answer is at the damage: while
-     * the mask is on, oxygen damage from either mod is refused here. The moment the mask breaks ({@link #checkMask})
-     * this returns false again and the yautja suffocates like anything else.
-     * <p>
-     * Matched by damage-type KEY, so neither mod is a compile-time dependency and an absent mod simply never matches.
-     * Heat, cold, acid rain and radiation are unconditional and are handled by entity-type tags in the datagen provider
-     * instead.
+     * The mask is the yautja's breather: while it is on, the space mods' oxygen damage (Ad Astra and Stellaris
+     * {@code <mod>:oxygen}, matched by key so neither is a dependency) and drowning are refused;
+     * {@link #canBreatheUnderwater} keeps the air bar full. Once the mask breaks ({@link #checkMask}) it suffocates
+     * like anything else. The yautja mob only: a player wearing the mask gets no air from it. Heat, cold, acid rain and
+     * radiation are handled by entity tags.
      */
     @Override
     public boolean isInvulnerableTo(@NotNull DamageSource source) {
@@ -1727,12 +1482,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * The mask breathes for the yautja in water: with it on, air never drains, so drowning never starts.
-     * <p>
-     * ⚠ {@code canBreatheUnderwater()} is FINAL in 1.21.1 (checked, {@code LivingEntity} line 382), so the hook is one
-     * step down. Vanilla writes {@code setAirSupply(decreaseAirSupply(air))}; NeoForge's {@code onLivingBreathe} takes
-     * {@code air - decreaseAirSupply(air)} as the amount to consume. Returning the air unchanged makes both loaders
-     * consume nothing. Once the mask is gone this defers to vanilla and the yautja drowns like anything else.
+     * With the mask on, air never drains, so drowning never starts. {@code canBreatheUnderwater()} is final, so this
+     * hooks one step down; returning the air unchanged makes both vanilla and NeoForge's onLivingBreathe consume
+     * nothing.
      */
     @Override
     protected int decreaseAirSupply(int currentAir) {
@@ -1755,18 +1507,18 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
-        // Oct 8 - [stated] "if the player struck first it would keep chasing it longer": a player who strikes a
-        // yautja stays its prey for a while, not just vanilla's 5-second last-attacker memory. See YautjaProvocation.
+        // A player who strikes a yautja stays its prey for a while, longer than vanilla's 5-second last-attacker
+        // memory. See
+        // YautjaProvocation.
         if (!level().isClientSide && source.getEntity() instanceof Player striker && !striker.isCreative() && !striker.isSpectator()) {
             com.predator.common.gameplay.entity.living.yautja.YautjaProvocation.struckBy(this, striker);
-            // Nov 29 - who started the fight, for running away (clan reputation).
+            // Who started the fight, for running away (clan reputation).
             com.predator.common.gameplay.clan.ClanRepFlee.struckBy(this, striker);
         }
 
-        // ⚠⚠ NOTHING HERE MAY REFUSE A KILL. /kill and the void deal damage tagged bypasses_invulnerability, and
-        // vanilla marks them that way so no defence can answer them. The deflect roll below did: 12% of /kill
-        // commands played the shield sound and returned false ([tester] "we hear a blocking noise"). Those sources
-        // skip dodge, cooldown, deflect, caliber and the fire rule and go straight to vanilla.
+        // Nothing here may refuse a kill: /kill and the void bypass invulnerability, so they skip dodge, cooldown,
+        // deflect,
+        // caliber and the fire rule and go straight to vanilla.
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             bypassingDamage = true;
 
@@ -1777,8 +1529,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             }
         }
 
-        // Who is hitting it — for "outnumbered" (YautjaThreatAssessment). Recorded for every swing that reaches it,
-        // dodged, deflected or not: an attacker is an attacker whether or not the blow landed.
+        // Who is hitting it, for "outnumbered" (YautjaThreatAssessment) - every swing that reaches it, landed or not.
         if (!level().isClientSide && source.getEntity() instanceof LivingEntity attacker && attacker != this) {
             recentAttackers.put(attacker.getUUID(), tickCount);
         }
@@ -1789,16 +1540,11 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             return false;
         }
 
-        // ⚠ ORDER IS DELIBERATE: cooldown, then deflect, then caliber, then fire. Cheapest and most absolute first,
-        // so a shot inside the window costs nothing to reject and never rolls a deflect it did not need.
-        // ⚠⚠ THE DODGE IS CHECKED FIRST, BEFORE THE HURT WINDOW. An explosion is a single hit event, so the
-        // window does nothing about it — the M6B rocket kills a Clan Leader in 24 seconds where a sword takes
-        // 74. The dodge is the only answer this creature has to per-hit damage, and it has to see the hit
-        // before anything else decides the hit does not count.
-        // Oct 16 - MID-DODGE IT TAKES NO DAMAGE. [stated] "when it dodges for like a second or so it takes no damage",
-        // and a blast still hurts a little: [stated] "Keep the 40%". ⚠ Anything vanilla marks as ignoring
-        // invulnerability
-        // (/kill, the void) still lands - a dodging yautja that falls out of the world must not survive it.
+        // Order matters: dodge first (an explosion is one hit, so the hurt window cannot answer it), then the hurt
+        // window,
+        // deflect, caliber and fire. Mid-dodge it takes no damage, except a blast still hurts a little and anything
+        // that
+        // bypasses invulnerability still lands.
         if (!level().isClientSide && isEvadeImmune() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             if (source.is(DamageTypeTags.IS_EXPLOSION)) {
                 lastHurtTick = tickCount;
@@ -1810,19 +1556,17 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
         if (
             !level().isClientSide && YautjaDodge.isDodgeable(this, source)
-            // Oct 16 - heavy hits (12+ raw, or any blast) get the ROLL, lighter ones the SIDESTEP. [stated]
+            // Heavy hits (12+ raw, or any blast) get the roll, lighter ones the sidestep.
                 && tryDodge(YautjaDodge.threatFrom(source, this), !YautjaDodge.isHeavy(source, amount))
         ) {
             if (source.is(DamageTypeTags.IS_EXPLOSION)) {
-                // Rolled clear of the blast but still inside it: 60% absorbed, his figure.
+                // Rolled clear of the blast but still inside it: 60% absorbed.
                 lastHurtTick = tickCount;
 
                 return super.hurt(source, amount * YautjaDodge.EXPLOSION_DAMAGE_TAKEN);
             }
 
-            // Melee AND ranged hits are negated outright - a yautja can sidestep a sword or a shot, it cannot sidestep
-            // a
-            // blast radius. [stated] Oct 16: arrows, bolts and gun bullets "are dodged like melee".
+            // Melee and ranged hits are negated outright; a blast radius cannot be sidestepped.
             return false;
         }
 
@@ -1836,16 +1580,13 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             return false;
         }
 
-        // ⚠ His 20% was too strong on test, so 10%. Applied to anything that is NOT an avp_human gun, which
-        // means melee AND arrows both get it — arrows are explicitly untouched by the caliber rule, and
-        // giving a bow the close-quarters bonus would be wrong, so the check is for a MELEE source rather
-        // than "not a gun".
-        // ⭐ THIRD-PARTY GUNFIRE (TACZ, Point Blank): scaled to match avp_human's guns, with a per-second budget and a
-        // floor so every hit still visibly lands — the same balancing avp_alien gives xenomorphs, behind the same
-        // gunBalancing rule. After the dodge, window and deflect, so only hits that land spend the budget. See
-        // GunDamageParity. ⚠ No-op without either mod: the multiplier is 1.
+        // Melee gets a 10% close-quarters bonus (not arrows). Third-party gunfire (TACZ, Point Blank) is scaled to
+        // match
+        // avp_human's guns with a per-second budget and floor, behind the gunBalancing rule (GunDamageParity); after
+        // the
+        // dodge, window and deflect so only landed hits spend the budget. A no-op without either mod.
         var gunParity = com.predator.compatibility.guns.GunDamageParity.damageMultiplier(this, source, amount);
-        // Dec 1 - [stated] the Midnight Clan "are tanky so they absorb more damage" - 15% less ("make it 15").
+        // The clan's damage taken applies last (the Midnight Clan takes 15% less).
         var scaled = amount * gunParity * caliberMultiplier(source) * meleeBonus(source) * hunterResistance() * adrenalineResistance()
             * com.predator.common.gameplay.clan.YautjaClan.ofYautja(this).damageTaken();
 
@@ -1874,37 +1615,6 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         return super.hurt(source, scaled * FIRE_DAMAGE_MULTIPLIER);
     }
 
-    /**
-     * {@return whether this hit lands inside the yautja's own hit window}
-     * <p>
-     * ⚠ Kept here rather than relying on {@code invulnerableTime}, because avp_human ZEROES that field before every gun
-     * hit. A cooldown built on it would be reset by the very weapon it exists to limit.
-     * <p>
-     * ⚠ Bypassed by anything that ignores invulnerability anyway (void, /kill), so the window can never make a yautja
-     * unkillable by a source that is supposed to be absolute.
-     */
-    /**
-     * {@return the fraction of a gun's damage that gets through this hide}
-     * <p>
-     * ⚠⚠ IDENTIFIED BY THE AMMUNITION ITEM'S REGISTRY PATH, not by a class or a tag. avp_human is an OPTIONAL
-     * dependency — {@code modCompileOnly} — so referencing its types here would not compile, and a datapack tag would
-     * silently resolve to empty when the mod is absent and hand every gun full damage.
-     * <p>
-     * ⚠ THE TWO DRUM ITEMS RESOLVE DIFFERENTLY AND THAT IS CORRECT, NOT A TYPO. Verified against
-     * {@code GunCalibers.of}: {@code drum_cartridge} is CASELESS (M56 smartgun) and {@code drum_cannister} is MEDIUM
-     * (Old Painless). They are the two highest rate-of-fire weapons in the mod and they sit in different calibers,
-     * which is exactly why the hurt cooldown above matters more than these numbers do.
-     * <p>
-     * ⚠ Arrows and melee never reach here — only a source whose direct entity carries avp_human ammunition does. His
-     * ruling: "arrows dont need to get debuffed."
-     */
-    /**
-     * {@return the reward for fighting a yautja up close}
-     * <p>
-     * ⚠ Keyed on {@code IS_PLAYER_ATTACK} plus a direct attacker, so it covers swords, axes and fists but NOT a bow —
-     * an arrow is a player attack too, and rewarding a ranged weapon with a melee bonus would invert the whole point of
-     * the rule.
-     */
     /** {@return the hunter's flat extra reduction, or 1 for an ordinary yautja} */
     private float hunterResistance() {
         return isHunter() ? HUNTER_DAMAGE_TAKEN : 1.0F;
@@ -1920,9 +1630,12 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             : 1.0F;
     }
 
+    /**
+     * {@return the reward for fighting a yautja up close} A player attack with a direct attacker: swords, axes and
+     * fists, not bows or Point Blank rounds.
+     */
     private float meleeBonus(DamageSource source) {
-        // ⚠ A Point Blank round hurts with plain player_attack from the shooter, so to the damage source it is a sword
-        // swing. Without this check every Point Blank bullet earned the close-quarters bonus.
+        // A Point Blank round hurts with plain player_attack from the shooter, so it looks like a sword swing.
         var melee = source.is(DamageTypeTags.IS_PLAYER_ATTACK)
             && source.getDirectEntity() == source.getEntity()
             && !com.predator.compatibility.guns.GunDamageParity.isThirdPartyGunfire(this, source);
@@ -1931,24 +1644,21 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * {@return whether this gun feeds from a drum}
-     * <p>
-     * ⚠ The two drum items resolve to DIFFERENT calibers and that is correct, not a typo — verified against
-     * {@code GunCalibers.of}: the smartgun feeds {@code drum_cartridge} (caseless) and Old Painless feeds
-     * {@code drum_cannister} (medium). They are the two highest rate-of-fire weapons in the mod and they sit in
-     * different calibers, which is exactly why they need a rule of their own.
+     * {@return whether this gun feeds from a drum} The smartgun's {@code drum_cartridge} is caseless and Old Painless's
+     * {@code drum_cannister} is medium (GunCalibers.of); both are the highest rate-of-fire guns, hence their own rule.
      */
     private static boolean isDrumFed(String gun) {
         return "old_painless".equals(gun) || "m56_smartgun".equals(gun);
     }
 
+    /**
+     * {@return the fraction of a gun's damage that gets through this hide} Keyed on the shooter's gun registry path,
+     * since avp_human is optional ({@code modCompileOnly}). Only avp_human guns reach here; arrows and melee do not.
+     */
     private float caliberMultiplier(DamageSource source) {
-        // ⚠⚠ READS THE SHOOTER'S GUN, NOT THE DAMAGE SOURCE'S WEAPON. avp_human builds its bullet damage as
-        // new DamageSource(BULLET, shooter) — the two-argument constructor, with NO weapon item — so
-        // getWeaponItem() comes back empty and a lookup built on it silently gives every gun full damage.
-        // Verified in EntityGunHitResultHandler rather than assumed from the API.
-        //
-        // Hitscan resolves in the same tick it is fired, so whatever is in the shooter's hand IS the gun that fired.
+        // Read the shooter's gun, not the damage source's weapon: avp_human builds bullet damage with no weapon item.
+        // Hitscan
+        // resolves in the firing tick, so the gun in hand is the one that fired.
         if (!(source.getEntity() instanceof LivingEntity shooter)) {
             return 1.0F;
         }
@@ -1959,14 +1669,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             return 1.0F;
         }
 
-        // ⚠ Caliber per GUN, mapped from GunData's ammunition supplier. The two drum weapons resolve DIFFERENTLY
-        // and that is correct, not a typo: the smartgun feeds drum_cartridge (caseless) and Old Painless feeds
-        // drum_cannister (medium). They are the two highest rate-of-fire guns in the mod and they sit in different
-        // calibers — which is exactly why the hurt cooldown matters more than these percentages do.
-        //
-        // ⚠ Shotguns and the rocket launcher are absent ON PURPOSE. He gave no value for shell or "other", and
-        // shotguns are 128 raw dps, so inventing one here would quietly decide whether the shotgun is the best
-        // weapon in the game. They take full damage until he says otherwise.
+        // Caliber per gun. Shotguns and the rocket launcher are absent on purpose and take full damage.
         var caliber = switch (key.getPath()) {
             case "m88mod4_combat_pistol", "f903we_rifle" -> SMALL_CALIBER_TAKEN;
             case "m4ra_battle_rifle", "old_painless" -> MEDIUM_CALIBER_TAKEN;
@@ -1975,14 +1678,16 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             default -> 1.0F;
         };
 
-        // ⚠⚠ DRUM-FED WEAPONS TAKE A SECOND CUT ON TOP OF THEIR CALIBER, and they need one because caliber
-        // cannot describe them. Old Painless shares MEDIUM with the M4RA while doing four times its damage per
-        // second, and the smartgun shares CASELESS with the M41A pulse while doing nearly seven times its.
-        // One number per caliber cannot serve both ends of a gap that wide; this is the correction for the
-        // thing caliber genuinely does not measure, which is sustained rate of fire.
+        // Drum-fed guns take a second cut on top of their caliber: caliber cannot capture their sustained rate of fire
+        // (Old Painless shares MEDIUM with the M4RA at four times its dps).
         return isDrumFed(key.getPath()) ? caliber * (1.0F - DRUM_EXTRA_RESISTANCE) : caliber;
     }
 
+    /**
+     * {@return whether this hit lands inside the yautja's own hit window} Kept here rather than in
+     * {@code invulnerableTime}, which avp_human zeroes before every gun hit. Never applies to sources that bypass
+     * invulnerability.
+     */
     private boolean isRapidFollowUp(DamageSource source) {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
@@ -1995,7 +1700,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         return entityData.get(DATA_CRAWLING);
     }
 
-    /** ⚠ refreshDimensions on CHANGE only — it re-does collision work and must not run every tick. */
+    /** refreshDimensions on change only; it redoes collision work. */
     public void setCrawling(boolean crawling) {
         if (entityData.get(DATA_CRAWLING) == crawling) {
             return;
@@ -2006,9 +1711,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * ⚠ Called by vanilla whenever the hitbox is rebuilt, including on the CLIENT after the synced flag arrives — which
-     * is why the flag is synced rather than server-only. A client-side box that did not match would make the yautja
-     * unclickable where it looks, and its shadow the wrong size.
+     * Called whenever the hitbox is rebuilt, including on the client after the synced flag arrives, so the client box
+     * matches what is drawn.
      */
     @Override
     public @NotNull EntityDimensions getDefaultDimensions(@NotNull Pose pose) {
@@ -2018,7 +1722,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             return EntityDimensions.scalable(dimensions.width(), CRAWL_HEIGHT);
         }
 
-        // ⚠ Hanging is checked AFTER crawling, so a yautja that is somehow both stays at the smaller box.
+        // Hanging is checked after crawling, so a yautja that is somehow both keeps the smaller box.
         return isClimbHanging() ? EntityDimensions.scalable(dimensions.width(), HANGING_HEIGHT) : dimensions;
     }
 
@@ -2064,20 +1768,14 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private int climbStallTicks;
 
     /**
-     * Height while hanging under a lip.
-     * <p>
-     * ⚠ 1.5, not the 0.9 crawl height. The point is to get the HEAD out of the block overhead, not to flatten the
-     * yautja — and the tilt in the animator does the rest, so the box only has to cover a body angled back from the
-     * wall rather than a standing one.
+     * Height while hanging under a lip: enough to get the head out of the block overhead; the animator's tilt does the
+     * rest.
      */
     private static final float HANGING_HEIGHT = 1.5F;
 
     /**
-     * Blocks. How far out an inbound threat is noticed — a live explosive, or another yautja's capture net.
-     * <p>
-     * ⚠ Covers rockets, thrown grenades, nukes and vanilla TNT — anything whose purpose is to detonate. A yautja that
-     * dodged a rocket but stood in a grenade blast would read as broken, and the player has no way of knowing the two
-     * are different code.
+     * Blocks. How far out an inbound threat is noticed - a live explosive (rockets, grenades, nukes, TNT) or another
+     * yautja's capture net.
      */
     private static final double THREAT_WATCH_RADIUS = 8.0;
 
@@ -2087,16 +1785,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
     private byte lastDispatchedDodge;
 
-    /**
-     * What survives a hunter's extra hide, applied to EVERY damage source.
-     * <p>
-     * ⚠ His 10% "across the board", so it is the LAST multiplier in {@link #hurt} — after caliber, after the drum
-     * penalty, after the melee bonus, after fire. Anything that reaches a hunter is reduced, including sources this mod
-     * knows nothing about, which is the point of "across the board".
-     * <p>
-     * ⚠ Multiplicative, so it stacks predictably with the tier bonuses rather than being swallowed by them: it makes
-     * every fight against a hunter exactly 11% longer whatever its tier.
-     */
+    /** What gets through a Hunter's extra hide: 10% less from every damage source. */
     private static final float HUNTER_DAMAGE_TAKEN = 0.90F;
 
     public boolean isHunter() {
@@ -2106,14 +1795,12 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     public void setHunter(boolean hunter) {
         entityData.set(DATA_HUNTER, hunter);
 
-        // Nov 23 - [stated] "there are no unblooded hunters remember the hunter bonus and hunting itself is only
-        // youngblood and above." A yautja made a Hunter while Unblooded is raised to Youngblood first.
+        // There are no Unblooded Hunters: an Unblooded made a Hunter is raised to Youngblood first.
         if (hunter && getTier() == YautjaTier.UNBLOODED) {
             setTier(YautjaTier.YOUNGBLOOD);
         }
 
-        // ⚠ The hunter bonus is baked into the ATTRIBUTES, not read at damage time, so promoting one has to rewrite
-        // them — otherwise a Hunter would carry its 10% resistance while still having a plain tier's health.
+        // The Hunter bonus is baked into the attributes, so promoting one rewrites them.
         applyTierAttributes();
         setHealth(getMaxHealth());
     }
@@ -2123,28 +1810,23 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * {@return whether the roll fired}
-     * <p>
-     * ⚠ Server-side and cooldown-gated in one place, so the melee path and the rocket path cannot each spend the same
-     * dodge.
+     * {@return whether the roll fired} Server-side and cooldown-gated in one place, so the melee and rocket paths
+     * cannot both spend the same dodge.
      */
     public boolean tryDodge(net.minecraft.world.entity.Entity threat) {
         return tryDodge(threat, false);
     }
 
     /**
-     * {@return whether it dodged} {@code sidestep} picks the move: true for a melee or ranged hit (dodge.left/right),
-     * false for a blast, an inbound rocket or a net (evade.roll).
-     * <p>
-     * Oct 16 - [stated] "dodge left and dodge right are meant to avoid range and melee attacks like the roll does". One
-     * cooldown covers all of them, so a sidestep and a roll can never both answer the same attack.
+     * {@return whether it dodged} {@code sidestep}: true for a melee or ranged hit (dodge.left/right), false for a
+     * blast, an inbound rocket or a net (evade.roll). One cooldown covers all of them.
      */
     public boolean tryDodge(net.minecraft.world.entity.Entity threat, boolean sidestep) {
         if (level().isClientSide || tickCount < nextDodgeTick || isClimbing()) {
             return false;
         }
 
-        // Dec 1 - [stated] the Midnight Clan "dont dodge as much": its dodge takes longer to come back.
+        // The Midnight Clan's dodge takes longer to come back.
         nextDodgeTick = tickCount + Math.round(
             YautjaDodge.rollCooldown(random) * com.predator.common.gameplay.clan.YautjaClan.ofYautja(this).dodgeCooldownScale()
         );
@@ -2161,16 +1843,15 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
     /**
      * Plays an evade clip and holds the body for its length. Server side; tracking clients play it from the synced id
-     * and set the same hold (dispatchDodgeAnimation). ⚠ Moves nothing - the caller moves the yautja.
+     * and set the same hold (dispatchDodgeAnimation). Moves nothing - the caller moves the yautja.
      */
     public void startEvade(com.predator.common.gameplay.entity.living.yautja.animation.YautjaEvadeClip clip) {
         startEvade(clip, false);
     }
 
     /**
-     * {@code immune}: whether it takes no damage while the clip plays. Oct 16 - [stated] "when it dodges for like a
-     * second or so it takes no damage", for the sidestep, the roll and the backward dash; NOT the weave's hops or the
-     * lunge, which only borrow the clips. See {@link #isEvadeImmune}.
+     * {@code immune}: whether it takes no damage while the clip plays - for the sidestep, the roll and the backward
+     * dash, not the weave's hops or the lunge. See {@link #isEvadeImmune}.
      */
     public void startEvade(com.predator.common.gameplay.entity.living.yautja.animation.YautjaEvadeClip clip, boolean immune) {
         if (level().isClientSide) {
@@ -2262,9 +1943,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * ⚠⚠ THIS IS WHAT STOPS A CLIMB ENDING IN FALL DAMAGE, and it is the ONLY part of vanilla's climbable machinery
-     * still in use. The physics are driven in {@link #travel}, because {@code handleOnClimbable} hardcodes the ascent
-     * at 0.2 blocks per tick and he asked for two different climb speeds.
+     * Stops a climb ending in fall damage; the only part of vanilla's climbable logic still used. Climb physics are in
+     * {@link #travel}, since {@code handleOnClimbable} hardcodes one ascent speed.
      */
     @Override
     public boolean onClimbable() {
@@ -2283,7 +1963,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     /** How long something that hit the yautja still counts as fighting it. */
     public static final int RECENT_ATTACKER_TICKS = 100;
 
-    /** Who hit it, and when (tick). Server side, not saved — a fight does not survive a reload. */
+    /** Who hit it, and when (tick). Server side, not saved. */
     private final java.util.Map<java.util.UUID, Integer> recentAttackers = new java.util.HashMap<>();
 
     /**
@@ -2300,7 +1980,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     /** While the tick count is below this, MOVE_TO_TARGET is suppressed so the ranged goals get their shot. */
     private int rangedHoldUntil;
 
-    /** Damage taken inside the burst window, decayed each tick — the "losing health quickly" reading. */
+    /** Damage taken inside the burst window, decayed each tick - the "losing health quickly" reading. */
     private float recentDamage;
 
     private int recentDamageTick = Integer.MIN_VALUE / 2;
@@ -2343,10 +2023,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         return recentDamage;
     }
 
-    /**
-     * ⚠ A WINDOW, NOT A TOTAL. Decayed every tick so chip damage never adds up to a trigger while a shotgun or a pack
-     * does. Called from hurt(); the decay runs in the server tick.
-     */
+    /** A window, not a total: decayed every tick so chip damage never adds up to a trigger. Called from hurt(). */
     private void recordRecentDamage(float amount) {
         if (tickCount - recentDamageTick > YautjaThreatAssessment.BURST_WINDOW_TICKS) {
             recentDamage = 0.0F;
@@ -2377,11 +2054,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     // -----------------------------------------------------------------------------------------------------------
 
     /**
-     * 🚨🚨 FIVE BITS, NOT THREE. With three, only ordinals 0-7 could be sent, and the enum has had TWELVE values for a
-     * while — so everything from ordinal 8 up arrived as a different clip: SPEAR_STAB played NOTHING, SPEAR_THROW
-     * played a SLASH, WRIST_FIRE (the net) played a PUNCH. Five bits holds 32 clips, which covers the four battleaxe
-     * steps and leaves room, and still leaves three sequence bits so the same clip can replay back to back. ⚠ If the
-     * enum ever passes 32 values, this must grow again — see the assertion in playAttackAnimation.
+     * Bits of DATA_ATTACK_ANIMATION that carry the clip (up to 32); the other three are the sequence. If the enum
+     * passes 32 values this must grow - see the check in playAttackAnimation.
      */
     private static final int ATTACK_CLIP_BITS = 5;
 
@@ -2390,6 +2064,10 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     /** Server-side: which step of the slash/slash/stab/bare combo comes next. */
     private int meleeComboStep;
 
+    /**
+     * Its own counter, separate from the melee combo, so drawing a combi stick mid-combo starts the spear from its
+     * first step.
+     */
     private int spearComboStep;
 
     /** Client-side: the combi stick state last seen, so open and close fire once on the transition. */
@@ -2403,10 +2081,6 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         return YautjaAttackAnimation.meleeStep(meleeComboStep++);
     }
 
-    /**
-     * ⚠ Its OWN counter, separate from the melee combo. Sharing one would mean drawing a combi stick mid-combo started
-     * the spear on step 2 — a stab with no swipes before it, which is the finisher without the setup.
-     */
     /** Where the battleaxe combo is up to. */
     private int battleaxeComboStep;
 
@@ -2424,8 +2098,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             return;
         }
 
-        // ⚠⚠ FAIL LOUD RATHER THAN SEND THE WRONG CLIP. Overflowing this field is exactly how the spear stab, spear
-        // throw and net fire silently played the wrong animations; an enum that outgrows it must be caught here.
+        // Fail loudly rather than send the wrong clip if the enum outgrows the field.
         if (animation.ordinal() > ATTACK_CLIP_MASK) {
             throw new IllegalStateException(
                 "YautjaAttackAnimation." + animation + " (ordinal " + animation.ordinal() + ") does not fit in "
@@ -2440,15 +2113,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * Plays the yautja's half of the combi stick deploy and stow.
-     * <p>
-     * ⚠⚠ TWO ANIMATORS, ONE EVENT. The ITEM plays {@code combi.open} on its own model — the segments telescoping —
-     * while the YAUTJA plays {@code attack.spear.open} on its body. Neither knows about the other; they stay in step
-     * because both are driven off the same state on the stack, which is exactly why that state lives there rather than
-     * in either animator.
-     * <p>
-     * ⚠ Driven off a TRANSITION, not the state itself. Dispatching every tick the stick is OPENING would restart the
-     * clip five times and it would never visibly progress.
+     * Plays the yautja's half of the combi stick deploy and stow: the item plays {@code combi.open} on its own model,
+     * the yautja {@code attack.spear.open} on its body, both driven by the state on the stack. Fired on the transition,
+     * not every tick, or the clip would keep restarting.
      */
     private void dispatchSpearAnimations() {
         var held = getMainHandItem();
@@ -2474,8 +2141,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private void dispatchDodgeAnimation() {
         var stamped = entityData.get(DATA_DODGE_SEQUENCE);
 
-        // ⚠ The first look only RECORDS the counter. Before Oct 16 a yautja whose counter was not zero replayed its
-        // last dodge every time a player loaded it in.
+        // The first look only records the counter, so a yautja does not replay its last dodge when loaded in.
         if (!dodgeSequenceSeen) {
             dodgeSequenceSeen = true;
             lastDispatchedDodge = stamped;
@@ -2494,9 +2160,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             clip = com.predator.common.gameplay.entity.living.yautja.animation.YautjaEvadeClip.ROLL;
         }
 
-        // 🚨 Oct 16 - THE CLIENT HOLDS THE BODY TOO. Only the server ever set dodgeUntilTick, so the client's
-        // isDodging() was always false and its locomotion state took the body straight back - the roll's lift flipped
-        // it to the jump clip the next tick, cutting the roll off. YautjaBodyState reads isDodging() here as well.
+        // The client holds the body too: YautjaBodyState reads isDodging() here, and without the hold the roll's lift
+        // flips it
+        // to the jump clip.
         dodgeUntilTick = tickCount + clip.ticks();
         lastDispatchedBodyState = null;
         animationDispatcher.evade(clip);
@@ -2514,7 +2180,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
         lastDispatchedRoar = stamped;
 
-        // ⚠ Zero is the initial value, so a yautja that has never roared does not roar the moment it loads.
+        // Zero is the initial value, so a yautja that has never roared does not roar on load.
         if (stamped != 0) {
             animationDispatcher.roar();
         }
@@ -2532,7 +2198,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         var animation = YautjaAttackAnimation.byId(stamped & ATTACK_CLIP_MASK);
 
         if (animation != YautjaAttackAnimation.NONE) {
-            // ⚠ At the clip's own speed — the spear stab and throw are deliberately slowed so they can be read.
+            // At the clip's own speed; the spear stab and throw are slowed so they can be read.
             YautjaAnimationDispatcher.playAttack(this, animation.clip(), animation.playbackSpeed());
         }
     }
@@ -2575,18 +2241,14 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * ⚠ Aug 28 — cloak persistence. Without this, every world load stood the yautja exposed for the seconds until
-     * {@code YautjaCloakGoal} re-engaged — a free spotting window on every server restart. The flag saves here and
-     * re-engages in {@link #readAdditionalSaveData}; the tracking-start sync then tells clients as they come into
-     * range, so a loaded yautja is cloaked before anyone ever sees it.
+     * Saved so a loaded yautja re-engages its cloak at once ({@link #readAdditionalSaveData}) instead of standing
+     * exposed until YautjaCloakGoal re-engages; the tracking-start sync tells clients as they come into range.
      */
     private static final String CLOAK_TAG = "CloakActive";
 
     /**
-     * ⚠ Aug 28, his ruling — the honor code binds a yautja to REVEAL on physical attacks: a landed melee blow drops the
-     * cloak through the same {@code onMeleeHit} window players get (2s, then it re-engages for free). Shipped alongside
-     * the shader-pack particle tell so shader users are never fighting a tough mob that is invisible through the whole
-     * fight — the reveal is gameplay-layer and no pack can break it.
+     * The honor code: a landed melee blow drops the cloak through the same {@code onMeleeHit} window players get (2 s,
+     * then it re-engages for free). A gameplay-layer reveal that no shader pack can break.
      */
     @Override
     public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
@@ -2599,10 +2261,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         return landed;
     }
 
-    /**
-     * ⚠ Aug 28, his ruling: "preds are rare so they should be persistant like queens." Without this they despawned like
-     * common hostiles the moment the player left the chunk.
-     */
+    /** Yautja are rare, so they persist like queens instead of despawning when the player leaves. */
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return false;
@@ -2631,7 +2290,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         tag.putString(BODY_TAG, getBody().serializedName());
         tag.putBoolean(CLOAK_TAG, com.predator.common.gameplay.cloak.PredatorCloak.isCloaked(this));
         tag.put(NBT_INVENTORY, BLibInventory.CODEC.encode(BLibCodecs.Schema.NBT, inventory));
-        // ⚠ Persisted so a test setup survives a reload — relogging mid-test would otherwise silently unlock it.
+        // Persisted so a test setup survives a reload.
         tag.putBoolean(DEBUG_WEAPON_LOCK_TAG, debugWeaponLocked);
 
         // Its mines, so a reload does not orphan them: the cap still counts them and its death still clears them.
@@ -2641,29 +2300,24 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        // Dec 2 - shackled once, disarmed for good (see disarm). Absent in older saves: armed.
+        // Shackled once, disarmed for good (see disarm). Absent in older saves: armed.
         entityData.set(DATA_DISARMED, tag.getBoolean("Disarmed"));
 
-        // ⚠⚠ Oct 5 review - ATTRIBUTE BASES ARE SAVED, SO A NEW DEFAULT NEVER REACHES AN EXISTING MOB. LivingEntity
-        // loads
-        // every attribute base value from the save, and step height is one (maxUpStep reads it every tick, so it is
-        // always
-        // instantiated and always written). Every yautja already in a world would have kept stepping at 1.2 forever.
-        // Raising a lower saved value here brings them up to the current figure; a higher one (set by a command or
-        // another mod) is left alone.
+        // Attribute bases are loaded from the save, so a new default step height never reaches an existing yautja.
+        // Raise a
+        // lower saved value to the current figure; a higher one (a command or another mod) is left alone.
         var stepHeight = getAttribute(Attributes.STEP_HEIGHT);
 
         if (stepHeight != null && stepHeight.getBaseValue() < STEP_HEIGHT) {
             stepHeight.setBaseValue(STEP_HEIGHT);
         }
 
-        // Nov 23 audit - ⚠ the health the save holds, kept to put back at the end. setHunter below (and the tier
-        // attributes) heal to full, so without this EVERY yautja came back from a chunk reload or a relog at full
-        // health - a wounded one could be "healed" by walking away and back.
+        // The saved health, restored at the end: setHunter and the tier attributes heal to full, and a wounded yautja
+        // must not
+        // be healed by a chunk reload or relog.
         var savedHealth = tag.contains("Health", net.minecraft.nbt.Tag.TAG_ANY_NUMERIC) ? getHealth() : -1.0F;
 
-        // ⚠ Persisted, or a hunter would demote itself to an ordinary yautja on the first chunk reload — mid-fight,
-        // silently, and with its drops changing underneath the player.
+        // Persisted, or a Hunter would demote itself on the first chunk reload.
         setHunter(tag.getBoolean("Hunter"));
         huntedPlayer = tag.hasUUID("HuntedPlayer") ? tag.getUUID("HuntedPlayer") : null;
         huntReturn = tag.getBoolean("HuntReturn");
@@ -2676,20 +2330,19 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             placedMines.add(net.minecraft.core.BlockPos.of(packed));
         }
 
-        // Absent on a yautja saved before variants existed — byName falls back to NORMAL, which is what it looked like.
+        // Absent on very old saves; byName falls back to NORMAL, which is what they looked like.
         if (tag.contains(VARIANT_TAG)) {
             setVariant(YautjaVariant.byName(tag.getString(VARIANT_TAG)));
 
-            // ⚠ Persisted, or a yautja swaps armour set every time its chunk reloads.
+            // Persisted, or the armour set would change on every chunk reload.
             setArmorVariant(YautjaArmorVariant.byName(tag.getString(ARMOR_VARIANT_TAG)));
 
-            // ⚠ Straight to the data accessor, NOT setTier — setTier heals to full, and a wounded yautja must
-            // not come back from a chunk reload at full health. Attributes are applied by the caller instead.
+            // Straight to the data accessor, not setTier, which heals to full. Attributes are applied by the caller.
             entityData.set(DATA_TIER, YautjaTier.byName(tag.getString(TIER_TAG)).serializedName());
 
-            // Nov 23 - absent on a yautja saved before classes existed. Those were all Jungle bodies, which is what
-            // the default body reads as, so they come back looking as they did; the class is taken from the saved
-            // tier, so a Hunter saved as an Elder is still named one.
+            // Absent on saves from before classes: those were all Jungle bodies (the default), and the class is taken
+            // from the
+            // saved tier.
             entityData.set(
                 DATA_CLASS,
                 (tag.contains(CLASS_TAG)
@@ -2702,8 +2355,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         }
 
         if (tag.contains(NBT_INVENTORY)) {
-            // ⚠ The inventory is final and the codec hands back a NEW one, so the contents are copied across rather
-            // than the field being reassigned. Anything already holding a reference to it keeps working.
+            // The inventory is final and the codec returns a new one, so contents are copied across.
             BLibInventory.CODEC.decode(BLibCodecs.Schema.NBT, tag.get(NBT_INVENTORY)).ifOk(loaded -> {
                 inventory.clear();
 
@@ -2715,29 +2367,31 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             });
         }
 
-        // Absent on older saves — they load uncloaked and the goal decides, exactly as before this tag existed.
+        // Absent on older saves: they load uncloaked and the goal decides.
         if (tag.getBoolean(CLOAK_TAG)) {
             com.predator.common.gameplay.cloak.PredatorCloakManager.engage(this);
         }
 
-        // The caster is deliberately NOT saved. A yautja that quit mid-engagement has no fight to come back to, and a
-        // saved DEPLOYING state would restore a hunter standing with its gun up at nothing.
+        // The caster is not saved: a reloaded yautja has no fight, and a saved DEPLOYING state would stand it with its
+        // gun up
+        // at nothing.
         setCasterState(CasterState.STOWED);
 
         if (savedHealth > 0.0F) {
             setHealth(Math.min(savedHealth, getMaxHealth()));
         }
 
-        // Nov 23 - a spawn egg (or /summon) asked for a class. ⚠ LAST, after the inventory: the grenades depend on the
-        // tier, and restocking them before the inventory was read back would have them overwritten.
+        // A spawn egg (or /summon) asked for a class. Last, after the inventory: the grenades depend on the tier and
+        // would
+        // otherwise be overwritten.
         if (tag.contains(SPAWN_CLASS_TAG) && YautjaClass.exists(tag.getString(SPAWN_CLASS_TAG)) && !level().isClientSide) {
             setClassAndRollLook(YautjaClass.byName(tag.getString(SPAWN_CLASS_TAG)));
             lookFromSave = true;
             applyTierAttributes();
             setHealth(getMaxHealth());
 
-            // Nov 23 audit - dressed only if bare: from a spawn egg or /summon the worn set is already on (and
-            // finalizeSpawn puts it on again anyway), but a monster spawner skips finalizeSpawn entirely.
+            // Dressed only if bare: a spawn egg or /summon already put the set on, but a monster spawner skips
+            // finalizeSpawn.
             if (getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
                 equipArmour();
             }
@@ -2747,10 +2401,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * ⚠ Raised from vanilla's 300 (15 seconds) BECAUSE the float goal above no longer surfaces it mid-chase. Gating
-     * that goal without this would have introduced a drowning bug that did not exist before — a yautja that dived after
-     * prey and suffocated doing it. Sixty seconds is long enough for any believable underwater pursuit and still
-     * finite, so one trapped below really does die.
+     * 60 seconds of air, raised from vanilla's 15: the float goal no longer surfaces it mid-chase, so it can follow
+     * prey underwater, yet one trapped below still drowns.
      */
     @Override
     public int getMaxAirSupply() {
@@ -2760,65 +2412,41 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     public static AttributeSupplier.Builder createYautjaAttributes() {
         var builder = Monster.createMonsterAttributes();
 
-        // ⚠⚠ THESE ARE ONLY DEFAULTS — every one of them is overwritten per entity by applyTierAttributes().
-        // This method is STATIC and builds ONE supplier shared by every yautja, so it cannot know a tier. The
-        // values are BLOODED's, matching what actually spawns, so a yautja is never briefly wrong even if
-        // something reads its attributes before the tier is applied.
+        // Defaults only: applyTierAttributes() overwrites every one per entity (this static supplier is shared and
+        // knows no
+        // tier). They are the default tier's values, so nothing reads a wrong value before the tier is applied.
         builder.add(Attributes.ARMOR, YautjaTier.DEFAULT.armor(false));
         builder.add(Attributes.ARMOR_TOUGHNESS, YautjaTier.DEFAULT.toughness(false));
         builder.add(Attributes.ATTACK_DAMAGE, YautjaTier.DEFAULT.damage(false));
         builder.add(Attributes.FOLLOW_RANGE, 35F);
         builder.add(Attributes.KNOCKBACK_RESISTANCE, YautjaTier.DEFAULT.knockbackResistance());
         builder.add(Attributes.MAX_HEALTH, YautjaTier.DEFAULT.health(false));
-        // ⚠ His spec: a strut 15% BELOW a player's walk. This was BASE_WALK_SPEED * 1.2 — 20% ABOVE one — so
-        // the yautja has been ambling at 1.41x the intended pace. The run is a modifier on top of this, not a
-        // second attribute; see YautjaMovement for both figures and the animation playback that matches them.
+        // A strut 15% below a player's walk; the run is a modifier on top. See YautjaMovement.
         builder.add(Attributes.MOVEMENT_SPEED, YautjaMovement.WALK_SPEED);
 
-        // ⚠⚠ Oct 5 - 1.5, [stated] "they should be able to step up 1.5 high steps", after "they seem to jump around
-        // alot
-        // going up normal one block heights". At 1.2 a block topped with a slab, or any full block climbed from a slab,
-        // carpet or path block, was over the limit, and vanilla's MoveControl turns every waypoint more than one step
-        // height above into a real jump. Re-checked for coupling: YautjaJump keys off gaps and YautjaClimb needs two
-        // blocks of wall, so neither moves.
-        // (History) 1.2, so a one-block ledge is a STRIDE rather than a hop. Vanilla mobs default to 0.6, which cannot
-        // clear a full block, so every kerb and slab edge became a jump or a wall-grab — his "keeps climbing up
-        // 1 block heights". The pathfinder already treated a 1-block step as walkable
-        // (TerrainEvaluatorConfig.maxStepHeight defaults to 1), so only the PHYSICS disagreed.
-        //
-        // ⚠⚠ Safe here, but it is not safe everywhere: in avp_alien the crusher charge and the chrysalis roll both
-        // derive their terrain-vs-wall line from step height, so raising it silently breaks both. The yautja has no
-        // such coupling — checked: YautjaJump keys off gaps and YautjaClimb needs 2+ blocks of wall.
+        // 1.5, so slab-topped blocks and steps from slabs or paths are walked rather than jumped (MoveControl jumps any
+        // waypoint above step height). Safe here: YautjaJump keys off gaps and YautjaClimb needs two blocks of wall.
+        // Not
+        // safe in avp_alien, where the crusher charge and chrysalis roll derive from step height.
         builder.add(Attributes.STEP_HEIGHT, STEP_HEIGHT);
 
         return builder;
     }
 
     /**
-     * How long a yautja keeps hunting a target it can no longer see.
-     * <p>
-     * ⚠⚠ RAISED FROM VANILLA'S 60 SO A DOOR IS COVER, NOT SAFETY. His ruling: a door STOPS a yautja, but it can still
-     * attack through one. The attack half already works — {@code Mob.doHurtTarget} does not check line of sight
-     * (verified), and the melee action's precondition is distance only — but the TARGET would have been forgotten after
-     * three seconds unseen, so it would have wandered off mid-swing. Ten seconds means shutting a door in its face buys
-     * a barrier and time, not an escape.
-     * <p>
-     * ⚠ This does NOT reopen the "aggroed onto nothing" bug. That was about ACQUIRING a target through walls, which
-     * {@code mustSee = true} still prevents. This governs only how long an already-acquired one is remembered.
+     * How long a yautja keeps a target it can no longer see. Raised from vanilla's 60 so a shut door is cover, not
+     * safety: doHurtTarget does not check line of sight, so it can still attack through one. Acquiring a target still
+     * needs sight ({@code mustSee = true}).
      */
     private static final int DOOR_PERSISTENCE_TICKS = 200;
 
-    /**
-     * [stated] Oct 5: "they should be able to step up 1.5 high steps". See createAttributes and readAdditionalSaveData.
-     */
+    /** Step height in blocks. See createAttributes and readAdditionalSaveData. */
     public static final double STEP_HEIGHT = 1.5;
 
     @Override
     protected void registerGoals() {
-        // ⚠⚠ GATED ON HAVING NO TARGET, AND THAT IS NOT A TWEAK. FloatGoal jumps the mob toward the surface every
-        // tick it is in deep water — which is the exact opposite of his "it would dive after anyone trying to hide
-        // underwater". With BLib driving vertical swim during a pursuit, the two fight and the yautja bobs instead
-        // of diving. It still runs when idle, so one knocked into a lake with nothing to hunt still surfaces.
+        // Only with no target: FloatGoal pushes toward the surface every tick in deep water, which would fight BLib's
+        // vertical swim when it dives after prey. Idle, it still surfaces.
         goalSelector.addGoal(0, new FloatGoal(this) {
 
             @Override
@@ -2826,22 +2454,22 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
                 return getTarget() == null && super.canUse();
             }
         });
-        // ⚠⚠ THE CHASE AND THE STROLL ARE GONE FROM HERE ON PURPOSE. DelayedAttackGoal, UseItemGoal and both
-        // stroll goals all steer through mob.getNavigation(), which is vanilla navigation — the thing the BLib
-        // pathfinder replaces. Movement and combat are now the GOAP graph's job (YautjaGOAP), and the chase speed
-        // rides on YautjaCombat.MOVE_TO_TARGET instead. Anything re-added here that calls getNavigation() will
-        // fight the navigator rather than co-operate with it.
+        // No vanilla chase or stroll goals: they steer through getNavigation(), which the BLib pathfinder replaces.
+        // Movement
+        // and combat belong to the GOAP graph (YautjaGOAP); anything added here that uses getNavigation() fights the
+        // navigator.
 
-        // ⚠⚠ PRIORITY 1, ABOVE EVERY WEAPON GOAL. The fall-back leap has to interrupt whatever it is doing; it holds
-        // the MOVE flag so the walk cannot fight it, and it ends its own hold as soon as the distance is bought.
+        // Priority 1, above every weapon goal: the fall-back leap interrupts whatever it is doing and holds MOVE so the
+        // walk
+        // cannot fight it.
         goalSelector.addGoal(1, new YautjaFallBackGoal(this));
 
-        // Oct 16 - [stated] the dodge.forward lunge: a gap-closer onto a target 5-10 blocks away. Priority 2, with the
-        // weapon goals; the fall-back at 1 outranks it, so it never lunges INTO a crowd it is backing away from.
+        // The dodge.forward lunge onto a target 5-10 blocks away. The fall-back at priority 1 outranks it, so it never
+        // lunges
+        // into a crowd it is backing away from.
         goalSelector.addGoal(2, new com.predator.common.gameplay.entity.living.yautja.goal.YautjaLungeGoal(this));
 
-        // ⚠ Holds no goal flags, so it never blocks the melee goal or the walk. That is what lets the caster fire on
-        // its own target while the yautja is fighting something else entirely.
+        // No goal flags, so the caster fires on its own target while the yautja fights something else.
         goalSelector.addGoal(
             2,
             new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(
@@ -2861,7 +2489,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             )
         );
 
-        // ⚠ Holds no goal flags, like the other weapon goals: it must not block the walk or the melee goal.
+        // No goal flags, like the other weapon goals.
         goalSelector.addGoal(
             2,
             new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(
@@ -2871,7 +2499,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             )
         );
 
-        // ⚠ No goal flags, like the other weapon goals. The slam is a situational crowd answer on its own cooldown.
+        // No goal flags; the slam is a situational crowd answer on its own cooldown.
         goalSelector.addGoal(
             2,
             new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(
@@ -2881,7 +2509,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             )
         );
 
-        // ⚠ No flags, always running — healing never blocks moving or fighting. See YautjaHealing.
+        // No flags, always running: healing never blocks moving or fighting. See YautjaHealing.
         goalSelector.addGoal(2, new com.predator.common.gameplay.entity.living.yautja.goal.YautjaHealGoal(this));
 
         // The chain whip, and the mine-and-whip combo. No flags, like every gauntlet goal. See YautjaWhipGoal.
@@ -2894,7 +2522,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             )
         );
 
-        // The plasma shuriken — a ranged weapon fired from the gauntlet. See YautjaPlasmaShurikenGoal.
+        // The plasma shuriken, fired from the gauntlet. See YautjaPlasmaShurikenGoal.
         goalSelector.addGoal(
             2,
             new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(
@@ -2904,9 +2532,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             )
         );
 
-        // PASS 3 — the ambush at a hidden target's way out, occasional trail traps, and fire pellets at flammable
-        // cover.
-        // No flags, like every gauntlet goal. The trap goal stands down while an ambush is under way.
+        // The ambush at a hidden target's way out, occasional trail traps, and fire pellets at flammable cover. No
+        // flags; the
+        // trap goal stands down during an ambush.
         var ambush = new com.predator.common.gameplay.entity.living.yautja.goal.YautjaAmbushGoal(this);
 
         goalSelector.addGoal(2, ambush);
@@ -2927,7 +2555,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             )
         );
 
-        // ⚠ Also flagless. Throwing at prey it cannot walk to must not interrupt whatever GOAP is doing about it.
+        // Flagless: throwing at prey it cannot walk to must not interrupt GOAP.
         goalSelector.addGoal(
             2,
             new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(
@@ -2948,8 +2576,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             )
         );
 
-        // ⚠ Also flagless. A net is a capture tool, so it fires at prey that is getting away rather than prey it is
-        // already beating — see YautjaNetGoal.
+        // Flagless. A net is a capture tool, fired at prey that is getting away (see YautjaNetGoal).
         goalSelector.addGoal(
             2,
             new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(
@@ -2959,8 +2586,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             )
         );
 
-        // ⚠ Flagless like the rest. Throwing the spear costs the yautja nothing — the projectile is a fresh stack,
-        // so it stays armed, exactly as vanilla's Drowned does with its trident.
+        // Flagless. The thrown spear is a fresh stack, so the yautja stays armed.
         goalSelector.addGoal(
             2,
             new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(
@@ -2973,18 +2599,14 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         goalSelector.addGoal(6, new YautjaCloakGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers(Yautja.class));
 
-        // ⚠ KEPT. The target selector does not move the yautja, it only decides what getTarget() returns — which is
-        // what the plasma caster, the cloak goal and the pursuit-navigator switch all read. The GOAP graph senses
-        // its own targets through the same YautjaPredicates gate, so the two can never disagree about the honor code.
+        // Kept: the target selector only decides getTarget(), which the caster, cloak goal and pursuit-navigator switch
+        // read. GOAP senses targets through the same YautjaPredicates gate.
         targetSelector.addGoal(
             2,
             new NearestAttackableTargetGoal<>(
                 this,
                 LivingEntity.class,
-                // ⚠⚠ mustSee = TRUE. This was false, which let a yautja lock onto anything inside its follow
-                // range THROUGH WALLS, UNDERGROUND OR OVERHEAD. To a player that reads as "it suddenly aggroed
-                // onto nothing" — because the thing it aggroed onto is behind six blocks of stone. A hunter
-                // that stalks what it cannot see is also just wrong: seeing the prey is the hunt.
+                // mustSee = true: otherwise it locks onto things behind walls, underground or overhead.
                 true,
                 target -> YautjaPredicates.isThreateningTarget(this, target)
             ).setUnseenMemoryTicks(DOOR_PERSISTENCE_TICKS)
@@ -2992,24 +2614,10 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * Dec 5 - getting out of a tree it is stuck in. [stated] "he doesn't seem to target me" / "they shouldn't stop just
-     * like that" (a yautja sunk to its neck in a jungle canopy, standing still).
-     * <p>
-     * A yautja pushes through leaves from the side but stands on them from above
-     * (MixinBlockBehaviour_YautjaIgnoreLeaves) so it can walk into the side of a canopy and end up standing INSIDE it.
-     * The pathfinder, though, counts every leaf as a solid block: from in there it is "inside a wall", no route starts,
-     * and it stood there for good.
-     * </p>
-     * <p>
-     * So a yautja that has leaves round its body and has not moved for {@link #LEAF_STUCK_TICKS} lets go: for
-     * {@link #LEAF_DROP_TICKS} leaves stop holding it up as well, and it drops through the tree to the first thing that
-     * is not a leaf (a branch or the ground), unhurt. One that is not stuck never drops - walking through or over a
-     * canopy is untouched.
-     * </p>
-     * <p>
-     * If the drop leaves it on a branch still buried in leaves, the next time round it climbs down instead: it is set
-     * on the nearest clear ground under the tree ({@link #findGroundUnderTree}).
-     * </p>
+     * Ticks a yautja must sit still with leaves round its body before it lets go. It can walk into the side of a canopy
+     * and end up inside it, where the pathfinder (which counts leaves as solid) finds no route. Stuck that long, leaves
+     * stop holding it for {@link #LEAF_DROP_TICKS} and it drops, unhurt, to the first non-leaf below; if it lands still
+     * buried, the next time it is set on clear ground under the tree ({@link #findGroundUnderTree}).
      */
     private static final int LEAF_STUCK_TICKS = 60;
 
@@ -3146,8 +2754,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             tickLeafEscape();
         }
 
-        // Nov 23 - a Youngblood Challenge yautja whose challenge is over (or was lost while it was unloaded) leaves,
-        // rather than standing frozen forever.
+        // A Youngblood Challenge yautja whose challenge is over (or was lost while unloaded) leaves.
         if (
             tickCount % 100 == 0
                 && level() instanceof net.minecraft.server.level.ServerLevel serverLevel
@@ -3169,7 +2776,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             return;
         }
 
-        // Oct 5 - profiler v3 laps (/blib perf "inside the tick"); free while no session runs.
+        // Profiler laps (/blib perf); free while no session runs.
         var perfLap = com.blib.api.common.perf.v1.BLibPerf.start();
         checkMask();
         checkThaw();
@@ -3201,26 +2808,24 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         perfLap = com.blib.api.common.perf.v1.BLibPerf.lap(this, "yautja.hunt", perfLap);
         updateAirborneTicks();
 
-        // Nov 29 - a player running from this yautja loses clan reputation. Once a second.
+        // A player running from this yautja loses clan reputation. Once a second.
         if (!level().isClientSide && tickCount % 20 == 0) {
             com.predator.common.gameplay.clan.ClanRepFlee.tick(this);
         }
 
-        // Nov 29 - a yautja in Veritanium Shackles does none of its own reactions (dodge, climb, leap, strike); it only
-        // heals, with its own items. See Shackles.yautjaActs.
+        // A shackled yautja does none of its own reactions; it only heals with its own items. See Shackles.yautjaActs.
         if (!level().isClientSide && com.predator.common.gameplay.shackle.Shackles.yautjaActs(this)) {
-            // The rush is granted here so it fires whether or not the fall-back leap does — one that is outnumbered
-            // but not yet in melee still gets it. Also decays the burst-damage window.
+            // The rush is granted here so it fires whether or not the fall-back leap does. Also decays the burst-damage
+            // window.
             YautjaThreatAssessment.tickRush(this);
 
             if (tickCount - recentDamageTick > YautjaThreatAssessment.BURST_WINDOW_TICKS) {
                 recentDamage = 0.0F;
             }
 
-            // ⚠ Order matters: a yautja that has just grabbed a wall must not also try to leap off it. Both are
-            // reactions, because BLib's pathfinder can describe neither a gap nor a vertical surface.
-            // ⚠ Only on a CHANGE of target. Calling it every tick would rummage through the rack constantly, and
-            // a swap mid-swing would cancel the attack animation it is in the middle of.
+            // Wall grab before leap, so it never leaps off a wall it just grabbed. Weapons are matched only on a change
+            // of
+            // target; every tick would cancel swings mid-animation.
             var target = getTarget();
 
             if (weaponRepickQueued || target != lastMatchedTarget) {
@@ -3228,31 +2833,20 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
                 lastMatchedTarget = target;
                 matchWeaponTo(target);
             } else if (target != null && tickCount % WEAPON_RANGE_CHECK_TICKS == 0) {
-                // ⚠ Distance changes during a fight, the target does not — so the range half of the choice is
-                // re-checked on a timer rather than only when the target changes.
+                // The range half of the choice is re-checked on a timer, since distance changes mid-fight.
                 matchWeaponTo(target);
             }
 
-            // ⚠ Straight from the navigator rather than a guess about headroom: BLib already decided, when it
-            // planned the path, whether this stretch needs a crawl. Re-deriving it here would be a second opinion
-            // that could disagree with the route the yautja is actually following.
-            // ⚠⚠ THE SECOND HALF IS AN ANTI-SUFFOCATION RULE, NOT A TIDY-UP. The navigator only reports
-            // shouldCrawl while it is FOLLOWING a path through a low gap; a yautja that wandered under a
-            // two-block overhang with no path — or whose path just ended — stands upright at 2.48 blocks with
-            // its head inside a block and quietly takes suffocation damage until something else moves it.
-            // Ducking whenever the head is actually obstructed makes the posture follow reality rather than
-            // intent.
+            // Crawl when the navigator says the path needs it, or whenever the head is actually obstructed - a yautja
+            // under a
+            // low overhang with no path would otherwise stand with its head in a block and suffocate.
             perfLap = com.blib.api.common.perf.v1.BLibPerf.lap(this, "yautja.rush+weaponMatch", perfLap);
             setCrawling(getPathNavigator().getPostureView().shouldCrawl() || isHeadObstructed());
             perfLap = com.blib.api.common.perf.v1.BLibPerf.lap(this, "yautja.posture", perfLap);
 
-            // ⚠ PRE-EMPTIVE. Rolling only when the blast lands means always eating the reduced hit; spotting the
-            // rocket in flight is what makes it a dodge rather than a damage resistance. His spec asks for
-            // both, and the same cooldown covers them so it cannot do both to one rocket.
-            // 🚨 Oct 16 - GATED ON THE COOLDOWN, NOT isDodging(). The weave's side hops now hold the body as a dodge
-            // (animation only), so "not dodging" would have blinded this watcher for every hop and let a rocket through
-            // that it should roll from. A roll can only fire off cooldown anyway, so that is the honest gate - and it
-            // skips the scan for the whole cooldown, which is cheaper than before.
+            // Spot a rocket in flight and roll before it lands. Gated on the dodge cooldown rather than isDodging(),
+            // since the
+            // weave's hops also hold the body as a dodge.
             if (tickCount >= nextDodgeTick) {
                 var threat = YautjaDodge.incomingThreat(this, THREAT_WATCH_RADIUS);
 
@@ -3269,7 +2863,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             YautjaJump.tick(this);
             perfLap = com.blib.api.common.perf.v1.BLibPerf.lap(this, "yautja.jump", perfLap);
 
-            // A blow waiting for its clip's impact frame lands here — see YautjaCombat.tickPendingStrike.
+            // A blow waiting for its clip's impact frame lands here (YautjaCombat.tickPendingStrike).
             YautjaCombat.tickPendingStrike(this);
 
             // Scaled regeneration over time, and the apple's absorption ending on schedule.
@@ -3277,15 +2871,14 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             YautjaHealing.tick(this);
             perfLap = com.blib.api.common.perf.v1.BLibPerf.lap(this, "yautja.healing", perfLap);
 
-            // ⚠⚠ A MOB'S HELD ITEM IS NEVER TICKED BY VANILLA, so the combi stick's extend/retract has to be driven
-            // from here — otherwise a stick given to a yautja stays collapsed and the throw goal refuses it forever.
+            // A mob's held item is never ticked by vanilla, so the combi stick's extend/retract is driven here.
             if (getMainHandItem().getItem() instanceof CombiStickItem) {
                 CombiStickItem.tickState(getMainHandItem(), level(), this, true);
             }
 
-            // Draws this mob's own BLib path as particles for any player who ran /avp_predator debug path on.
-            // ⚠ Each mob draws itself, which is why there is no server-tick event hook and no registry of
-            // navigating entities to keep in sync. Costs one empty-set test per tick when nobody is watching.
+            // Draws this mob's BLib path as particles for players with /avp_predator debug path on. Costs one empty-set
+            // test per
+            // tick when nobody is watching.
             perfLap = com.blib.api.common.perf.v1.BLibPerf.lap(this, "yautja.combistick", perfLap);
             PredatorPathDebug.draw(this, getPathNavigator());
             PredatorPathDiagnostics.tick(this);
@@ -3309,21 +2902,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * Counts airtime on BOTH sides.
-     * <p>
-     * ⚠ Not server-only and not synced: the client simulates {@code onGround} for tracked entities perfectly well, and
-     * a synced counter would cost a packet per tick of every jump to tell the client something it can see.
-     */
-    /**
-     * Airtime that counts as a real jump or fall when it ends.
-     * <p>
-     * ⚠⚠ Oct 5 - [stated] "they seem to jump around alot going up normal one block heights. so it makes it hard to tell
-     * if they are just stepping up or jumping". The JUMP clip already waited for four airborne ticks
-     * (YautjaBodyState.AIRBORNE_TICKS_FOR_JUMP), but a LANDING was any airtime at all - so the one-tick bump of an
-     * ordinary step-up, or the client briefly losing onGround on uneven ground, played the land clip and read as a hop.
-     * The same four ticks now gate both, so a step is a walk and only something the yautja actually jumped or fell from
-     * lands.
-     * </p>
+     * Airtime that counts as a real jump or fall when it ends; shorter airtime (a step-up, a briefly lost onGround) is
+     * not a landing. Matches the jump clip's YautjaBodyState.AIRBORNE_TICKS_FOR_JUMP. Counted on both sides, unsynced:
+     * the client sees onGround itself.
      */
     private static final int MIN_AIRBORNE_TICKS_FOR_LANDING = 4;
 
@@ -3348,11 +2929,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * Eases the body pitch toward the direction of travel while swimming, and back to level otherwise.
-     * <p>
-     * The angle is the actual movement vector, not the look direction — a yautja diving after prey is looking at the
-     * prey, and its body should follow where it is GOING. Below the movement floor the last angle is held rather than
-     * reset, so treading water does not snap it flat.
+     * Eases the body pitch toward the direction of travel while swimming, and back to level otherwise. Uses the
+     * movement vector, not the look direction; below the movement floor the last angle is held so treading water does
+     * not snap it flat.
      */
     private void updateSwimPitch() {
         var target = 0.0F;
@@ -3376,29 +2955,14 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         clientSwimPitch += (target - clientSwimPitch) * SWIM_PITCH_SMOOTHING;
     }
 
-    /**
-     * Plays the locomotion clip that matches how the yautja is actually moving, once per change.
-     * <p>
-     * Client-side because that is where Az commands are dispatched, and because every input is already there — see
-     * {@link YautjaBodyState} for why none of this needs syncing.
-     */
     /** The player tick a morph copy last advanced on; see {@link #tickAsMorph}. */
     private int lastMorphTick = Integer.MIN_VALUE;
 
     /**
-     * ReMorphed / Walkers: drives a MORPH COPY of this yautja from the player wearing it.
-     * <p>
-     * [stated] Oct 23 - morphs into our models did not animate. Walkers keeps a client-side copy of the mob and draws
-     * it on the player, but it never TICKS that copy - and a yautja chooses its walk, run, jump and land clips inside
-     * its own client tick (YautjaBodyState, from how far it moved since the last tick). So the copy chose nothing and
-     * slid along in whatever pose it started in.
-     * </p>
-     * <p>
-     * Called by {@code WalkersShapeAnimations} every frame Walkers draws the copy; only the frames that open a NEW
-     * player tick do anything, so the copy advances exactly once per tick like a real yautja. It moves the copy to the
-     * player (previous tick and this one), keeps the airborne counters the jump and land clips read, and then runs the
-     * same clip choice a real yautja runs. A real yautja never reaches this: Walkers only hands it its own copies.
-     * </p>
+     * ReMorphed / Walkers: drives a morph copy of this yautja from the player wearing it. Walkers never ticks its copy,
+     * and the yautja picks its locomotion clips in its own client tick, so without this the copy never animates. Called
+     * every frame Walkers draws the copy; only the first frame of each player tick moves it to the player, updates the
+     * airborne counters and runs the clip choice. A real yautja never reaches this.
      */
     public void tickAsMorph(net.minecraft.world.entity.player.Player player) {
         if (player.tickCount == lastMorphTick) {
@@ -3417,6 +2981,10 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         dispatchBodyAnimations();
     }
 
+    /**
+     * Plays the locomotion clip matching how the yautja is actually moving, once per change. Client-side, where Az
+     * commands dispatch and every input is already known (see {@link YautjaBodyState}).
+     */
     private void dispatchBodyAnimations() {
         var state = YautjaBodyState.select(this);
 
@@ -3436,7 +3004,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             case CRAWL -> animationDispatcher.crawl();
             case CLIMB_SLOW -> animationDispatcher.climbSlow();
             case CLIMB_FAST -> animationDispatcher.climbFast();
-            // ⚠ Two idle clips; each yautja keeps to one, chosen from its id so it does not flick between them.
+            // Two idle clips; each yautja keeps to one, chosen from its id.
             case CLIMB_IDLE -> {
                 if ((getId() & 1) == 0) {
                     animationDispatcher.climbIdleLeft();
@@ -3450,11 +3018,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * Plays the caster clip that matches the synced state, once per change.
-     * <p>
-     * The five clips touch ONLY {@code gCasterMount}, {@code gCasterArm} and {@code gCaster} — not one body bone
-     * appears in any of them — so they ride on their own animation track layered over the body and cannot fight the
-     * walk, the idle or an attack.
+     * Plays the caster clip that matches the synced state, once per change. The caster clips touch only
+     * {@code gCasterMount}, {@code gCasterArm} and {@code gCaster}, so their own track cannot fight the body clips.
      */
     private void dispatchCasterAnimations() {
         var state = getCasterState();
@@ -3484,9 +3049,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         if (!overHalfHealth) {
             setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
 
-            // ⚠ Hung off the EXISTING mask-break rather than re-deriving "health below half", so the roar and
-            // the mask can never disagree about when it happened. YautjaAnimator.showHelmet already hides
-            // gArmorMask once hasMask() is false, so the mask is gone from the model before the clip starts.
+            // Hung off the mask break itself, so the roar and the mask always agree; YautjaAnimator already hides
+            // gArmorMask once
+            // hasMask() is false.
             if (tickCount >= nextRoarTick && level() instanceof ServerLevel serverLevel) {
                 roarUntilTick = tickCount + YautjaRoar.ROAR_TICKS;
                 nextRoarTick = tickCount + YautjaRoar.COOLDOWN_TICKS;
@@ -3499,25 +3064,22 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
     // ---------------------------------------------------------------- Hunter armour stages
 
-    /** [stated] "each loss reduces defence by 15%". */
+    /** A Hunter's defence lost per missing armour piece. */
     private static final double DEFENCE_LOST_PER_PIECE = 0.15;
 
-    // Dec 2 - [stated] "Make it back to where its only the mask thats lost." Yautja no longer shed their leg armour at
-    // 75% health or their chest piece (and shoulder caster) at 25%: the mask at half health (checkMask) is the only
-    // piece that comes off. A Hunter still loses 15% defence with it (huntDefenceScale).
+    // Only the mask comes off now (at half health, checkMask); legs and chest stay on. A Hunter still loses 15% defence
+    // with it (huntDefenceScale).
 
     // ---------------------------------------------------------------- Capture and freezing
 
     /**
-     * Nov 30 - [stated] a yautja can only be caught "when they are 15% or under health", and only with the shackles
-     * (PredatorCaptureRules).
+     * A yautja can only be caught at or under this share of health, and only with the shackles (PredatorCaptureRules).
      */
     public static final float CAPTURE_HEALTH = 0.15F;
 
     /**
-     * {@return whether this yautja can never be caught or frozen solid} [stated] "hunters and champions cant be caught
-     * because champions are hunters just a different type. also they cant be frozen solid. they take damage from the
-     * cold but they dont fully freeze."
+     * {@return whether this yautja can never be caught or frozen solid} Hunters and champions: they take cold damage
+     * but never fully freeze.
      */
     public boolean isUncatchable() {
         return isHunter() || getYautjaClass().isChampion();
@@ -3532,19 +3094,10 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private boolean wasFrozenSolid;
 
     /**
-     * Nov 30 - [stated] "a yautja that is frozen can be captured and moved at any health but if they thaw and are over
-     * 15% they break out of the binding". On the tick it thaws:
-     * <ul>
-     * <li>Not shackled: a lead, cord or chain can only hold a yautja while it is frozen ([stated] "only the shackles
-     * can catch yautja"), so it breaks free of all of them, at any health.</li>
-     * <li>Shackled: over 15% it breaks free of everything, shackles included, unless it was already shackled before it
-     * froze (BLib's frozen note). At 15% or under it stays shackled.</li>
-     * </ul>
-     * A yautja inside a cryochamber is saved data, not a live mob, so it never gets here until it is pulled out.
-     * <p>
-     * ⚠ The last-tick flag is not saved. After a reload it starts false, the first tick sees the frozen state and sets
-     * it, and the thaw is caught as normal. A cheap effect lookup per tick.
-     * </p>
+     * On the tick a frozen yautja thaws: unshackled, it breaks free of any lead, cord or chain (only shackles can hold
+     * a thawed yautja); shackled and over 15% health, it breaks free of everything unless it was shackled before it
+     * froze. At 15% or under it stays shackled. The last-tick flag is not saved; after a reload the thaw is still
+     * caught.
      */
     private void checkThaw() {
         if (level().isClientSide) {
@@ -3570,7 +3123,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * {@return the share of its defence a Hunter keeps} — 15% gone per lost piece (legs, mask, chest); 1 for others.
+     * {@return the share of its defence a Hunter keeps} 15% gone per missing piece (legs, mask, chest); 1 for others.
      */
     private double huntDefenceScale() {
         if (!isHunter()) {
@@ -3614,16 +3167,12 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         @NotNull MobSpawnType mobSpawnType,
         @Nullable SpawnGroupData spawnGroupData
     ) {
-        // Nov 23 - the look is rolled from the CLASS (Blooded for a natural spawn: Jungle or Brute body, Jungle / Brush
-        // /
-        // Tiger skin, JH87 / Scout / Heavy armour). ⚠ A /summon's NBT and a spawn egg's SpawnClass are applied AFTER
-        // this (vanilla loads the entity data after finalizeSpawn), so they override this roll rather than being
-        // overwritten by it.
+        // The look is rolled from the class. A /summon's NBT and a spawn egg's SpawnClass load after finalizeSpawn, so
+        // they
+        // override this roll.
         if (!lookFromSave) {
-            // Nov 23 - [stated] "youngbloods are going to spawn where the blooded predator did and it will be a 75 to
-            // 25
-            // ration so youngbloods spawn more commonly than blooded." Natural spawns only - the classic egg, /summon
-            // and the hunt still give what they asked for.
+            // Natural spawns are 75% Youngblood, 25% Blooded. The classic egg, /summon and the hunt give what they
+            // asked for.
             var naturalSpawn = mobSpawnType == MobSpawnType.NATURAL || mobSpawnType == MobSpawnType.CHUNK_GENERATION;
 
             if (naturalSpawn && getYautjaClass() == YautjaClass.BLOODED && random.nextFloat() < NATURAL_YOUNGBLOOD_CHANCE) {
@@ -3633,8 +3182,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             setClassAndRollLook(getYautjaClass());
         }
 
-        // ⚠⚠ NO RANDOM ROLL. His ruling: what spawns is TIER 2, and a spawn egg or /summon produces the same. The
-        // other four tiers exist for the hunting system to place deliberately, not for the world to scatter.
+        // Apply the class's tier attributes and start at full health.
         applyTierAttributes();
         setHealth(getMaxHealth());
 
@@ -3645,9 +3193,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * The worn set every yautja spawns in. Nov 23 audit - its own method because a monster spawner holding a class egg
-     * never calls finalizeSpawn (vanilla skips it once the spawn data holds more than the entity id), so the SpawnClass
-     * path in readAdditionalSaveData has to dress the yautja itself.
+     * The worn set every yautja spawns in. Separate because a monster spawner with a class egg skips finalizeSpawn, so
+     * the SpawnClass path in readAdditionalSaveData dresses the yautja itself.
      */
     private void equipArmour() {
         setItemSlot(EquipmentSlot.HEAD, new ItemStack(PredatorArmorItems.JUNGLE_PREDATOR_HELMET.get()));
@@ -3656,23 +3203,17 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         setItemSlot(EquipmentSlot.FEET, new ItemStack(PredatorArmorItems.JUNGLE_PREDATOR_BOOTS.get()));
     }
 
-    /** Nov 23 - [stated] natural spawns: 75% Youngblood, 25% Blooded. */
+    /** Natural spawns: 75% Youngblood, 25% Blooded. */
     public static final float NATURAL_YOUNGBLOOD_CHANCE = 0.75F;
 
     /**
-     * The weapons and kit it carries, for its tier. Called at spawn, and again when its class changes (a spawn egg's
-     * SpawnClass, or the hunt setting a tier), so a Youngblood never keeps a Blooded's bow.
-     * <p>
-     * Nov 23 - [stated] "young bloods are going to be limited to having the veritanium sword, veritanium axe, the
-     * shuriken, the net, the fire flatchete, and the combistick. now their layouts would only have 1 melee weapon so
-     * sword axe or combi stick. They still have grenades when they need to blast something but dont use it in combat
-     * directly as a sole attack." Unblooded, the rank below, carry the same limited kit. Blooded and up keep the full
-     * Sep 22 loadout ([stated] "blooded still use their current gear for now").
-     * <p>
-     * ⚠ A Youngblood carries no darts, so it has nothing to fight with while swimming (darts were the answer to that).
+     * The weapons and kit it carries, for its tier. Called at spawn and again when its class changes. Unblooded and
+     * Youngblood carry a limited kit (one melee weapon - sword, axe or combi stick - plus shuriken, net and the like,
+     * and grenades only for blasting); Blooded and up get the full loadout. A Youngblood has no darts, so nothing to
+     * fight with while swimming.
      */
     public void rollLoadout() {
-        // Dec 2 - a yautja that has been shackled stays disarmed: nothing hands its weapons back.
+        // A shackled yautja stays disarmed: nothing hands its weapons back.
         if (isDisarmed()) {
             return;
         }
@@ -3705,11 +3246,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             return;
         }
 
-        // 🚨 HIS LOADOUT (Sep 22). Every yautja carries:
-        // ONE melee weapon (in hand) and ONE ranged weapon (in the rack) — tek weapons count as melee or ranged, not
-        // a separate category; the veritanium bow brings arrows. TWO healing items, both of one kind. Darts (for
-        // swimming), nets (outnumbered / to recover), fire pellets (burn cover and wooden obstacles), trip mines and
-        // the chain whip. ⚠ Ammunition is never spent — only needed (Yautja.hasAmmo); healing items ARE spent.
+        // Full loadout: one melee weapon in hand, one ranged in the rack (the bow brings arrows), two healing items,
+        // darts,
+        // nets, fire pellets, trip mines and the chain whip. Ammunition is never spent (hasAmmo); healing items are.
         var melee = MELEE_LOADOUT.get(random.nextInt(MELEE_LOADOUT.size())).get();
         var ranged = RANGED_LOADOUT.get(random.nextInt(RANGED_LOADOUT.size())).get();
 
@@ -3720,9 +3259,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
                 : new ItemStack(ranged)
         );
 
-        // [stated] "The yautja have a chance to spawn with these instead of normal arrows if they have the veritanium
-        // bow
-        // 50/50 chance."
+        // A 50/50 chance of these instead of normal arrows with the veritanium bow.
         if (ranged == PredatorItems.VERITANIUM_BOW.get()) {
             var arrows = random.nextBoolean() ? PredatorItems.VERITANIUM_ARROW.get() : net.minecraft.world.item.Items.ARROW;
 
@@ -3743,11 +3280,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * Dec 1 - the Midnight Clan's kit. [stated] "they would use battleaxe, axe, and sword. they wouldnt use the plasma
-     * ones and they would only use a smart disc or castor if they couldnt reach the enemy. they would probably use the
-     * net". One of those three blades in hand (a Youngblood or Unblooded keeps to the sword or axe, as every Youngblood
-     * does), the smart disc in the rack from Blooded up, the net, its healing, fire pellets for burning through cover,
-     * trip mines from Blooded up, and grenades for blasting a way through. No bow, darts, shuriken, combistick or whip.
+     * The Midnight Clan's kit: one of battleaxe, axe or sword in hand (Youngblood and Unblooded keep to sword or axe),
+     * the smart disc from Blooded up, the net, healing, fire pellets, trip mines from Blooded up, and grenades for
+     * blasting. No bow, darts, shuriken, combistick or whip.
      */
     private void rollCloseInLoadout() {
         var young = getTier().ordinal() <= YautjaTier.YOUNGBLOOD.ordinal();
@@ -3773,7 +3308,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         stockGrenades();
     }
 
-    /** Dec 1 - [stated] the Midnight Clan's blades: "battleaxe, axe, and sword". */
+    /** The Midnight Clan's blades. */
     private static final java.util.List<java.util.function.Supplier<net.minecraft.world.item.Item>> CLOSE_IN_MELEE_LOADOUT = java.util.List
         .of(
             PredatorItems.VERITANIUM_SWORD::get,
@@ -3781,14 +3316,14 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             PredatorItems.BATTLEAXE::get
         );
 
-    /** Dec 1 - a Midnight Youngblood or Unblooded: the sword or the axe, the Youngblood choices less the combistick. */
+    /** A Midnight Youngblood or Unblooded: the sword or the axe. */
     private static final java.util.List<java.util.function.Supplier<net.minecraft.world.item.Item>> CLOSE_IN_YOUNGBLOOD_MELEE_LOADOUT =
         java.util.List.of(
             PredatorItems.VERITANIUM_SWORD::get,
             PredatorItems.VERITANIUM_AXE::get
         );
 
-    /** Nov 23 - [stated] a Youngblood's one melee weapon: "sword axe or combi stick". */
+    /** A Youngblood's one melee weapon. */
     private static final java.util.List<java.util.function.Supplier<net.minecraft.world.item.Item>> YOUNGBLOOD_MELEE_LOADOUT =
         java.util.List.of(
             PredatorItems.VERITANIUM_SWORD::get,
@@ -3796,7 +3331,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             PredatorItems.COMBI_STICK::get
         );
 
-    /** [stated] the melee choices. Suppliers, so nothing touches the item registry before it exists. */
+    /** The melee choices. Suppliers, so nothing touches the item registry before it exists. */
     private static final java.util.List<java.util.function.Supplier<net.minecraft.world.item.Item>> MELEE_LOADOUT = java.util.List.of(
         PredatorItems.VERITANIUM_SWORD::get,
         PredatorItems.VERITANIUM_AXE::get,
@@ -3805,23 +3340,18 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         PredatorItems.PLASMA_SWORD::get
     );
 
-    /** [stated] the ranged choices; the veritanium bow brings arrows with it. */
+    /** The ranged choices; the veritanium bow brings arrows with it. */
     private static final java.util.List<java.util.function.Supplier<net.minecraft.world.item.Item>> RANGED_LOADOUT = java.util.List.of(
         PredatorItems.VERITANIUM_BOW::get,
         PredatorItems.PLASMA_BOW::get,
         PredatorItems.SHURIKEN::get,
         PredatorItems.SMART_DISC::get,
-        // [stated] "the plasma shuriken counts as a ranged weapon even though it fires from the gauntlet." Carried in
-        // the rack, fired from the wrist by YautjaPlasmaShurikenGoal — never drawn into the hand.
+        // The plasma shuriken counts as ranged: carried in the rack and fired from the wrist
+        // (YautjaPlasmaShurikenGoal).
         PredatorItems.PLASMA_SHURIKEN::get
     );
 
-    /**
-     * [stated] "each yautja would have 2 healing items so that means 2 enchanted golden apples or 2 health potion II or
-     * 2 regen potion II". ⚠ Apples stack, so they share one slot; potions do not, so they take two. ⚠ Potions resolved
-     * HERE, at spawn, never in a static field — vanilla's Potions registers itself on first touch.
-     */
-    // ---------------------------------------------------------------- grenades (his Oct 4 ruling)
+    // ---------------------------------------------------------------- grenades
 
     /** An ordinary yautja carries grenades half the time. */
     public static float GRENADE_CHANCE = 0.5F;
@@ -3829,18 +3359,13 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     /** Explosives every Hunter carries for breaching walls. */
     public static int HUNTER_BREACH_GRENADES = 2;
 
-    /** Oct 8 - sticky grenades every yautja carries regardless of the random roll. */
+    /** Sticky grenades every yautja carries regardless of the random roll. */
     public static final int ALWAYS_STICKY_GRENADES = 2;
 
     /**
-     * Gives it its grenades, replacing any it had — called at spawn, and again by the hunt once a Hunter's tier is set,
-     * since the Hunter's kit and the irradiated grenade both depend on it.
-     * <ul>
-     * <li>Ordinary yautja: half the time, 2-3 of one random kind.</li>
-     * <li>Hunters: always — {@link #HUNTER_BREACH_GRENADES} explosives for walls, plus 2-3 of one random kind.</li>
-     * <li>Irradiated is half as likely as the others and only for Elders and Clan Leaders, so a Youngblood never levels
-     * a base.</li>
-     * </ul>
+     * Gives it its grenades, replacing any it had; called at spawn and again by the hunt once a Hunter's tier is set.
+     * Ordinary yautja: half the time, 2-3 of one random kind. Hunters: always {@link #HUNTER_BREACH_GRENADES}
+     * explosives for walls plus 2-3 of one kind. Irradiated is half as likely and only for Elders and Clan Leaders.
      */
     public void stockGrenades() {
         // Slot by slot, so every grenade stack goes whatever its size.
@@ -3850,8 +3375,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             }
         }
 
-        // Oct 8 - [stated] "have it where preds always have sticky grenades": two on every yautja, before the
-        // random roll, so it always has the siege option (YautjaSiege) against prey it cannot climb to.
+        // Two sticky grenades on every yautja, before the random roll, so it always has the siege option (YautjaSiege).
         inventory.addItemStack(
             new ItemStack(
                 com.predator.common.gameplay.item.grenade.YautjaGrenadeItem
@@ -3897,10 +3421,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         return com.predator.common.gameplay.item.grenade.GrenadeKind.IRRADIATED;
     }
 
-    /**
-     * Half the time, one or two of a grenade it was still carrying — [stated] fighting them is how the gear is had. On
-     * top of the loot table's own drops.
-     */
+    /** Half the time, one or two of a grenade it was still carrying, on top of the loot table. */
     private void dropCarriedGrenade() {
         if (random.nextBoolean()) {
             return;
@@ -3916,8 +3437,12 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         }
     }
 
+    /**
+     * Two Healing II potions; potions do not stack, so they take two slots. Resolved here, never in a static field,
+     * since vanilla's Potions registers itself on first touch.
+     */
     private java.util.List<ItemStack> healingLoadout() {
-        // [stated] Oct 24/25 - no regeneration items of any kind: every yautja carries two Healing II potions.
+        // No regeneration items: every yautja carries two Healing II potions.
         return java.util.List.of(
             potion(net.minecraft.world.item.alchemy.Potions.STRONG_HEALING),
             potion(net.minecraft.world.item.alchemy.Potions.STRONG_HEALING)
@@ -3937,12 +3462,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * ⚠⚠ THIS USED TO SWAP THE WHOLE NAVIGATION STACK. {@code YautjaNavigationManager} tore out a vanilla
-     * {@code GroundPathNavigation} and put a {@code WaterBoundPathNavigation} in its place every time the yautja went
-     * under, swapping the move control and an attack goal with it. None of that is needed now: BLib's pathfinder
-     * classifies GROUND and WATER inside ONE navigator and hands the movement off to
-     * {@code WaterPathMovementController} on its own. All that is left here is telling vanilla whether to draw and
-     * treat the entity as swimming.
+     * BLib's pathfinder handles ground and water in one navigator and hands off to {@code WaterPathMovementController}
+     * itself, so this only tells vanilla whether to treat the entity as swimming.
      */
     @Override
     public void updateSwimming() {
@@ -3953,8 +3474,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
     @Override
     public void travel(@NotNull Vec3 vec3) {
-        // ⚠ Climbing sets its own delta every tick in YautjaClimb, so the movement system must not add to it.
-        // Falling through to super here would apply gravity underneath the ascent and stall the climb.
+        // Climbing sets its own delta every tick in YautjaClimb; super would add gravity and stall the climb.
         if (isClimbing()) {
             move(MoverType.SELF, getDeltaMovement());
             return;
@@ -3970,9 +3490,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * [stated] his click recordings are "normal sounds predators make when idle or stalking": the clicking while it
-     * stalks — cloaked, or with a target — and the softer idle sounds otherwise. Both pick a random variant each time
-     * (three of each in sounds.json).
+     * Clicking while it stalks (cloaked, or with a target), softer idle sounds otherwise; each picks a random variant.
      */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
@@ -3982,11 +3500,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     }
 
     /**
-     * [stated] his death recordings are "for the non hunter preds". A Hunter makes no death cry of its own: "the
-     * hunters death is the self destruct laugh because when it despawns from death it leaves behind the gauntlet with
-     * the self destruct armed" — the laugh comes from that gauntlet's countdown (see {@link #die}). If the
-     * self-destruct game rule is off there is no countdown and so no laugh, and a Hunter falls back to the ordinary
-     * death cry.
+     * Ordinary yautja have a death cry. A Hunter has none: its gauntlet's self-destruct laugh plays instead (see
+     * {@link #die}); with the self-destruct rule off it falls back to the ordinary cry.
      */
     @Override
     protected @Nullable SoundEvent getDeathSound() {
@@ -3997,7 +3512,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         return PredatorSoundEvents.YAUTJA_DEATH.get();
     }
 
-    /** Taking damage: one of his five pain recordings, cleaned, levelled and quickened. */
+    /** Taking damage: one of five pain sounds. */
     @Override
     protected @Nullable SoundEvent getHurtSound(net.minecraft.world.damagesource.@NotNull DamageSource damageSource) {
         return PredatorSoundEvents.YAUTJA_HURT.get();

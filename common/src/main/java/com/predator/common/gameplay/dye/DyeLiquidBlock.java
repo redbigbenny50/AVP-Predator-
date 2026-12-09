@@ -10,9 +10,8 @@ import net.minecraft.world.level.material.FlowingFluid;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The placed dye liquid. Recolours dyeable blocks it touches - but only when something CHANGES: when the liquid first
- * arrives in a block (spreading or poured) it recolours its six neighbours, and when a neighbour changes (a block
- * placed against the liquid) that one block is checked. A pool that just sits there costs nothing.
+ * The placed dye liquid. Recolours dyeable blocks only on change: when the liquid arrives it recolours its six
+ * neighbours, and when a neighbour changes that one block is checked. A still pool costs nothing.
  */
 public class DyeLiquidBlock extends LiquidBlock {
 
@@ -37,7 +36,7 @@ public class DyeLiquidBlock extends LiquidBlock {
     ) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
 
-        // Only on ARRIVAL: a level change within the same liquid is not new contact.
+        // Only on arrival: a level change within the same liquid is not new contact.
         if (!level.isClientSide && !oldState.is(this)) {
             Dyeables.recolorAround(level, pos, color);
         }
@@ -55,9 +54,8 @@ public class DyeLiquidBlock extends LiquidBlock {
         super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
 
         if (!level.isClientSide) {
-            // ⚠ recolor() is a no-op for anything not dyeable or already this colour, so one liquid cannot loop: the
-            // recolour itself notifies us once, finds the block already our colour, and stops. Two DIFFERENT colours
-            // touching one block could ping-pong it forever - recolorFromLiquid refuses that case.
+            // recolor() is a no-op for a block already this colour, so one liquid cannot loop; recolorFromLiquid
+            // refuses a block touched by two colours, which would ping-pong forever.
             Dyeables.recolorFromLiquid(level, neighborPos, color);
         }
     }

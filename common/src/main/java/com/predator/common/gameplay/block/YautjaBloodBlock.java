@@ -28,19 +28,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A splash of yautja blood — the wounded Hunter's trail.
- * <ul>
- * <li>[stated] "neon green like a glowstick and it glows" — drawn at full brightness (emissive rendering, the magma
- * block's switch) but with a light level of 0: [stated] "treat it like a glow layer so its bright but it doesnt give
- * off light itself".</li>
- * <li>[stated] "like cherry blossom flowers on the ground in thickness" — a flat, petal-thin layer with no collision,
- * on floors, walls or ceilings (the trail climbs cliffs), so it is a face-attached block like a button.</li>
- * <li>[stated] three textures that "will rotate when placed too so its random and rotated random" — {@link #VARIANT}
- * picks the texture and the facing turns it.</li>
- * <li>[stated] "can be bottled" — an empty glass bottle collects it.</li>
- * <li>It dries up {@link #LIFETIME_TICKS} after it is spilled (5 minutes, the time the Hunter waits).</li>
- * </ul>
- * It drops nothing when broken.
+ * A splash of yautja blood, the wounded Hunter's trail. A thin face-attached layer with no collision on floors, walls
+ * or ceilings, drawn emissive but giving no light. {@link #VARIANT} picks one of three textures and the facing turns
+ * it. A glass bottle collects it; it dries up after {@link #LIFETIME_TICKS} and drops nothing.
  */
 public class YautjaBloodBlock extends FaceAttachedHorizontalDirectionalBlock {
 

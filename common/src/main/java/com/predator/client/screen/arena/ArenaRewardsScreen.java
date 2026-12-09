@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-/** Nov 8 - the round-reward editor, at the approved mock's exact positions (arena_rewards_gui.png). */
+/** The round-reward editor, at the approved mock's positions (arena_rewards_gui.png). */
 public class ArenaRewardsScreen extends ArenaScreen<ArenaRewardsMenu> {
 
     public ArenaRewardsScreen(ArenaRewardsMenu menu, Inventory inventory, Component title) {

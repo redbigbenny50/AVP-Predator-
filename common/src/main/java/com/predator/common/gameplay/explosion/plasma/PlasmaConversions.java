@@ -21,30 +21,15 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * What the gauntlet's plasma detonation scorches blocks into at the rim of its crater. [stated] Oct 2: the same
- * data-pack method as avp_human's nuke, so other mods' blocks can be added; anything NOT listed changes exactly as it
- * always did (blackstone).
- * <h2>Files</h2> {@code data/<any namespace>/avp_predator/plasma_conversions/<any name>.json}, reloaded by
- * {@code /reload}. Every file is read; a pack overrides ours by shipping the same path ({@code avp_predator:default}).
- *
- * <pre>
- * { "conversions": [
- *     { "from": "minecraft:stone", "to": "minecraft:cobblestone" },
- *     { "from": "#minecraft:dirt", "to": "minecraft:coarse_dirt" },
- *     { "from": ["#minecraft:sand", "minecraft:sandstone"],
- *       "to": [ { "block": "minecraft:glass", "weight": 3 }, { "block": "minecraft:magma_block", "weight": 1 } ] }
- * ] }
- * </pre>
- *
- * <h2>Which rule wins</h2> An exact block beats a {@code #tag}. Tags are tried in file order, files in name order. The
- * same block listed twice: the later one wins. A block or result from a mod that is not installed is skipped with a
- * warning, so a pack can safely list other mods' blocks.
- * <h2>What stays in code</h2> Which blocks scorch at all - solid ones in the rim band, half of them at random - and the
- * crater itself (air, fire on the floor) are unchanged; this table only decides what a scorched block becomes.
+ * What the plasma detonation scorches rim blocks into, loaded from data packs like avp_human's nuke so other mods'
+ * blocks can be added: {@code data/<ns>/avp_predator/plasma_conversions/*.json}, each a {@code conversions} list of
+ * {@code from} (block, {@code #tag} or list) and {@code to} (block, or weighted {@code block}/{@code weight} list). An
+ * exact block beats a tag; tags go in file order, files in name order; a later duplicate wins. Missing mods' blocks are
+ * skipped with a warning. Unlisted blocks become blackstone. Which blocks scorch at all stays in code.
  */
 public final class PlasmaConversions {
 
-    /** [stated] Oct 2: an unlisted block changes as it always did - the plasma rim scorches it to blackstone. */
+    /** An unlisted block is scorched to blackstone. */
     private static final Block FALLBACK = Blocks.BLACKSTONE;
 
     private static volatile Table table = Table.EMPTY;
@@ -77,9 +62,7 @@ public final class PlasmaConversions {
         Predator.LOGGER.info("[Plasma] Loaded {} block and {} tag conversions", exact.size(), tagged.size());
     }
 
-    /**
-     * Reads one file. Bad entries are logged and skipped; the rest of the file still loads.
-     */
+    /** Reads one file. Bad entries are logged and skipped; the rest of the file still loads. */
     public static FileEntries parse(ResourceLocation file, JsonElement json) {
         var rules = new ArrayList<Rule>();
 
@@ -148,8 +131,7 @@ public final class PlasmaConversions {
                     continue;
                 }
 
-                // ⚠ Kept as a key and tested at blast time: block tags are not bound to blocks yet while data
-                // listeners run, so resolving them here would see every tag empty.
+                // Kept as a key and tested at blast time: tags are not bound yet while data listeners run.
                 tags.add(TagKey.create(Registries.BLOCK, id));
             } else {
                 var block = block(file, index, text);
@@ -211,7 +193,7 @@ public final class PlasmaConversions {
             return null;
         }
 
-        // An absent mod's block: skipped quietly enough to be normal, loudly enough to spot a typo.
+        // An absent mod's block: skipped with a warning so typos are still visible.
         var block = BuiltInRegistries.BLOCK.getOptional(id);
 
         if (block.isEmpty()) {
@@ -284,9 +266,8 @@ public final class PlasmaConversions {
         private final List<TagRule> tagged;
 
         /**
-         * Block -> result, filled on first use. A blast asks about the same few blocks millions of times; tags cannot
-         * change without a reload, and a reload builds a new table, so a cached answer is never stale. Concurrent
-         * because some performance mods tick dimensions on separate threads.
+         * Block to result, filled on first use. A reload builds a new table, so a cached answer is never stale.
+         * Concurrent because some performance mods tick dimensions on separate threads.
          */
         private final Map<Block, Result> resolved = new ConcurrentHashMap<>();
 

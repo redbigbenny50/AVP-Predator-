@@ -7,16 +7,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * What counts as a PLASMA hit — the one place that knows, so a new plasma weapon is one line here.
- * <p>
- * ⚠ No return-value tag up here: that tag is only valid on a method, and on a class it fails the build's javadoc task
- * ("invalid use of @return").
- * <ul>
- * <li>A plasma PROJECTILE landed it: the plasma caster's and hand caster's bolt, the plasma bow's bolt, the plasma
- * shuriken.</li>
- * <li>A MELEE blow with a plasma sword in the attacker's main hand — a player's or a yautja's. (Melee = the attacker is
- * also the direct source; a sword-holder's ARROW is not a plasma hit.)</li>
- * </ul>
+ * What counts as a plasma hit: a plasma projectile (caster bolts, plasma bow bolt, plasma shuriken), or a melee blow
+ * (attacker is also the direct source) with a plasma sword in the main hand. A new plasma weapon is one line here.
  */
 public final class PlasmaDamage {
 

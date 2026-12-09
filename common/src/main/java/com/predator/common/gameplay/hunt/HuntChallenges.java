@@ -11,20 +11,10 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.List;
 
 /**
- * Nov 29 - choosing your own hunts, his Nov 27 rulings:
- * <ul>
- * <li>Unlocked at 2,500 honor and 5 hunts won (kept for good once reached). Then the full-moon hunts can be turned off,
- * and back on at any time.</li>
- * <li>Issue Challenge calls a Hunter of a chosen tier (Youngblood to Clan Leader), or a clan's champion. Tiers open
- * with Jungle Clan rank; [stated] "they can challenge any champion at anytime".</li>
- * <li>A tier challenge stakes 100 honor per tier and pays 1.75x on a win; a champion stakes 200 per tier (Wolf is an
- * Elite: 600) and pays 2.2x. The Hunter's own kill honor is paid on top. A lost challenge loses the stake.</li>
- * <li>Waits: 3 days between tier challenges, 8 between champion challenges.</li>
- * <li>Rep: a won tier challenge pays its tier's hunt rep (150 to 800), a champion 1000; a loss costs 50, a champion
- * loss 100.</li>
- * </ul>
- * The Hunter comes the night it is issued (or the next night, if it is day), straight to the attack: a challenge has no
- * observation days.
+ * Choosing your own hunts, unlocked for good at {@link #UNLOCK_HONOR} honor and {@link #UNLOCK_WINS} hunt wins; then
+ * the full-moon hunts can be toggled. A challenge calls a Hunter of a tier the player's Jungle Clan rank allows, or any
+ * champion. Tier challenges stake 100 honor per rung and pay 1.75x; champions stake 200 per rung and pay 2.2x, with the
+ * kill honor on top. Waits are 3 days (tier) and 8 (champion). The Hunter comes that night, straight to the attack.
  */
 public final class HuntChallenges {
 
@@ -75,7 +65,7 @@ public final class HuntChallenges {
         return Math.round(cost(choice) * (isChampion(choice) ? CHAMPION_PAYOUT : TIER_PAYOUT));
     }
 
-    /** {@return the highest Hunter rung this rank may challenge, -1 for none} — the top of its hunt mix. */
+    /** {@return the highest Hunter rung this rank may challenge, -1 for none} */
     public static int maxRung(ClanRank rank) {
         return switch (rank) {
             case WAR_ENEMY, BLOOD_FEUD -> -1;
@@ -101,10 +91,8 @@ public final class HuntChallenges {
         var last = champion ? entry.lastChampionChallengeDay : entry.lastTierChallengeDay;
         var wait = champion ? CHAMPION_WAIT_DAYS : TIER_WAIT_DAYS;
 
-        // Dec 4 - [stated] "in the challenges menu for yautja the days are 832 instead of 3". The last challenge is
-        // kept as a day number, and the day number goes BACKWARDS whenever the clock is set (/time set night, to bring
-        // the hunter on, puts the world back on day 0). A challenge "made in the future" is one made before the clock
-        // was set back: it counts as made today, so the wait is never longer than the wait itself.
+        // The last challenge is stored as a day number, and setting the clock (/time set) moves the day backwards. A
+        // challenge "in the future" counts as made today, so the wait never exceeds its length.
         if (last > today) {
             return wait;
         }
@@ -113,8 +101,8 @@ public final class HuntChallenges {
     }
 
     /**
-     * Dec 4 - puts a challenge day the clock has fallen behind back on today, so the wait counts down from now instead
-     * of standing at its full length until the clock catches up. {@return whether anything changed}
+     * Moves a challenge day the clock has fallen behind back to today, so the wait counts down from now.
+     * {@return whether anything changed}
      */
     private static boolean settleClock(HuntLedger.Entry entry, long today) {
         var changed = false;
@@ -133,8 +121,8 @@ public final class HuntChallenges {
     }
 
     /**
-     * The overworld's day number - the clock the bounties and clan limits use. ⚠ Not the player's own dimension: a
-     * dimension that keeps its own time gave a different day there and here.
+     * The overworld's day number, the clock bounties and clan limits use. Not the player's dimension, which may keep
+     * its own time.
      */
     public static long today(ServerPlayer player) {
         return player.server.overworld().getDayTime() / 24000L;
@@ -213,8 +201,8 @@ public final class HuntChallenges {
             return;
         }
 
-        // ⚠ Paid now, not on the win: the stake is what a lost challenge loses. (The last argument only marks a
-        // player worthy once they reach it; it is not a floor.)
+        // Paid now, not on the win: a lost challenge loses the stake. (The last argument only marks a player worthy; it
+        // is not a floor.)
         honorLedger.setHonor(player.getUUID(), honor - cost, com.predator.common.config.YautjaHonorConfig.unlockThreshold());
         var called = CHOICES.get(choice);
         entry.challengeClass = called.serializedName();
@@ -281,14 +269,14 @@ public final class HuntChallenges {
 
     // ------------------------------------------------------------------------------------------------ admin
 
-    /** Nov 29 - admin: unlock (or lock again) choosing your own hunts, whatever the player's honor and wins. */
+    /** Admin: unlock (or lock again) choosing your own hunts, whatever the player's honor and wins. */
     public static void setUnlocked(ServerPlayer player, boolean unlocked) {
         var ledger = HuntLedger.get(player.server);
         ledger.entry(player.getUUID()).challengesUnlocked = unlocked;
         ledger.touch();
     }
 
-    /** Nov 29 - admin: the 3 and 8 day waits are cleared. */
+    /** Admin: clears the challenge waits. */
     public static void clearWaits(ServerPlayer player) {
         var ledger = HuntLedger.get(player.server);
         var entry = ledger.entry(player.getUUID());
@@ -297,7 +285,7 @@ public final class HuntChallenges {
         ledger.touch();
     }
 
-    /** Nov 29 - admin: the full-moon hunts on or off, without the unlock. */
+    /** Admin: the full-moon hunts on or off, without the unlock. */
     public static void setAuto(ServerPlayer player, boolean on) {
         var ledger = HuntLedger.get(player.server);
         ledger.entry(player.getUUID()).autoHunt = on;
@@ -305,8 +293,8 @@ public final class HuntChallenges {
     }
 
     /**
-     * Nov 29 - admin: ends the challenge under way (its Hunter leaves). {@return the stake, or -1 if there was none}
-     * With {@code refund} the stake goes back.
+     * Admin: ends the challenge under way (its Hunter leaves). With {@code refund} the stake goes back. {@return the
+     * stake, or -1 if there was none}
      */
     public static int cancel(ServerPlayer player, boolean refund) {
         var ledger = HuntLedger.get(player.server);
@@ -327,13 +315,13 @@ public final class HuntChallenges {
             );
         }
 
-        // ⚠ Through the normal withdraw, so the Hunter (and any squad) leaves and the ledger ends cleanly.
+        // Through the normal withdraw, so the Hunter (and any squad) leaves and the ledger ends cleanly.
         HuntDirector.withdraw(player.server.overworld(), ledger, entry, HuntLedger.Stage.NONE);
         ledger.endHunt(entry);
         return stake;
     }
 
-    /** {@return "moon hunts on, challenge none" style text} — for the hunt status command. */
+    /** {@return "moon hunts on, challenge none" style text for the hunt status command} */
     public static String statusText(ServerPlayer player) {
         var state = hubState(player);
         return "moon hunts " + (state.autoHunt() ? "on" : "off") + ", challenges " + (state.unlocked() ? "unlocked" : "locked")

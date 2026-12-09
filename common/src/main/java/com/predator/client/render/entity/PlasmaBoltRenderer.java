@@ -10,14 +10,9 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Draws the plasma bolt: the X of planes with the cube tip at the front.
- * <h2>The animator is not optional</h2> ⚠ It looks like a bolt needs no animation — the motion is velocity, not a clip.
- * But {@code bolt.fire} carries the model's authored 0.3 scale and the {@code gBolt} Y offset, so without the animator
- * the bolt renders at full size, six blocks long, and floating well clear of the muzzle.
- * <h2>Emissive rather than glow-masked</h2> ⚠ Built lazily, never in a static initialiser. {@code RenderType} touches
- * the render system, and a static block runs whenever the class first loads — which on Fabric is during mod loading,
- * before the render system is up. That exact mistake took the Fabric client down on world load once already, with no
- * crash report, because the failure was below the JVM. See the same note on {@code YautjaRenderer}.
+ * Draws the plasma bolt: the X of planes with the cube tip at the front. The animator is needed: {@code bolt.fire}
+ * carries the model's 0.3 scale and {@code gBolt} Y offset. The emissive render type is built lazily, never in a static
+ * initialiser: on Fabric the class loads before the render system is up.
  */
 public class PlasmaBoltRenderer extends AzEntityRenderer<PlasmaBoltProjectile> {
 
@@ -55,24 +50,7 @@ public class PlasmaBoltRenderer extends AzEntityRenderer<PlasmaBoltProjectile> {
         return emissive;
     }
 
-    /**
-     * Turns the bolt to its TRUE heading — yaw AND pitch.
-     * <p>
-     * [stated] "when fired diagnolly the plasmabolt from the hand caster is sideways its not following the direction
-     * straight of the reticle."
-     * <p>
-     * ⚠⚠ BLib's entity renderer turns a model with YP(180 - yaw) — the LIVING-entity convention — and never applies
-     * pitch. The bolt's yaw is set the PROJECTILE way, atan2(dx, dz) (PlasmaBoltProjectile.launch, and vanilla's own
-     * updateRotation every tick). Worked through against the geo, whose tip is at +Z: that combination points the nose
-     * right going east or west, backwards going north or south (invisible — the X of planes is symmetric), and 90
-     * degrees off on EVERY diagonal: the sideways bolt. The yautja's plasma caster fires the same bolt and had the same
-     * fault.
-     * <p>
-     * The correct turn for a +Z nose and a projectile yaw is YP(yaw) — the nose (0,0,1) goes to (sin yaw, 0, cos yaw),
-     * which IS the flight direction — then XP(-pitch), which tips a +Z nose UP for a positive (upward) projectile
-     * pitch. Both smoothed between ticks.
-     */
-    /** [stated] 30% larger. */
+    /** Visual size multiplier; the hitbox is unchanged. The yautja's shoulder caster fires the same bolt. */
     public static float BOLT_SCALE = 1.3F;
 
     private static final class BoltModelRenderer extends com.blib.api.client.render.v1.entity.model.AzEntityModelRenderer<PlasmaBoltProjectile> {
@@ -98,10 +76,9 @@ public class PlasmaBoltRenderer extends AzEntityRenderer<PlasmaBoltProjectile> {
 
             poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(yaw));
             poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-pitch));
-            // [stated] "please make the projectile larger it seems too small now that im seeing it. make it 30%
-            // larger".
-            // ⚠ Drawn larger only — its hitbox is unchanged. The yautja's shoulder caster fires the same bolt, so its
-            // bolts are 30% larger too.
+            // BLib turns models the living-entity way (180 - yaw, no pitch), which is wrong for a projectile's atan2
+            // yaw and
+            // left diagonal shots sideways. For a +Z nose, YP(yaw) then XP(-pitch) points it along the flight path.
             poseStack.scale(BOLT_SCALE, BOLT_SCALE, BOLT_SCALE);
         }
     }

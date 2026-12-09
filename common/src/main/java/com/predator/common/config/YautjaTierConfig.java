@@ -14,18 +14,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Per-tier stats, overridable from {@code config/avp_predator-tiers.json}.
- * <h2>His ask: "add these tiers and stats to the config so people can change the values"</h2> Every number behind every
- * rank — health, armour, toughness, damage, knockback resistance, caster damage, deflect chance and both hunter
- * bonuses, for all six tiers. A pack that wants tougher or softer predators edits one file.
- * <h2>⚠ JSON and Gson, matching avp_alien</h2> Deliberately the same shape as {@code HiveConfigFile}: same
- * {@code config/} directory, same {@code <mod>-<thing>.json} naming, same "write a fresh file with every value at its
- * default when none exists" behaviour, same Gson. A modpack author who has edited one should find nothing surprising in
- * the other.
- * <h2>⚠⚠ IT WRITES A REAL FILE ON FIRST RUN</h2> With every key and its current value already in it, so it can be found
- * and edited without knowing the schema.
- * <h2>⚠ Defaults live in the ENUM</h2> This only overrides. A missing file, tier or field falls back to the coded
- * value, so a malformed edit costs one number rather than the whole tier and can never stop the game loading.
+ * Per-tier yautja stats, overridable from {@code config/avp_predator-tiers.json} (JSON via Gson, like avp_alien's
+ * {@code HiveConfigFile}). The file is written with every default on first run. Defaults live in the tier enum; a
+ * missing or bad file, tier or field falls back to them, so a bad edit costs one number and never stops loading.
  */
 public final class YautjaTierConfig {
 
@@ -35,7 +26,7 @@ public final class YautjaTierConfig {
 
     private static final Map<YautjaTier, TierStats> OVERRIDES = new EnumMap<>(YautjaTier.class);
 
-    /** Nov 23 - [stated] "champions have a 15% bonus to their tier". */
+    /** Champions get 15% on top of their tier. */
     public static final double DEFAULT_CHAMPION_BONUS = 0.15;
 
     private static double championBonus = DEFAULT_CHAMPION_BONUS;
@@ -49,7 +40,7 @@ public final class YautjaTierConfig {
         throw new UnsupportedOperationException();
     }
 
-    /** One tier's numbers. ⚠ A record, so a partially-read tier cannot be half-applied. */
+    /** One tier's numbers. A record, so a partially-read tier cannot be half-applied. */
     public record TierStats(
         double health,
         double armor,
@@ -70,10 +61,8 @@ public final class YautjaTierConfig {
     }
 
     /**
-     * Reads the config, writing defaults first if it does not exist.
-     * <p>
-     * ⚠ Called at mod init, BEFORE any yautja can spawn — attributes are written at spawn, so a config loaded later
-     * would leave every already-loaded predator on the old numbers until its chunk reloaded.
+     * Reads the config, writing defaults first if it does not exist. Called at mod init, before any yautja can spawn:
+     * attributes are written at spawn.
      */
     public static void load() {
         var path = path();
@@ -88,7 +77,7 @@ public final class YautjaTierConfig {
 
             var json = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
 
-            // Nov 23 - absent from a file written before Champions existed; the default stands until it is added.
+            // Absent from files written before Champions existed; the default stands until it is added.
             championBonus = number(json, "champion_bonus", DEFAULT_CHAMPION_BONUS);
 
             for (var tier : YautjaTier.values()) {
@@ -97,16 +86,15 @@ public final class YautjaTierConfig {
                 }
             }
 
-            // Nov 30 - [stated] keep the player's values and add every option an older file is missing.
+            // Keep the player's values and add every option an older file is missing.
             com.blib.api.common.settings.v1.JsonFileSettings.fillMissing(path, defaultsJson());
         } catch (Exception exception) {
-            // ⚠ Swallowed on purpose. A typo in a config file must not stop the game booting — every tier falls back
-            // to its coded defaults, which are the balanced ones.
+            // Swallowed on purpose: a config typo must not stop the game booting. Every tier uses its coded defaults.
             Predator.LOGGER.warn("Could not read {}; using default yautja tier stats.", FILE_NAME, exception);
         }
     }
 
-    /** ⚠ Field by field, so an edit that omits or misspells one key loses only that value. */
+    /** Field by field, so an edit that omits or misspells one key loses only that value. */
     private static TierStats read(JsonObject json, TierStats defaults) {
         return new TierStats(
             number(json, "health", defaults.health()),
@@ -123,7 +111,7 @@ public final class YautjaTierConfig {
         );
     }
 
-    /** ⚠ A value that will not parse falls back rather than throwing — one bad field, one lost number. */
+    /** A value that will not parse falls back rather than throwing. */
     private static double number(JsonObject json, String key, double fallback) {
         if (!json.has(key)) {
             return fallback;
@@ -145,7 +133,7 @@ public final class YautjaTierConfig {
         Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(root));
     }
 
-    /** {@return the config file} - Nov 30, for the settings screen. */
+    /** {@return the config file}, for the settings screen. */
     public static Path configPath() {
         return path();
     }
@@ -186,11 +174,8 @@ public final class YautjaTierConfig {
     }
 
     /**
-     * ⚠ {@code BLibAPI.getGameDirectory()}, the same resolver avp_alien's property file uses — NOT a bare relative
-     * path. It works identically on both loaders and does not assume the working directory.
-     * <p>
-     * ⚠ Loaded at mod INIT, so unlike the hive config it cannot take a {@code MinecraftServer}: tier attributes are
-     * needed before a server exists on the client.
+     * Resolved through {@code BLibAPI.getGameDirectory()}, not a bare relative path, so it works on both loaders. Takes
+     * no {@code MinecraftServer}: tier stats are needed at mod init, before a server exists.
      */
     private static Path path() {
         return BLibAPI.getGameDirectory().resolve(CONFIG_DIR).resolve(FILE_NAME);

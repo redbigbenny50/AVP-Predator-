@@ -7,13 +7,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * Nov 8 - the Tracker Table, to the approved mock: MAP with RANK / TIER beneath it, and the three bounty rows like an
- * enchanting table's (quarry icon, "3 RUNNERS", "+3 HONOR"). A row lights gold under the mouse; with no empty map in
- * the slot the rows show but cannot be taken. Every row label fits its 97px in the vanilla font (measured).
- * <p>
- * Nov 29 - the daily limit: "5 LEFT TODAY" sits right-aligned on the title line (the title ends at x 87, this starts at
- * x 96 or later, so they never touch). At 0 it turns to the warning colour and the rows grey out like they do with no
- * map.
+ * The Tracker Table: MAP with RANK / TIER beneath it, and the bounty rows like an enchanting table's (quarry icon,
+ * runners needed, honor). A row lights gold under the mouse; with no empty map, or no bounties left today, the rows
+ * show but grey out. The daily "N LEFT TODAY" sits right-aligned on the title line and turns to the warning colour at
+ * 0.
  */
 public class TrackerScreen extends StationScreen<TrackerMenu> {
 

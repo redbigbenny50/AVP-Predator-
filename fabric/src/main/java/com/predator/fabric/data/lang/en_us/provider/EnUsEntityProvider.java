@@ -31,7 +31,7 @@ public class EnUsEntityProvider {
         addEntity(builder, PredatorEntityTypes.COMBI_STICK, "Combi Stick");
         addEntity(builder, PredatorEntityTypes.WORSHIPPER, "Worshipper");
         addEntity(builder, PredatorEntityTypes.WORSHIPPER_WARRIOR, "Worshipper Warrior");
-        // Nov 8 - a worshipper is named for its job.
+        // A worshipper is named for its job.
         for (var job : com.predator.common.gameplay.entity.living.worshipper.WorshipperJob.values()) {
             if (job != com.predator.common.gameplay.entity.living.worshipper.WorshipperJob.NONE) {
                 builder.add(
@@ -45,7 +45,7 @@ public class EnUsEntityProvider {
         addEntity(builder, PredatorEntityTypes.VERITANIUM_SPEAR, "Veritanium Spear");
         addEntity(builder, PredatorEntityTypes.XENO_SPEAR, "Xeno Spear");
         addEntity(builder, PredatorEntityTypes.YAUTJA, "Jungle Yautja");
-        // Nov 23 - a yautja is named for its class (Yautja#getTypeName). The Wolf is a Champion, named on its own.
+        // A yautja is named for its class (Yautja#getTypeName); the Wolf, a champion, has its own name.
         builder.add("entity.avp_predator.yautja_jungle.unblooded", "Unblooded Yautja");
         builder.add("entity.avp_predator.yautja_jungle.youngblood", "Youngblood Yautja");
         builder.add("entity.avp_predator.yautja_jungle.blooded", "Blooded Yautja");

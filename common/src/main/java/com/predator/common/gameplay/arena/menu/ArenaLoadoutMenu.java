@@ -16,9 +16,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - the loadout editor (approved mock: arena_loadout_gui.png). The owner's working copy of one loadout: its 32
- * filter-style slots (4 armour, offhand, 9 hotbar, 18 pack), its name and INFINITE AMMO. SAVE writes the working copy
- * to the altar; picking another loadout or NEW starts a fresh working copy. Nothing the player clicks in is ever taken.
+ * The loadout editor: the owner's working copy of one loadout - its 32 filter-style slots (4 armour, offhand, 9 hotbar,
+ * 18 pack), its name and infinite-ammo flag. SAVE writes the copy to the altar; picking another loadout or NEW starts a
+ * fresh copy. Items clicked in are never taken.
  */
 public class ArenaLoadoutMenu extends AbstractContainerMenu {
 

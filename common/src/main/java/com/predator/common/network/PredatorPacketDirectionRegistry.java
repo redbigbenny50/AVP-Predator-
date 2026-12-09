@@ -22,7 +22,7 @@ public class PredatorPacketDirectionRegistry {
     private static final BLibNetworkRegistry REGISTRY = Predator.MOD.registries().createNetworkRegistry();
 
     public static void initialize() {
-        // Nov 8 - the arena screens: their lists out, the loadout name back.
+        // Arena screens: their lists out, the loadout name back.
         REGISTRY.registerPacketDirection(
             new PacketDirection.S2C<>(
                 com.predator.common.network.packet.S2CArenaMenuPayload.TYPE,
@@ -48,9 +48,7 @@ public class PredatorPacketDirectionRegistry {
             new PacketDirection.S2C<>(S2CCloakStatePayload.TYPE, S2CCloakStatePayload.CODEC)
         );
 
-        // ⚠ ONE DIRECTION PER CALL. registerPacketDirection takes a single PacketDirection - passing two is a compile
-        // error, and a MISSING registration is worse: an unregistered payload crashes Fabric at the main entrypoint,
-        // which is exactly how the C2S hand-caster packet broke before.
+        // One direction per call. A missing registration crashes Fabric at the main entrypoint.
         REGISTRY.registerPacketDirection(
             new PacketDirection.S2C<>(S2CCasterChargePayload.TYPE, S2CCasterChargePayload.CODEC)
         );
@@ -63,7 +61,7 @@ public class PredatorPacketDirectionRegistry {
             new PacketDirection.S2C<>(S2CNetStatePayload.TYPE, S2CNetStatePayload.CODEC)
         );
 
-        // Nov 29 - the faction hub's clans page: ask for, and send, honor and hunts won.
+        // Faction hub clans page: request, and the honor and hunts-won reply.
         REGISTRY.registerPacketDirection(
             new PacketDirection.C2S<>(
                 com.predator.common.network.packet.C2SClanHubRequestPayload.TYPE,
@@ -94,7 +92,7 @@ public class PredatorPacketDirectionRegistry {
                 com.predator.common.network.packet.S2CClanHubDataPayload.CODEC
             )
         );
-        // Dec 1 - the Clan History page's record.
+        // Clan History page record.
         REGISTRY.registerPacketDirection(
             new PacketDirection.S2C<>(
                 com.predator.common.network.packet.S2CClanHistoryPayload.TYPE,
@@ -102,7 +100,7 @@ public class PredatorPacketDirectionRegistry {
             )
         );
 
-        // Nov 29 - Veritanium Shackles: which mobs are bound.
+        // Veritanium Shackles: which mobs are bound.
         REGISTRY.registerPacketDirection(
             new PacketDirection.S2C<>(
                 com.predator.common.network.packet.S2CShackleStatePayload.TYPE,
@@ -151,17 +149,16 @@ public class PredatorPacketDirectionRegistry {
         REGISTRY.registerPacketDirection(
             new PacketDirection.C2S<>(C2SToggleGauntletCloakPayload.TYPE, C2SToggleGauntletCloakPayload.CODEC)
         );
-        // ⚠⚠ EVERY PAYLOAD NEEDS A DIRECTION HERE BEFORE ITS HANDLER IS REGISTERED. The hand caster's handler was
-        // added to PredatorServerPacketHandlerRegistry without this line, and on Fabric registering a receiver for an
-        // unregistered payload type is a hard error at the 'main' entrypoint - it took the whole server down, and
-        // every avp_human datagen run with it (Sep 23). NeoForge is more forgiving, which is why it was not seen there.
+        // Every payload needs a direction here before its handler is registered: on Fabric, a receiver for an
+        // unregistered
+        // payload is a hard error at the main entrypoint (NeoForge tolerates it).
         REGISTRY.registerPacketDirection(
             new PacketDirection.C2S<>(
                 com.predator.common.network.packet.C2SHandCasterPayload.TYPE,
                 com.predator.common.network.packet.C2SHandCasterPayload.CODEC
             )
         );
-        // Nov 18 - the shoulder caster: trigger and target up, charge and target down to everyone watching.
+        // Shoulder caster: trigger and target up, charge and target down to everyone watching.
         REGISTRY.registerPacketDirection(
             new PacketDirection.C2S<>(
                 com.predator.common.network.packet.C2SShoulderCasterPayload.TYPE,
@@ -174,14 +171,14 @@ public class PredatorPacketDirectionRegistry {
                 com.predator.common.network.packet.S2CShoulderCasterPayload.CODEC
             )
         );
-        // Nov 21 - who is attacking the shooter, to the shooter: the auto lock's priority and auto fire's only targets.
+        // Who is attacking the shooter, to the shooter: the auto lock's priority and auto fire's only targets.
         REGISTRY.registerPacketDirection(
             new PacketDirection.S2C<>(
                 com.predator.common.network.packet.S2CShoulderCasterThreatsPayload.TYPE,
                 com.predator.common.network.packet.S2CShoulderCasterThreatsPayload.CODEC
             )
         );
-        // Nov 21 - the predMaskHud game rule, to each player.
+        // The predMaskHud game rule, to each player.
         REGISTRY.registerPacketDirection(
             new PacketDirection.S2C<>(
                 com.predator.common.network.packet.S2CMaskHudPayload.TYPE,

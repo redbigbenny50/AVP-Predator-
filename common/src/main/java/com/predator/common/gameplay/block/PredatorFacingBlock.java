@@ -10,10 +10,8 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * A full block with a different face on each side that turns to face whoever places it, like a furnace. The
- * {@code north} face in its model is the FRONT.
- * <p>
- * Rotation and mirroring come from HorizontalDirectionalBlock (checked in the 1.21.1 jar), so a structure placed
- * rotated turns these with it - which the village structures will rely on.
+ * {@code north} face in its model is the front. Rotation and mirroring come from HorizontalDirectionalBlock, so rotated
+ * structures turn it too.
  */
 public class PredatorFacingBlock extends HorizontalDirectionalBlock {
 

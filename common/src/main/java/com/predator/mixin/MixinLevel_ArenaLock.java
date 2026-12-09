@@ -12,9 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 8 - [stated] "Blocks inside above and below the arena cannot be destroyed during the fight" - by mobs too: a
- * zombie at a door, a ravager in the leaves, a wither's body. Players are stopped earlier (their own lock, with its own
- * feedback). Free when no fight is running anywhere.
+ * Blocks inside, above and below a fighting arena cannot be destroyed by mobs either (a zombie at a door, a wither's
+ * body). Players are stopped earlier by their own lock. Free when no fight is running anywhere.
  */
 @Mixin(Level.class)
 public abstract class MixinLevel_ArenaLock {

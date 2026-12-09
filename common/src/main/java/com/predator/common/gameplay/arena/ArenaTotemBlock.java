@@ -27,9 +27,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 8 - an Arena Totem: a 2-tall bone-and-feather staff with a skull. Right-clicked while its altar's border is being
- * chosen, it joins the border (eyes and candle orange); once the arena is complete they burn green. Its lower half is
- * the totem's position.
+ * An Arena Totem: a 2-tall bone-and-feather staff with a skull. Right-clicked while its altar's border is being chosen,
+ * it joins the border (glows orange); once the arena is complete it glows green. The lower half is its position.
  */
 public class ArenaTotemBlock extends HorizontalDirectionalBlock {
 
@@ -60,10 +59,7 @@ public class ArenaTotemBlock extends HorizontalDirectionalBlock {
         builder.add(FACING, HALF, GLOW);
     }
 
-    /**
-     * Nov 21 - [stated] anything with a flame smokes: the candle on the skull burns while the totem glows orange, so it
-     * smokes like a small flame (the green glow has no flame).
-     */
+    /** The skull's candle burns while the totem glows orange, so it smokes like a small flame (green has no flame). */
     @Override
     public void animateTick(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull RandomSource random) {
         super.animateTick(state, level, pos, random);

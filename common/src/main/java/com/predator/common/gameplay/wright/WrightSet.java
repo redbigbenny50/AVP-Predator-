@@ -1,8 +1,6 @@
 package com.predator.common.gameplay.wright;
 
-/**
- * The catalog's sets, in SETS-column order. Each label fits the 71px set button in the vanilla font.
- */
+/** The catalog's sets, in SETS-column order. Each label fits the 71px set button in the vanilla font. */
 public enum WrightSet {
 
     HONOUR("HONOUR"),

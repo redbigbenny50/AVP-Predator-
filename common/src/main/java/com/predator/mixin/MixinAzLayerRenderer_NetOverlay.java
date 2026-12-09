@@ -9,13 +9,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Puts the capture net on everything BLib renders — every Az entity (yautja, and every xenomorph, whose renderers in
- * avp_alien go through this same pipeline) and every Az armour piece on a netted wearer.
- * <p>
- * ⚠⚠ WHY THE VANILLA LAYER NEVER REACHED THEM: {@code NetOverlayLayer} is added to every {@code LivingEntityRenderer}
- * by constructor injection. {@code AzEntityRenderer} extends {@code EntityRenderer} directly — it has no render layers
- * at all — so no Az-rendered mob ever got the overlay. [stated] "net can be used on yautja but doesnt display" and
- * "xenomorphs cant be netted whatsoever". This hooks the pipeline's own layer pass instead, after the mod's layers.
+ * Puts the capture net on everything BLib renders: every Az entity (yautja, xenomorphs) and every Az armour piece on a
+ * netted wearer. {@code AzEntityRenderer} has no vanilla render layers, so {@code NetOverlayLayer} never reaches it;
+ * this hooks the pipeline's own layer pass instead.
  */
 @Mixin(value = AzLayerRenderer.class, remap = false)
 public abstract class MixinAzLayerRenderer_NetOverlay<K, T> {

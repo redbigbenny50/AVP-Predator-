@@ -12,22 +12,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The hand caster's HOLD loop, client side — the second of two separate sounds: [stated] "the charge then the hold
- * loop", the same as the plasma bow's draw then hold.
- * <ul>
- * <li>The server plays the charge sound when the button goes down (HandCasterItem.startCharge).</li>
- * <li>This loop is queued to start {@link HandCasterItem#CHARGE_TICKS} later, when that charge sound has finished and
- * the caster is fully charged, and hums at full volume for as long as the button is held, following the shooter.</li>
- * <li>Released before then, the queued loop never starts at all. Released after, it drops out in a few ticks and the
- * fire sound takes over.</li>
- * </ul>
- * Driven by the charge state the server already broadcasts to everyone tracking the shooter (themselves included), so
- * every nearby player hears it.
+ * The hand caster's hold loop, client side; the server plays the separate charge sound when the button goes down. The
+ * loop is queued to start once the caster is fully charged and hums while the button is held, following the shooter;
+ * released earlier it never starts, released later it fades out in {@code RELEASE_FADE_TICKS} ticks. Driven by the
+ * charge state broadcast to everyone tracking the shooter, so nearby players hear it too.
  */
 public final class CasterChargeLoopSounds {
 
     private static final float VOLUME = 0.9F;
 
+    /** Fade-out length after release, ticks. */
     private static final int RELEASE_FADE_TICKS = 4;
 
     private static final Map<Integer, Loop> LOOPS = new HashMap<>();
@@ -40,8 +34,8 @@ public final class CasterChargeLoopSounds {
     }
 
     /**
-     * From a charge-state packet that knows how long this caster's charge is. Nov 18 - the shoulder caster's caster is
-     * in the gauntlet, not the hand, so the main-hand item cannot say when its charge is full.
+     * From a charge-state packet that knows how long this caster's charge is; the shoulder caster lives in the
+     * gauntlet, so the main-hand item can't say when it is full.
      *
      * @param entityId   the shooter
      * @param charging   whether the button is held
@@ -77,9 +71,8 @@ public final class CasterChargeLoopSounds {
 
         loop = new Loop(entity);
         LOOPS.put(entityId, loop);
-        // ⚠ Queued, not played: it begins once the charge sound has run its course. A released charge stops the
-        // queued instance first, and canPlaySound then refuses it when its turn comes.
-        // [stated] Oct 30 - Quick Charge shortens the charge, so the loop starts when THIS caster is full.
+        // Queued, not played: it begins once the charge is full (Quick Charge shortens it). A release before then
+        // marks it released, and canPlaySound refuses it when its turn comes.
         var delay = delayTicks >= 0
             ? delayTicks
             : entity instanceof net.minecraft.world.entity.LivingEntity living
@@ -117,8 +110,8 @@ public final class CasterChargeLoopSounds {
         private boolean started;
 
         /**
-         * Released and faded, or released while still queued — in which case it never starts, never ticks, and would
-         * otherwise sit in the map forever.
+         * /** Released and faded, or released while still queued (it then never ticks and would sit in the map
+         * forever).
          */
         boolean isFinished() {
             return isStopped() || isReleased() && (!started || releaseTicks >= RELEASE_FADE_TICKS);

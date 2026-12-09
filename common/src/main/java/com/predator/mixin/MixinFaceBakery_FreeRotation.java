@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Nov 20 - bakes the any-angle turn of a {@link FreeElementRotations} element into its quads. Vanilla's
- * {@code applyElementRotation} is called once per vertex, before the blockstate's own rotation, so turning the vertex
- * here lands it exactly where vanilla's single-axis turn would have.
+ * Bakes the any-angle turn of a {@link FreeElementRotations} element into its quads. Vanilla's
+ * {@code applyElementRotation} runs once per vertex, before the blockstate's rotation, so the vertex lands where
+ * vanilla's single-axis turn would have.
  */
 @Mixin(FaceBakery.class)
 public abstract class MixinFaceBakery_FreeRotation {

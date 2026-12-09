@@ -16,10 +16,9 @@ import org.jetbrains.annotations.NotNull;
 /**
  * The disarm screen on a placed, counting gauntlet ({@code wrist_disarm_gui.png}).
  * <p>
- * Top-left: the disarm code, four digits. Right: the live countdown, four panels. Bottom-left: the confirm row — starts
- * 0000, each click adds one (9 wraps to 0), and a panel tints GREEN the moment it matches the code above it. All four
- * green sends the attempt; the server verifies and disarms. Under the panels: "to move bomb shift+rightclick".
- * Positions measured off his section image: code x 10/30/50/70 y 17; countdown x 90/110/130/150 y 34; confirm y 51.
+ * Top-left: the four-digit disarm code. Right: the live countdown. Bottom-left: the confirm row - blank at first, each
+ * click adds one (9 wraps to 0), and a panel turns green when it matches the code above. All four green sends the
+ * attempt; the server verifies. Positions: code x 10/30/50/70 y 17; countdown x 90/110/130/150 y 34; confirm y 51.
  */
 public class GauntletDisarmScreen extends Screen {
 
@@ -48,9 +47,8 @@ public class GauntletDisarmScreen extends Screen {
     private final long deadline;
 
     /**
-     * The confirm row. ⚠ -1 is BLANK, not zero: the panels start empty and the first click on one shows 0, so an
-     * untouched panel never looks like a deliberate 0 ([stated] "i want them to be blank, right now they are all 0s").
-     * A blank panel can never match, so the code is only ever sent once all four have been set.
+     * The confirm row. -1 is blank: the first click shows 0, and a blank panel never matches, so the code is only sent
+     * once all four are set.
      */
     private final int[] confirm = new int[GauntletSelfDestruct.PANELS];
 

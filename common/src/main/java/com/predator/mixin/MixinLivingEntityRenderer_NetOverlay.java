@@ -14,17 +14,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Gives EVERY living-entity renderer the net overlay layer.
- * <h2>⚠⚠ THE CONSTRUCTOR IS THE POINT</h2> Injecting at the TAIL of {@code LivingEntityRenderer}'s constructor means
- * every renderer ever built gets the layer — vanilla mobs, this mod's, and mobs from mods that do not exist yet. There
- * is no registry of renderers to walk and no list to keep up to date, which is the only way "catch any mob from any
- * mod" is achievable at all.
- * <p>
- * The approach is Gigeresque's, and the 1.21.1 signatures were checked against it: {@code LivingEntityRenderer(Context,
- * M, float)} and {@code protected final addLayer(RenderLayer)} both exist unchanged.
- * <p>
- * ⚠ The layer itself costs nothing when nothing is netted — its first line is a set lookup that returns immediately.
- * Adding it to every renderer in the game is only acceptable BECAUSE that early-out is the common case.
+ * Gives every living-entity renderer the net overlay layer by injecting at the TAIL of {@code LivingEntityRenderer}'s
+ * constructor, so mobs from any mod are covered with no list to maintain (Gigeresque's approach). Acceptable only
+ * because the layer returns immediately when nothing is netted.
  */
 @Mixin(LivingEntityRenderer.class)
 public abstract class MixinLivingEntityRenderer_NetOverlay<T extends LivingEntity, M extends EntityModel<T>> {

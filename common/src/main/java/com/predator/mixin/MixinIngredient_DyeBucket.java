@@ -14,21 +14,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 7 - [stated] a dye bucket "can be used as dye in recipes at the cost of one durability".
- * <p>
- * Most recipes ask for an exact dye item, not a tag, so tagging the buckets would miss them. Instead, wherever an
- * ingredient accepts a colour's dye, the dye bucket of that colour is accepted too. Recipes are matched two ways and
- * both need it:
- * <ul>
- * <li>{@code test}: shaped recipes, and anything else that checks stack by stack.</li>
- * <li>{@code getStackingIds}: shapeless recipes, which count items by id through StackedContents and never call test.
- * The bucket's id is added to any ingredient whose ids include a dye.</li>
- * </ul>
- * The bucket comes back with one use less through the loaders' crafting-remainder hooks (see {@link DyeBucketItem}).
- * <p>
- * Cost: test only does extra work when it already returned false AND the stack is a dye bucket - one instanceof for
- * every other item. getStackingIds is cached per ingredient by vanilla; this runs once per ingredient and edits the
- * cached list in place, after which it is a contains() check.
+ * Lets a dye bucket stand in for its colour's dye in any recipe; most recipes ask for an exact dye item, so a tag would
+ * miss them. Both {@code test} (shaped) and {@code getStackingIds} (shapeless, via StackedContents) are covered; the
+ * bucket returns with one use less via the loaders' remainder hooks ({@link DyeBucketItem}). Cheap: one instanceof for
+ * other items, and vanilla caches the stacking ids per ingredient.
  */
 @Mixin(Ingredient.class)
 public abstract class MixinIngredient_DyeBucket {
@@ -39,7 +28,7 @@ public abstract class MixinIngredient_DyeBucket {
             return;
         }
 
-        // ⚠ The probe is a plain dye item, so this cannot recurse into itself.
+        // The probe is a plain dye item, so this cannot recurse into itself.
         if (((Ingredient) (Object) this).test(new ItemStack(DyeItem.byColor(bucket.color())))) {
             cir.setReturnValue(true);
         }
@@ -49,8 +38,8 @@ public abstract class MixinIngredient_DyeBucket {
     private void avp_predator$stackDyeBucket(CallbackInfoReturnable<IntList> cir) {
         IntList ids = cir.getReturnValue();
 
-        // Vanilla and NeoForge both cache a plain, editable IntArrayList here; a mod subclassing Ingredient might hand
-        // back a locked one. Editing that would throw inside the recipe book - so only ever edit a list that allows it.
+        // Vanilla and NeoForge cache an editable IntArrayList here, but a modded Ingredient might return a locked one
+        // and editing that would throw inside the recipe book.
         if (!(ids instanceof it.unimi.dsi.fastutil.ints.IntArrayList)) {
             return;
         }

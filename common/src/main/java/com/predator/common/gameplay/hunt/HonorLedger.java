@@ -17,15 +17,10 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Every player's yautja honor, saved with the world (on the overworld's data storage, so it is one ledger per world
- * whatever dimension the player is in).
- * <p>
- * Per player: the honor total, which advancements have already paid out (so an advancement pays once, ever — even if it
- * is revoked and re-earned), and whether they have become WORTHY. Worthiness is latched the moment honor first reaches
- * the threshold: lowering the threshold later can make more players worthy, raising it never un-marks one.
- * <p>
- * ⚠ Honor is stored as a plain signed int so the faction work can spend it, or take it away for dishonour, without a
- * data migration.
+ * Every player's yautja honor, saved on the overworld's data storage (one ledger per world). Per player: the total,
+ * which advancements have paid out (once ever, even if revoked and re-earned), and whether they are worthy. Worthiness
+ * latches when honor first reaches the threshold; raising the threshold never un-marks anyone. Stored as a signed int
+ * so honor can be spent or taken away.
  */
 public final class HonorLedger extends SavedData {
 
@@ -52,7 +47,7 @@ public final class HonorLedger extends SavedData {
 
         private boolean worthy;
 
-        /** Nov 8 - worshipper trades not yet paid out as honor (one honor per {@code trades_per_honor}). */
+        /** Worshipper trades not yet paid out as honor (one honor per {@code trades_per_honor}). */
         private int trades;
 
         private final Set<String> credited = new HashSet<>();
@@ -71,8 +66,8 @@ public final class HonorLedger extends SavedData {
     }
 
     /**
-     * ⚠ The three-argument factory, as {@code PlasmaDetonationSavedData} explains: the two-argument form is a NeoForge
-     * patch that does not exist in the vanilla jar {@code :common} compiles against, and would crash on Fabric.
+     * The three-argument factory: the two-argument form is a NeoForge patch missing from the vanilla jar
+     * {@code :common} compiles against, and would crash on Fabric.
      */
     public static HonorLedger get(MinecraftServer server) {
         return server.overworld()
@@ -105,8 +100,7 @@ public final class HonorLedger extends SavedData {
         return latchWorthy(entry, threshold);
     }
 
-    /** Debug: sets a player's honor outright. {@return true if that made them worthy} */
-    /** Nov 8 - honor earned by playing, not by an advancement (worshipper level-ups). {@return true if now worthy} */
+    /** Honor earned by playing, not by an advancement (worshipper level-ups). {@return true if now worthy} */
     public boolean add(UUID player, int honor, int threshold) {
         var entry = entry(player);
         entry.honor += honor;
@@ -115,7 +109,7 @@ public final class HonorLedger extends SavedData {
     }
 
     /**
-     * Nov 8 - counts one worshipper trade and pays one honor every {@code every} trades.
+     * Counts one worshipper trade and pays one honor every {@code every} trades.
      *
      * @return true if this trade paid honor
      */
@@ -132,6 +126,7 @@ public final class HonorLedger extends SavedData {
         return true;
     }
 
+    /** Debug: sets a player's honor outright. {@return true if that made them worthy} */
     public boolean setHonor(UUID player, int honor, int threshold) {
         var entry = entry(player);
         entry.honor = honor;

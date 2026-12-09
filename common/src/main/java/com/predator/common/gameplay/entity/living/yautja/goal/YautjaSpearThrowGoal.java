@@ -10,23 +10,16 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Throwing the combi stick at prey it cannot close on.
- * <h2>⚠⚠ IT COSTS THE YAUTJA NOTHING, AND THAT IS DELIBERATE</h2> The projectile is built from a FRESH stack and the
- * yautja's hand is never touched — exactly what vanilla's Drowned does with its trident
- * ({@code new ItemStack(Items.TRIDENT)}, hand slot untouched, verified in bytecode). So a yautja stays visibly armed
- * while throwing, and cannot disarm itself into a helpless melee.
- * <p>
- * ⚠ The thrown spear is NOT catchable by the player — {@code CombiStickProjectile.tryPickup} requires the picker to be
- * the owner. Otherwise standing still near a spear-throwing yautja would be a farm.
- * <h2>Separate from the melee combo</h2> ⚠ His ruling: "spear throw is a different attack". It is not a combo step, so
- * a yautja mid-swipe never accidentally launches its weapon.
+ * Throwing the combi stick at prey it cannot close on. Costs the yautja nothing: the projectile is a fresh stack and
+ * the hand is untouched (as the Drowned does with its trident), so it stays armed. Only the owner can pick the spear
+ * up, so players cannot farm it. A separate attack from the melee combo, so a swipe never launches the weapon.
  */
 public class YautjaSpearThrowGoal extends Goal {
 
-    /** Long. A thrown spear is a punctuation mark, not a rate of fire. */
+    /** Long: a thrown spear is occasional, not a rate of fire. */
     private static final int COOLDOWN_TICKS = 160;
 
-    /** ⚠ Beyond melee reach — inside it the yautja should be using the swipe/stab combo instead. */
+    /** Beyond melee reach; inside it the swipe/stab combo is used instead. */
     private static final double MIN_RANGE = 5.0;
 
     /** The tick the spear is let go on, or -1 when no throw is winding up. */
@@ -65,15 +58,16 @@ public class YautjaSpearThrowGoal extends Goal {
             return;
         }
 
-        // ⚠ A throw in its wind-up: keep facing the target and keep it at range, then let go on the release frame.
+        // Mid wind-up: keep facing the target and keep range, then let go on the release frame.
         if (releaseAtTick >= 0) {
             var mark = yautja.getTarget();
 
             if (mark != null && mark.isAlive()) {
                 yautja.getLookControl().setLookAt(mark, 30.0F, 30.0F);
 
-                // ⚠ HOLD RANGE through the wind-up, as the bow does — otherwise the approach runs it into melee
-                // mid-throw and the clip is cut off by the first swing.
+                // Hold range through the wind-up, as the bow does, or the approach runs into melee and the first swing
+                // cuts the
+                // clip off.
                 yautja.setRangedHoldUntil(yautja.tickCount + 3);
             }
 
@@ -92,8 +86,7 @@ public class YautjaSpearThrowGoal extends Goal {
             return;
         }
 
-        // ⚠ Only while actually holding an EXTENDED stick. A collapsed one has no blades and throwing a baton would
-        // look like the model failed to load.
+        // Only with an extended stick; a collapsed one has no blades.
         var held = yautja.getMainHandItem();
 
         if (!(held.getItem() instanceof CombiStickItem) || !CombiStickItem.stateOf(held).canAttack()) {
@@ -119,30 +112,24 @@ public class YautjaSpearThrowGoal extends Goal {
 
         nextThrowTick = yautja.tickCount + COOLDOWN_TICKS;
 
-        // 🚨 TURN FIRST, THEN THROW. [stated] "i spawn the skeleton behind the yautja holding a combistick. it throws
-        // the combi stick into the wall its facing". The body is snapped round before the wind-up starts, so the arm
-        // cocks toward the target instead of toward the wall.
+        // Turn to the target before the wind-up, so the throw does not go into whatever it was facing.
         com.predator.common.gameplay.entity.living.yautja.ai.YautjaCombat.faceTarget(yautja, target);
         yautja.playAttackAnimation(YautjaAttackAnimation.SPEAR_THROW);
 
-        // 🚨 THE SPEAR LEAVES ON THE CLIP'S RELEASE FRAME, NOT ITS FIRST. [stated] "i dont think its doing the throw
-        // animation or at least one i can tell." It used to spawn on frame 0, before the arm had even gone back, so
-        // the spear was gone before the throw began. Now at half speed the arm cocks overhead and lets go 30 ticks
-        // in — YautjaAttackAnimation.SPEAR_THROW.impactTicks().
+        // The spear leaves on the clip's release frame (YautjaAttackAnimation.SPEAR_THROW.impactTicks()), not frame 0.
         releaseAtTick = yautja.tickCount + YautjaAttackAnimation.SPEAR_THROW.impactTicks();
     }
 
     /** Lets go of the spear, aimed at where the target is NOW. */
     private void release(net.minecraft.world.entity.LivingEntity mark) {
-        // ⚠ FRESH STACK. Using the held one would strip the yautja of its weapon mid-fight.
+        // Fresh stack: using the held one would disarm the yautja.
         var spear = new CombiStickProjectile(
             yautja.level(),
             yautja,
             new ItemStack(PredatorItems.COMBI_STICK.get())
         );
 
-        // ⚠ AIMED AT THE TARGET, not along the yautja's facing. shootFromRotation used to send it wherever the body
-        // pointed, which after a turn mid-wind-up could be well away from what it was throwing at.
+        // Aimed at the target, not along the body's facing, which may have turned mid wind-up.
         var dx = mark.getX() - spear.getX();
         var dy = mark.getY(0.5) - spear.getY();
         var dz = mark.getZ() - spear.getZ();

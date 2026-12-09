@@ -32,11 +32,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A stone skull stand with an iron post, in three sizes. Right-click it holding a xeno skull of its size to mount the
- * skull; right-click with an empty hand to take the skull back. Breaking the stand drops the skull too.
- * <p>
- * The stand itself is a plain baked model; only the mounted skull is drawn by the block entity renderer, turned by
- * {@link #FACING} (the direction the skull looks).
+ * A stone skull stand with an iron post, in three sizes. Right-click with a skull of its size to mount it, with an
+ * empty hand to take it back; breaking the stand drops the skull. Only the skull is drawn by the block entity renderer,
+ * turned by {@link #FACING}.
  */
 public class TrophyStandBlock extends BaseEntityBlock {
 
@@ -143,9 +141,8 @@ public class TrophyStandBlock extends BaseEntityBlock {
         @NotNull Player player,
         @NotNull BlockHitResult hit
     ) {
-        // ⚠ Empty hand only. Vanilla falls through to here from useItemOn's PASS_TO_DEFAULT_BLOCK_INTERACTION with the
-        // item still in hand, so without this check any click with a block or a wrong-size skull would pop the
-        // mounted skull off.
+        // Empty hand only: vanilla falls through here from useItemOn's PASS_TO_DEFAULT_BLOCK_INTERACTION with the item
+        // still in hand, so a click with a block or wrong-size skull would otherwise pop the skull off.
         if (!player.getMainHandItem().isEmpty()) {
             return InteractionResult.PASS;
         }

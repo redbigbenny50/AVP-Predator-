@@ -10,20 +10,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * The AI half of the cloak. {@code TargetingConditions#test} multiplies its follow range by
- * {@code getVisibilityPercent}, so returning zero here means no mob using vanilla targeting can acquire a concealed
- * wearer at any distance.
- * <p>
- * This is deliberately NOT vanilla's invisibility path. Vanilla scales the benefit by armour coverage
- * ({@code 0.7 * armorCover}), which leaves a fully-armoured predator visible at 70% of normal range — useless for a
- * cloak, and backwards besides, since the armour is part of what the field is hiding.
- * <p>
- * ⚠ Two exemptions, both intentional. The {@code avp_predator:cloak_immune} tag lets a mob ignore the field entirely
- * (xenomorphs have no eyes for it to fool; the warden hunts by vibration). And water/rain shorts the field out, which
- * {@link PredatorCloak#isConcealed} already folds in — a wearer standing in the rain is targetable like anyone else.
- * <p>
- * Sculk sensors and shriekers need nothing here: they listen to {@code GameEvent} vibrations, which are emitted
- * regardless of visibility, so they detect a cloaked wearer for free.
+ * The AI half of the cloak: {@code TargetingConditions#test} scales follow range by {@code getVisibilityPercent}, so
+ * returning zero means no mob using vanilla targeting can acquire a concealed wearer. Not vanilla's invisibility path,
+ * which leaves armoured wearers visible. Exempt: mobs in {@code avp_predator:cloak_immune}, and a wearer whose field is
+ * shorted by water or rain ({@link PredatorCloak#isConcealed}). Sculk hears vibrations regardless.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_CloakVisibility {

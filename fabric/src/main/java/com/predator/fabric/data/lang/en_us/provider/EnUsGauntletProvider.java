@@ -4,12 +4,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 
 import java.util.function.Consumer;
 
-/**
- * Gauntlet and keybind strings.
- * <p>
- * ⚠ These were crammed into {@code EnUsItemProvider} alongside the item names, which is not where a container title, an
- * ammunition message or a key label belongs. One provider per concern, as the rest of this package already does.
- */
+/** Gauntlet, game rule and keybind strings. */
 public final class EnUsGauntletProvider {
 
     private EnUsGauntletProvider() {
@@ -31,24 +26,23 @@ public final class EnUsGauntletProvider {
         builder.add("gauntlet.avp_predator.destruct.disarmed", "Self destruct disarmed.");
         builder.add("gauntlet.avp_predator.destruct.disabled", "Destruct is disabled, please enable with gamerule prednuke");
         builder.add("gamerule.prednuke", "Gauntlet self-destruct");
-        // Nov 26 - game rules that had no name and showed as raw keys.
+        // Game rule names, so they do not show as raw keys.
         builder.add("gamerule.predatorCloaking", "Yautja cloaking");
         builder.add("gamerule.predatorCloaking.description", "Whether yautja mobs cloak. Players' cloaking devices are not affected");
         builder.add("gamerule.disableYoungbloodChallenges", "Disable Youngblood Challenges");
         builder.add("gamerule.disableYoungbloodChallenges.description", "Stops new Youngblood Challenge events from appearing");
-        // Nov 29 - reputation messages in chat.
+        // Reputation messages in chat.
         builder.add("gamerule.repnotice", "Reputation messages");
         builder.add("gamerule.repnotice.description", "Whether reputation gains and losses are shown in chat, for every module");
         builder.add("gamerule.arenaBosses", "Arena bosses");
         builder.add("gamerule.arenaBosses.description", "Whether boss mobs can be picked as arena opponents");
-        // Nov 21 - the predator mask's HUD frame.
+        // The predator mask's HUD frame.
         builder.add("gamerule.predMaskHud", "Predator mask HUD");
         builder.add(
             "gamerule.predMaskHud.description",
             "Whether players wearing the predator mask see its HUD frame: compass, pitch gauge and targeting triangle. F1 still hides it."
         );
-        // ⚠ The SAME key and text avp_alien writes for this rule — it is shared between the two mods, so whichever lang
-        // file wins, the screen reads the same.
+        // Same key and text as avp_alien's for this shared rule, so whichever lang file wins reads the same.
         builder.add("gamerule.gunBalancing", "Gun Mod Balancing");
         builder.add("gamerule.disableYautjaHunts", "Disable yautja hunts");
         builder.add(
@@ -124,7 +118,7 @@ public final class EnUsGauntletProvider {
         builder.add("gauntlet.avp_predator.cloak_already_fitted", "A cloak is already fitted to your bracer - press %s to activate");
         builder.add("gauntlet.avp_predator.cloak_fitted", "Fitted to your gauntlet - press %s to activate");
 
-        // Nov 21 - the shoulder caster's targeting modes and stand down, and their HUD readout.
+        // The shoulder caster's targeting modes and stand down, and their HUD readout.
         builder.add("gauntlet.avp_predator.caster.mode.auto_fire", "Auto fire");
         builder.add("gauntlet.avp_predator.caster.mode.auto_target", "Auto target");
         builder.add("gauntlet.avp_predator.caster.mode.off", "Targeting off");
@@ -136,9 +130,8 @@ public final class EnUsGauntletProvider {
         builder.add("gauntlet.avp_predator.caster.hud.ready", "CASTER READY");
         builder.add("gauntlet.avp_predator.caster.hud.stood_down", "STOOD DOWN");
 
-        // ⚠⚠ BLib builds a keybind's NAME as "key.<namespace>.<path>" and its CATEGORY as
-        // "keybind.category.<namespace>.<category>". I had the names and never the category, so the whole
-        // avp_predator section in Controls would have shown the raw string.
+        // BLib names keybind categories "keybind.category.<namespace>.<category>"; without this the Controls section
+        // shows the raw string.
         builder.add("keybind.category.avp_predator.predator", "AVP: Predator");
 
         builder.add("key.avp_predator.open_gauntlet", "Open Gauntlet");
@@ -146,8 +139,7 @@ public final class EnUsGauntletProvider {
         builder.add("key.avp_predator.caster_targeting", "Shoulder Caster Targeting Mode");
         builder.add("key.avp_predator.caster_stand_down", "Shoulder Caster Stand Down");
 
-        // ⚠ Pre-existing gap, not mine: toggle_vision has been registered since before this work and has never had
-        // a name, so it shows as "key.avp_predator.toggle_vision" in Controls today.
+        // toggle_vision is registered elsewhere and needs its name here.
         builder.add("key.avp_predator.toggle_vision", "Toggle Vision Mode");
     };
 }

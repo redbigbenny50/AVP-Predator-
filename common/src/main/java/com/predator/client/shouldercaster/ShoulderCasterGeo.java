@@ -9,20 +9,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Nov 18 - the shoulder caster's model: his {@code shoulder_caster.bbmodel}, exported to a bedrock geo file, read and
- * posed here.
- * <h2>Why it is drawn by hand and not through BLib</h2> BLib animates three kinds of thing - entities, block entities
- * and items - and the shoulder caster is none of them: it is a piece of the hand caster that rides on a player's back
- * while that hand caster sits in a worn gauntlet. Every client needs it on every player in view, posed by a deploy
- * state that comes from the gauntlet and aimed at a target that comes from the network. So the geo file and the
- * animation file are read directly, the pose is worked out here, and {@code ShoulderCasterLayer} draws the quads.
- * <h2>The space everything is worked in</h2> Blockbench's own: pixels, y up, the player facing -z, its left on -x - the
- * numbers he sees in Blockbench. The bedrock file stores pivots and cube origins with x negated and bone rotations with
- * x and y negated (Blockbench's bedrock export), and they are turned back on reading. Rotations apply Z, then Y, then
- * X, about each group's pivot - the same order BLib's {@code RenderUtil.rotateMatrixAroundBone} uses - so a clip that
- * plays on the yautja plays the same way here.
- * <p>
- * Pure Java plus Gson, with no Minecraft types, so the posing can be checked outside the game.
+ * The shoulder caster's model, read from its bedrock geo file and posed here. It is not an entity, block entity or
+ * item, so BLib cannot animate it; {@code ShoulderCasterLayer} draws the quads this produces. Works in Blockbench space
+ * (pixels, y up, facing -z): the bedrock file's negated x (and negated x/y rotations) are turned back on reading, and
+ * rotations apply Z, then Y, then X about each pivot, as BLib does. Pure Java plus Gson, with no Minecraft types, so
+ * posing can be tested outside the game.
  */
 public final class ShoulderCasterGeo {
 

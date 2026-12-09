@@ -5,9 +5,9 @@ import com.blib.api.client.animation.v1.command.AzTarget;
 import com.blib.api.client.animation.v1.command.play_behavior.AzPlayBehaviors;
 
 /**
- * Nov 8 - plays the worshipper clips (animations/entity/worshipper.animation.json). Client side only, like the yautja's
- * dispatcher: the entity calls it from its client tick. Two tracks - the loop the body is in (idle / walk, or the
- * warrior's ready versions), and the action played over it (the spear combo, the throw, the sword, the bow draw).
+ * Plays the worshipper clips (animations/entity/worshipper.animation.json), client side, from the entity's client tick.
+ * Two tracks: the body loop (idle / walk, or the warrior versions) and the action over it (spear swipe and stab, throw,
+ * sword, bow aim).
  */
 public class WorshipperAnimationDispatcher {
 

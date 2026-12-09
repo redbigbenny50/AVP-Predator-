@@ -6,14 +6,8 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Which impact sound a block deserves.
- * <h2>⚠⚠ CLASSIFIED BY VANILLA'S OWN SoundType, NOT BY A BLOCK LIST</h2> Every block already declares what it sounds
- * like, and that declaration is what vanilla uses for footsteps and breaking. Matching on it means a modded copper roof
- * or a stone variant from another mod is classified correctly without anyone updating a list here — and a list of block
- * names would be wrong the day someone adds a block.
- * <p>
- * Anything that is not clearly wood, metal or stone falls to GENERAL — [stated] "if we dont know what type of block it
- * is then it does general".
+ * Which impact sound a block gets, classified by its vanilla SoundType rather than a block list, so modded blocks are
+ * covered automatically. Anything not clearly wood, metal or stone is GENERAL.
  */
 public final class ImpactMaterial {
 
@@ -40,7 +34,7 @@ public final class ImpactMaterial {
         return PredatorSoundEvents.SMART_DISC_HIT_GENERAL.get();
     }
 
-    /** ⚠ Bamboo and cherry are wood despite their own sound types; ladders are wooden too. */
+    /** Bamboo and cherry are wood despite their own sound types; ladders are wooden too. */
     private static boolean isWood(SoundType sound) {
         return sound == SoundType.WOOD
             || sound == SoundType.BAMBOO_WOOD
@@ -49,7 +43,7 @@ public final class ImpactMaterial {
             || sound == SoundType.LADDER;
     }
 
-    /** ⚠ Copper, netherite and chains all read as metal to a thrown blade, whatever vanilla calls them. */
+    /** Copper, netherite and chains all read as metal to a thrown blade. */
     private static boolean isMetal(SoundType sound) {
         return sound == SoundType.METAL
             || sound == SoundType.COPPER
@@ -60,7 +54,7 @@ public final class ImpactMaterial {
             || sound == SoundType.CHAIN;
     }
 
-    /** ⚠ Ore counts as stone: an iron ore block is stone with metal in it, and it breaks like stone. */
+    /** Ore counts as stone. */
     private static boolean isStone(SoundType sound) {
         return sound == SoundType.STONE
             || sound == SoundType.DEEPSLATE

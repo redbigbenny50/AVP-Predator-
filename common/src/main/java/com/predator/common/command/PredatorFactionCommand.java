@@ -23,22 +23,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Nov 29 - admin and single-player tools for the clan reputation and the faction hub: to fix a stuck player, or to show
- * the whole system off quickly (streams, testing). Ops only (cheats on in single player).
- * <ul>
- * <li>{@code /avp_predator faction show <player>} - every clan's rank and rep, honor, today's limits, hunt status.</li>
- * <li>{@code rep <player> <clan|all> set|add <amount>} - change rep (rank messages as usual).</li>
- * <li>{@code rank <player> <clan|all> <rank>} - jump straight to a rank (its starting rep).</li>
- * <li>{@code reset <player>} - every clan back to 0 (Prey) and today's limits cleared.</li>
- * <li>{@code limits <player> reset} - today's trophy sales, altar offerings, trade/defend/worthy rep caps and bounty
- * count start again.</li>
- * <li>{@code challenge <player> unlock|lock|waits|cancel|refund} - challenges open or shut, waits cleared, the current
- * challenge ended (refund gives the stake back).</li>
- * <li>{@code moonhunts <player> on|off} - the full-moon hunts, no unlock needed.</li>
- * <li>{@code demo <player>} - everything open at once for a showcase: Blood Kin with every clan, 10,000 honor,
- * challenges unlocked, no waits, today's limits cleared.</li>
- * </ul>
- * Every change sends the player fresh faction hub numbers, so an open hub shows it at once.
+ * Op tools for clan reputation and the faction hub, to fix a stuck player or show the system off: {@code /avp_predator
+ * faction} show, rep, rank, reset, limits, challenge, moonhunts and demo (Blood Kin with every clan, at least 10,000
+ * honor, challenges open, no waits or limits). Every change refreshes the player's faction hub numbers.
  */
 public final class PredatorFactionCommand {
 

@@ -12,18 +12,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Answers "does this villager actually have a hat?" the way vanilla answers it for itself.
- * <p>
- * A villager's {@code hat} / {@code hat_rim} parts are geometry on EVERY villager; whether anything shows is decided by
- * the textures. {@code VillagerProfessionLayer} reads a {@code villager} section from each texture's {@code .mcmeta}
- * ({@code "hat": "none" | "partial" | "full"}) for the biome TYPE texture and the PROFESSION texture. If either says
- * there is a hat, the hat has pixels and the net should cover it; if both say none (an unemployed plains villager), the
- * hat is invisible and the net must skip it — [stated] "detect if a villager is a farmer or not so you can turn
- * covering that hat layer on or off."
- * <p>
- * Texture paths follow vanilla's own convention:
- * {@code textures/entity/<villager|zombie_villager>/<type|profession>/<key>.png}. Results are cached per texture; the
- * cache is cleared on resource reload beside {@link NetTextureScale}.
+ * Answers whether a villager has a visible hat, the way vanilla does. The hat parts exist on every villager; the
+ * {@code villager} section of the type and profession textures' {@code .mcmeta} decides whether they have pixels. If
+ * neither has a hat the net skips the hat. Results are cached per texture and cleared on resource reload beside
+ * {@link NetTextureScale}.
  */
 public final class VillagerHatMeta {
 
@@ -71,7 +63,7 @@ public final class VillagerHatMeta {
                 .map(VillagerMetaDataSection::getHat)
                 .orElse(VillagerMetaDataSection.Hat.NONE);
         } catch (Exception exception) {
-            // ⚠ Swallowed deliberately: a missing or unreadable texture is one mob's cosmetic problem, not a crash.
+            // Swallowed on purpose: a missing or unreadable texture is a cosmetic problem, not a crash.
             return VillagerMetaDataSection.Hat.NONE;
         }
     }

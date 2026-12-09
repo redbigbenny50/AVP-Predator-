@@ -14,21 +14,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Picked-up gauntlet ammunition goes back into the WORN gauntlet before the main inventory.
- * <h2>⚠ Why {@code Inventory.add(ItemStack)}</h2> Both pickup paths end here: a dropped net is an {@code ItemEntity}
- * ({@code playerTouch} → {@code inventory.add}), and a stuck dart is an {@code AbstractArrow} ({@code tryPickup} →
- * {@code inventory.add(getPickupItem())}). One hook covers both, plus {@code /give}, which is fine — ammo handed to a
- * player who is wearing the launcher belongs in the launcher.
- * <h2>Rules, as he set them</h2> Only while a gauntlet is worn. Partial stacks of the same round are topped up first,
- * then empty ammo slots; whatever does not fit carries on into the main inventory exactly as vanilla would. The cloak
- * slot is never touched, and only items in the {@code gauntlet_ammunition} tag qualify — the same rule the GUI's ammo
- * slots enforce.
- * <p>
- * ⚠ The stack is shrunk IN PLACE. Vanilla's callers read the original count before calling add (for the pickup
- * animation) and check {@code isEmpty()} after, so a partial move behaves like a partial vanilla merge; a full move
- * returns true here so the arrow / item entity is discarded.
- * <p>
- * ⚠ Server only. Pickups are server-side; a client-side add (creative) must not touch the synced component.
+ * Picked-up gauntlet ammunition goes into the worn gauntlet before the main inventory. {@code Inventory.add} covers
+ * both pickup paths (item entities and stuck arrows) and {@code /give}. Partial stacks are topped up first, then empty
+ * ammo slots; the rest carries on as vanilla. Only the {@code gauntlet_ammunition} tag, never the cloak slot. The stack
+ * is shrunk in place, as vanilla's callers expect. Server only.
  */
 @Mixin(Inventory.class)
 public abstract class MixinInventory_GauntletAmmoPickup {
@@ -43,8 +32,8 @@ public abstract class MixinInventory_GauntletAmmoPickup {
             return;
         }
 
-        // Nov 18 - a hand caster loads into the gauntlet (the shoulder caster), but one picked up goes to the
-        // inventory: it is a weapon in its own right, and a player who picks one up may want it in the hand.
+        // A hand caster loads into the gauntlet, but one picked up goes to the inventory: it is a weapon in its own
+        // right.
         if (stack.getItem() instanceof com.predator.common.gameplay.item.HandCasterItem) {
             return;
         }

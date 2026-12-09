@@ -4,10 +4,7 @@ import net.minecraft.world.item.CreativeModeTab;
 
 import java.util.function.Consumer;
 
-/**
- * Nov 9 - the Statues tab: the Mason's forty statues (weapon statues as their iron replica, the approved look), moved
- * out of the blocks tab.
- */
+/** The Statues tab: the Mason's forty statues (weapon statues shown as their iron replica). */
 public class StatuesCreativeModeTabInitializer {
 
     public static final Consumer<CreativeModeTab.Output> OUTPUT_CONSUMER =

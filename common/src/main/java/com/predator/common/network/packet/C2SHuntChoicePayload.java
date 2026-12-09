@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 29 - a choice from the faction hub's hunt box: {@link #TOGGLE_AUTO} turns the full-moon hunts off or on,
+ * A choice from the faction hub's hunt box: {@link #TOGGLE_AUTO} turns the full-moon hunts off or on,
  * {@link #CHALLENGE} issues the challenge {@code choice} (see HuntChallenges.CHOICES). The server checks everything.
  */
 public record C2SHuntChoicePayload(

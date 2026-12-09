@@ -9,14 +9,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Defers a combi stick's damage until the thrust actually lands.
- * <p>
- * <strong>⚠ HEAD and cancellable.</strong> Vanilla applies the whole attack — damage, knockback, durability,
- * enchantments, sweep — inside {@code Player.attack}. Cancelling and re-calling it later is what keeps every one of
- * those behaviours intact; reimplementing the damage would have quietly dropped enchantment effects and mod hooks.
- * <p>
- * <strong>⚠ Registered as a COMMON mixin, not client.</strong> The deferral has to happen on the server or the damage
- * is applied there on time and only the client sees the delay.
+ * Defers a combi stick's damage until the thrust lands. Cancels {@code Player.attack} at HEAD and calls it again later,
+ * so damage, knockback, durability, enchantments and sweep all still apply. A common mixin: the deferral must happen on
+ * the server.
  */
 @Mixin(Player.class)
 public abstract class MixinPlayer_CombiStickDelayedStrike {

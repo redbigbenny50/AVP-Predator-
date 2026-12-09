@@ -12,53 +12,40 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
- * The hand caster's trigger, and the holder's OWN charge sparks, on the client.
+ * The hand caster's trigger and the holder's own charge sparks. Holding attack sends PRESS, letting go sends RELEASE
+ * with the muzzle position, and switching item, dying or opening a screen sends CANCEL.
  * <p>
- * [stated] "the player holds down the left click button and releases to fire" — the ATTACK key while one is held: down
- * sends PRESS, up sends RELEASE (with the barrel tip), letting go of the item / dying / opening a screen sends CANCEL.
- * <p>
- * [stated] "the particles should be where the end of the barrel is the tip of the caster barrel group." — the holder's
- * sparks are drawn HERE, at the tip HandCasterItemRenderer measures from the rendered gBarrel bone each frame, first
- * person or third. The server sends its copy of the sparks to everyone ELSE (HandCasterItem), because it can only know
- * one position and the holder's first-person barrel is somewhere no server could work out. ⚠ Vanilla's own left click
- * is off while one is held — MixinMinecraft_HandCaster.
+ * The server shows the sparks to everyone else; the holder's are drawn here. Vanilla's left click is disabled while one
+ * is held (MixinMinecraft_HandCaster).
  */
 public final class HandCasterClient {
 
-    /** The plasma caster's charge colour and sizes — the same look as its server-side sparks. */
+    /** The plasma caster's charge colour and sizes, matching its server-side sparks. */
     private static final DustParticleOptions CHARGE = new DustParticleOptions(new Vector3f(0.42F, 0.78F, 1.0F), 0.22F);
 
     private static final DustParticleOptions CHARGE_FULL = new DustParticleOptions(new Vector3f(0.42F, 0.78F, 1.0F), 0.32F);
 
-    /**
-     * The bright core of a full charge. ⚠ THIS REPLACES {@code ParticleTypes.END_ROD}, which is what read as white:
-     * END_ROD draws a fixed white sprite and CANNOT be tinted, so no amount of colour work elsewhere would have touched
-     * it. A pale-blue dust can be tinted, and sits between the ice blue and white rather than on white.
-     */
-    /**
-     * The crackle. ⚠ ALSO replaces an untintable vanilla particle - {@code ParticleTypes.ELECTRIC_SPARK} is the other
-     * white in this effect, and like END_ROD it draws a fixed sprite that ignores colour. Kept small and bright so it
-     * still reads as a spark rather than another charge mote.
-     */
+    /** The crackle: tinted dust instead of {@code ELECTRIC_SPARK}, whose fixed white sprite cannot be coloured. */
     private static final DustParticleOptions SPARK = new DustParticleOptions(new Vector3f(0.62F, 0.88F, 1.0F), 0.16F);
 
+    /** The bright core of a full charge: tinted dust instead of {@code END_ROD}, which is always white. */
     private static final DustParticleOptions CHARGE_CORE = new DustParticleOptions(new Vector3f(0.70F, 0.90F, 1.0F), 0.28F);
 
     private static final double SPREAD_START = 0.16D;
 
     private static final double SPREAD_END = 0.05D;
 
-    /** A tip older than this (no frame drew the caster) is not trusted; the server's own muzzle is used instead. */
+    /** The attack key went down while holding a caster and has not been released yet. */
     private static boolean charging;
 
-    /** Charging for real — pressed with shots in it and not cooling down; an empty caster's press is a reload. */
+    /** Charging for real: pressed with shots loaded and not on cooldown. An empty caster's press is a reload. */
     private static boolean sparkling;
 
     private static int chargeTicks;
 
     /**
-     * How far the muzzle sits from the eye, along the player's OWN look basis. ⭐ Tune these three and nothing else to
-     * move the sparks: forward is toward the crosshair, side is toward the caster's arm, up is vertical.
+     * Muzzle offset from the eye along the player's look basis: forward toward the crosshair, side toward the main arm,
+     * up perpendicular to both. Tune these to move the sparks.
      */
     private static final double MUZZLE_FORWARD = 0.62D;
 
@@ -75,34 +62,16 @@ public final class HandCasterClient {
     }
 
     /**
-     * Kept as a no-op so {@code HandCasterItemRenderer} still compiles without change.
-     * <p>
-     * ⚠ The muzzle is computed from the player's own look basis now - see {@link #freshTip}. The renderer's bone matrix
-     * was yaw-dependent and is deliberately no longer trusted for this. If you delete the reporting block in the
-     * renderer, delete this too.
-     * </p>
+     * No-op kept for {@code HandCasterItemRenderer}'s call. The muzzle comes from the look basis instead (see
+     * {@code freshTip}); the bone-matrix tip was wrong at most yaws. Delete with the renderer's call.
      */
     public static void setBarrelTip(Vec3 tip) {
         // Intentionally empty.
     }
 
     /**
-     * Where the muzzle is in the world, right now.
-     * <h2>⚠⚠ WHY THIS NO LONGER USES THE RENDERER'S BONE MATRIX</h2> The tip used to come from the barrel bone,
-     * converted out of view space with {@code camera.rotation()}. That conversion is only correct at ONE yaw - it lined
-     * up facing north and drifted further off screen the further you turned, because a view-space offset rotated by the
-     * camera quaternion does not land where the hand actually is once yaw is involved. Same class of bug as the earlier
-     * one, same symptom of "fine in one direction".
-     * <p>
-     * This builds the point from the player's OWN basis instead: forward is the look vector, side is perpendicular to
-     * it in the horizontal plane, up is perpendicular to both. Rotating with the player is what those vectors ARE, so
-     * the muzzle cannot drift with facing no matter which way you turn - it is direction-independent by construction
-     * rather than by a correction that has to be right.
-     * </p>
-     * <p>
-     * ⚠ It also works identically in first and third person, because it never touches the camera at all - and it needs
-     * no per-frame report from the renderer, so it cannot go stale or be missed on a frame.
-     * </p>
+     * The muzzle's world position, built from the player's own look basis. Unlike the renderer's bone matrix it does
+     * not drift with yaw, is the same in first and third person, and needs no per-frame report.
      */
     private static @Nullable Vec3 freshTip(Minecraft minecraft) {
         var player = minecraft.player;
@@ -182,7 +151,7 @@ public final class HandCasterClient {
         }
     }
 
-    /** The plasma caster's charge sparks — tightening as it charges, still sparkling once full — at the barrel tip. */
+    /** Charge sparks at the muzzle, tightening as the charge builds. */
     private static void spawnChargeSparks(Minecraft minecraft, float progress) {
         var tip = freshTip(minecraft);
 
@@ -194,8 +163,7 @@ public final class HandCasterClient {
     }
 
     /**
-     * The plasma caster's charge sparks at a point. Nov 18 - shared with the shoulder caster, whose muzzle is on the
-     * back rather than in the hand.
+     * The plasma caster's charge sparks at a point. Shared with the shoulder caster, whose muzzle is on the back.
      *
      * @param minecraft the client
      * @param tip       the barrel tip

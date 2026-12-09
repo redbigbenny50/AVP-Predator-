@@ -9,10 +9,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * [stated] veritanium arrows "bypass armor defense". ⚠ On the VICTIM: vanilla builds an arrow's damage source inside
- * AbstractArrow.onHitEntity, where it cannot be changed, so the armour step is skipped here for any damage whose DIRECT
- * entity is a veritanium arrow. Armour points and toughness no longer reduce it; Protection enchantments still do (a
- * separate step). Yautja override this method with their tier armour and repeat the check there.
+ * Veritanium arrows bypass armour. Done on the victim because vanilla builds the arrow's damage source inside
+ * AbstractArrow.onHitEntity: armour and toughness are skipped when the direct entity is a veritanium arrow; Protection
+ * enchantments still apply. Yautja override this with their tier armour and repeat the check.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_VeritaniumArrowArmor {

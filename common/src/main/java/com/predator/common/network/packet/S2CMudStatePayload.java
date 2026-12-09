@@ -9,14 +9,9 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Carries an entity's remaining mud duration to every client tracking it. Zero means "no mud".
- * <p>
- * This packet exists because vanilla will not carry it: mob effects are never broadcast to trackers, so without this
- * the thermal cloak is checking an empty map on the observer's side and mud hides nothing.
- * <p>
- * Sent on a {@link com.predator.common.gameplay.effect.PredatorMud#SYNC_INTERVAL_TICKS} cadence rather than every tick
- * — the client stores an expiry game-time and derives remaining duration on demand, so a second of drift is invisible
- * on an opacity ramp and costs one packet per muddy entity per second instead of twenty.
+ * An entity's remaining mud duration for every client tracking it; zero means no mud. Vanilla never sends mob effects
+ * to trackers. Sent every {@link com.predator.common.gameplay.effect.PredatorMud#SYNC_INTERVAL_TICKS} ticks; the client
+ * stores an expiry time, so the drift is invisible.
  */
 public record S2CMudStatePayload(
     int entityId,

@@ -9,9 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The hand caster's trigger: pressed, released, or abandoned — and, on release, where the barrel's tip really was on
- * the shooter's screen, so the bolt leaves from the barrel they see. The server checks that point
- * (HandCasterItem.release).
+ * The hand caster's trigger: pressed, released, or abandoned, and on release where the barrel tip was on the shooter's
+ * screen, so the bolt leaves from the barrel they see. The server checks that point (HandCasterItem.release).
  */
 public record C2SHandCasterPayload(
     int action,

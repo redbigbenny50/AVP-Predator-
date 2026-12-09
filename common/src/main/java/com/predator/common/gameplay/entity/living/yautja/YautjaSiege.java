@@ -13,23 +13,10 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
- * Oct 8 - WHEN A YAUTJA CANNOT CLIMB TO ITS PREY, IT BRINGS THE FLOOR DOWN.
- * <p>
- * Tester video: a player on a pillar with an overhanging platform; the yautja hopped at the lip again and again until
- * shot, fell, and went straight back to the same face. [stated] "he should have stopped attempting to jump up after it
- * broke and fired his plasma caster through the floor at into the player. Or throw a sticky grenade at the underside of
- * the platform" - and the weapon is "whichever is off cool down".
- * <p>
- * Two failed climbs (a roof it cannot pass, or a hop at a lip) toward the same target within 30 s starts a siege for 20
- * s: climbing stops for that long, and while the target is above it and out of sight, the plasma caster and the grenade
- * goal aim at the block directly under the target's feet instead of at the target. Each weapon keeps its own cooldown,
- * so whichever is ready fires. A siege bolt burns through up to two blocks and carries on; a sticky grenade sticks to
- * the underside and blows the floor out.
- * <p>
- * Same limits as the rest of the yautja's block breaking: only with mobGriefing on, and only blocks it is allowed to
- * break (YautjaPathing.canBreak - the hardness window and the yautja_unbreakable blacklist, so no metal or avp_human
- * industrial blocks). If the floor under the target is something it may not break, there is no siege. Server thread
- * only; state dies with the yautja.
+ * When a yautja cannot climb to its prey, it brings the floor down. Two failed climbs toward the same target within 30
+ * s start a 20 s siege: climbing pauses, and while the target is above and out of sight the plasma caster and the
+ * grenade goal aim at the block under its feet, whichever is off cooldown. Only with mobGriefing on and only for blocks
+ * {@code YautjaPathing.canBreak} allows; if the floor cannot be broken there is no siege. Server thread only.
  */
 public final class YautjaSiege {
 
@@ -50,12 +37,8 @@ public final class YautjaSiege {
     private YautjaSiege() {}
 
     /**
-     * Records a failed climb toward the current target; on the second within the window it starts a siege and stops
-     * climbing for its duration.
-     */
-    /**
-     * Oct 8 - {@return whether a climb toward this target has failed recently, or a siege is running against it} Used
-     * to send the yautja to a grenade spot instead of trying the same climb again.
+     * {@return whether a climb toward this target has failed recently, or a siege is running against it} Used to send
+     * the yautja to a grenade spot instead of trying the same climb again.
      */
     public static boolean hasRecentClimbFailure(Yautja yautja, LivingEntity target) {
         var state = STATES.get(yautja);
@@ -75,6 +58,7 @@ public final class YautjaSiege {
             && now - state.firstFailureTick <= FAILURE_WINDOW_TICKS;
     }
 
+    /** Records a failed climb toward the current target; the second within the window starts a siege. */
     public static void noteClimbFailure(Yautja yautja) {
         var target = yautja.getTarget();
 

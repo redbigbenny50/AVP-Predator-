@@ -17,9 +17,7 @@ import java.util.List;
 
 /**
  * The Wright Table tab in JEI, REI and EMI (through BLib's viewer pages): one page per design, its materials in, the
- * piece out, the Wright Table as the workstation.
- * <p>
- * Built from {@link WrightCatalog}, so every later phase's designs appear here with no change to this class.
+ * piece out. Built from {@link WrightCatalog}, so new designs appear here with no change to this class.
  */
 public final class WrightViewerPages {
 
@@ -38,7 +36,7 @@ public final class WrightViewerPages {
         );
         BLibViewers.registerPages(WrightViewerPages::pages);
 
-        // Nov 7 - the Gatherer Station: per colour, 4 dyes ground in the mortar (250 mb each) fill one bucket.
+        // The Gatherer Station: per colour, 4 dyes ground in the mortar (250 mb each) fill one bucket.
         BLibViewers.registerCategory(
             new ViewerCategory(
                 GATHERER,
@@ -49,7 +47,7 @@ public final class WrightViewerPages {
         );
         BLibViewers.registerPages(WrightViewerPages::gathererPages);
 
-        // Nov 8 - the Armorer Table: its catalog of horse and dog armour, the same page shape as the Wright Table.
+        // The Armorer Table: its catalog of horse and dog armour, the same page shape as the Wright Table.
         BLibViewers.registerCategory(
             new ViewerCategory(
                 ARMORER,
@@ -60,7 +58,7 @@ public final class WrightViewerPages {
         );
         BLibViewers.registerPages(WrightViewerPages::armorerPages);
 
-        // Nov 8 - the Mason Table: the 40 statues (a page per replica for the five weapon statues).
+        // The Mason Table: the statues (a page per replica for the weapon statues).
         BLibViewers.registerCategory(
             new ViewerCategory(
                 MASON,
@@ -70,7 +68,7 @@ public final class WrightViewerPages {
             )
         );
         BLibViewers.registerPages(WrightViewerPages::masonPages);
-        // Nov 8 - setting up an arena.
+        // Setting up an arena.
         info(
             "arena",
             () -> List.of(
@@ -90,7 +88,7 @@ public final class WrightViewerPages {
                 )
             )
         );
-        // Nov 8 - the hearths cook like a campfire.
+        // The hearths cook like a campfire.
         info(
             "hearth_cooking",
             () -> List.of(
@@ -107,7 +105,7 @@ public final class WrightViewerPages {
                 )
             )
         );
-        // Nov 29 - the offering altar takes a cleaned skull for clan reputation.
+        // The offering altar takes a cleaned skull for clan reputation.
         info(
             "offering_altar",
             () -> List.of(new ItemStack(com.predator.common.gameplay.wright.piece.StonePieces.OFFERING_ALTAR.get())),
@@ -120,8 +118,7 @@ public final class WrightViewerPages {
                 Component.literal("An offered skull belongs to the clan: breaking the altar does not give it back.")
             )
         );
-        // Nov 10 - the sacrificial altar binds victims (moved from the sarcophagus, which is storage with a sliding
-        // lid).
+        // The sacrificial altar binds victims.
         info(
             "sacrificial_altar",
             () -> List.of(new ItemStack(com.predator.common.gameplay.wright.piece.StonePieces.byId("sacrificial_altar"))),
@@ -135,7 +132,7 @@ public final class WrightViewerPages {
                 Component.literal("Sneak and right-click with an empty hand to release them. Breaking the altar releases them too.")
             )
         );
-        // Nov 10 - the ovomorph pedestal: the egg goes in, redstone raises it to the sacrifice.
+        // The ovomorph pedestal: the egg goes in, redstone raises it to the sacrifice.
         info(
             "ovomorph_pedestal",
             () -> List.of(new ItemStack(com.predator.common.gameplay.pedestal.PedestalBlocks.OVOMORPH_PEDESTAL.get())),
@@ -155,7 +152,7 @@ public final class WrightViewerPages {
                 )
             )
         );
-        // Nov 8 - furniture that does something.
+        // Furniture that does something.
         info(
             "furniture_uses",
             () -> java.util.stream.Stream.of(
@@ -181,7 +178,7 @@ public final class WrightViewerPages {
                 Component.literal("The incense burner sends up thin wisps and the smoke bowl a slow column of smoke.")
             )
         );
-        // Nov 8 - the dyeable furniture.
+        // The dyeable furniture.
         info(
             "dyeable_furniture",
             () -> com.predator.common.gameplay.wright.piece.StonePieces.ALL.stream()
@@ -221,7 +218,7 @@ public final class WrightViewerPages {
             )
         );
 
-        // Nov 8 - the other workstations' abilities, as info pages on what they use and make.
+        // The other workstations' abilities, as info pages on what they use and make.
         info("metalsmith_sharpening", () -> {
             var stacks = new ArrayList<ItemStack>();
             stacks.add(new ItemStack(com.predator.common.gameplay.wright.WrightBlocks.METALSMITH_TABLE.get()));
@@ -307,8 +304,8 @@ public final class WrightViewerPages {
             )
         );
 
-        // Nov 7 - how skulls and stands are made and used. The cooking recipes themselves show on the furnace and
-        // blast furnace tabs (only when avp_alien is installed, since the heads come from it).
+        // How skulls and stands are made and used. The cooking recipes show on the furnace and blast furnace tabs (only
+        // with avp_alien installed, since the heads come from it).
         BLibViewers.registerInfo(
             new com.blib.api.client.viewer.v1.ViewerInfo(
                 ResourceLocation.fromNamespaceAndPath(Predator.MOD_ID, "info/xeno_skulls"),
@@ -328,7 +325,7 @@ public final class WrightViewerPages {
                 )
             )
         );
-        // Nov 29 - the boss heads and trophies, and what other mob heads and skulls turn into.
+        // The boss heads and trophies, and what other mob heads and skulls turn into.
         BLibViewers.registerInfo(
             new com.blib.api.client.viewer.v1.ViewerInfo(
                 ResourceLocation.fromNamespaceAndPath(Predator.MOD_ID, "info/boss_trophies"),
@@ -360,7 +357,7 @@ public final class WrightViewerPages {
                 )
             )
         );
-        // Nov 29 - Veritanium Shackles.
+        // Veritanium Shackles.
         BLibViewers.registerInfo(
             new com.blib.api.client.viewer.v1.ViewerInfo(
                 ResourceLocation.fromNamespaceAndPath(Predator.MOD_ID, "info/veritanium_shackles"),
@@ -383,7 +380,7 @@ public final class WrightViewerPages {
                 )
             )
         );
-        // Nov 7 - dye buckets, the dye liquid and dye cauldrons.
+        // Dye buckets, the dye liquid and dye cauldrons.
         BLibViewers.registerInfo(
             new com.blib.api.client.viewer.v1.ViewerInfo(
                 ResourceLocation.fromNamespaceAndPath(Predator.MOD_ID, "info/dye_buckets"),

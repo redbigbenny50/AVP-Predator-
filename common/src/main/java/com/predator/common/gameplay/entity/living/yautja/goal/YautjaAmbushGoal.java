@@ -12,21 +12,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The AMBUSH — pass 3. [agreed] "When its target is out of reach or out of sight for a while ... the yautja works out
- * where the target has to come out, places a mine on the wall or floor beside that exit, then backs off somewhere it
- * can watch the exit and waits" — and [stated] "proximity mines(placed on walls or outside doors if the prey hides and
- * to set traps)".
- * <ol>
- * <li>WAIT: the target has been out of sight {@link #HIDDEN_TICKS} and CANNOT be reached. ⚠ "Cannot be reached" is the
- * pathfinder's own verdict (createPath, canReach) — the yautja can break stone, so a target behind breakable walls is
- * simply dug out; the ambush is for the ones it cannot get to: metal, avp_human industrial blocks, a sealed base.</li>
- * <li>GO: the path's END NODE is the closest reachable point to the target — the way out it has to use. The yautja
- * walks there.</li>
- * <li>PLANT: a mine on the floor at that point (YautjaMines — cap, clean-up and mobGriefing all apply).</li>
- * <li>WATCH: it falls back {@link #VANTAGE_DISTANCE} blocks along the way it came — ground it already walked — and
- * holds there, the chase suppressed, until the target shows itself or {@link #WAIT_TICKS} pass. Its cloak is the
- * existing cloak goal's call, unchanged.</li>
- * </ol>
+ * The ambush. When the target has been out of sight {@link #HIDDEN_TICKS} and the pathfinder says it cannot be reached
+ * (breakable walls are simply dug through), the yautja walks to the path's end node (the target's way out), plants a
+ * mine there (YautjaMines rules apply), then falls back {@link #VANTAGE_DISTANCE} blocks along its own path and waits,
+ * chase suppressed, until the target shows itself or {@link #WAIT_TICKS} pass.
  */
 public class YautjaAmbushGoal extends Goal {
 
@@ -84,7 +73,7 @@ public class YautjaAmbushGoal extends Goal {
         return true;
     }
 
-    /** {@return whether an ambush is under way} — other placing goals stand down meanwhile. */
+    /** {@return whether an ambush is under way} Other placing goals stand down meanwhile. */
     public boolean isActive() {
         return phase != Phase.IDLE;
     }
@@ -130,7 +119,7 @@ public class YautjaAmbushGoal extends Goal {
 
         var path = yautja.getNavigation().createPath(target, 0);
 
-        // ⚠ Reachable: no ambush — it will simply go in (breaking what it can).
+        // Reachable: no ambush, it just goes in (breaking what it can).
         if (path == null || path.canReach() || path.getEndNode() == null) {
             return;
         }
@@ -174,7 +163,7 @@ public class YautjaAmbushGoal extends Goal {
     }
 
     private void tickWatching(LivingEntity target) {
-        // It came out — the ambush has done its job; the fight resumes.
+        // It came out (or time ran out): the ambush is over and the fight resumes.
         if (yautja.tickCount > phaseEndTick || yautja.hasLineOfSight(target)) {
             reset();
 

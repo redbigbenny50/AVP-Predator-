@@ -29,11 +29,8 @@ public class PredatorEntityTypes {
     public static final BLibRegistry<EntityType<?>> TYPE_REGISTRY = Predator.MOD.registries().create(BuiltInRegistries.ENTITY_TYPE);
 
     /**
-     * The shoulder caster's bolt.
-     * <p>
-     * Sized to the visible geometry rather than to the model, which is about two blocks long: a hitbox that big would
-     * clip terrain it visually passed and hit things the bolt never touched. The bolt is a point of damage travelling
-     * fast; the planes are the tell, not the weapon.
+     * The shoulder caster's bolt, sized to its visible core rather than the two-block model, which would clip terrain
+     * and hit things the bolt never touched.
      */
     public static final BLibHolder<EntityType<PlasmaBoltProjectile>> PLASMA_BOLT = create(
         "plasma_bolt",
@@ -43,12 +40,7 @@ public class PredatorEntityTypes {
             .updateInterval(1)
     );
 
-    /**
-     * The wrist-bracer dart.
-     * <p>
-     * ⚠ {@code updateInterval(1)} because it flies flat and fast; on the default interval a client sees it teleport
-     * between positions rather than travel.
-     */
+    /** The wrist-bracer dart. {@code updateInterval(1)}: it flies flat and fast, and would otherwise teleport. */
     public static final BLibHolder<EntityType<VeritaniumDartProjectile>> VERITANIUM_DART = create(
         "veritanium_dart",
         EntityType.Builder.<VeritaniumDartProjectile>of(VeritaniumDartProjectile::new, MobCategory.MISC)
@@ -57,7 +49,6 @@ public class PredatorEntityTypes {
             .updateInterval(1)
     );
 
-    /** The gauntlet's fire pellet. Same tracking as the dart: it is small and fast. */
     /** The five yautja grenades share one entity; the thrown item says which it is. */
     public static final BLibHolder<EntityType<com.predator.common.gameplay.entity.projectile.YautjaGrenadeProjectile>> YAUTJA_GRENADE =
         create(
@@ -71,6 +62,7 @@ public class PredatorEntityTypes {
                 .updateInterval(1)
         );
 
+    /** The gauntlet's fire pellet. Same tracking as the dart: it is small and fast. */
     public static final BLibHolder<EntityType<FirePelletProjectile>> FIRE_PELLET = create(
         "fire_pellet",
         EntityType.Builder.<FirePelletProjectile>of(FirePelletProjectile::new, MobCategory.MISC)
@@ -79,10 +71,7 @@ public class PredatorEntityTypes {
             .updateInterval(1)
     );
 
-    /**
-     * The self-destruct's cloud. ⚠ clientTrackingRange 32: the default 5 chunks would send the cloud only to players
-     * inside the crater. The renderer draws it out to max(1200, radius x 10) blocks.
-     */
+    /** The self-destruct's cloud. Tracked out to 32 chunks; the default would reach only players inside the crater. */
     public static final BLibHolder<EntityType<PlasmaCloudEntity>> PLASMA_CLOUD = create(
         "plasma_cloud",
         EntityType.Builder.<PlasmaCloudEntity>of(PlasmaCloudEntity::new, MobCategory.MISC)
@@ -100,7 +89,7 @@ public class PredatorEntityTypes {
             .updateInterval(1)
     );
 
-    /** The whip's lash — the cord in flight during a swing. No collision; it exists so the cord is drawn and hit. */
+    /** The whip's lash, the cord in flight during a swing. No collision; it exists so the cord is drawn and hit. */
     public static final BLibHolder<EntityType<WhipLashEntity>> WHIP_LASH = create(
         "whip_lash",
         EntityType.Builder.<WhipLashEntity>of(WhipLashEntity::new, MobCategory.MISC)
@@ -164,7 +153,7 @@ public class PredatorEntityTypes {
             .sized(0.5F, 0.5F)
     );
 
-    /** Nov 8 - the thrown worshipper spears: the combi stick's flight, each drawn with its own model. */
+    /** The thrown worshipper spears: the combi stick's flight, each drawn with its own model. */
     public static final BLibHolder<EntityType<com.predator.common.gameplay.entity.projectile.SpearProjectile>> VERITANIUM_SPEAR = create(
         "veritanium_spear",
         EntityType.Builder.<com.predator.common.gameplay.entity.projectile.SpearProjectile>of(
@@ -184,8 +173,8 @@ public class PredatorEntityTypes {
     );
 
     /**
-     * Nov 8 - the worshippers. Two types of one class: [stated] the Worshipper egg (occasionally a Chosen) and the
-     * Warrior egg - warriors are their own job, with their own egg. Villager-sized.
+     * The worshippers: two types of one class, the Worshipper (occasionally a Chosen) and the Warrior, each with its
+     * own egg. Villager-sized.
      */
     public static final BLibHolder<EntityType<com.predator.common.gameplay.entity.living.worshipper.WorshipperEntity>> WORSHIPPER = create(
         "worshipper",
@@ -215,8 +204,8 @@ public class PredatorEntityTypes {
     );
 
     /**
-     * Nov 8 - the invisible seat a player rides on a Wright bench, throne or cushion. Never saved - it removes itself
-     * the moment nobody sits on it, so none can pile up.
+     * The invisible seat a player rides on a Wright bench, throne or cushion. Never saved; it removes itself when
+     * empty.
      */
     public static final BLibHolder<EntityType<com.predator.common.gameplay.wright.piece.WrightSeatEntity>> WRIGHT_SEAT = create(
         "wright_seat",

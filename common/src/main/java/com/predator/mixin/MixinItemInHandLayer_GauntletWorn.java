@@ -17,18 +17,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Skips the third-person IN-HAND render of a gauntlet that is being WORN.
- * <p>
- * ⚠ The worn gauntlet is drawn on the arm by {@code GauntletArmLayer}; without this it would also draw a second time
- * hanging off the hand by its {@code thirdperson_*} display transform. A gauntlet in the MAIN hand is not worn and
- * still renders as an ordinary held item.
- * <p>
- * ⚠ When it is NOT worn (main hand, or any non-player holder) the same hook is where the held gauntlet's clips get
- * stopped — {@link GauntletHeldGuard} — because this is the one place in third person that has the holder and the stack
- * together.
- * <p>
- * ⚠ Cancelling at HEAD is safe alongside {@code MixinItemInHandLayer_CombiStickStab}: its push at HEAD is gated on the
- * stack being a combi stick, so for a gauntlet nothing has been pushed when this returns.
+ * Skips the third-person in-hand render of a worn gauntlet: {@code GauntletArmLayer} draws it on the arm. When it is
+ * not worn, this is also where the held gauntlet's clips are stopped ({@link GauntletHeldGuard}). Cancelling at HEAD is
+ * safe with {@code MixinItemInHandLayer_CombiStickStab}, whose push only happens for a combi stick.
  */
 @Mixin(ItemInHandLayer.class)
 public abstract class MixinItemInHandLayer_GauntletWorn {
@@ -55,7 +46,7 @@ public abstract class MixinItemInHandLayer_GauntletWorn {
             return;
         }
 
-        // Not worn: a held gauntlet must not still be running the worn clips — see the guard.
+        // Not worn: a held gauntlet must not still be running the worn clips; see the guard.
         GauntletHeldGuard.stopIfNotWorn(entity, stack);
     }
 }

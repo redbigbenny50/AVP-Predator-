@@ -17,17 +17,10 @@ import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * One of the sixteen dye liquids. It flows like water (same reach, drop-off and speed) but NEVER makes new sources: two
- * sources side by side do not fill the gap, so every block of dye liquid came from a full dye bucket or a crucible.
- * <p>
- * Nov 7 - [stated] it counts as water ("except for infinite water pools"): all 32 dye fluids are in the vanilla
- * {@code minecraft:water} fluid tag, so entities swim and drown in it on both loaders, it puts out fire, hardens
- * concrete powder, makes stone/obsidian against lava and sponges soak it up. Being in the tag does NOT make sources:
- * that is decided only by {@link #canConvertToSource} (verified in the bytecode - vanilla's FlowingFluid and NeoForge's
- * per-state hook both end at this method, and NeoForge's FluidType flag defaults to false).
- * <p>
- * NeoForge needs a FluidType on every fluid; the NeoForge subclasses add it (see {@link DyeFluidFactory}), the same
- * pattern avp_human uses for latex.
+ * One of the sixteen dye liquids. Flows like water but never makes new sources, so every block of it came from a full
+ * dye bucket or a crucible. All 32 dye fluids are in {@code minecraft:water}, so they act as water (swimming, drowning,
+ * fire, concrete, lava) - but sources are decided only by {@link #canConvertToSource}. NeoForge subclasses add the
+ * FluidType (see {@link DyeFluidFactory}).
  */
 public abstract class DyeFluid extends FlowingFluid {
 
@@ -99,11 +92,9 @@ public abstract class DyeFluid extends FlowingFluid {
         @NotNull Fluid fluid,
         @NotNull Direction direction
     ) {
-        // Exactly as water: only something flowing DOWN into it, and never another water-tagged fluid. Nov 8 - this
-        // used
-        // to be "not itself", which let water or another dye colour falling onto a pool overwrite it, and two colours
-        // stacked in a column could keep overwriting each other. Now dye, water and other dyes stay put like water
-        // does; lava falling in is still handled by lava itself (stone/obsidian), because dye counts as water.
+        // As water: only something flowing down into it, and never another water-tagged fluid, so dyes and water
+        // falling
+        // onto a pool do not overwrite it. Lava falling in is handled by lava itself.
         return direction == Direction.DOWN && !fluid.is(net.minecraft.tags.FluidTags.WATER);
     }
 
@@ -112,7 +103,7 @@ public abstract class DyeFluid extends FlowingFluid {
         return TICK_DELAY;
     }
 
-    /** ⚠ The whole point: no infinite sources. */
+    /** No infinite sources. */
     @Override
     protected boolean canConvertToSource(@NotNull Level level) {
         return false;

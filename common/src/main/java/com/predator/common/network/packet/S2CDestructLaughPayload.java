@@ -11,9 +11,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 /**
- * "This self-destruct is still counting, here": sent every few ticks for each counting gauntlet to the players near it.
- * The client starts the 20-second laugh on the first one and keeps it pinned to the gauntlet; when they STOP arriving —
- * disarmed, rule switched off, detonated — it fades the laugh out. [stated] "it would fade out if its disarmed."
+ * Sent every few ticks for each counting self-destruct to nearby players. The client starts the 20-second laugh on the
+ * first and keeps it on the gauntlet; when they stop arriving (disarmed, rule off, detonated) it fades out.
  *
  * @param id           the countdown's id, so two gauntlets counting at once each get their own laugh
  * @param elapsedTicks ticks since the countdown started; a client that only hears about it late does not start the

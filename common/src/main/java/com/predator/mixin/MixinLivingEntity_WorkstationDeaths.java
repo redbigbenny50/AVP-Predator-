@@ -12,14 +12,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Nov 8 - the two workstation abilities that start at a death:
- * <ul>
- * <li>Spirit binding: a dying pet leaves its Pet Totem, and its gear moves into it.</li>
- * <li>Bounties: a kill by a player counts toward their Bounty Map.</li>
- * </ul>
- * ⚠ At the HEAD of {@code dropAllDeathLoot}, not of {@code die}: it only runs once death is certain (NeoForge's death
- * event can cancel {@code die} itself), and it runs BEFORE any equipment or inventory drops - so the pet's gear is
- * moved into the totem rather than dropped as well.
+ * The workstation abilities that start at a death: a dying pet leaves its Pet Totem with its gear, and a player's kill
+ * counts toward their Bounty Map. At the HEAD of {@code dropAllDeathLoot}, once death is certain and before any
+ * equipment drops, so the pet's gear moves into the totem instead of dropping.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_WorkstationDeaths {

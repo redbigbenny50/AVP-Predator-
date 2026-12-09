@@ -9,11 +9,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * What the gauntlet's plasma detonation does to one sampled block. A deliberately simpler cousin of avp_human's nuclear
- * effects: no fallout palette, no ash, no glass. Inside the sphere everything is air; where the crater floor meets
- * intact ground, fire is seeded; at the rim a thin band scorches to blackstone so the edge reads as burnt rather than
- * cut. [stated] "the crater isnt as deep, fire in the crater, no fall off no radiation." What the rim scorches each
- * block into is data-pack JSON since Oct 2 - see {@link PlasmaConversions}.
+ * What the gauntlet's plasma detonation does to one sampled block: air inside the sphere, fire seeded on the crater
+ * floor, and a scorched rim. Simpler than avp_human's nuke: no fallout or radiation. Rim conversions come from
+ * data-pack JSON ({@link PlasmaConversions}), defaulting to blackstone.
  */
 public final class PlasmaDetonationEffects {
 
@@ -61,8 +59,8 @@ public final class PlasmaDetonationEffects {
         }
 
         if (distance > RIM_BAND) {
-            // [stated] Oct 2: WHAT a scorched block becomes comes from data-pack JSON (PlasmaConversions) - unlisted
-            // blocks still go to blackstone. WHICH blocks scorch (solid ones, half of them) stays here, unchanged.
+            // What a scorched block becomes comes from PlasmaConversions (unlisted ones go to blackstone); which blocks
+            // scorch (half of the solid ones) is decided here.
             if (state.isSolidRender(level, pos) && level.random.nextFloat() < 0.5F) {
                 level.setBlock(pos, PlasmaConversions.convert(state, level.random).defaultBlockState(), FLAGS);
                 collapsePortalsAround(level, pos, state);
@@ -71,8 +69,7 @@ public final class PlasmaDetonationEffects {
             return;
         }
 
-        // ⚠ FIRE ON THE CRATER FLOOR. The block below is outside the sphere only at the floor, and fire needs something
-        // solid to sit on; the same test picks the floor out for free.
+        // Fire on the crater floor: only there is the block below outside the sphere, giving fire something to sit on.
         var below = pos.below();
 
         if (
@@ -93,11 +90,8 @@ public final class PlasmaDetonationEffects {
     }
 
     /**
-     * ⚠⚠ THE CARVE USES NO NEIGHBOUR UPDATES, SO WATER NEVER LEARNS THE HOLE EXISTS. {@link #FLAGS} deliberately omits
-     * {@code UPDATE_NEIGHBORS} — a 48-block-wide carve that updated every neighbour would stall the server — but that
-     * also left an underwater crater as a permanent air pocket with an ocean sitting on top of it. Ticking just the
-     * fluids that touch a newly emptied block is enough: vanilla's flow then cascades on its own, filling the crater
-     * over the following seconds, and nothing is ticked that was not already at the boundary.
+     * {@link #FLAGS} skips neighbour updates (a full carve with them would stall the server), so water would never fill
+     * the crater. Ticking just the fluids touching a newly emptied block lets vanilla's flow cascade on its own.
      */
     private static void wakeAdjacentFluid(ServerLevel level, BlockPos pos) {
         for (var direction : Direction.values()) {
@@ -145,10 +139,8 @@ public final class PlasmaDetonationEffects {
     }
 
     /**
-     * Oct 31 - FLAGS skips neighbour updates (so the crater does not cascade), which also meant a nether portal whose
-     * obsidian frame was scorched or blown away at the edge of the blast was never told and stayed hanging. Only for
-     * obsidian - the only frame block - the portal next to it gets the normal update and collapses, as it would if a
-     * player broke the frame. Same fix as avp_human's quarry.
+     * With no neighbour updates, a nether portal whose obsidian frame was blown away would stay hanging, so obsidian
+     * alone gets the normal update and the portal collapses. Same fix as avp_human's quarry.
      */
     private static void collapsePortalsAround(
         net.minecraft.world.level.Level level,

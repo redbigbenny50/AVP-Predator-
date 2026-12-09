@@ -24,11 +24,10 @@ public class PredatorMobEffects {
     /** Applied by the yautja roar. See RoarStunEffect. */
     private static final BLibHolder<MobEffect> ROAR_STUN = create("roar_stun", RoarStunEffect::new);
 
-    /** ⚠ Same shape as the two below — the backing Holder, which is what MobEffectInstance takes. */
     /** A yautja's second wind when the odds turn. See AdrenalineRushEffect. */
     private static final BLibHolder<MobEffect> ADRENALINE_RUSH = create("adrenaline_rush", AdrenalineRushEffect::new);
 
-    /** Frozen solid — the stand-in used only without avp_human (see FreezeBridge). */
+    /** Frozen solid: the stand-in used only without avp_human (see FreezeBridge). */
     private static final BLibHolder<MobEffect> FROZEN_SOLID = create(
         "frozen_solid",
         com.predator.common.gameplay.effect.FrozenSolidStandInEffect::new

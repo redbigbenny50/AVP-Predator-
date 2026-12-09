@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Nov 8 - the Metalsmith's edge adds its damage where vanilla adds enchantment damage. Both melee paths call this:
- * {@code ServerPlayer.getEnchantedDamage} and {@code Mob.doHurtTarget} (checked in their bytecode).
+ * The Metalsmith's edge adds its damage where vanilla adds enchantment damage. Both melee paths call this:
+ * {@code ServerPlayer.getEnchantedDamage} and {@code Mob.doHurtTarget}.
  */
 @Mixin(EnchantmentHelper.class)
 public abstract class MixinEnchantmentHelper_SharpEdge {

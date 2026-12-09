@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.List;
 
 /**
- * Nov 8 - the Metalsmith's edge on any item: a player's hit wears it down (where vanilla wears the weapon), and every
- * honed item shows "Sharpened +2 (87 hits)" under its name. A mixin because the edge goes on other mods' weapons too.
+ * The Metalsmith's edge on any item: a player's hit wears it down (where vanilla wears the weapon), and every honed
+ * item shows "Sharpened +2 (87 hits)" under its name. A mixin because the edge goes on other mods' weapons too.
  */
 @Mixin(ItemStack.class)
 public abstract class MixinItemStack_SharpEdge {

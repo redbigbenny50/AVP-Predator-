@@ -9,11 +9,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The catalog tables. Nov 8 - the Armorer (mount armour) and later the Mason (statues) reuse the Wright Table's block
- * entity, menu and screen: [stated] the Armorer is "a GUI with recipe list, like the Wright catalog". Only the list of
- * designs, the sets, the craft time and the menu type differ.
- * <p>
- * The kind is never saved: a table's block decides it, so a table can never end up holding another table's run.
+ * The catalog tables: the Armorer (mount armour) and Mason (statues) reuse the Wright Table's block entity, menu and
+ * screen; only the designs, sets, craft time and menu type differ. The kind is never saved: the table's block decides
+ * it.
  */
 public enum CatalogKind {
 
@@ -35,7 +33,7 @@ public enum CatalogKind {
         return index >= 0 && index < designs.size() ? designs.get(index) : null;
     }
 
-    /** Ticks to make one design: Wright 3 s, Armorer 20 s (the approved mock's TIME 20S). */
+    /** Ticks to make one design: Wright 3 s, Mason 5 s, Armorer 20 s. */
     public int craftTicks() {
         return switch (this) {
             case WRIGHT -> WrightCatalog.CRAFT_TICKS;
@@ -71,8 +69,8 @@ public enum CatalogKind {
     }
 
     /**
-     * Nov 8 - {@code design}'s costs with the chosen statue replica (the Mason's STONE / IRON / GOLD toggle) added;
-     * every other table's costs are just the design's.
+     * {@code design}'s costs with the chosen statue replica (the Mason's STONE / IRON / GOLD toggle) added; every other
+     * table's costs are just the design's.
      */
     public java.util.List<WrightCatalog.Cost> costs(WrightCatalog.Design design, int replica) {
         return this == MASON

@@ -31,15 +31,14 @@ public class PredatorBlockTagProvider extends FabricTagProvider.BlockTagProvider
                 PredatorBlocks.GAUNTLET_BLOCK.get()
             );
 
-        // ⚠ The placed gauntlet takes ANY pickaxe: hardness 40 is the whole gate ([stated] ~10 s with iron).
-        // ⚠ EMPTY ON PURPOSE — the blacklist's code rules already cover metal, containers, doors and avp_human. This is
-        // the place for anything else inside the hardness window a yautja should leave alone: one .add(...) each.
+        // The placed gauntlet takes any pickaxe: hardness 40 is the whole gate (~10 s with iron).
+        // Yautja leave these alone. The blacklist's code rules already cover metal, containers, doors and avp_human;
+        // add anything else here, one .add(...) each.
         var unbreakable = getOrCreateTagBuilder(PredatorBlockTags.YAUTJA_UNBREAKABLE);
 
-        // Nov 29 - the Veritanium Block. [stated] yautja cannot break it; it is acid proof against every strain; no
-        // alien can break it (the dig blacklist, plus the harbinger kick / queen ram blacklist); it needs a diamond
-        // pickaxe or better to drop; and it "blocks sound like wool does" - wool's two vibration tags. The avp_alien
-        // tags are named by string, so avp_alien is not needed: without it nothing reads them.
+        // The Veritanium Block: yautja and aliens can't break it (dig blacklist, harbinger kick / queen ram), it is
+        // acid-proof against every strain, needs a diamond pickaxe to drop, and muffles sound like wool. avp_alien tags
+        // are named by string, so avp_alien isn't needed.
         var veritaniumBlock = PredatorBlocks.VERITANIUM_BLOCK.get();
         unbreakable.add(veritaniumBlock);
         getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_PICKAXE).add(veritaniumBlock);
@@ -52,23 +51,22 @@ public class PredatorBlockTagProvider extends FabricTagProvider.BlockTagProvider
         getOrCreateTagBuilder(foreignBlockTag("avp_alien", "xenomorph_immune")).add(veritaniumBlock);
         getOrCreateTagBuilder(foreignBlockTag("avp_alien", "harbinger_unbreakable")).add(veritaniumBlock);
 
-        // Oct 11 - [stated] the village blocks are protected: no yautja digs through its own village.
+        // The village blocks are protected: no yautja digs through its own village.
         PredatorBlocks.VILLAGE_BLOCKS.forEach(block -> unbreakable.add(block.get()));
 
-        // Mined like stone bricks: any pickaxe. Slabs, stairs and walls join vanilla's shape tags - ⚠ #walls is what
-        // makes a wall CONNECT to its neighbours, so leaving it out would give lone posts.
+        // Mined like stone bricks: any pickaxe.
         var pickaxe = getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_PICKAXE);
         PredatorBlocks.VILLAGE_BLOCKS.forEach(block -> pickaxe.add(block.get()));
 
-        // Nov 7 - the Wright Table and its stone furniture take a pickaxe; its wooden furniture an axe.
+        // The Wright Table and its stone furniture take a pickaxe; its wooden furniture an axe.
         pickaxe.add(com.predator.common.gameplay.wright.WrightBlocks.WRIGHT_TABLE.get());
         pickaxe.add(com.predator.common.gameplay.gatherer.GathererBlocks.GATHERER_STATION.get());
-        // Nov 8 - the arena altar and totems.
+        // The arena altar and totems.
         pickaxe.add(com.predator.common.gameplay.arena.ArenaBlocks.ARENA_ALTAR.get());
         pickaxe.add(com.predator.common.gameplay.arena.ArenaBlocks.ARENA_TOTEM.get());
-        // Nov 8 - the Mason's statues (they need a pickaxe to drop, like stone bricks).
+        // The Mason's statues (they need a pickaxe to drop, like stone bricks).
         com.predator.common.gameplay.statue.StatueBlocks.ALL.forEach(block -> pickaxe.add(block.get()));
-        // Nov 10 - the ovomorph pedestal.
+        // The ovomorph pedestal and the stone display pieces.
         pickaxe.add(com.predator.common.gameplay.pedestal.PedestalBlocks.OVOMORPH_PEDESTAL.get());
         pickaxe.add(com.predator.common.gameplay.wright.display.DisplayBlocks.BIOMASK_STAND.get());
         pickaxe.add(com.predator.common.gameplay.wright.display.DisplayBlocks.CROSSED_COMBISTICKS.get());
@@ -84,7 +82,7 @@ public class PredatorBlockTagProvider extends FabricTagProvider.BlockTagProvider
         com.predator.common.gameplay.wright.WrightBlocks.MINEABLE_PICKAXE.forEach(block -> pickaxe.add(block.get()));
         com.predator.common.gameplay.wright.piece.StonePieces.MINEABLE_PICKAXE.forEach(block -> pickaxe.add(block.get()));
 
-        // Nov 8 - every Wright bed counts as a bed for the tribe.
+        // Every Wright bed counts as a bed for the tribe.
         var worshipperBeds = getOrCreateTagBuilder(com.predator.common.registry.tag.PredatorBlockTags.WORSHIPPER_BEDS);
         com.predator.common.gameplay.wright.piece.StonePieces.BEDS.forEach(block -> worshipperBeds.add(block.get()));
         for (var size : com.predator.common.gameplay.wright.skull.TrophyStandSize.values()) {
@@ -94,11 +92,8 @@ public class PredatorBlockTagProvider extends FabricTagProvider.BlockTagProvider
         com.predator.common.gameplay.wright.WrightBlocks.MINEABLE_AXE.forEach(block -> axe.add(block.get()));
         com.predator.common.gameplay.wright.piece.StonePieces.MINEABLE_AXE.forEach(block -> axe.add(block.get()));
 
-        // Oct 14 - [stated] "as hard as steel ... high acid resist": iron pickaxe like steel, and acid takes three
-        // times
-        // longer, the same as avp_human's composite. Both acid tags are named by string so neither sibling mod is
-        // needed:
-        // without avp_alien / Gigeresque installed, nothing reads them.
+        // Village blocks are as hard as steel (iron pickaxe) and take acid three times longer, like avp_human's
+        // composite. Both acid tags are named by string, so neither sibling mod is needed.
         var ironTool = getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL);
         var acidResistant = getOrCreateTagBuilder(foreignBlockTag("avp_human", "acid_resistant_3x"));
         var gigeresqueAcidResistant = getOrCreateTagBuilder(foreignBlockTag("gigeresque", "acid_resistant"));

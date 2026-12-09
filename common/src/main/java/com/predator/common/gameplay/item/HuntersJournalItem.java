@@ -10,8 +10,8 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 30 - the Hunter's Journal: use it to read. The screen is opened through {@link HuntersJournal#open()} rather than
- * named here, so this class stays safe to load on a dedicated server.
+ * The Hunter's Journal: use it to read. The screen opens through {@link HuntersJournal#open()} rather than being named
+ * here, so this class is safe to load on a dedicated server.
  */
 public class HuntersJournalItem extends Item {
 

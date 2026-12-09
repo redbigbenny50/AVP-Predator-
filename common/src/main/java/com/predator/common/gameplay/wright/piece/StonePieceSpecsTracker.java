@@ -1,16 +1,15 @@
 package com.predator.common.gameplay.wright.piece;
 
 /**
- * ⚠ GENERATED - the part lists, outline and collision boxes of the Tracker pieces, straight out of their exported
- * models. Kept in their own class, one method per piece, so no single static initialiser outgrows the JVM's 64 KB
- * method limit. Edit the models and re-export rather than hand-editing the numbers.
+ * Generated: the part lists, outline and collision boxes of the Tracker pieces, from their exported models. One method
+ * per piece so no static initialiser passes the JVM's 64 KB method limit. Re-export rather than hand-edit.
  */
 final class StonePieceSpecsTracker {
 
     private StonePieceSpecsTracker() {}
 
     static WrightPieceSpec trackerTable() {
-        // Nov 9 - his remade tracker table: base, column and top (raised to 16), then the map, roll, pen and scraps.
+        // Tracker table: base, column and top (raised to 16), then the map, roll, pen and scraps.
         return new WrightPieceSpec(
             "tracker_table",
             new int[][] { { 0, 0, 0 } },
@@ -253,8 +252,7 @@ final class StonePieceSpecsTracker {
         return new WrightPieceSpec(
             "signal_horn",
             new int[][] { { 0, 0, 0 }, { 0, 1, 0 } },
-            // Nov 26 - his v2 signal horn: the whole model is drawn by the lower block; these boxes follow its pole and
-            // horn.
+            // Signal horn: the whole model is drawn by the lower block; these boxes follow its pole and horn.
             new double[][][] {
                 { { 3.0, 0.0, 3.0, 13.0, 2.0, 13.0 }, { 6.0, 1.6, 6.0, 10.0, 4.6, 10.0 }, { 6.59, 4.0, 6.59, 9.41, 16.0, 9.41 } },
                 {

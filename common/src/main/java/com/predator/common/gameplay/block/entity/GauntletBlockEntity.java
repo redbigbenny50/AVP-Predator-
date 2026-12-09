@@ -99,7 +99,7 @@ public class GauntletBlockEntity extends BlockEntity implements com.blib.api.com
     }
 
     /**
-     * The block is gone — mined, picked up, blown up, gone off — or its chunk is unloading: the marker goes with it. A
+     * The block is gone - mined, picked up, blown up, gone off - or its chunk is unloading: the marker goes with it. A
      * reload puts a fresh one back on the next tick if it is still counting.
      */
     @Override
@@ -149,8 +149,8 @@ public class GauntletBlockEntity extends BlockEntity implements com.blib.api.com
     }
 
     /**
-     * Dec 7 - placed by a structure: the saved beacon is an entity in the world the structure was built in. A structure
-     * gives every entity it places a new id, so the link can never match; a new beacon is made when needed.
+     * Placed by a structure: the saved beacon id belongs to the world the structure was built in and never matches, so
+     * it is dropped; a new beacon is made when needed.
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {

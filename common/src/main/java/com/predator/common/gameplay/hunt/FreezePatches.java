@@ -22,23 +22,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The freeze grenade's patch of ice — [stated] "a lingering-potion-sized area of fire or ice blocks (freeze with
- * particle effects) lasting about 10 s".
- * <ul>
- * <li>The top surface of the ground in the radius turns to ice, and water sources freeze over.</li>
- * <li>While it lasts, snowflakes drift over it and anything standing in it that can freeze is kept freezing (vanilla's
- * freeze, the powder-snow chill and its damage).</li>
- * <li>When it ends, every block goes back to exactly what it was.</li>
- * </ul>
- * <h2>⚠ The original blocks are SAVED with the world</h2> A patch whose ten seconds straddle a server stop, or whose
- * chunk unloads before it thaws, must still give the grass, sand or stone back. So every changed block is kept here
- * with its original state, per dimension, in saved data, and is only restored when its chunk is loaded — and only if it
- * is still the ice it was turned into (a player who mined it has already changed it).
- * <p>
- * ⚠ PACKED ice, not plain ice: plain ice melts into WATER under light on a random tick, and a melted block would no
- * longer be the ice this restores — the water would stay and the ground would be gone.
- * <p>
- * Anything in it worn down to 10%, and any passive mob, freezes SOLID — the shared rule, through FreezeBridge.
+ * The freeze grenade's ice patch: the ground's top surface turns to packed ice (plain ice melts into water), water
+ * freezes over, and anything standing in it keeps freezing; at 10% health, or any passive mob, it freezes solid
+ * (FreezeBridge). The original blocks are saved with the world per dimension and restored when their chunk is loaded,
+ * only if still the ice they became, so a server stop or unload mid-patch loses nothing.
  */
 public final class FreezePatches extends SavedData {
 
@@ -97,9 +84,8 @@ public final class FreezePatches extends SavedData {
                         level.setBlockAndUpdate(pos, ice);
                     }
 
-                    // Only the top: the first block found in this column is the surface. ⚠ A surface with a flower or
-                    // grass on it is left alone (the air check above) — turning the block under a plant to ice would
-                    // pop the plant off for good.
+                    // Only the top block of each column. A surface with a plant on it is skipped: icing it would pop
+                    // the plant off.
                     break;
                 }
             }
@@ -161,7 +147,7 @@ public final class FreezePatches extends SavedData {
                 // Held at fully frozen while it stands in the patch; vanilla thaws it off again once it leaves.
                 living.setTicksFrozen(Math.max(living.getTicksFrozen(), living.getTicksRequiredToFreeze() + 20));
 
-                // Freezing solid, the shared rule: worn down to 10% by the chill, or any passive mob.
+                // Freezing solid: worn down to 10% by the chill, or any passive mob.
                 if (now % 10 == 0) {
                     com.predator.common.gameplay.freeze.FreezeBridge.tryFreezeSolid(living);
                 }

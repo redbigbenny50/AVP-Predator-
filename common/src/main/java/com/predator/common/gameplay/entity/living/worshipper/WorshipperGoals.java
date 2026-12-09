@@ -6,7 +6,7 @@ import net.minecraft.world.item.BowItem;
 
 import java.util.EnumSet;
 
-/** Nov 8 - the worshippers' fighting and sleeping goals. */
+/** The worshippers' fighting and sleeping goals. */
 public final class WorshipperGoals {
 
     private WorshipperGoals() {}
@@ -33,8 +33,8 @@ public final class WorshipperGoals {
     }
 
     /**
-     * [stated] warriors "attack you by throwing spears and coming in close to melee": from 5 to 16 blocks out, with
-     * line of sight, a warrior stops and throws (every 4-6 seconds); closer than that the melee goal takes over.
+     * Warriors throw spears from 5 to 16 blocks out with line of sight (every 4-6 seconds); closer than that the melee
+     * goal takes over.
      */
     public static final class SpearThrow extends Goal {
 
@@ -235,8 +235,8 @@ public final class WorshipperGoals {
                 worshipper.lieDown(bed);
                 return;
             }
-            // Nov 28 - on the timer ONLY. Re-pathing whenever the navigation was idle meant a bed that cannot be
-            // reached cost a path search every tick; no progress since the last try stretches the wait (2 s ... 10 s).
+            // Re-path on the timer only, so an unreachable bed does not cost a path search every tick; each try without
+            // progress stretches the wait (2 s up to 10 s).
             if (--repath <= 0) {
                 stalled = d < lastRepathDistanceSqr - 1.0D ? 0 : Math.min(stalled + 1, 4);
                 lastRepathDistanceSqr = d;

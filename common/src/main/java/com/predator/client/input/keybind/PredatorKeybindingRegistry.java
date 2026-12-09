@@ -53,28 +53,24 @@ public class PredatorKeybindingRegistry {
                 return;
             }
 
-            // Cooldown: ignore the keypress if a transition is still in flight. Transition duration doubles as the
-            // cooldown — once the wipe finishes, the next press can fire immediately.
+            // Ignore the press while a transition is still running; the wipe's length doubles as the cooldown.
             if (PredatorVisionTransition.isActive()) {
                 return;
             }
 
-            // Start the local erosion-wipe immediately so the visual is responsive; the server packet runs in
-            // parallel and persists the new mode on the helmet stack.
+            // Start the wipe locally so it feels responsive; the server packet saves the new mode on the helmet.
             var current = PredatorVisionAccessor.currentVisionMode();
             var next = current.cycleNext();
 
             PredatorVisionTransition.begin(current, next);
 
-            // Played client-side next to the player rather than sent through the server: the wipe is already local and
-            // responsive, and the sound is helmet feedback for the wearer, not something bystanders should hear.
+            // Client-side only: the sound is helmet feedback for the wearer, not something bystanders should hear.
             player.playSound(PredatorSoundEvents.VISION_SWAP.get(), 1.0F, 1.0F);
 
             Predator.MOD.networking().sendToServer(C2SCyclePredatorVisionPayload.INSTANCE);
 
-            // The mode still cycles under a shader pack — only the DISPLAY is suppressed — so say which mode was
-            // selected. Without this the wearer gets the swap sound and nothing else, which reads as a broken keybind
-            // rather than a known limitation.
+            // Under a shader pack the mode still cycles but is not drawn, so tell the wearer which mode was picked;
+            // otherwise the key looks broken.
             if (PredatorClientCompatibility.isVisionDisplaySuppressedByShaderPack()) {
                 PredatorClientCompatibility.sendShaderPackVisionSuppressedMessage(player, next);
             }
@@ -82,10 +78,8 @@ public class PredatorKeybindingRegistry {
     );
 
     /**
-     * G — open the gauntlet inventory.
-     * <p>
-     * ⚠ Only when a gauntlet is actually in the OFFHAND. A key that opens nothing most of the time trains players to
-     * stop pressing it, and G is a busy key across modpacks — claiming it unconditionally would be rude.
+     * G - open the gauntlet inventory, only while a gauntlet is in the offhand. G is a busy key across modpacks, so it
+     * does nothing otherwise.
      */
     public static final Supplier<Tuple2<KeyMapping, Consumer<KeyInteractType>>> OPEN_GAUNTLET = register(
         "open_gauntlet",
@@ -98,8 +92,8 @@ public class PredatorKeybindingRegistry {
                 return;
             }
 
-            // ⚠ The press that just CLOSED the screen also lands here one tick later (see GauntletScreen.keyPressed
-            // for why vanilla lets it through). Swallow exactly that one.
+            // The press that just closed the screen also lands here a tick later (see GauntletScreen.keyPressed).
+            // Swallow exactly that one.
             if (GauntletScreen.consumeSuppressedOpen()) {
                 return;
             }
@@ -110,17 +104,12 @@ public class PredatorKeybindingRegistry {
                 return;
             }
 
-            // ⚠ Asks the SERVER to open it. Opening a container client-side gives a screen with no synced menu
-            // behind it — the classic symptom being slots that look right and cannot be clicked.
+            // The server opens it: a client-side container has no synced menu, so its slots cannot be clicked.
             Predator.MOD.networking().sendToServer(C2SOpenGauntletPayload.INSTANCE);
         }
     );
 
-    /**
-     * C — toggle the cloak, when a cloaking device is seated in the gauntlet.
-     * <p>
-     * ⚠ Also gated on the gauntlet being equipped, for the same reason as G.
-     */
+    /** C - toggle the cloak. Only while a gauntlet is equipped, like G; the server checks for a cloaking device. */
     public static final Supplier<Tuple2<KeyMapping, Consumer<KeyInteractType>>> TOGGLE_GAUNTLET_CLOAK = register(
         "toggle_gauntlet_cloak",
         "predator",
@@ -141,9 +130,8 @@ public class PredatorKeybindingRegistry {
     );
 
     /**
-     * Nov 21 - X: the shoulder caster's targeting mode - [stated] "autofire locks on and auto charges and shoot / auto
-     * target just the auto targeting player hits right click to shoot and off". Steps auto fire, auto target, off. Only
-     * with a caster loaded in the worn gauntlet and the mask on; the server decides.
+     * X - steps the shoulder caster's targeting mode: auto fire (locks on, charges and shoots), auto target (the player
+     * right-clicks to shoot), off. Only with a caster loaded in the worn gauntlet and the mask on.
      */
     public static final Supplier<Tuple2<KeyMapping, Consumer<KeyInteractType>>> CASTER_TARGETING = register(
         "caster_targeting",
@@ -152,10 +140,7 @@ public class PredatorKeybindingRegistry {
         keyType -> sendCaster(keyType, false, true, C2SShoulderCasterPayload.TOGGLE_TARGETING)
     );
 
-    /**
-     * Nov 21 - Z: [stated] stand down "turns off the castor basically ... puts it in like passive mode so it doesnt
-     * target and autocorrect" - folds the selected shoulder caster down, or raises it again.
-     */
+    /** Z - stand down: folds the selected shoulder caster down so it stops targeting, or raises it again. */
     public static final Supplier<Tuple2<KeyMapping, Consumer<KeyInteractType>>> CASTER_STAND_DOWN = register(
         "caster_stand_down",
         "predator",
@@ -164,9 +149,8 @@ public class PredatorKeybindingRegistry {
     );
 
     /**
-     * Sends a shoulder caster hotkey on PRESS, only when a caster is loaded in the worn gauntlet (and, for stand down,
-     * selected; for the targeting mode, the mask worn) - otherwise the key does nothing, so it stays free for anything
-     * else bound to it.
+     * Sends a shoulder caster hotkey on press, only when a caster is loaded in the worn gauntlet (and, for stand down,
+     * selected; for targeting, the mask worn). Otherwise the key does nothing and stays free for other bindings.
      */
     private static void sendCaster(KeyInteractType keyType, boolean needsSelected, boolean needsMask, int action) {
         if (keyType != KeyInteractType.PRESS) {

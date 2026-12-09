@@ -10,39 +10,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
 
-/**
- * Nov 8 - what the Armorer Table makes: horse and dog armour, in the approved recipes.
- * <table>
- * <caption>Armorer designs and their costs</caption>
- * <tr>
- * <th>Design</th>
- * <th>Cost</th>
- * </tr>
- * <tr>
- * <td>Netherite horse</td>
- * <td>diamond horse armour + 2 netherite ingots</td>
- * </tr>
- * <tr>
- * <td>Veritanium horse</td>
- * <td>10 veritanium shards + 2 leather</td>
- * </tr>
- * <tr>
- * <td>Iron / gold / diamond dog</td>
- * <td>5 of the material + 1 leather</td>
- * </tr>
- * <tr>
- * <td>Netherite dog</td>
- * <td>diamond dog armour + 1 netherite ingot</td>
- * </tr>
- * <tr>
- * <td>Veritanium dog</td>
- * <td>6 veritanium shards + 1 leather</td>
- * </tr>
- * </table>
- */
+/** What the Armorer Table makes: horse and dog armour, with the costs listed in the static block below. */
 public final class ArmorerCatalog {
 
-    /** 20 s a piece, the approved mock's TIME 20S. */
+    /** 20 s a piece. */
     public static final int CRAFT_TICKS = 400;
 
     public static final int HORSE = 0;
@@ -94,10 +65,7 @@ public final class ArmorerCatalog {
         return VIEW;
     }
 
-    /**
-     * The preview's stat lines beside the item (the approved mock: "ARMOR 13", "ACID PROOF"). Each fits the 65px
-     * between the preview item and the frame's edge in the vanilla font.
-     */
+    /** The preview's stat lines (e.g. "ARMOR 13", "ACID PROOF"); each fits the 65px beside the preview item. */
     public static List<String> stats(WrightCatalog.Design design) {
         for (var kind : MountArmor.values()) {
             if (kind.id().equals(design.id())) {

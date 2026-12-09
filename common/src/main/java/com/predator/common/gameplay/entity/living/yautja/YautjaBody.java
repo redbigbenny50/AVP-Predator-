@@ -3,25 +3,20 @@ package com.predator.common.gameplay.entity.living.yautja;
 import java.util.Locale;
 
 /**
- * The yautja's BODY MODEL - which geo file it is drawn with.
- * <p>
- * Nov 23 - [stated] the team added new bodies for the tiers. All of them are the same size as the Jungle body (checked
- * Nov 23), so they share its hitbox, and all of them run the SAME animation file, {@code yautja_jungle.animation.json}
- * - [stated] "they should use the same animations as whats already uploaded".
- * <p>
- * ⚠ One entity type, many bodies: the body is synced data on the yautja, not a separate entity, so every tag, target
- * list and cross-mod check that names {@code avp_predator:yautja_jungle} keeps working for all of them.
+ * The yautja's body model - which geo file it is drawn with. Every body is the Jungle body's size (shared hitbox) and
+ * runs {@code yautja_jungle.animation.json}. The body is synced data on one entity type, so everything naming
+ * {@code avp_predator:yautja_jungle} covers all of them.
  */
 public enum YautjaBody {
 
     /** The classic body - Unblooded, Blooded and Elite. */
     JUNGLE("yautja_jungle"),
-    /** [stated] "brute is a bulkier model" - Youngblood, Blooded and Elite. Shares the Jungle UV layout. */
+    /** A bulkier model - Youngblood, Blooded and Elite. Shares the Jungle UV layout. */
     BRUTE("yautja_brute"),
     ELDER("yautja_elder"),
     BRUTE_LEADER("yautja_brute_leader"),
     ANCIENT("yautja_ancient"),
-    /** The first Champion. [stated] the Wolf has a mandible missing on purpose. */
+    /** The first Champion. The missing mandible is intentional. */
     WOLF("yautja_wolf");
 
     private static final YautjaBody[] VALUES = values();

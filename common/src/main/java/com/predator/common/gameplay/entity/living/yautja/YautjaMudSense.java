@@ -9,27 +9,10 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
- * Dec 1 - mud hides a player from the yautja themselves, not only from a mask's heat sight. [stated] "yautja lose track
- * of you if you are muddy they dont give up a fight if youre already engaged theres a timer before they give up", then:
- * "If you hit it while muddy it loses the effect for 10 seconds just like if you mud up it has 10 seconds to still hit
- * you. It loses you after no contact in 10 seconds while you have the mud effect and after 60 seconds it give up trying
- * to fight you". Hunters too, with the hunt waiting rather than ending ("Yes, but the hunt waits").
- * <ul>
- * <li>A muddy player a yautja is not fighting is never picked as a target: it does not see them.</li>
- * <li>CONTACT is either of them hitting the other. Each contact gives it {@link #LOSE_TICKS} of sight again. Mudding up
- * mid-fight counts as contact, so it has those ten seconds to land a hit.</li>
- * <li>{@link #LOSE_TICKS} with no contact and it loses track: it drops the target.</li>
- * <li>{@link #GIVE_UP_TICKS} with no contact and it gives up the fight: the grudge from being struck or aimed at
- * (YautjaProvocation) is forgotten, so when the mud wears off an unarmed player is left alone. Until then the grudge
- * stands, and the mud wearing off puts the player straight back in the fight.</li>
- * <li>A Hunter never gives up: the hunt waits for the mud to wear off (HuntDirector).</li>
- * </ul>
- * Asked from {@code YautjaPredicates.isValidTarget}, which every target sensor and the combat graph use, from
- * {@code YautjaAimSense} (it cannot feel a weapon held on it by someone it cannot see) and from the hunt director.
- * <p>
- * Server side. One entry per yautja fighting a muddy player, held weakly so a yautja that unloads or dies takes its
- * entry with it.
- * </p>
+ * Mud hides a player from yautja, not only from heat sight. A muddy player it is not fighting is never targeted.
+ * Contact (either hitting the other, or mudding up mid-fight) gives it {@link #LOSE_TICKS} of sight; after that it
+ * drops the target, and after {@link #GIVE_UP_TICKS} without contact it forgets its grudge (YautjaProvocation). A
+ * Hunter never gives up: the hunt waits for the mud to wear off. Server side; entries are held weakly per yautja.
  */
 public final class YautjaMudSense {
 

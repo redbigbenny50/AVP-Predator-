@@ -9,11 +9,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * "Am I losing this?" — the two readings the fall-back goal and the adrenaline rush both key on, in one place so they
- * can never disagree.
- * <h2>His spec (Sep 13)</h2> Fall back when "losing health quickly and/or outnumbered"; the rush "when outnumbered by 3
- * or more enemies"; and while outnumbered, "retarget to the weakest enemy so it can clear adds before refocusing on the
- * bigger target".
+ * "Am I losing this?": being outnumbered and bleeding fast, the readings the fall-back goal and the adrenaline rush
+ * share. While outnumbered, a yautja retargets the weakest enemy to clear adds first.
  */
 public final class YautjaThreatAssessment {
 
@@ -36,13 +33,9 @@ public final class YautjaThreatAssessment {
         throw new UnsupportedOperationException();
     }
 
-    /** {@return everything hostile within CROWD_RADIUS that can actually be fought} */
     /**
-     * ⭐ Oct 6 - performance. One yautja asked for its crowd several times in the same tick - the adrenaline check in
-     * its own tick, the net goal, the battleaxe slam's count, the fall-back goal - and each ask was a fresh entity
-     * query plus a line-of-sight ray per candidate. The answer is now kept for the rest of that game tick and handed
-     * back (unmodifiable) to every later caller; the next tick asks the world again. Weak-keyed, so a removed yautja is
-     * not held.
+     * Each yautja's crowd, cached for the rest of the game tick since several goals ask for it each tick and each scan
+     * is an entity query plus line-of-sight rays. Weak keys.
      */
     private static final java.util.Map<Yautja, CrowdSnapshot> CROWD_THIS_TICK = new java.util.WeakHashMap<>();
 
@@ -51,6 +44,7 @@ public final class YautjaThreatAssessment {
         List<LivingEntity> crowd
     ) {}
 
+    /** {@return everything within CROWD_RADIUS that is in this fight, unmodifiable} */
     public static List<LivingEntity> crowd(Yautja yautja) {
         // Server thread only: the cache map is not thread-safe, and the client never needs the crowd.
         if (yautja.level().isClientSide) {
@@ -86,14 +80,9 @@ public final class YautjaThreatAssessment {
     }
 
     /**
-     * {@return whether {@code candidate} is actually in this fight} — its own target, something targeting it, or
-     * something that has hit it in the last {@link Yautja#RECENT_ATTACKER_TICKS}.
-     * <p>
-     * 🚨 The old test was {@code yautja.canAttack(candidate)}, which is true for almost every living thing — cows,
-     * sheep, villagers, a passing chicken. A Hunter in a 1-v-1 sword fight next to two grazing sheep counted three
-     * enemies and took its adrenaline rush ([tester] "his hunter has adrenaline rush in a 1vs 1 melee fight"). [stated]
-     * the rush is for "when outnumbered by 3 or more enemies" — enemies, not bystanders. The fall-back leap and the net
-     * read the same count, so they were firing on bystanders too.
+     * {@return whether {@code candidate} is actually in this fight} Its own target, something targeting it, or
+     * something that hit it in the last {@link Yautja#RECENT_ATTACKER_TICKS} ticks. Bystanders such as grazing sheep
+     * must not count toward being outnumbered.
      */
     public static boolean isFightingIt(Yautja yautja, LivingEntity candidate) {
         if (candidate == yautja.getTarget()) {
@@ -117,9 +106,8 @@ public final class YautjaThreatAssessment {
     }
 
     /**
-     * {@return the weakest thing in the crowd, or null} ⚠ Lowest CURRENT health, not lowest max: an almost-dead brute
-     * is a faster kill than a fresh weakling, and the point is to thin the crowd. [stated] "retarget to the weakest
-     * enemy so it can clear adds before refocusing on the bigger target."
+     * {@return the weakest thing in the crowd, or null} Lowest current health, not max: an almost-dead brute is the
+     * faster kill, and the point is to thin the crowd.
      */
     public static @Nullable LivingEntity weakest(List<LivingEntity> crowd) {
         LivingEntity weakest = null;

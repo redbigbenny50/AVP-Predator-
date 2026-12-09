@@ -8,11 +8,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
- * A yautja's adrenaline rush: what a hunter does when the odds turn. [stated] "when outnumbered by 3 or more enemies
- * this effect activates and lasts for 60s in which the yautja gains resistance, and damage increase with minor regen."
- * <p>
- * Resistance is a flat damage reduction applied in {@code Yautja.hurt} (attributes have no "resistance"); the damage
- * bonus and the regeneration live here. ⚠ Dials are the non-final statics.
+ * A yautja's adrenaline rush when outnumbered: damage resistance, more melee damage, a little speed and regeneration.
+ * The resistance is applied in {@code Yautja.hurt}; the rest lives here. The non-final statics are tuning dials.
  */
 public class AdrenalineRushEffect extends MobEffect {
 
@@ -24,7 +21,7 @@ public class AdrenalineRushEffect extends MobEffect {
     /** Melee damage bonus, multiplied into the base. */
     public static double DAMAGE_BONUS = 0.30D;
 
-    /** Health restored per REGEN_INTERVAL_TICKS. "Minor" — about 2.5 hearts across the full 60 s at these values. */
+    /** Health restored per REGEN_INTERVAL_TICKS, per amplifier level: 30 health over 60 s at level I. */
     public static float REGEN_AMOUNT = 1.0F;
 
     public static int REGEN_INTERVAL_TICKS = 40;

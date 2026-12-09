@@ -14,22 +14,10 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import java.util.List;
 
 /**
- * What avp_predator adds to VANILLA chests, in one place for both loaders (Fabric adds the pools through its loot
- * event, NeoForge through its loot-load event).
- * <p>
- * [stated] Oct 24 - "add the music disc fragments for alien and pred to ancient city chests as well as dungeon chests
- * so vanilla sources have them." Until now the fragments only came from avp_human's chests, so a pack without avp_human
- * could never make the disc. Nine fragments make the disc:
- * </p>
- * <ul>
- * <li><b>Ancient city chests</b> - a {@value #ANCIENT_CITY_CHANCE} chance of 1-3 fragments per chest (rare, deep and
- * dangerous - like vanilla's own disc 5 fragments there).</li>
- * <li><b>Dungeon chests</b> - a {@value #DUNGEON_CHANCE} chance of 1-2.</li>
- * <li><b>Village chests</b> - Nov 30, [stated] the Hunter's Journal "will be found rarely in villages": a
- * {@value #VILLAGE_JOURNAL_CHANCE} chance of one, in every vanilla village chest (houses and workplaces). The
- * worshipper villages have no chests of their own yet, so they get none.</li>
- * </ul>
- * A pool of its own, so the chest's normal loot is untouched - chests may hold any number of items.
+ * avp_predator's additions to vanilla chests, shared by both loaders. Each is its own pool, so the chest's normal loot
+ * is untouched: music disc fragments in ancient city ({@value #ANCIENT_CITY_CHANCE} chance of 1-3) and dungeon
+ * ({@value #DUNGEON_CHANCE} chance of 1-2) chests, and a {@value #VILLAGE_JOURNAL_CHANCE} chance of a Hunter's Journal
+ * in every vanilla village chest.
  */
 public final class PredatorVanillaLoot {
 
@@ -39,7 +27,7 @@ public final class PredatorVanillaLoot {
 
     public static final float VILLAGE_JOURNAL_CHANCE = 0.03F;
 
-    /** Every vanilla village chest: the five houses and the workplaces. */
+    /** Every vanilla village chest: the five houses, the temple and the workplaces. */
     private static final java.util.Set<ResourceKey<LootTable>> VILLAGE_CHESTS = java.util.Set.of(
         BuiltInLootTables.VILLAGE_WEAPONSMITH,
         BuiltInLootTables.VILLAGE_TOOLSMITH,

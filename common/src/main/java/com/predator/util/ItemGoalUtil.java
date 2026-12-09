@@ -8,10 +8,7 @@ import net.minecraft.world.entity.PathfinderMob;
 public class ItemGoalUtil {
 
     public static void shootShuriken(PathfinderMob entity) {
-        // The throw animation is a server-side event, so it crosses as synched data and the client plays it
-        // once. Dispatching an Az command from here would be a no-op — commands run client-side only.
-        // 🚨 NO ANIMATION HERE. YautjaThrowGoal plays the throw clip when the WIND-UP starts and calls this on the
-        // RELEASE frame; playing it here as well restarted the clip at the very moment the weapon left the hand.
+        // No animation here: YautjaThrowGoal plays the throw clip at the wind-up and calls this on the release frame.
 
         // TODO: Change sound effect here.
         entity.level()
@@ -52,10 +49,7 @@ public class ItemGoalUtil {
     }
 
     public static void shootSmartDisc(PathfinderMob entity) {
-        // The throw animation is a server-side event, so it crosses as synched data and the client plays it
-        // once. Dispatching an Az command from here would be a no-op — commands run client-side only.
-        // 🚨 NO ANIMATION HERE. YautjaThrowGoal plays the throw clip when the WIND-UP starts and calls this on the
-        // RELEASE frame; playing it here as well restarted the clip at the very moment the weapon left the hand.
+        // No animation here: YautjaThrowGoal plays the throw clip at the wind-up and calls this on the release frame.
 
         // TODO: Change sound effect here.
         entity.level()

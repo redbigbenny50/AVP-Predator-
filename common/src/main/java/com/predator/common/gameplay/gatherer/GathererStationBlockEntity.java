@@ -25,17 +25,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gatherer Station's slots and crucible.
- * <ul>
- * <li>DYE slot: the mortar grinds one dye at a time ({@link #GRIND_TICKS}) into {@link #MB_PER_DYE} of that colour. The
- * crucible holds ONE colour at a time, up to {@link #CAPACITY}; a different dye waits until it is empty.</li>
- * <li>BUCKET slot + OUTPUT slot: while the crucible holds a full bucket's worth, one empty bucket becomes one full dye
- * bucket of that colour (when the output slot is free).</li>
- * <li>EMPTY (menu button): pours the crucible out.</li>
- * </ul>
- * Hoppers: dyes and buckets go in from any side or the top (each to its own slot), dye buckets come out of the bottom.
- * <p>
- * Tick cost: nothing at all unless there is a dye to grind or a bucket to fill.
+ * The Gatherer Station's slots and crucible. The mortar grinds one dye at a time ({@link #GRIND_TICKS}) into
+ * {@link #MB_PER_DYE} of that colour; the crucible holds one colour, up to {@link #CAPACITY}. Each bucket's worth turns
+ * an empty bucket into a dye bucket when the output is free; EMPTY pours it out. Hoppers put dyes and buckets in from
+ * the sides or top and take dye buckets from the bottom. Costs nothing unless there is a dye to grind or bucket to
+ * fill.
  */
 public class GathererStationBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
 

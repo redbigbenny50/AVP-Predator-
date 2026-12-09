@@ -11,21 +11,11 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Hunter glimpsed during phase 1: a yautja that exists ONLY on the hunted player's client, standing at the edge of
- * their view and watching them.
- * <h2>How it plays</h2> [stated] "not cloaked at first then when you take notice of it and stare too long or walk to it
- * then it cloaks and then it vanishes."
- * <ol>
- * <li>It appears UNCLOAKED, a plain figure far off.</li>
- * <li>It is NOTICED when the player stares at it (looks within {@link #STARE_HALF_ANGLE} degrees of it, with a clear
- * line of sight, for {@link #STARE_TICKS}) or walks toward it (gets within {@link #NOTICE_DISTANCE}).</li>
- * <li>Noticed, it cloaks — the normal shimmer — and {@link #CLOAKED_TICKS} later it is gone. Closing to
- * {@link #VANISH_DISTANCE} makes it vanish at once.</li>
- * <li>Never noticed, it slips away the same way after {@link #UNNOTICED_TICKS}.</li>
- * </ol>
- * <h2>Why client-only</h2> A real server entity would be visible to everyone, could be shot, would be attacked by
- * xenomorphs, and would have to be cleaned up from saves. This one is a picture: added straight into the client's world
- * with a negative id no server entity can ever have, and removed again.
+ * The Hunter glimpsed during hunt phase 1: a yautja that exists only on the hunted player's client, watching from the
+ * edge of their view. It appears uncloaked; once noticed (a stare of {@code STARE_TICKS}, walking within
+ * {@code NOTICE_DISTANCE}) or after {@code UNNOTICED_TICKS} it cloaks and is gone {@code CLOAKED_TICKS} later, or at
+ * once inside {@code VANISH_DISTANCE}. Client-only so nobody else sees, shoots or saves it; it uses a negative id no
+ * server entity can have.
  */
 public final class HunterGlimpseClient {
 
@@ -84,8 +74,8 @@ public final class HunterGlimpseClient {
         yautja.setNoAi(true);
         yautja.setSilent(true);
 
-        // Nov 24 - dressed as the rank that is hunting: a Hunter (so its caster shows), then its tier, which rolls a
-        // body, skin and armour from that rank. ⚠ Client-only entity: setTier never rolls a loadout off the server.
+        // Dressed as the hunting rank: a Hunter (so its caster shows), then its tier's body, skin and armour.
+        // Client-only entity, so setTier never rolls a loadout off the server.
         yautja.setHunter(true);
         yautja.setTier(com.predator.common.gameplay.entity.living.yautja.YautjaTier.byName(payload.tier()));
 

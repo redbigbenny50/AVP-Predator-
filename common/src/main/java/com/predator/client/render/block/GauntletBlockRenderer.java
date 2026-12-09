@@ -10,15 +10,12 @@ import net.minecraft.world.item.ItemDisplayContext;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Draws the placed gauntlet as the item itself, in its GROUND pose — the same picture a dropped one makes, resting flat
- * — through the normal item pipeline, so the armed lightning layer renders on it exactly as it does in a hand.
+ * Draws the placed gauntlet as the item in its GROUND pose through the normal item pipeline, so the armed lightning
+ * layer renders on it as it does in a hand.
  */
 public class GauntletBlockRenderer implements BlockEntityRenderer<GauntletBlockEntity> {
 
-    /**
-     * Blocks above the block floor the item origin sits at. [stated] lowered by 4 pixels (0.25 blocks) from 0.4 — it
-     * was floating. Non-final: tune in a hot-swap.
-     */
+    /** Height of the item origin above the block floor, in blocks. Non-final so it can be tuned with hot-swap. */
     public static float BLOCK_LIFT = 0.15F;
 
     @Override
@@ -37,9 +34,8 @@ public class GauntletBlockRenderer implements BlockEntityRenderer<GauntletBlockE
         }
 
         poseStack.pushPose();
-        // ⚠ The geo is authored around the item origin, so half of it sits below y=0 in the GROUND pose — placed at the
-        // block's floor it was buried in the ground ("when i place the gauntlet down on the ground i cannot see it").
-        // Lifted so the sleeve rests on the surface.
+        // The geo is centred on the item origin, so half sits below y=0 in the GROUND pose; lift it to rest on the
+        // surface.
         poseStack.translate(0.5, BLOCK_LIFT, 0.5);
         Minecraft.getInstance()
             .getItemRenderer()

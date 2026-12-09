@@ -11,9 +11,8 @@ import net.minecraft.world.effect.MobEffect;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Mob-effect tag contributions from AVP-Predator. The mud cloak is tagged into {@link BLibMobEffectTags#MILK_IMMUNE}
- * (water washes mud off, milk doesn't) and {@link BLibMobEffectTags#NO_PARTICLES} (the cloak's purpose is defeated by a
- * visible particle swirl). Other entries can be added here as new effects are introduced.
+ * Mob-effect tags from AVP-Predator: the mud cloak is in {@link BLibMobEffectTags#MILK_IMMUNE} (water washes mud off,
+ * milk does not) and {@link BLibMobEffectTags#NO_PARTICLES} (a particle swirl would defeat the cloak).
  */
 public class PredatorMobEffectTagProvider extends FabricTagProvider<MobEffect> {
 

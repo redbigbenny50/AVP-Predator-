@@ -10,21 +10,11 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * How a yautja closes on its prey while it has a RANGED weapon in hand: it weaves in, side to side, with the odd hop,
- * instead of walking straight at it or planting its feet.
- * <p>
- * [stated] Oct 16, from a tester: "if I catch them before they get too close and start shooting, they really only use
- * ranged attacks while standing still" and "I think if they strafe or jump around when using range it would be
- * perfect". He chose: strafe and move around while trying to close the distance.
- * <h2>The pattern</h2> The yautja walks to a point {@link #ADVANCE} blocks closer to its prey and {@link #SIDESTEP}
- * blocks off to one side, then picks the next point on the OTHER side - a zig-zag that still gains ground every leg.
- * Every few seconds it hops sideways mid-leg. Once it is within {@link #MIN_SKIRMISH_DISTANCE} it stops weaving and the
- * ordinary chase takes it into melee, where it switches to its melee weapon as before.
- * <h2>Why a held point, not one recomputed every tick</h2> A destination that moves every tick makes the pathfinder
- * re-plan every tick. Each point is kept until it is reached, until {@link #MAX_LEG_TICKS} pass, or until it cannot be
- * reached - so a weaving yautja plans one short path per leg, about one every two seconds.
- * <p>
- * Used only by {@link YautjaCombat#MOVE_TO_TARGET}. Server side.
+ * How a yautja closes on its prey with a ranged weapon in hand: a zig-zag, each leg {@link #ADVANCE} blocks closer and
+ * {@link #SIDESTEP} blocks to the side, alternating sides, with the odd sideways hop. Within
+ * {@link #MIN_SKIRMISH_DISTANCE} the ordinary chase takes over. Each leg point is held until reached, blocked or
+ * {@link #MAX_LEG_TICKS} pass, so it plans one short path per leg rather than one per tick. Used only by
+ * {@link YautjaCombat#MOVE_TO_TARGET}. Server side.
  */
 public final class YautjaSkirmish {
 
@@ -41,8 +31,7 @@ public final class YautjaSkirmish {
     public static int MAX_LEG_TICKS = 50;
 
     /**
-     * Movement speed while weaving, as a multiplier on its walk: between the walk (1.0) and the full chase (1.4), so
-     * the weave reads as deliberate and the bow still gets shots off before it arrives.
+     * Speed multiplier while weaving: between the walk (1.0) and the full chase (1.4), so the bow still gets shots off.
      */
     public static double SKIRMISH_SPEED_MODIFIER = 1.2D;
 
@@ -57,7 +46,7 @@ public final class YautjaSkirmish {
     /** Blocks. A leg point whose ground is more than this far above or below the yautja is dropped for the next one. */
     private static final double MAX_LEG_HEIGHT_CHANGE = 4.0D;
 
-    /** ⚠ Weak keys: a yautja that dies or unloads mid-skirmish is forgotten, never kept alive by this map. */
+    /** Weak keys: a yautja that dies or unloads mid-skirmish is forgotten. */
     private static final Map<Yautja, State> STATES = new WeakHashMap<>();
 
     private static final class State {
@@ -81,16 +70,14 @@ public final class YautjaSkirmish {
     public static boolean shouldSkirmish(Yautja yautja, LivingEntity prey) {
         return yautja.isRangedWeaponInHand()
             && yautja.distanceTo(prey) > MIN_SKIRMISH_DISTANCE
-            // ⚠ The SENSING cache, not hasLineOfSight(): this runs every tick of every chase, and the cache holds one
-            // raycast per target per tick instead of a fresh one per call.
+            // The sensing cache, not hasLineOfSight(): one raycast per target per tick, and this runs every chase tick.
             && yautja.getSensing().hasLineOfSight(prey)
             && !yautja.isInWater();
     }
 
     /**
-     * {@return the point the yautja should be walking to this tick}
-     * <p>
-     * Keeps the current leg until it is reached ({@code legReached}) or runs too long; then swings to the other side.
+     * {@return the point the yautja should be walking to this tick} Keeps the current leg until it is reached
+     * ({@code legReached}) or runs too long, then swings to the other side.
      */
     public static Vec3 legTarget(Yautja yautja, LivingEntity prey, boolean legReached) {
         var state = STATES.computeIfAbsent(yautja, y -> new State());
@@ -121,8 +108,8 @@ public final class YautjaSkirmish {
     }
 
     /**
-     * Hops sideways now and then while weaving. Only from the ground and out of water, and the push goes the way the
-     * current leg is already swinging, so the hop carries the weave on rather than fighting it.
+     * Hops sideways now and then while weaving, only from the ground and out of water, toward the side the current leg
+     * is already swinging.
      */
     public static void maybeHop(Yautja yautja, LivingEntity prey) {
         var state = STATES.get(yautja);
@@ -139,9 +126,7 @@ public final class YautjaSkirmish {
         yautja.getJumpControl().jump();
         yautja.setDeltaMovement(yautja.getDeltaMovement().add(side.x, 0.0D, side.z));
 
-        // Oct 16 - [stated] the weave's side hops play the side-dodge clips too: dodge.left or dodge.right for the side
-        // it is actually hopping to, against its own facing. ⚠ Animation only - it spends no dodge cooldown, so a hop
-        // never costs it the sidestep it may need a moment later.
+        // Side hops play dodge.left or dodge.right for the side it hops to. Animation only: no dodge cooldown is spent.
         yautja.startEvade(com.predator.common.gameplay.entity.living.yautja.YautjaDodge.sideOf(yautja, direction));
     }
 
@@ -153,15 +138,15 @@ public final class YautjaSkirmish {
             return prey.position();
         }
 
-        // ⚠ Never advance past the point where the weave hands over to the straight chase.
+        // Never advance past the point where the weave hands over to the straight chase.
         var advance = Math.min(ADVANCE, Math.max(0.0D, distance - MIN_SKIRMISH_DISTANCE + 1.0D));
         var forward = toPrey.scale(1.0D / distance);
         var lateral = new Vec3(-forward.z, 0.0D, forward.x).scale(side * SIDESTEP);
         var x = yautja.getX() + forward.x * advance + lateral.x;
         var z = yautja.getZ() + forward.z * advance + lateral.z;
 
-        // Stand the point on the ground. ⚠ In a cave or under a canopy the surface heightmap is far above it, so fall
-        // back to the yautja's own height and let the pathfinder find the floor.
+        // Stand the point on the ground; in a cave or under a canopy the heightmap is far above, so fall back to the
+        // yautja's own height and let the pathfinder find the floor.
         var ground = yautja.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
         var y = Math.abs(ground - yautja.getY()) <= MAX_LEG_HEIGHT_CHANGE ? ground : yautja.getY();
 

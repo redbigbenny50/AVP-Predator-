@@ -9,9 +9,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * Nov 8 - the Butcher Block, to the approved mock: MEATS (three slots), PLATE, the arrow to the feast, COOK, and the
- * readout - the feast's buffs, "8 SERVINGS" and "5 MIN", or why it cannot cook yet. Every line fits the readout's 65px
- * in the vanilla font (measured).
+ * The Butcher Block screen: three meat slots, a plate, the arrow to the feast, COOK, and a readout of the feast's
+ * buffs, servings and duration, or why it cannot cook yet. Every line fits the 65px readout in the vanilla font.
  */
 public class ButcherScreen extends StationScreen<ButcherMenu> {
 

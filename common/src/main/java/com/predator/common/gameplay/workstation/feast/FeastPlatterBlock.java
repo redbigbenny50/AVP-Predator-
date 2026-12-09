@@ -27,12 +27,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - the Hunter's Feast: a platter the Butcher cooks from up to three different meats. Place it and anyone can eat
- * from it: each serving gives every buff of its meats for 5 minutes (and a little food, like cake). 8 servings, then
- * the platter is gone.
- * <p>
- * The meats are blockstate booleans rather than a block entity: six booleans, eight servings and four facings is a
- * fixed, cheap state set, and nothing ticks.
+ * The Hunter's Feast: a platter the Butcher cooks from up to three different meats. Anyone can eat from it; each of its
+ * 8 servings gives every buff of its meats for 5 minutes, plus a little food like cake. The meats are blockstate
+ * booleans rather than a block entity, so nothing ticks.
  */
 public class FeastPlatterBlock extends HorizontalDirectionalBlock {
 

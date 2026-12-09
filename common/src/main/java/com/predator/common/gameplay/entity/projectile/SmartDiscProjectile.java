@@ -29,35 +29,16 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The returning disc: seeks, bounces between nearby targets, then comes home.
- * <h2>His spec</h2> "the smart disc returns to you when its thrown and it can hit multiple targets at once if they are
- * close, it like bounces between them."
- * <h2>⚠⚠ What was wrong: none of that existed</h2> Both tracking calls in {@code tick} were COMMENTED OUT, so the disc
- * neither homed nor returned — it flew in a straight line like a snowball. And it could not have bounced even with them
- * enabled, because {@code onHitEntity} fell through to {@code ThrowableItemProjectile}, which discards on contact: the
- * disc died on its first hit.
- * <p>
- * The helper it used to call was broken in its own right. {@code ItemGoalUtil.trackToLivingEntity} took
- * {@code livingEntities.getFirst()} — an arbitrary entity from an unordered query, not the nearest — and re-homed every
- * tick with no memory of what it had already hit, so it would have locked onto one target and orbited it forever.
- * {@code trackToOwnerEntity} handed back a fresh default instance rather than the disc that was thrown, losing any name
- * or enchantment. Both are replaced by the state machine below and are no longer called.
- * <h2>The two phases</h2> <b>Outbound</b> — steer toward the nearest valid target not yet struck, within
- * {@link #SEEK_RANGE}. On a hit, record the victim and look for the next one. <b>Returning</b> — after
- * {@link #MAX_BOUNCES} hits, a block strike, or the flight timing out, steer back to the owner and hand the stack over
- * on contact.
+ * The returning disc. Outbound, it steers to the nearest target not yet struck within {@link #SEEK_RANGE}; after
+ * {@link #MAX_BOUNCES} hits, a block strike or the outbound time running out, it flies home and hands the thrown stack
+ * back on contact.
  */
 public class SmartDiscProjectile extends ThrowableItemProjectile implements LeafPiercing {
 
-    /**
-     * How many DISTINCT entities one throw may strike before it must come home.
-     * <p>
-     * Distinct, not total: {@link #struck} is keyed by UUID and the seek skips anyone already hit, so the disc cannot
-     * pad this count by bouncing back onto the same mob.
-     */
+    /** How many distinct entities one throw may strike before it must come home. */
     private static final int MAX_BOUNCES = 3;
 
-    /** Blocks. How far the disc looks for its next victim — his "if they are close". */
+    /** How far the disc looks for its next victim, in blocks. */
     private static final double SEEK_RANGE = 8.0;
 
     /** Blocks per tick while hunting. */
@@ -87,12 +68,7 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
 
     private static final float BLOCK_DAMAGE = 2.0F;
 
-    /**
-     * Who has already been struck this throw.
-     * <p>
-     * ⚠⚠ THIS IS WHAT MAKES IT BOUNCE RATHER THAN ORBIT. Without a memory of previous victims the seek always finds the
-     * entity it just hit — it is the nearest, after all — and the disc pinballs against one mob until it expires.
-     */
+    /** Who has already been struck this throw; without it the seek would keep finding the mob it just hit. */
     private final List<UUID> struck = new ArrayList<>();
 
     /** Pitch wander on the impact sounds. */
@@ -100,7 +76,7 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
 
     private boolean returning;
 
-    /** ⚠ Client-side only: the flight hum is started once, on the first tick this disc is seen. */
+    /** Client-side only: the flight hum is started once, on the first tick this disc is seen. */
     private boolean loopStarted;
 
     public SmartDiscProjectile(EntityType<? extends ThrowableItemProjectile> entityType, Level level) {
@@ -116,7 +92,7 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
         return PredatorItems.SMART_DISC.get();
     }
 
-    /** ⚠ A disc in flight must not arc; the steering below is the only thing that changes its course. */
+    /** A disc in flight must not arc; the steering below is the only thing that changes its course. */
     @Override
     protected double getDefaultGravity() {
         return 0.0;
@@ -127,8 +103,7 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
         super.tick();
 
         if (level().isClientSide) {
-            // ⚠ STARTED ON THE CLIENT, ONCE. The hum has to follow the disc and stop when it is gone, which a
-            // server playSound cannot do — see SmartDiscSoundInstance.
+            // Started on the client, once, so it can follow the disc (see SmartDiscSoundInstance).
             if (!loopStarted) {
                 loopStarted = true;
                 com.predator.client.sound.SmartDiscClientSounds.startLoop(this);
@@ -162,17 +137,8 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
     }
 
     /**
-     * A red trail, so the disc can be followed by eye.
-     * <p>
-     * ⚠ SIZE 0.35 AGAINST A 0.25-BLOCK ENTITY, and that ratio is the point. The plasma bolt shipped with a 0.8 trail on
-     * a 0.73-block model and the first thing back from testing was that the trail looked bigger than the projectile. A
-     * tracer should mark where the thing is, not replace it.
-     * <p>
-     * ⚠ Every other tick, one particle. This disc lives up to {@value #MAX_LIFETIME_TICKS} ticks and doubles back on
-     * its own path, so a per-tick trail would draw a solid rope through the fight rather than a flight line.
-     * <p>
-     * Brighter on the way home: the return leg is the half a player needs to read, because that is when the disc is
-     * coming at them rather than away.
+     * A small red trail, one particle every other tick so its doubled-back path doesn't become a solid rope. Brighter
+     * on the way home, when the disc is coming at the player.
      */
     private void spawnTrail() {
         if (!(level() instanceof ServerLevel serverLevel) || tickCount % TRAIL_INTERVAL_TICKS != 0) {
@@ -205,24 +171,12 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
         setDeltaMovement(toTarget.scale(SEEK_SPEED));
     }
 
-    /**
-     * Turns the disc for home.
-     * <p>
-     * ⚠ ONE FUNNEL for the three reasons it can start coming back — outbound time expiring, running out of targets, and
-     * hitting something it cannot pass — so the flag is set in exactly one place.
-     * <p>
-     * ⚠⚠ THE RETURN SOUND IS NOT HERE. [stated] "the return shouldnt play per hit only when it returns to the player".
-     * Turning for home happens out where the fighting is, often seconds before the disc arrives; the sound belongs to
-     * the CATCH, so it lives in returnToOwner.
-     */
-    /**
-     * ⚠ The impacts wander in pitch like the whip's, so a disc bouncing between five targets is not five identical
-     * clicks. The catch and the flight loop are left alone.
-     */
+    /** The impacts wander in pitch like the whip's, so repeated hits are not identical clicks. */
     private float variedPitch() {
         return com.predator.common.gameplay.whip.WhipCord.variedPitch(random, HIT_PITCH_SPREAD);
     }
 
+    /** The one place the disc turns for home. The return sound plays on the catch (returnToOwner), not here. */
     private void turnForHome() {
         if (returning) {
             return;
@@ -249,9 +203,6 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
 
     /**
      * {@return the nearest valid target not yet struck this throw, or null}
-     * <p>
-     * ⚠ NEAREST, not "first in the list". The previous helper took whatever the query happened to return first, which
-     * is unordered — the disc would fly past a mob beside it to reach one further away.
      */
     private @Nullable LivingEntity findNextTarget() {
         var candidates = level().getEntitiesOfClass(
@@ -296,15 +247,11 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
             return;
         }
 
-        // ⚠ Scaled by the THROWER'S TIER — see YautjaTier.scaleThrown. A player's throw is unchanged.
-        // ⚠ Oct 31 - thrown(projectile, owner). This was thrown(owner, target): the victim was credited as its own
-        // attacker
-        // (kill credit, aggro and "killed by" all pointed at itself) and the hit never came from this projectile, so
-        // nothing could tell where it struck - limb hitboxes need the projectile's flight path.
+        // Scaled by the thrower's tier (YautjaTier.scaleThrown); a player's throw is unchanged. thrown(this, owner)
+        // credits the owner and lets limb hitboxes read the projectile's path.
         target.hurt(damageSources().thrown(this, getOwner()), YautjaTier.scaleThrown(getOwner(), DAMAGE));
 
-        // ⚠ AFTER the hit and AFTER the owner check above, so catching your own disc is silent of this and only a
-        // real bite sounds. [stated] "when it actually hits a mob its entity".
+        // After the owner check, so only a real hit plays this sound, never a catch.
         level()
             .playSound(
                 null,
@@ -316,14 +263,13 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
             );
         struck.add(target.getUUID());
 
-        // ⚠ super.onHitEntity is NOT called, and that is the whole feature: it discards the projectile, which is why
-        // the disc used to die on its first victim.
+        // super.onHitEntity is not called: it would discard the disc on its first hit.
         if (struck.size() >= MAX_BOUNCES) {
             turnForHome();
         }
     }
 
-    /** A wall ends the outbound run — a disc that clips terrain comes back rather than grinding along it. */
+    /** A wall ends the outbound run, so a disc that clips terrain comes back rather than grinding along it. */
     @Override
     protected void onHitBlock(@NotNull BlockHitResult result) {
         if (level().isClientSide) {
@@ -332,7 +278,7 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
 
         BlockBreakProgressManager.damage(level(), result.getBlockPos(), BLOCK_DAMAGE);
 
-        // [stated] wood for logs, metal for metal blocks, stone for stone and ore, general for anything else.
+        // Wood for logs, metal for metal blocks, stone for stone and ore, general for anything else.
         level()
             .playSound(
                 null,
@@ -346,18 +292,14 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
     }
 
     /**
-     * Hands the disc back.
-     * <p>
-     * ⚠ Returns the ACTUAL thrown stack via {@link #getItem()}, not a fresh default instance. The old helper built a
-     * new one, so a named or enchanted disc came back stripped.
+     * Hands back the actual thrown stack (see discStack), so a named or enchanted disc keeps its name and enchantments.
      */
     private void returnToOwner(Entity owner) {
         if (isRemoved()) {
             return;
         }
 
-        // ⚠ THE CATCH IS THE MOMENT. Played at the OWNER rather than the disc's last position, so it lands in the
-        // ear of whoever caught it.
+        // The return sound plays at the owner, on the catch.
         level()
             .playSound(
                 null,
@@ -379,9 +321,7 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
                 && yautja.isWeaponLocked()
                 && !yautja.getMainHandItem().isEmpty()
         ) {
-            // ⚠⚠ A LOCKED HAND IS NOT OVERWRITTEN. Catching the disc used to REPLACE whatever the yautja held, so a
-            // tester's chosen weapon was swapped out the moment an earlier disc came home. It goes into the rack
-            // instead, and only if that is full is it dropped at its feet.
+            // A locked hand is not overwritten: the disc goes into the rack, or is dropped if that is full.
             if (!(yautja.getInventory().addItemStack(stack) instanceof com.blib.api.common.inventory.v1.BLibInventory.AddResult.Success)) {
                 yautja.spawnAtLocation(stack);
             }

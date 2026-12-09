@@ -16,21 +16,11 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A yautja throwing the grenades from its loadout — [stated] Oct 4, as proposed and agreed:
- * <ul>
- * <li>At a GROUP — {@link #GROUP_COUNT} or more valid targets within {@link #GROUP_RADIUS} of its target — or at a
- * target dug in OUT OF REACH (flying, or {@link PlasmaCaster#ABOVE_HEIGHT} or more above it), from {@link #MIN_RANGE}
- * to {@link #MAX_RANGE} blocks.</li>
- * <li>Never when it would be in the blast itself — each kind has its own safe distance, out to
- * {@link #IRRADIATED_SAFE_RANGE} for irradiated.</li>
- * <li>Never in a bare-handed fight (it is gated with the other weapon goals).</li>
- * <li>At most once every {@link #COOLDOWN_TICKS}.</li>
- * <li>A sticky grenade is thrown at the target itself, so it sticks to it; the others land at its feet.</li>
- * </ul>
- * Grenades are real items from the rack and are used up. A Hunter keeps two explosives back for breaching walls
- * (HuntDirector.throwBreach) — combat only spends explosives it has beyond those.
- * <p>
- * No goal flags, like every other weapon goal: GOAP owns movement and a throw must not interrupt it.
+ * A yautja throwing grenades from its loadout, {@link #MIN_RANGE} to {@link #MAX_RANGE} blocks, at a group
+ * ({@link #GROUP_COUNT} within {@link #GROUP_RADIUS}) or a target out of reach (flying, or
+ * {@link PlasmaCaster#ABOVE_HEIGHT} above it); never inside its own blast, bare-handed, or more than once per
+ * {@link #COOLDOWN_TICKS}. Grenades come off the rack; a Hunter keeps {@link #HUNTER_BREACH_RESERVE} explosives for
+ * walls. No goal flags: GOAP owns movement.
  */
 public class YautjaGrenadeGoal extends Goal {
 
@@ -41,8 +31,8 @@ public class YautjaGrenadeGoal extends Goal {
     public static final double MAX_RANGE = 24.0;
 
     /**
-     * How far it must be from where the grenade lands. A blast hurts out to twice its power: fire and freeze (power 2)
-     * reach 4 blocks, explosive and sticky (TNT, 4) reach 8, irradiated (9) reaches 18 — each with a block's margin.
+     * How far it must be from where the grenade lands: a blast hurts out to twice its power (fire/freeze 4 blocks,
+     * explosive/sticky 8, irradiated 18), plus a block's margin.
      */
     public static final double HALF_POWER_SAFE_RANGE = 6.0;
 
@@ -54,7 +44,7 @@ public class YautjaGrenadeGoal extends Goal {
 
     public static final double GROUP_RADIUS = 4.0;
 
-    /** Explosives a Hunter never spends in combat — they are for walls. */
+    /** Explosives a Hunter never spends in combat; they are for walls. */
     public static final int HUNTER_BREACH_RESERVE = 2;
 
     /** The order it prefers its grenades in when it carries more than one kind. */
@@ -74,7 +64,7 @@ public class YautjaGrenadeGoal extends Goal {
 
     private @Nullable Item releasing;
 
-    /** Oct 8 - where a siege throw is aimed (the underside of the floor under the prey), or null for a normal throw. */
+    /** Where a siege throw is aimed (the underside of the floor under the prey), or null for a normal throw. */
     private net.minecraft.world.phys.@Nullable Vec3 siegeAim;
 
     public YautjaGrenadeGoal(Yautja yautja) {
@@ -111,7 +101,7 @@ public class YautjaGrenadeGoal extends Goal {
 
         var target = yautja.getTarget();
 
-        // A throw winding up: keep facing, let go on the release frame — at a target still alive and in sight.
+        // A throw winding up: keep facing, let go on the release frame, at a target still alive and in sight.
         if (releaseAtTick >= 0) {
             if (target != null && target.isAlive()) {
                 yautja.getLookControl().setLookAt(target, 30.0F, 30.0F);
@@ -124,7 +114,7 @@ public class YautjaGrenadeGoal extends Goal {
                 releasing = null;
                 siegeAim = null;
 
-                // Oct 8: a siege throw goes at the floor it was wound up at - the prey is out of sight by definition.
+                // A siege throw goes at the floor it was wound up at; the prey is out of sight by definition.
                 if (item != null && aim != null) {
                     releaseAt(item, aim);
                     return;
@@ -142,19 +132,17 @@ public class YautjaGrenadeGoal extends Goal {
             return;
         }
 
-        // Oct 8: prey above it that it failed to climb to (YautjaSiege) - a sticky at the floor under them.
+        // Prey above it that it failed to climb to (YautjaSiege): a sticky at the floor under them.
         if (!yautja.hasLineOfSight(target) && trySiegeThrow()) {
             return;
         }
 
-        // Nov 23 - [stated] Youngbloods "still have grenades when they need to blast something but dont use it in
-        // combat directly as a sole attack": the siege throw above is all an Unblooded or Youngblood ever does.
+        // Unblooded and Youngbloods only use grenades to blast a way through (the siege throw above), never in combat.
         if (yautja.getTier().ordinal() <= com.predator.common.gameplay.entity.living.yautja.YautjaTier.YOUNGBLOOD.ordinal()) {
             return;
         }
 
-        // Dec 1 - the Midnight Clan fight up close ("would only use a smart disc or castor if they couldnt reach the
-        // enemy"), so a grenade is only ever for blasting a way through, like a Youngblood's.
+        // Clans that close in (Midnight) fight up close, so a grenade is likewise only for blasting a way through.
         if (yautja.closesIn()) {
             return;
         }
@@ -183,8 +171,8 @@ public class YautjaGrenadeGoal extends Goal {
     }
 
     /**
-     * Oct 8 - winds up a sticky grenade at the underside of the floor under the sieged prey, if the yautja can see that
-     * block, it is in throwing range, and it is far enough away to be safe from the blast.
+     * Winds up a sticky grenade at the underside of the floor under the sieged prey, if the yautja can see that block,
+     * it is in range, and it is far enough from the blast.
      */
     private boolean trySiegeThrow() {
         var aim = com.predator.common.gameplay.entity.living.yautja.YautjaSiege.aimPoint(yautja);
@@ -226,7 +214,7 @@ public class YautjaGrenadeGoal extends Goal {
         return true;
     }
 
-    /** Oct 8 - the siege version of {@link #release}: a sticky lobbed at a point instead of at the prey. */
+    /** The siege version of {@link #release}: a sticky lobbed at a point instead of at the prey. */
     private void releaseAt(Item item, net.minecraft.world.phys.Vec3 aimAt) {
         if (
             !(item instanceof YautjaGrenadeItem grenadeItem)
@@ -264,9 +252,7 @@ public class YautjaGrenadeGoal extends Goal {
         return PlasmaCaster.isOutOfReach(target) || target.getY() - yautja.getY() >= PlasmaCaster.ABOVE_HEIGHT;
     }
 
-    /**
-     * {@return the grenade it will throw, or null} — in its order of preference, safe at this range, and not a reserve.
-     */
+    /** {@return the grenade it will throw, or null}: by preference, safe at this range, and not a reserve. */
     private @Nullable Item pick(LivingEntity target) {
         for (var kind : PREFERENCE) {
             var item = YautjaGrenadeItem.forKind(kind);

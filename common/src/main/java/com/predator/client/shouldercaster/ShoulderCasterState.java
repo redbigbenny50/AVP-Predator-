@@ -12,11 +12,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Nov 18 - what every client knows about every shoulder caster in view: OTHER players' charge and target, from the
- * server, and where each muzzle was drawn this frame.
- * <p>
- * The local player's own target is {@link ShoulderCasterClient}'s - it is the one choosing it - so the lasers and the
- * reticle read it from there, with no round trip.
+ * What every client knows about every shoulder caster in view: other players' charge and target, from the server, and
+ * where each muzzle was drawn this frame. The local player's own target is read from {@link ShoulderCasterClient},
+ * which chooses it.
  */
 public final class ShoulderCasterState {
 

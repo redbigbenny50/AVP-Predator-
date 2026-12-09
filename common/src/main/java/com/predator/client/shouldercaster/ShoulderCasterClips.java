@@ -10,14 +10,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Nov 18 - the shoulder caster's clips, read from its animation file and sampled by time.
- * <p>
- * [stated] "you can copy the preds anims for it": these are the yautja's {@code caster.idle / aim / ready / shoot /
- * disarm}, re-based on the player model. His model is authored DEPLOYED - its bind pose is the yautja's
- * {@code caster.ready} - so each clip is the yautja's value minus {@code caster.ready}: {@code ready} is the bind pose
- * and {@code idle} is the stow. Keyframes interpolate linearly, which is all the copied clips use.
- * <p>
- * Pure Java plus Gson, so sampling can be checked outside the game.
+ * The shoulder caster's clips, read from its animation file and sampled by time. They are the yautja's {@code caster.*}
+ * clips re-based on the player model: the model's bind pose is the yautja's {@code caster.ready}, so each clip is the
+ * yautja value minus {@code caster.ready}. Linear keyframes only. Pure Java plus Gson, so it can be tested outside the
+ * game.
  */
 public final class ShoulderCasterClips {
 

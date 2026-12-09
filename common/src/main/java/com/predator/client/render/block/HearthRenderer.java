@@ -11,14 +11,9 @@ import net.minecraft.world.item.ItemDisplayContext;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - the food on a hearth.
- * <ul>
- * <li>Clay hearth: up to four items hang under the spit (the bar at 16-17 px, along x), turned across it and slowly
- * rotating with their cooking, like a rotisserie.</li>
- * <li>Hearth mantel: up to two items lie flat on the grate (2 px up, in the fireplace).</li>
- * </ul>
- * Positions are in the piece's north-facing model frame, turned like the block model: blockstate y 90 / 180 / 270 for
- * east / south / west is a clockwise turn seen from above, i.e. Y rotation -90 / -180 / -270 here.
+ * Draws the food on a hearth: up to four items turning under the clay hearth's spit like a rotisserie, or up to two
+ * lying flat on the mantel's grate. Positions are in the north-facing model frame; blockstate y 90/180/270 (clockwise
+ * from above) is Y rotation -90/-180/-270 here.
  */
 public class HearthRenderer implements BlockEntityRenderer<HearthBlockEntity> {
 

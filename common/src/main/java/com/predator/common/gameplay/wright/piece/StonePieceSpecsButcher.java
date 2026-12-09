@@ -1,9 +1,9 @@
 package com.predator.common.gameplay.wright.piece;
 
 /**
- * ⚠ GENERATED - the part lists, outline and collision boxes of the Butcher pieces, straight out of their exported
- * models. Kept in their own class, one method per piece, so no single static initialiser outgrows the JVM's 64 KB
- * method limit. Edit the models and re-export rather than hand-editing the numbers.
+ * Generated: part lists, outline and collision boxes of the Butcher pieces, from their exported models. One method per
+ * piece in its own class keeps each static initialiser under the JVM's 64 KB method limit. Re-export the models rather
+ * than hand-editing the numbers.
  */
 final class StonePieceSpecsButcher {
 
@@ -155,7 +155,7 @@ final class StonePieceSpecsButcher {
         return new WrightPieceSpec(
             "bone_pile",
             new int[][] { { 0, 0, 0 } },
-            // Nov 26 - his v2 bone pile (skull, ribcage and two bones): outline and collision from the new model.
+            // The bone pile (skull, ribcage and two bones): outline and collision from its model.
             new double[][][] {
                 {
                     { 4.95, 0.0, 0.0, 15.41, 8.0, 10.15 },

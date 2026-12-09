@@ -1,9 +1,7 @@
 /*
- * Nov 30 - avp_predator's Hunter's Journal: a copy of avp_alien's field manual screen (itself ported from the
- * dropship_transport module), so the JSON format, the nine element types, the scrolling and the recipe grid are the
- * same and a page written for one reads in the other. What changed: the namespace and mod id, the JSON path, the title
- * key, a parchment palette, and the panel - drawn here from one journal texture instead of filled rects. avp_predator
- * has no dependency on avp_alien, so the screen is copied rather than shared.
+ * avp_predator's Hunter's Journal: a copy of avp_alien's field manual screen, so the JSON page format is shared.
+ * Differences: namespace, JSON path, title key, a parchment palette and a textured panel. Copied rather than shared
+ * because avp_predator does not depend on avp_alien.
  */
 package com.predator.client.screen.journal;
 
@@ -35,7 +33,7 @@ public class HuntersJournalScreen extends Screen {
     private static final ResourceLocation MANUAL_JSON =
         ResourceLocation.fromNamespaceAndPath(Predator.MOD_ID, "manual/hunters_journal.json");
 
-    /** Nov 30 - the journal's page art, the panel's exact size (350 x 210). */
+    /** The journal's page art, the panel's exact size (350 x 210). */
     private static final ResourceLocation JOURNAL_TEXTURE =
         ResourceLocation.fromNamespaceAndPath(Predator.MOD_ID, "textures/gui/manual/hunters_journal.png");
 
@@ -566,15 +564,8 @@ public class HuntersJournalScreen extends Screen {
     }
 
     /**
-     * Whether a {@code required_mod} gate is satisfied.
-     * <p>
-     * Deliberately GENERIC rather than a hardcoded avp_human check: the id is looked up through BLib, so any section or
-     * page can be gated on any mod ("avp_predator", a future module) by adding one JSON field and no code. Absent,
-     * empty or blank means ungated, so every existing section keeps working untouched.
-     * <p>
-     * A section whose gate fails is dropped BEFORE the index rail is built, so it leaves no empty entry behind. If a
-     * gated section's every page is individually gated away, the section is dropped too - see the empty-pages check at
-     * the end of the section loop.
+     * Whether a {@code required_mod} gate is satisfied; absent or blank means ungated. Any section or page can be gated
+     * on any mod id. Gated-out sections are dropped before the index is built, as are sections left with no pages.
      */
     private static boolean isModPresent(String modId) {
         if (modId == null || modId.isBlank()) {
@@ -584,8 +575,7 @@ public class HuntersJournalScreen extends Screen {
         try {
             return com.blib.api.BLibAPI.createMod(modId.trim()).isLoaded();
         } catch (Exception ignored) {
-            // An unresolvable id hides the content rather than crashing the screen - same defensive posture as the
-            // broken-JSON fallback below.
+            // An unresolvable id hides the content rather than crashing the screen.
             return false;
         }
     }
@@ -619,8 +609,7 @@ public class HuntersJournalScreen extends Screen {
                 continue;
             }
 
-            // Content about another module's gear is hidden outright when that module is absent, rather than shown
-            // and disclaimed - a reader with no avp_human installed should never see a tracker page at all.
+            // Content about another module's gear is hidden outright when that module is absent.
             if (!isModPresent(sectionData.required_mod)) {
                 continue;
             }
@@ -769,11 +758,8 @@ public class HuntersJournalScreen extends Screen {
     }
 
     /**
-     * Dec 1 - [stated] "use the term right click but in code have it set to whatever the player has as their hotkey": a
-     * page names a control as {@code {key:<mapping name>}} (for example {@code {key:key.use}},
-     * {@code {key:key.avp_predator.open_gauntlet}}), and it is drawn as the key the player has it bound to right now -
-     * "Right Button", "G", whatever they chose. An unknown name is left as written, so a typo shows on the page rather
-     * than vanishing.
+     * Replaces {@code {key:<mapping name>}} (for example {@code {key:key.use}}) with the key the player has bound now,
+     * such as "right click" or "G". An unknown name is left as written so a typo shows on the page.
      */
     private static String withKeys(String text) {
         if (text.indexOf("{key:") < 0) {
@@ -814,7 +800,7 @@ public class HuntersJournalScreen extends Screen {
         return out.toString();
     }
 
-    /** {@return whether the text so far ends where a new sentence begins} (nothing yet, or after ". ", "! ", "? "). */
+    /** {@return whether the text so far ends where a new sentence begins} (nothing yet, or after . ! ? or :). */
     private static boolean startsSentence(StringBuilder soFar) {
         var end = soFar.length();
 
@@ -833,8 +819,7 @@ public class HuntersJournalScreen extends Screen {
     private static String keyNamed(String mappingName) {
         for (var mapping : Minecraft.getInstance().options.keyMappings) {
             if (mapping.getName().equals(mappingName)) {
-                // ⚠ Dec 2 - KeyMapping.getKey() is NeoForge's, not vanilla's, so the common code cannot call it (it
-                // broke the common build). The bound key is read back from its saved name instead, which is vanilla.
+                // KeyMapping.getKey() is NeoForge-only, so read the bound key back from its saved name instead.
                 var key = com.mojang.blaze3d.platform.InputConstants.getKey(mapping.saveString());
 
                 // A mouse button reads as the words a player uses: "right click", not vanilla's "Right Button".
@@ -1092,7 +1077,7 @@ public class HuntersJournalScreen extends Screen {
 
         String title;
 
-        /** Optional mod id gate - see {@link FieldManualScreen#isModPresent}. */
+        /** Optional mod id gate - see {@code isModPresent}. */
         String required_mod;
 
         List<ManualPageData> pages;

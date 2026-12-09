@@ -1,9 +1,8 @@
 package com.predator.common.gameplay.wright.piece;
 
 /**
- * ⚠ GENERATED - the part lists, outline and collision boxes of the Temple pieces, straight out of their exported
- * models. Kept in their own class, one method per piece, so no single static initialiser outgrows the JVM's 64 KB
- * method limit. Edit the models and re-export rather than hand-editing the numbers.
+ * Generated: the part lists, outline and collision boxes of the Temple pieces, from their exported models. One method
+ * per piece so no static initialiser exceeds the JVM's 64 KB method limit. Re-export rather than hand-edit.
  */
 final class StonePieceSpecsTemple {
 

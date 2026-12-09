@@ -12,14 +12,10 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The yautja's rack, hand and armour as one container, for its screen.
  * <p>
- * Indices: 0..INVENTORY_SIZE-1 the RACK, then the HAND, then the four ARMOUR slots, head to feet.
+ * Indices: 0..INVENTORY_SIZE-1 the rack, then the hand, then the four armour slots, head to feet.
  * <p>
- * ⚠⚠ THE HELMET SLOT IS THE MASK. Yautja.hasMask() is literally "is the predator helmet in the head slot", so taking
- * the helmet off through this screen unmasks it, with everything that follows: it will NOT roar at half health (the
- * roar is the mask BREAKING), it may use its healing items as soon as it is under half, and it loses the mask's
- * drowning / space-suffocation protection. [agreed] That is the intended reading — you deliberately unmasked it. ⚠ Worn
- * armour is still only a costume: a yautja's protection comes from its TIER (the Sep 8 ruling), so removing a
- * chestplate does not weaken it.
+ * The helmet slot is the mask: removing it unmasks the yautja on purpose (no mask-break roar, mask protections lost).
+ * Other armour is cosmetic; a yautja's protection comes from its tier.
  */
 public class YautjaInventoryContainer implements Container {
 
@@ -109,7 +105,7 @@ public class YautjaInventoryContainer implements Container {
 
             yautja.setItemSlot(equipment, worn);
 
-            // ⚠ The debug weapon lock only ever belongs to the HAND. Emptying the hand releases it.
+            // The debug weapon lock belongs to the hand only; emptying the hand releases it.
             if (equipment == EquipmentSlot.MAINHAND && worn.isEmpty()) {
                 yautja.setDebugWeaponLocked(false);
             }
@@ -160,7 +156,7 @@ public class YautjaInventoryContainer implements Container {
         if (equipment != null) {
             yautja.setItemSlot(equipment, itemStack);
 
-            // ⚠ Placing a weapon in the HAND locks it there (the debug weapon lock); armour never touches the lock.
+            // Placing a weapon in the hand locks it there (the debug weapon lock); armour never touches the lock.
             if (equipment == EquipmentSlot.MAINHAND) {
                 yautja.setDebugWeaponLocked(!itemStack.isEmpty());
             }

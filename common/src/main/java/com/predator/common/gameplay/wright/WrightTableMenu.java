@@ -14,10 +14,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Wright Table's menu. All positions are the approved mock's (320x300 screen).
- * <p>
- * The screen talks to the server only through vanilla menu buttons ({@link #clickMenuButton}) - no new packets. The
- * selected design, the count and the material HAVE counts live here on the server and sync as data slots.
+ * The Wright Table's menu (320x300 screen). The screen talks to the server only through vanilla menu buttons
+ * ({@link #clickMenuButton}); the selected design, count and material HAVE counts sync as data slots.
  */
 public class WrightTableMenu extends AbstractContainerMenu {
 
@@ -32,7 +30,7 @@ public class WrightTableMenu extends AbstractContainerMenu {
 
     public static final int SELECT = 1000;
 
-    /** Nov 8 - the Mason's STONE / IRON / GOLD toggle: REPLICA + 0, 1 or 2. */
+    /** The Mason's STONE / IRON / GOLD toggle: REPLICA + 0, 1 or 2. */
     public static final int REPLICA = 20;
 
     // Slot positions (each item's top-left; its frame is drawn 1px outside).
@@ -75,7 +73,7 @@ public class WrightTableMenu extends AbstractContainerMenu {
 
     private int linked;
 
-    /** The chosen statue replica (StatueReplica index); iron by default, as the approved statues show. */
+    /** The chosen statue replica (StatueReplica index); iron by default. */
     private int replica = 1;
 
     private final int[] have = new int[WrightCatalog.MAX_PARTS];
@@ -87,12 +85,12 @@ public class WrightTableMenu extends AbstractContainerMenu {
         this(CatalogKind.WRIGHT, containerId, inventory, null);
     }
 
-    /** Client side, Nov 8: the Armorer Table's copy (its own menu type, so the client knows the catalog). */
+    /** Client side: the Armorer Table's copy (its own menu type, so the client knows the catalog). */
     public static WrightTableMenu armorer(int containerId, Inventory inventory) {
         return new WrightTableMenu(CatalogKind.ARMORER, containerId, inventory, null);
     }
 
-    /** Client side, Nov 8: the Mason Table's copy. */
+    /** Client side: the Mason Table's copy. */
     public static WrightTableMenu mason(int containerId, Inventory inventory) {
         return new WrightTableMenu(CatalogKind.MASON, containerId, inventory, null);
     }
@@ -114,7 +112,7 @@ public class WrightTableMenu extends AbstractContainerMenu {
                     case 4 -> selected;
                     case 5 -> linked;
                     case 6 -> replica;
-                    // ⚠ Vanilla sends data slots as SHORTS: a count past 32767 would wrap negative, so it is capped.
+                    // Data slots are sent as shorts, so the count is capped at 32767.
                     default -> Math.min(Short.MAX_VALUE, have[index - DATA_HAVE]);
                 };
             }

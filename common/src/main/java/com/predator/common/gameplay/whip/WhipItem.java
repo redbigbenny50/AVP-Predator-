@@ -14,12 +14,8 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The whip: LEFT click cracks it, RIGHT click fires the grapple.
- * <p>
- * Both halves are the same cord — {@link WhipLashEntity} for the swing, {@link WhipHookEntity} for the hook — so the
- * weapon reads as one object rather than two tools sharing a sprite.
- * <h2>Enchanting</h2> Tagged as sword-enchantable in datagen, so Sharpness, Fire Aspect and Looting all apply and are
- * honoured by both the lash and the hook. [stated] "let it be enchantable with sword fire enchantment."
+ * The whip: left click cracks it ({@link WhipLashEntity}). It has no right-click use, so the click passes to the worn
+ * gauntlet, where the grapple lives. Sword-enchantable, so Sharpness, Fire Aspect and Looting apply to the lash.
  */
 public class WhipItem extends Item {
 
@@ -31,12 +27,9 @@ public class WhipItem extends Item {
     }
 
     /**
-     * ⚠⚠ CALLED FROM MixinLivingEntity_WhipSwing, NOT FROM AN OVERRIDE. {@code Item.onEntitySwing} is a NeoForge
-     * extension that does not exist in {@code :common}, so the swing is caught on {@code LivingEntity.swing} instead —
-     * which fires for a left click at AIR as well as at a target, and there is nothing to "attack" at six blocks.
-     * <p>
-     * ⚠ The grapple's cooldown is what stops a right click also cracking the whip: {@link #use} sets it before the hand
-     * animation runs, so {@link #canSwing} refuses.
+     * Called from MixinLivingEntity_WhipSwing: {@code Item.onEntitySwing} is NeoForge-only, so the swing is caught on
+     * {@code LivingEntity.swing}, which also fires for a click at air. {@code canSwing} refuses while the lash is on
+     * cooldown.
      */
     public static void onSwing(Player player, ItemStack stack) {
         if (!player.level().isClientSide && canSwing(player)) {
@@ -52,7 +45,7 @@ public class WhipItem extends Item {
         var level = player.level();
 
         level.addFreshEntity(new WhipLashEntity(level, player, stack));
-        // [stated] "this is when its extending as you hit the left mouse button."
+        // The crack, as the cord extends.
         level.playSound(
             null,
             player.blockPosition(),
@@ -66,11 +59,8 @@ public class WhipItem extends Item {
     }
 
     /**
-     * Plays the coil when the whip is first brought out.
-     * <p>
-     * ⚠⚠ ON THE CHANGE, NOT EVERY TICK. inventoryTick runs twenty times a second for every stack a player carries; the
-     * sound belongs only to the tick where this stack BECOMES the selected one. [stated] "this is when you equip the
-     * whip". The short cooldown stops a player flicking between two hotbar slots from firing it repeatedly.
+     * Plays the coil when the whip becomes the selected item, not every tick; a short cooldown stops slot-flicking from
+     * repeating it.
      */
     @Override
     public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int slot, boolean selected) {
@@ -80,10 +70,9 @@ public class WhipItem extends Item {
             return;
         }
 
-        // Oct 10 - ⚠⚠ "selected" IS NOT "IN THE MAIN HAND". Inventory.tick (1.21.1 bytecode) passes selected = (index
-        // == hotbar
-        // slot) for EVERY compartment - main inventory, armour AND offhand - so with hotbar slot 0 chosen, the OFFHAND
-        // item and the boots are also told they are selected. Identity against the main hand is the real test.
+        // Inventory.tick passes selected = (index == hotbar slot) for every compartment, so the offhand and armour are
+        // also
+        // "selected". Identity against the main hand is the real test.
         selected = selected && player.getMainHandItem() == stack;
 
         var wasSelected = stack.getOrDefault(PredatorDataComponents.WHIP_WAS_SELECTED.get(), false);
@@ -101,21 +90,11 @@ public class WhipItem extends Item {
                 PredatorSoundEvents.WHIP_EQUIP.get(),
                 SoundSource.PLAYERS,
                 0.8F,
-                // ⚠ HALF SPREAD. Coiling is the same motion every time, so it should wander less than a crack,
-                // whose sound depends on how the cord travelled.
+                // Half spread: coiling is the same motion every time.
                 WhipCord.variedPitch(level.getRandom(), WhipTuning.SOUND_PITCH_SPREAD * 0.5F)
             );
         }
     }
-
-    /**
-     * ⚠⚠ NO RIGHT-CLICK BEHAVIOUR AT ALL, DELIBERATELY. The grapple moved to the gauntlet as the chain whip — [stated]
-     * "we would be splitting the grapple hook to its own item and removing it from the whip nows the time" — so the
-     * whip is a left-click weapon and nothing else.
-     * <p>
-     * ⚠ PASS, not consume: with nothing to do on a right click, the click must reach the worn gauntlet, which is now
-     * where the grapple lives. The BLOCKS_GAUNTLET_FIRE tag entry for the whip is removed for the same reason.
-     */
 
     /** {@return whether the cord is out, for the model predicate that swaps to the empty-handle sprite} */
     public static boolean isExtended(ItemStack stack, @NotNull LivingEntity holder) {
@@ -130,9 +109,8 @@ public class WhipItem extends Item {
     }
 
     /**
-     * Nov 27 - the same gap as the combi stick: the whip sits in the sword enchantable tags, but the enchanting table
-     * offers nothing while this is 0 (vanilla EnchantmentHelper.getEnchantmentCost and selectEnchantment both stop
-     * there, and Item returns 0 unless overridden). 11 is the veritanium tier's own value in PredatorTiers.
+     * The whip is in the sword enchantable tags, but the enchanting table offers nothing while this is 0. 11 is the
+     * veritanium tier's own value in PredatorTiers.
      */
     @Override
     public int getEnchantmentValue() {

@@ -56,32 +56,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Nov 23 - the Youngblood Challenge, his spec:
- * <ul>
- * <li>A random event in desert, badlands and savanna - NOT jungle, [stated] "we want to keep it seperate from where
- * they normally spawn" - three Youngbloods, in Celtic, Chopper and Scar armour, standing still and ignoring anything
- * that is not attacking them, "just like the skeleton horse trap is".</li>
- * <li>A player coming near gets "A group of young yautja issue you a challenge"; closer, the three step forward and
- * "They seem to want a one on one fight, offering you the first strike".</li>
- * <li>The one the player hits fights them; the other two stand back. Anyone else joining in (another player, a pet, a
- * hired marine) brings all three into the fight.</li>
- * <li>Win a one-on-one and the others drop a Healing and a Regeneration potion. The next one attacks once both are
- * drunk, after 30 seconds, or when the player hits it.</li>
- * <li>Win all three one-on-one: the challenge advancement "Blood to Rights" and 500 bonus honor. Win against all three
- * at once: "Three's a Crowd" and 100 bonus honor.</li>
- * <li>Running after the second message or once the fight has started: all three attack, "Yautja don't like cowards",
- * and no bonus honor. [stated] A coward who still wins gets "Three's a Crowd".</li>
- * <li>[stated] If the player dies, the three cloak and leave.</li>
- * </ul>
- * My defaults, put to him Nov 23 and not changed: a 1 in 20 chance per player per in-game day (config), 24 blocks for
- * the first message, 12 for the second, running = more than 32 blocks away (or another dimension), unvisited groups
- * leave after 10 minutes.
- * <h2>How they hold still</h2> The waiting yautja have their AI switched off ({@code setNoAi}), the same way the hunt
- * holds a Hunter in place (HuntDirector). Only the one the player is fighting - or one defending itself from something
- * else - has its AI on. Stepping forward and back is done here, a few blocks at walking pace.
- * <h2>Cost</h2> Nothing runs in a level with no challenge in it. Per challenge: a few UUID look-ups every 10 ticks, and
- * stepping (only while a yautja is actually stepping) every tick. The spawn roll is one check per player every 10
- * seconds, and at most once per player per in-game day does it look at the biome and the ground.
+ * The Youngblood Challenge: three Youngbloods (Celtic, Chopper, Scar) wait in desert, badlands or savanna (never
+ * jungle) with their AI off, and challenge a passing player to one-on-one duels. Joining helpers or running brings all
+ * three in at once; dying makes them cloak and leave. Winning all three duels gives Blood to Rights, any other win
+ * Three's a Crowd (bonus honor from YautjaHonorConfig, none for a coward). Nothing runs in a level with no challenge;
+ * the spawn roll is once per player per in-game day.
  */
 public final class YoungbloodChallenge {
 
@@ -107,7 +86,7 @@ public final class YoungbloodChallenge {
 
     private static final long WAIT_TIMEOUT_TICKS = 12000L;
 
-    /** [stated] "one of them will attack after 30 seconds". */
+    /** One of them attacks after 30 seconds even if the potions are not drunk. */
     private static final long POTION_WAIT_TICKS = 600L;
 
     private static final int STEP_TICKS = 30;
@@ -122,7 +101,7 @@ public final class YoungbloodChallenge {
 
     private static final TagKey<Biome> IS_DESERT = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("c", "is_desert"));
 
-    /** [stated] Celtic, Chopper and Scar - one each. */
+    /** One of each armour. */
     private static final YautjaArmorVariant[] ARMOURS = {
         YautjaArmorVariant.CELTIC,
         YautjaArmorVariant.CHOPPER,
@@ -343,7 +322,7 @@ public final class YoungbloodChallenge {
     }
 
     private static void tickGroup(ServerLevel level, Store store, Group group, long now) {
-        // ⚠ Unloaded is not gone: nothing happens while the challenge's ground is not loaded.
+        // Unloaded is not gone: nothing happens while the challenge's ground is not loaded.
         if (!level.isLoaded(group.anchor) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(group.anchor))) {
             return;
         }
@@ -587,8 +566,8 @@ public final class YoungbloodChallenge {
     }
 
     /**
-     * Another player, someone's pet, or a hired human (avp_human's marines and the like) - [stated] "if anyone else
-     * joins in then all three will enter the fight". Wild mobs are not helpers; a yautja they hit just defends itself.
+     * Another player, someone's pet, or a hired human (avp_human's marines and the like): any of them joining in brings
+     * all three into the fight. Wild mobs are not helpers; a yautja they hit just defends itself.
      */
     private static boolean isHelper(Entity attacker) {
         if (attacker instanceof Player) {
@@ -628,7 +607,7 @@ public final class YoungbloodChallenge {
 
         var now = level.getGameTime();
 
-        // [stated] the challenger died: the three cloak and leave.
+        // The challenger died: the three cloak and leave.
         if (dead instanceof ServerPlayer player) {
             for (var group : new ArrayList<>(store.groups.values())) {
                 if (player.getUUID().equals(group.challenger) && group.phase.ordinal() >= Phase.CHALLENGED.ordinal()) {
@@ -682,7 +661,7 @@ public final class YoungbloodChallenge {
             group.drankHealing = false;
             group.drankRegen = false;
 
-            // [stated] "the others will drop a healing potion and regen for you".
+            // The others drop a healing and a regeneration potion.
             var dropper = remaining.isEmpty() ? yautja : remaining.getFirst();
 
             dropPotion(level, dropper, challenger, PotionContents.createItemStack(Items.POTION, Potions.HEALING));
@@ -713,7 +692,9 @@ public final class YoungbloodChallenge {
         }
     }
 
-    /** Nov 29 - rep for winning: all three one on one, or all three at once. A coward's win pays none. */
+    /**
+     * Clan rep for winning all three one on one; GROUP_WIN_REP is for beating them at once. A coward's win pays none.
+     */
     private static final int HONORABLE_WIN_REP = 100;
 
     private static final int GROUP_WIN_REP = 30;
@@ -731,9 +712,7 @@ public final class YoungbloodChallenge {
             YautjaHonor.award(challenger, BLOOD_TO_RIGHTS);
             ledger.add(challenger.getUUID(), YautjaHonorConfig.challengeHonorableBonus(), YautjaHonorConfig.unlockThreshold());
             message(challenger, "message.avp_predator.youngblood_challenge.won_honorably", ChatFormatting.LIGHT_PURPLE);
-            // Nov 29 - [stated] challenging spawned-in yautja pays "a small amount of general rep and bonus rep with
-            // the
-            // clan that yautja belongs to" (the clan in full, every other clan a tenth).
+            // General rep plus bonus rep with the yautja's clan (that clan in full, every other clan a tenth).
             com.predator.common.gameplay.clan.ClanReputation.spread(
                 challenger,
                 com.predator.common.gameplay.clan.YautjaClan.JUNGLE,
@@ -741,7 +720,7 @@ public final class YoungbloodChallenge {
                 "won the challenge honorably"
             );
         } else {
-            // [stated] a coward who wins still gets Three's a Crowd, but no bonus honor.
+            // A coward who wins still gets Three's a Crowd, but no bonus honor.
             YautjaHonor.award(challenger, THREES_A_CROWD);
 
             if (!group.coward) {
@@ -771,8 +750,7 @@ public final class YoungbloodChallenge {
             return;
         }
 
-        // Nov 23 audit - ⚠ GAME time, not day time. Day time stops when doDaylightCycle is off (and jumps with
-        // /time set), which would have given a world with a frozen sun one roll for the rest of its life.
+        // Game time, not day time: day time stops when doDaylightCycle is off and jumps with /time set.
         var day = level.getGameTime() / 24000L;
 
         for (var player : level.players()) {
@@ -787,15 +765,12 @@ public final class YoungbloodChallenge {
             }
 
             var biome = level.getBiome(player.blockPosition());
-            // Nov 23 - [stated] "the young blood challenge event is not in jungles we want to keep it seperate from
-            // where they normally spawn." Desert, badlands and savanna only; a jungle-tagged biome is refused even if a
-            // mod also tags it one of the others.
+            // Desert, badlands and savanna only, kept apart from where yautja normally spawn; a jungle-tagged biome is
+            // refused even if a mod also tags it one of the others.
             var allowed = !biome.is(BiomeTags.IS_JUNGLE)
                 && (biome.is(BiomeTags.IS_BADLANDS) || biome.is(BiomeTags.IS_SAVANNA) || biome.is(IS_DESERT) || biome.is(Biomes.DESERT));
 
-            // Nov 23 audit - ⚠ the day's roll is only spent once the player is somewhere it could happen. It used to be
-            // spent at the first check of the day wherever they stood, so anyone not already in a desert at dawn lost
-            // that day's chance and the event almost never came.
+            // The day's roll is only spent once the player is somewhere it could happen.
             if (!allowed) {
                 continue;
             }
@@ -901,7 +876,7 @@ public final class YoungbloodChallenge {
             return null;
         }
 
-        // Dec 5 - not on a branch in a tree's crown.
+        // Not on a branch in a tree's crown.
         if (com.predator.common.gameplay.entity.living.yautja.YautjaSpawning.isInTree(level, pos)) {
             return null;
         }

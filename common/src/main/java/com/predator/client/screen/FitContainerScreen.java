@@ -9,17 +9,10 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - a container screen that SHRINKS TO FIT when the window is too short for it ([stated] "Shrink to fit (layout
- * unchanged, smaller on small windows)").
- * <p>
- * GUI scale Auto only guarantees 320 x 240 units of screen, and the Wright Table (also the Mason and Armorer tables) is
- * 320 x 300, the arena screens 320 x 248, so they were cut off. When the GUI does not fit, the whole screen works in a
- * larger virtual space ({@link #width} and {@link #height} divided by {@link #fit}) and is drawn scaled down by
- * {@code fit}: the approved layout, slots, widgets and the background tint all stay in one consistent space, and only
- * the mouse is converted, once, here. On a window where it fits, {@code fit} is 1 and nothing changes.
- * <p>
- * ⚠ Minecraft calls the most-derived mouse method first, so subclasses must NOT override {@code render} or the mouse
- * methods: they override the {@code ...Fitted} versions, which receive coordinates already converted.
+ * A container screen that shrinks to fit when the window is too small for it (GUI scale Auto only guarantees 320x240,
+ * the Wright Table is 320x300). It then works in a larger virtual space and is drawn scaled down by {@link #fit}; only
+ * the mouse is converted. Subclasses must not override {@code render} or the mouse methods; they override the
+ * {@code ...Fitted} versions, which get converted coordinates.
  */
 public abstract class FitContainerScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
 

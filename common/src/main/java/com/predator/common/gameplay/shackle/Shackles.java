@@ -24,46 +24,25 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Nov 29 - Veritanium Shackles: bind a creature so it cannot act, and lead it home.
- * <h2>His rulings</h2>
- * <ul>
- * <li>"binds an enemy that cant break out"; "you can attach a lead to a bound enemy and they will follow you" (a lead,
- * a capture cord or a capture chain); "they dont move on their own"; bound mobs "cant attack".</li>
- * <li>Right-click a creature with the shackles. Players cannot be bound. A bound mob never despawns and can still be
- * hurt and killed.</li>
- * <li>"anything praetorian size is too large for the shackle": "This creature is too large to bind."</li>
- * <li>"you get shackles back", freed by "shift right click with an empty hand"; "shackles are uncraftable".</li>
- * <li>Yautja: "only non-hunters and you must weaken them ... ie breaking off all their armor" - "this yautja cannot be
- * caught" for a Hunter, "this yautja hasnt been weakened" otherwise. A bound yautja "can heal but it cannot regain its
- * armor". Nov 30 - the yautja rule now lives in BLib's capture rules (see PredatorCaptureRules): only the shackles
- * catch a yautja, at 15% health or under (only boots left) or frozen solid at any health; never a Hunter or a Champion.
- * A lead, cord or chain can then be put on a shackled yautja to move it.</li>
- * </ul>
- * <h2>How it holds</h2> The net's own pattern (MixinMob_NettedHold, verified there): serverAiStep is cancelled -
- * sensing, targets, goals, attacks - and BLib's GOAP agent is switched off, but the body stays in vanilla's movement,
- * so a lead or chain still pulls it. The state lives on the mob's own NBT and tick: a pen of bound mobs costs nothing
- * extra, and nothing is lost on unload or restart.
+ * Veritanium Shackles: bind a mob (not a player, nothing praetorian-sized or too small) so it cannot move or attack,
+ * then lead it with a lead, cord or chain. Sneak-right-click with an empty hand frees it and returns the shackles.
+ * Yautja rules live in PredatorCaptureRules. Holds like the net: serverAiStep cancelled and the GOAP agent off, state
+ * in the mob's own NBT.
  */
 public final class Shackles {
 
     /** Taller than this is praetorian size: the praetorian and predalien are 3.98. */
     public static final float TOO_TALL = 3.9F;
 
-    /** Wider than this is royal size (a queen is 2.6). The crusher is refused by tag: [stated] "a quad prae". */
+    /** Wider than this is royal size (a queen is 2.6). The crusher is refused by tag. */
     public static final float TOO_WIDE = 2.5F;
 
-    /**
-     * Nov 29 - [stated] small mobs are "too small": shorter than this (a chicken is 0.7) is refused, which also takes
-     * in cats, foxes, rabbits, bees, frogs, axolotls, fish, silverfish and endermites. A wolf (0.85) and a pig (0.9)
-     * can still be bound.
-     */
+    /** Shorter than this is too small (a chicken is 0.7); a wolf (0.85) and a pig (0.9) can still be bound. */
     public static final float TOO_SHORT = 0.75F;
 
     /**
-     * Dec 6 - tester: "you can bind a bat and parrot". Height alone let them through: a bat and a parrot are small but
-     * their boxes are 0.9 tall (and only 0.5 wide), over the line above - this note used to list them as refused,
-     * wrongly. A mob no wider than {@link #TOO_SLIM} and shorter than {@link #SLIM_TOO_SHORT} is too small as well: the
-     * bat, the parrot and the vex (0.4 x 0.8). Nothing a block or more tall is caught by it.
+     * A mob no wider than {@link #TOO_SLIM} and shorter than {@link #SLIM_TOO_SHORT} is also too small: bats, parrots
+     * and vexes are tall enough to pass the height check alone.
      */
     public static final float TOO_SLIM = 0.5F;
 
@@ -139,7 +118,7 @@ public final class Shackles {
 
         bind(mob);
 
-        // Nov 29 - shackling a yautja "counts as capturing one": -100 with its clan.
+        // Shackling a yautja counts as capturing one.
         if (mob instanceof Yautja yautja && player instanceof ServerPlayer serverPlayer) {
             com.predator.common.gameplay.clan.ClanRepEvents.onYautjaCaptured(serverPlayer, yautja);
         }
@@ -166,7 +145,7 @@ public final class Shackles {
             return "message.avp_predator.shackles.too_large";
         }
 
-        // Nov 29 - [stated] "this beast is too small": small mobs, babies, and the small xeno stages (by tag).
+        // Too small: small mobs, babies, and the small xeno stages (by tag).
         var slim = mob.getBbWidth() <= TOO_SLIM && mob.getBbHeight() < SLIM_TOO_SHORT;
 
         if (
@@ -175,8 +154,8 @@ public final class Shackles {
             return "message.avp_predator.shackles.too_small";
         }
 
-        // Nov 29 - mobs that belong to an event: binding one would hold up an arena round or a challenge forever, and
-        // a death squad yautja leaves with its hunt (taking the shackles with it).
+        // Event mobs: binding one would stall an arena round or challenge, and a death squad yautja leaves with its
+        // hunt.
         if (
             com.predator.common.gameplay.arena.ArenaFights.isArenaMob(mob)
                 || mob.getTags().contains(com.predator.common.gameplay.challenge.YoungbloodChallenge.MEMBER_TAG)
@@ -185,11 +164,11 @@ public final class Shackles {
             return "message.avp_predator.shackles.event";
         }
 
-        // Nov 30 - the yautja rule (and any other mod's capture rules), shared with the chain, cord and lead.
+        // The yautja rule (and any other mod's capture rules), shared with the chain, cord and lead.
         return com.blib.api.common.capture.v1.CaptureRules.denial(mob, com.blib.api.common.capture.v1.CaptureRules.TOOL_SHACKLES);
     }
 
-    /** Nov 29 - modded bosses, by the shared {@code c:bosses} tag (the vanilla ones are in the net-immune tag). */
+    /** Modded bosses, by the shared {@code c:bosses} tag (the vanilla ones are in the net-immune tag). */
     private static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> BOSSES = net.minecraft.tags.TagKey.create(
         net.minecraft.core.registries.Registries.ENTITY_TYPE,
         net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "bosses")
@@ -198,8 +177,7 @@ public final class Shackles {
     public static void bind(Mob mob) {
         mob.getNavigation().stop();
         calmCreeper(mob);
-        // Nov 29 - whatever it was carrying is let go: a xeno carrying off a host, a spider's skeleton rider. Held
-        // still for good, it would otherwise never set them down.
+        // Let go of whatever it carries (a host, a rider), or it never would.
         mob.ejectPassengers();
         mob.setTarget(null);
         mob.setAggressive(false);
@@ -209,13 +187,10 @@ public final class Shackles {
         mob.setSpeed(0.0F);
         setGoapEnabled(mob, false);
         ((ShackledMob) mob).avp_predator$setShackled(true);
-        // Someone's prisoner now: it must never wander off or despawn. Dec 2 - [stated] "Shackled preds gain
-        // persistence
-        // if they dont already do, even when released from the shackle": this flag is saved with the mob and nothing
-        // clears it, so it holds after release too (and a yautja never despawns by distance anyway).
+        // Never despawns from now on, even after release: the flag is saved with the mob and nothing clears it.
         mob.setPersistenceRequired();
 
-        // Dec 2 - [stated] "a yautja once shackled is disarmed": its weapons and shoulder caster are gone for good.
+        // A shackled yautja is disarmed: its weapons and shoulder caster are gone for good.
         if (mob instanceof Yautja yautja) {
             yautja.disarm();
         }
@@ -256,10 +231,8 @@ public final class Shackles {
     }
 
     /*
-     * Nov 29 - ⚠ NO DROP ON DISCARD. Checked and ruled out: avp_alien's molts (EntityTransitionUtil), Carry On and
-     * avp_human's captures all save a mob's NBT and then discard it - the restored mob is still bound (AvpShackled is
-     * in that NBT), so dropping the shackles on discard would duplicate them. The ways a bound mob could be discarded
-     * WITHOUT its NBT being kept - a Hunter or death squad leaving, an event clearing up - are refused at binding.
+     * No drop on discard: molts, Carry On and avp_human's captures discard a mob but restore it still bound, so a drop
+     * would duplicate the shackles. Mobs that can vanish without their NBT are refused at binding.
      */
 
     /**
@@ -283,8 +256,8 @@ public final class Shackles {
     }
 
     /**
-     * ⚠ A creeper's swelling is not a goal: SwellGoal only sets the direction, and the fuse itself runs in tick, so a
-     * creeper bound mid-swell would still go off. Let down - unless a player lit it with flint and steel.
+     * A creeper's fuse runs in tick, not a goal, so one bound mid-swell would still go off. Let down, unless a player
+     * lit it with flint and steel.
      */
     public static void calmCreeper(Mob mob) {
         if (mob instanceof net.minecraft.world.entity.monster.Creeper creeper && !creeper.isIgnited() && creeper.getSwellDir() > 0) {
@@ -301,9 +274,8 @@ public final class Shackles {
     }
 
     /**
-     * Once a second for a bound yautja: [stated] "it can heal" - with its own healing items, which a bound yautja would
-     * otherwise never use (healing is one of its goals, and goals are what is held). Its armour stays as it is: nothing
-     * in the yautja ever puts a lost piece back.
+     * Once a second, a bound yautja may use its own healing items, since its goals (which would do it) are held. Its
+     * armour never comes back.
      */
     public static void tickBoundYautja(Yautja yautja) {
         if (yautja.level() instanceof ServerLevel level && yautja.tickCount % 20 == 0 && YautjaHealing.wantsToHeal(yautja)) {

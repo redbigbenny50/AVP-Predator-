@@ -11,9 +11,8 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Nov 18 - the shoulder caster's model, clips and texture, read once from the resource packs on first use.
- * <p>
- * ⚠ Read once per game. After changing the geo or animation file, restart the client to see it.
+ * The shoulder caster's model, clips and texture, read from the resource packs once per game on first use. Restart the
+ * client to see changes to the geo or animation file.
  */
 public final class ShoulderCasterAssets {
 

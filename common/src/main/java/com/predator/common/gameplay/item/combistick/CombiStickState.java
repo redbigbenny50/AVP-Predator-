@@ -6,18 +6,15 @@ import com.mojang.serialization.Codec;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Whether a combi stick is collapsed, extending, extended or collapsing.
- * <h2>Why a state rather than a boolean</h2> ⚠ The open and close clips are 0.25s and 0.17s of actual motion —
- * telescoping segments sliding out of one another. A boolean would snap between collapsed and extended and throw both
- * away. The two transient states exist so the animation has somewhere to live and so an attack cannot start
- * mid-extension.
+ * Whether a combi stick is collapsed, extending, extended or collapsing. The transient states give the open and close
+ * clips somewhere to live and stop an attack starting mid-extension.
  */
 public enum CombiStickState {
 
-    /** Folded to a baton. The only state it can be put away in. */
+    /** Folded to a baton; the only state it can be put away in. */
     COLLAPSED,
 
-    /** ⚠ Playing {@code combi.open}. Attacks are refused here — the blades are not out yet. */
+    /** Playing {@code combi.open}. Attacks are refused: the blades are not out yet. */
     OPENING,
 
     /** Extended and holding {@code combi.loop}. */
@@ -31,9 +28,8 @@ public enum CombiStickState {
     }
 
     /**
-     * ⚠ Codecs copied from {@code PredatorVisionMode} — the mod already stores an enum in a data component and this is
-     * that pattern, not a new one. String on disk so a reordering of the enum does not silently reinterpret saved
-     * sticks; ordinal on the wire because both sides are the same build.
+     * Same codec pattern as {@code PredatorVisionMode}: a string on disk so reordering the enum can't reinterpret saved
+     * sticks, an ordinal on the wire because both sides run the same build.
      */
     public static final Codec<CombiStickState> CODEC = Codec.STRING.xmap(
         CombiStickState::valueOf,

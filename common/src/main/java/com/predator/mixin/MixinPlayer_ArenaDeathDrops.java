@@ -8,9 +8,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Nov 8 - a fighter who dies outright (the void, /kill: damage the arena's rescue cannot catch) drops nothing. Their
- * own gear is safe in arena storage; everything they hold came from the arena - including unmarked things crafted from
- * arena gear, which would otherwise lie on the ground for anyone.
+ * A fighter who dies outright (the void, /kill) drops nothing: their own gear is in arena storage, and everything they
+ * hold came from the arena, including unmarked things crafted from it.
  */
 @Mixin(Player.class)
 public abstract class MixinPlayer_ArenaDeathDrops {

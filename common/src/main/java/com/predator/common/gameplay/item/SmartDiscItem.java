@@ -20,14 +20,10 @@ public class SmartDiscItem extends Item {
     /** How far the disc's sounds wander from their recorded pitch. Matches the whip's. */
     private static final float SOUND_PITCH_SPREAD = 0.12F;
 
-    /** ⚠ Stops every disc in the hotbar announcing itself the moment a player logs in. */
+    /** Stops every disc in the hotbar announcing itself the moment a player logs in. */
     private static final int EQUIP_SOUND_GRACE_TICKS = 10;
 
-    /**
-     * ⚠⚠ ON THE CHANGE, NOT EVERY TICK — same shape as the whip's equip sound, and the same reason: inventoryTick runs
-     * twenty times a second for every stack a player carries, so the sound belongs only to the tick where this stack
-     * BECOMES the selected one.
-     */
+    /** The equip sound plays only on the tick this stack becomes selected, not every inventoryTick. */
     @Override
     public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, level, entity, slot, selected);
@@ -36,10 +32,8 @@ public class SmartDiscItem extends Item {
             return;
         }
 
-        // Oct 10 - ⚠⚠ "selected" IS NOT "IN THE MAIN HAND". Inventory.tick (1.21.1 bytecode) passes selected = (index
-        // == hotbar
-        // slot) for EVERY compartment - main inventory, armour AND offhand - so with hotbar slot 0 chosen, the OFFHAND
-        // item and the boots are also told they are selected. Identity against the main hand is the real test.
+        // "selected" is not "in the main hand": Inventory.tick passes it by index for every compartment, so offhand
+        // and armour items can be "selected" too. Compare against the main hand instead.
         selected = selected && player.getMainHandItem() == stack;
 
         var wasSelected = stack.getOrDefault(PredatorDataComponents.SMART_DISC_WAS_SELECTED.get(), false);
@@ -75,8 +69,7 @@ public class SmartDiscItem extends Item {
         var itemInHand = player.getItemInHand(usedHand);
         if (!player.getCooldowns().isOnCooldown(this)) {
             player.getCooldowns().addCooldown(this, 5);
-            // [stated] "throw is when you throw it". ⚠ The pitch wanders slightly, as the whip's do, so a player
-            // throwing disc after disc does not hear the identical sample every time.
+            // The throw sound, with a slight pitch wander so repeated throws don't sound identical.
             level.playSound(
                 null,
                 player.getX(),

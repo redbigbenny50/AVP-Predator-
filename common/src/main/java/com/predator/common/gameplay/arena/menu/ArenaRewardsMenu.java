@@ -14,9 +14,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - the round-reward editor (approved mock: arena_rewards_gui.png): 18 filter-style slots for what each completed
- * round drops. Only weapons, ammo, food, potions, healing items and the pack tag are accepted; blocks and valuables
- * bounce with "Not allowed". SAVE writes the set to the altar.
+ * The round-reward editor: 18 filter-style slots for what each completed round drops. Only weapons, ammo, food,
+ * potions, healing items and the pack tag are accepted; anything else is refused with "Not allowed". SAVE writes the
+ * set to the altar.
  */
 public class ArenaRewardsMenu extends AbstractContainerMenu {
 

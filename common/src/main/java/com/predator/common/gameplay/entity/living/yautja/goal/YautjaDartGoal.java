@@ -8,28 +8,21 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 /**
- * Firing darts from the wrist bracer while swimming.
- * <h2>His spec</h2> "these are what he would shoot at the player when swimming as an attack… it wont have an attack
- * animation, it kinda shoots it while its swimming, so it will fire from the predator at the player in a straight
- * line."
- * <h2>⚠ Why swimming specifically</h2> Not a limitation — a niche. In water the yautja cannot close for melee, cannot
- * use the wrist blades and would not decloak for the caster, so it would otherwise just paddle at you. The bracer is
- * the one weapon that works with both hands busy swimming, which is exactly why it fires here and nowhere else yet.
- * <h2>No goal flags, deliberately</h2> Like the plasma caster, this claims nothing. The swim is GOAP's, and a dart
- * leaving the bracer must not interrupt it — the yautja keeps swimming at you while it shoots.
+ * Fires darts from the wrist bracer in a straight line while in water, with no attack animation: the one weapon that
+ * works while swimming. No goal flags, so it never interrupts the GOAP swim.
  */
 public class YautjaDartGoal extends Goal {
 
-    /** Ticks between darts. Fast enough to pressure a swimmer, slow enough to be dodged by moving. */
+    /** Ticks between darts: enough to pressure a swimmer, slow enough to dodge by moving. */
     private static final int COOLDOWN_TICKS = 30;
 
     /** Blocks. Beyond this it does not bother; the dart flies flat but the yautja still has to see you. */
     private static final double MAX_RANGE = 24.0;
 
-    /** Launch speed. High and flat — the low gravity does the rest. */
+    /** Launch speed: high and flat, helped by the dart's low gravity. */
     private static final float VELOCITY = 2.2F;
 
-    /** Spread. Small: a blow-dart is aimed, not sprayed. */
+    /** Spread. Small: a dart is aimed, not sprayed. */
     private static final float INACCURACY = 1.0F;
 
     private final Yautja yautja;
@@ -61,17 +54,14 @@ public class YautjaDartGoal extends Goal {
             return;
         }
 
-        // 🚨🚨 THESE GUARDS LIVE HERE, NOT IN canUse. canContinueToUse returns true for good, and a goal only asks
-        // canUse when it STARTS — which is the tick it spawns. The battleaxe guard used to sit in canUse and so never
-        // ran again after that first tick: a yautja that picked the axe up later kept firing its launcher anyway.
+        // Guards live in tick, not canUse: canUse runs only once, since canContinueToUse is always true.
 
-        // TWO HANDS ON THE AXE — [stated] "it would stop it using gauntlet weapons so would need to put it away to
-        // fire".
+        // Both hands on the battleaxe: it must put it away to use gauntlet weapons.
         if (yautja.getMainHandItem().getItem() instanceof com.predator.common.gameplay.item.battleaxe.BattleaxeItem) {
             return;
         }
 
-        // NO AMMUNITION, NO SHOT. Never spent — only required. See Yautja.hasAmmo.
+        // Needs darts in its inventory, but never spends them (see Yautja.hasAmmo).
         if (!yautja.hasAmmo(com.predator.common.registry.init.item.PredatorItems.VERITANIUM_DART.get())) {
             return;
         }
@@ -87,12 +77,7 @@ public class YautjaDartGoal extends Goal {
                 || !target.isAlive()
                 || !YautjaPredicates.isValidTarget(yautja, target)
                 || yautja.distanceToSqr(target) > MAX_RANGE * MAX_RANGE
-                // ⚠⚠ NOTHING STOPPED IT FIRING AT CONTACT RANGE. His rule: "the melee is only for when it gets
-                // up close, it still prefers the darts in water at distance." Without a minimum the yautja both
-                // punched and fired in the same tick at zero range, which is neither behaviour.
-                //
-                // ⚠ Reads YautjaSensors.meleeReachSqr — the SAME number the melee action uses to decide it is in
-                // range. One boundary, so there is no band where it does both and none where it does neither.
+                // No darts inside melee reach: the same boundary the melee action uses, so it never does both.
                 || yautja.distanceToSqr(target) <= YautjaSensors.meleeReachSqr(yautja)
                 || !yautja.hasLineOfSight(target)
         ) {
@@ -103,8 +88,7 @@ public class YautjaDartGoal extends Goal {
 
         var dart = new VeritaniumDartProjectile(yautja.level(), yautja);
 
-        // Aimed at centre mass rather than the feet, and NOT led: a dart this flat arrives almost immediately, so
-        // leading the target would miss in the opposite direction.
+        // Aimed at centre mass and not led: a dart this fast arrives almost at once.
         var dx = target.getX() - yautja.getX();
         var dy = target.getY(0.5) - dart.getY();
         var dz = target.getZ() - yautja.getZ();
@@ -116,8 +100,7 @@ public class YautjaDartGoal extends Goal {
             .playSound(
                 null,
                 yautja.blockPosition(),
-                // Oct 14 - was vanilla's ARROW_SHOOT; the dart leaves the same wrist bracer as the player's, so it now
-                // uses the gauntlet dart sound (GauntletLauncher's volume and pitch).
+                // The player's gauntlet dart sound, at GauntletLauncher's volume and pitch.
                 com.predator.common.registry.init.PredatorSoundEvents.GAUNTLET_DART.get(),
                 SoundSource.HOSTILE,
                 0.7F,

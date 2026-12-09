@@ -13,13 +13,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * A yautja's plasma shuriken — [stated] "the plasma shuriken counts as a ranged weapon even though it fires from the
- * gauntlet."
- * <p>
- * It is the yautja's RANGED WEAPON in the loadout, but a gauntlet shot, so it is never drawn into the hand: the yautja
- * keeps its melee weapon and fires from the wrist at range, like the dart and the net. One in the air at a time — it
- * waits for it to come home (or break) before throwing the next. ⚠ Same gauntlet rules: not with the battleaxe in hand;
- * needs one in the rack, never spends it; a yautja's breaks drop no shards.
+ * A yautja's plasma shuriken: its ranged weapon, but fired from the gauntlet, so the melee weapon stays in hand. One in
+ * the air at a time. Gauntlet rules apply: not with the battleaxe in hand, needs one in the rack but never spends it,
+ * and a yautja's breaks drop no shards.
  */
 public class YautjaPlasmaShurikenGoal extends Goal {
 

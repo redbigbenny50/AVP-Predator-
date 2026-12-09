@@ -11,10 +11,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Nov 8 - a completed arena: its altar and the border the boundary totems trace, in the order they were selected and
- * closing back to the first. The border is a column - every height inside it belongs to the arena.
- * <p>
- * Whether a fight is running is part two of the plan; {@link #fighting} is where it will live.
+ * A completed arena: its altar and the border the boundary totems trace, in selection order and closing back to the
+ * first. The border is a column - every height inside it belongs to the arena. {@link #fighting} says whether a fight
+ * is running.
  */
 public final class Arena {
 

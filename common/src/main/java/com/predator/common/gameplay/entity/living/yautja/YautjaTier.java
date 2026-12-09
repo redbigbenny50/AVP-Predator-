@@ -5,32 +5,15 @@ import com.predator.common.config.YautjaTierConfig;
 import java.util.Locale;
 
 /**
- * The five yautja class ranks, and the numbers behind each.
- * <h2>⚠⚠ WHAT SPAWNS TODAY IS BLOODED — TIER 2</h2> His ruling: "the yautja_jungle is a tier 2 rank, same with
- * summoning it". So {@link #BLOODED} is the default for every natural spawn, every spawn egg and every {@code /summon},
- * and the other four exist for the hunting system to reach later. Defaulting to tier 1 would have quietly WEAKENED
- * every predator already in players' worlds.
- * <h2>Toughness falls as the tier rises, on purpose</h2> ⚠ Not a mistake in the table. At toughness 16 — where the
- * entity has been until now — a diamond sword and a netherite axe are reduced almost identically, so better gear stops
- * mattering and only patience does. Lower toughness on the higher tiers is what makes a weapon upgrade visible against
- * them.
- * <h2>The boss bonuses are INVERTED</h2> ⚠ A low tier gets the BIGGER hunter bonus (+10% stats / +30% health) and Clan
- * Leader the smallest (+2% / +10%). That is deliberate: armour and toughness multiply the same incoming damage, so a
- * small percentage at a high tier still compounds. The inversion is what makes a Hunter meaningfully harder at EVERY
- * rank rather than only at the top.
+ * The yautja class ranks and the numbers behind each. Natural spawns, spawn eggs and /summon all give {@link #BLOODED}.
+ * Hunter bonuses are inverted on purpose: low tiers get the biggest bonus (+10% stats, +30% health) and Clan Leader the
+ * smallest (+2%, +10%), because armour and toughness compound at high tiers.
  */
 public enum YautjaTier {
 
     /**
-     * Tier 0 — the rookies, not yet blooded.
-     * <p>
-     * ⚠ His spec: Youngblood's stats minus 5%, HEALTH UNCHANGED. So it dies in the same number of hits as a Youngblood
-     * but hits softer and is easier to get through — a rookie is inexperienced, not frail. Keeping the health is what
-     * stops tier 0 being a one-punch mob and makes the difference read as skill rather than fragility.
-     * <p>
-     * ⚠ Its hunter bonus MATCHES Youngblood's (+10% stats / +30% health) rather than extending the inversion to
-     * something larger. He gave figures for the stats and not for that, so I did not invent one — say the word if a
-     * tier-0 Hunter should get more.
+     * Tier 0, not yet blooded: Youngblood's stats minus 5% with the same health, so it hits softer but takes as many
+     * hits. Its hunter bonus matches Youngblood's.
      */
     UNBLOODED(
         130.0, 9.5, 4.75, 9.5, 0.33, 8.55, 0.095F, 0.10, 0.30, 0.95, 0.95
@@ -52,8 +35,7 @@ public enum YautjaTier {
         550.0, 17.0, 12.0, 20.0, 1.00, 24.0, 0.20F, 0.02, 0.10, 2.0, 2.67
     );
 
-    /** ⚠ What a spawn egg, a natural spawn and /summon all produce. Changing this rebalances every existing world. */
-    /** ⚠ Still BLOODED, not the new tier 0 — his ruling that what spawns is tier 2 is unchanged. */
+    /** What spawn eggs, natural spawns and /summon produce. Changing it rebalances every existing world. */
     public static final YautjaTier DEFAULT = BLOODED;
 
     private static final YautjaTier[] VALUES = values();
@@ -77,26 +59,15 @@ public enum YautjaTier {
     private final double hunterHealthBonus;
 
     /**
-     * ⚠⚠ A MULTIPLIER, NOT A DAMAGE VALUE. Every thrown weapon (combi stick, shuriken, smart disc, fire pellet,
-     * veritanium dart) carries its own flat damage on its projectile class, so before this an Elder threw a spear
-     * exactly as hard as an Unblooded — the tier simply did not reach them. This scales all of them at once, which is
-     * what gives a clan's weapon PREFERENCE something to bend. Youngblood is the 1.0 baseline; the curve follows
-     * melee's (0.95 / 1.0 / 1.1 / 1.3 / 1.6 / 2.0) because a thrown blade is a physical weapon, not a plasma bolt.
+     * Multiplier on every muscle-thrown weapon's flat damage (combi stick, shuriken, smart disc). Youngblood is 1.0;
+     * the curve follows melee's.
      */
     private final double thrownDamage;
 
     /**
-     * ⚠⚠ THE SECOND MULTIPLIER: TECH. [stated] "dart and pellet should be tech damage like caster and it has its own
-     * multiplier this also would apply to the plasma bow item ... the other projectiles count as thrown damage aka
-     * ranged."
-     * <p>
-     * The split is what the weapon runs on, not how far it reaches. MUSCLE-powered weapons (combi stick, shuriken,
-     * smart disc) ride {@link #thrownDamage} — a stronger hunter throws harder. DEVICE-powered ones (wrist dart, fire
-     * pellet, and the plasma bow when it exists) ride this — tier there means better equipment, not a better arm, which
-     * is why the curve is the caster's own progression rather than melee's.
-     * <p>
-     * ⚠ The plasma CASTER is not multiplied by this: it carries its own absolute per-tier damage
-     * ({@code casterDamage}), and multiplying that as well would scale it twice.
+     * Multiplier for device-powered weapons (wrist dart, fire pellet, plasma bow): tier means better equipment, so the
+     * curve follows the caster's progression. The plasma caster itself is not multiplied; it has its own per-tier
+     * {@code casterDamage}.
      */
     private final double techDamage;
 
@@ -127,18 +98,8 @@ public enum YautjaTier {
     }
 
     /**
-     * {@return this tier's value for a stat, with the hunter bonus folded in when applicable}
-     * <p>
-     * ⚠ Health scales by its OWN bonus and everything else by the stat bonus, because they behave differently: health
-     * is linear (+15% health is +15% time, always) while armour and toughness multiply the same damage stream and so
-     * compound with each other AND with health. Keeping the two separate is what makes "+8% stats, +15% health"
-     * predictable instead of secretly being +22%.
-     */
-    /**
-     * {@return this tier's coded defaults}
-     * <p>
-     * ⚠ The config OVERRIDES these; it does not replace them. A missing file, tier or field falls back here, so a
-     * malformed edit costs one number rather than the whole tier.
+     * {@return this tier's coded defaults} The config overrides these per field; anything missing or malformed falls
+     * back here.
      */
     public YautjaTierConfig.TierStats defaults() {
         return new YautjaTierConfig.TierStats(
@@ -161,11 +122,7 @@ public enum YautjaTier {
         return scaled(YautjaTierConfig.get(this).thrownDamage(), hunter);
     }
 
-    /**
-     * {@return {@code base} scaled by the thrower's tier, or unchanged if the thrower is not a yautja}
-     * <p>
-     * The one call every thrown weapon makes. A player throwing a combi stick is not a yautja and gets the flat value.
-     */
+    /** {@return {@code base} scaled by the thrower's tier, or unchanged if the thrower is not a yautja} */
     public static float scaleThrown(@org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity thrower, float base) {
         if (thrower instanceof Yautja yautja) {
             return (float) (base * yautja.getTier().thrownDamage(yautja.isHunter()) * yautja.championScale());
@@ -174,12 +131,12 @@ public enum YautjaTier {
         return base;
     }
 
-    /** {@return the multiplier this tier applies to DEVICE-powered weapons} See {@link #techDamage}. */
+    /** {@return the multiplier this tier applies to device-powered weapons} See {@link #techDamage}. */
     public double techDamage(boolean hunter) {
         return scaled(YautjaTierConfig.get(this).techDamage(), hunter);
     }
 
-    /** {@return {@code base} scaled by the wielder's TECH tier, or unchanged if the wielder is not a yautja} */
+    /** {@return {@code base} scaled by the wielder's tech tier, or unchanged if the wielder is not a yautja} */
     public static float scaleTech(@org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity wielder, float base) {
         if (wielder instanceof Yautja yautja) {
             return (float) (base * yautja.getTier().techDamage(yautja.isHunter()) * yautja.championScale());
@@ -188,6 +145,7 @@ public enum YautjaTier {
         return base;
     }
 
+    /** Health uses its own hunter bonus; the other stats share the stat bonus. */
     public double health(boolean hunter) {
         var stats = YautjaTierConfig.get(this);
 
@@ -214,20 +172,20 @@ public enum YautjaTier {
         return YautjaTierConfig.get(this).knockbackResistance();
     }
 
-    /** ⚠ NOT scaled by the hunter bonus — a flat chance is already a multiplier, and stacking two would double-dip. */
     /**
-     * {@return whether being outnumbered ALONE makes this tier give ground} The honour code: the young back off, the
-     * hardened do not. Every tier still falls back when it is losing health fast.
+     * {@return whether being outnumbered alone makes this tier give ground} The young back off, the hardened do not.
+     * Every tier still falls back when losing health fast.
      */
     public boolean fallsBackWhenOutnumbered() {
         return ordinal() <= BLOODED.ordinal();
     }
 
+    /** Not scaled by the hunter bonus: a chance is already a multiplier. */
     public float deflectChance() {
         return YautjaTierConfig.get(this).deflectChance();
     }
 
-    /** ⚠ Reads the hunter bonus from the CONFIG too, or a pack could retune a tier and still get vanilla bonuses. */
+    /** Reads the hunter bonus from the config too, so a retuned tier does not keep the default bonus. */
     private double scaled(double value, boolean hunter) {
         return hunter ? value * (1.0 + YautjaTierConfig.get(this).hunterStatBonus()) : value;
     }

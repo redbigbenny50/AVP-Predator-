@@ -10,14 +10,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Nov 8 - what a Tracker bounty can ask for, by tier (Nov 29: set by the Jungle Clan rank; see {@link Bounties#tier}).
- * <p>
- * avp_alien quarries count every strain of their caste (normal, aberrant, irradiated, nether) and are only offered when
- * avp_alien is installed - checked against the entity registry, so nothing here needs avp_alien to load. Every
- * {@link #label} with its count fits the bounty row's 97px in the vanilla font.
- * <p>
- * Nov 29 - [stated] "we need to raise those": every bounty pays 25 times what it did (25 to 150). The number here is
- * the default; the {@code bounties} block of the honor config can change each one, so {@link #honor} reads the config.
+ * What a Tracker bounty can ask for, by tier (set by the Jungle Clan rank; see {@link Bounties#tier}). avp_alien
+ * quarries count every strain of their caste and are only offered when avp_alien is installed, checked by registry.
+ * Every {@link #label} fits the bounty row's 97px. The honor here is the default; {@link #honor} reads the honor
+ * config's {@code bounties} block.
  */
 public enum BountyQuarry {
 
@@ -97,7 +93,7 @@ public enum BountyQuarry {
         return honor;
     }
 
-    /** {@return "3 RUNNERS" / "1 RAVAGER" - the screen's row label} */
+    /** {@return the screen's row label, such as "3 RUNNERS" or "1 RAVAGER"} */
     public String label(int count) {
         return count + " " + (count == 1 ? single : plural);
     }

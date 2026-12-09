@@ -21,15 +21,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * A bucket of one colour of dye, good for {@link #USES} uses.
- * <ul>
- * <li>Right-click a dyeable block: recolours it, 1 use. A block already this colour costs nothing.</li>
- * <li>Right-click anything else while FULL (never used): pours one source block of the liquid; the bucket comes back
- * empty. A used bucket cannot pour.</li>
- * <li>Right-click an empty cauldron while full: fills it with this colour.</li>
- * <li>In any recipe that wants this colour's dye: it counts as that dye and comes back with one use less.</li>
- * </ul>
- * The last use hands back an empty bucket.
+ * A bucket of one colour of dye, good for {@link #USES} uses. Recolouring a dyeable block costs one use; a full (never
+ * used) bucket can also fill an empty cauldron or pour one source block, which empties it. In a recipe it counts as
+ * this colour's dye and comes back with one use less. The last use hands back an empty bucket.
  */
 public class DyeBucketItem extends Item {
 
@@ -58,8 +52,7 @@ public class DyeBucketItem extends Item {
         var stack = context.getItemInHand();
         var state = level.getBlockState(pos);
 
-        // ⚠ As vanilla's own bucket asks: spawn protection, other mods' claims, adventure mode and a fighting arena all
-        // answer here. Without it a dye bucket poured and recoloured where nothing else may be used.
+        // Like vanilla's bucket: spawn protection, claims, adventure mode and arenas all answer here.
         if (player != null && !player.mayUseItemAt(pos, context.getClickedFace(), stack)) {
             return InteractionResult.FAIL;
         }
@@ -191,11 +184,9 @@ public class DyeBucketItem extends Item {
     }
 
     // ---------------------------------------------------------------------------------------------------------------
-    // Crafting remainder: the bucket comes back with one use less.
-    // ⚠ These are NOT overrides in :common (vanilla's remainder is per item, not per stack). They override the loaders'
-    // stack-aware hooks at runtime: NeoForge's IItemExtension#hasCraftingRemainingItem / #getCraftingRemainingItem and
-    // Fabric's FabricItem#getRecipeRemainder - all three have exactly these signatures and are interface defaults that
-    // the loader mixes into Item.
+    // Crafting remainder: the bucket comes back with one use less. Not overrides in :common; at runtime they override
+    // the loaders' stack-aware defaults (NeoForge IItemExtension, Fabric FabricItem), which have these exact
+    // signatures.
     // ---------------------------------------------------------------------------------------------------------------
 
     /** NeoForge. */

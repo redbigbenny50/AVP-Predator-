@@ -12,15 +12,13 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Nov 8 - what the Mason Table makes: the 40 statues, [stated] "Mason ... is for statues only".
- * <p>
- * Costs follow the statue's size, in the village stone of the approved mock: grey polished village stone (4 a block of
+ * What the Mason Table makes: the 40 statues. Costs follow the statue's size: grey polished village stone (4 a block of
  * height for a 1x1 statue, 12 for a 2x2) and 2 red (4 for a 2x2). The five weapon statues add their replica: 2 iron or
- * 2 gold ingots, or 1 more grey stone for a stone weapon - picked with the STONE / IRON / GOLD toggle.
+ * 2 gold ingots, or 1 more grey stone, picked with the STONE / IRON / GOLD toggle.
  */
 public final class MasonCatalog {
 
-    /** 5 s a statue, the approved mock's TIME 5S. */
+    /** 5 s a statue. */
     public static final int CRAFT_TICKS = 100;
 
     public static final List<String> SET_LABELS = List.of(StatueKind.SETS);

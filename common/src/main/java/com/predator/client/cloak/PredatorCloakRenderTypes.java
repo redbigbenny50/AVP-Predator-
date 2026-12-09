@@ -10,21 +10,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The cloak's render types: {@code entityNoOutline} without the translucency sort.
+ * Vanilla's {@code entityNoOutline} without the translucency sort. With several cloaked yautja on screen that sort cost
+ * 26-42% of the render thread, and each cloak pass is a faint colour-only layer where blend order is invisible.
  * <p>
- * ⚠ Oct 9 — WHY. Vanilla sorts every translucent batch back-to-front when it is drawn. With a group of cloaked yautja
- * on screen that sort was 26-42% of the render thread, and batching all cloaked entities together (see the cross-entity
- * note in {@link PredatorCloakRendering}) did not shrink it: the cost scales with the number of quads, not the number
- * of batches. Each cloak pass is a single faint layer (5-14% alpha) drawn with COLOR_WRITE only, so the order its own
- * quads blend in is not something the eye can read at that level - sorting them buys nothing visible.
- * <p>
- * Identical state to vanilla's {@code entityNoOutline}: same shader, translucent blending, no culling, lightmap,
- * overlay, colour-only writes. Only {@code sortOnUpload} differs. Flip {@link #SORT_CLOAK_PASSES} to put the sort back
- * for a side-by-side comparison.
- * <p>
- * Access: extends {@link RenderType} only to reach the protected state shards; it is never instantiated.
- * {@code RenderType.create} is made public by NeoForge's access transformer; Fabric needs the access-widener entries
- * listed in the hand-off notes.
+ * Extends {@link RenderType} only to reach the protected state shards; never instantiated. {@code RenderType.create} is
+ * opened by this mod's access transformer (NeoForge) and access widener (Fabric).
  */
 public final class PredatorCloakRenderTypes extends RenderType {
 

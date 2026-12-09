@@ -27,27 +27,11 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Dec 4 - finds a mob's legs in its own model, whoever made the mob, so a shackle band can be put round each one.
- * <p>
- * [stated] "Why cant you fix the model issue with modded mobs to the model loads ingame cant you make a fix like we did
- * with the facehugger automatically finding the face". The first cut of the leg bands read only models filed the way
- * vanilla files them, and left every other mod's mob on the even hitbox layout. This reads the model the mob is
- * actually drawn with, from its renderer, in the game:
- * </p>
- * <ol>
- * <li><b>Vanilla's own models</b> - the mob type's model layer, at rest. (Measured on the wolf, cow, pig, fox, cat,
- * horse, camel, sniffer, axolotl, turtle, hoglin, polar bear, llama, armadillo, goat and panda on Dec 4.)</li>
- * <li><b>Any other mob drawn the vanilla way</b> (a {@code LivingEntityRenderer}) - the renderer's live model: its part
- * tree, or, for a model with no tree, its parts by their field names.</li>
- * <li><b>GeckoLib, AzureLib and BLib mobs</b> (most modded mobs, and our own aliens) - the renderer's baked bone model,
- * posed as the mob stands. The three libraries name these things alike, so one reader serves all of them, by
- * reflection: none of them has to be installed for this mod to load.</li>
- * </ol>
- * <p>
- * A leg is the outermost part or bone whose name says "leg", with everything hung from it; an arm likewise ("arm",
- * never "armor"). Worked out once for each mob type. A model this cannot read gives {@link Legs#NONE}, and the bands
- * fall back to the hitbox layout - nothing here can stop a mob being drawn.
- * </p>
+ * Finds a mob's legs in its own model, whoever made the mob, so a shackle band can go round each one. Tries the mob
+ * type's vanilla model layer, then a vanilla-style renderer's live model (part tree or field names), then a GeckoLib,
+ * AzureLib or BLib bone model by reflection (none needs to be installed). A leg is the outermost part whose name says
+ * "leg"; an arm likewise ("arm", never "armor"). Cached per mob type; an unreadable model gives {@link Legs#NONE} and
+ * the bands fall back to the hitbox layout.
  */
 public final class ShackleLegs {
 
@@ -242,11 +226,8 @@ public final class ShackleLegs {
     }
 
     /**
-     * Dec 6 - where to cuff each SLOPING leg of a mob as it is drawn right now: a point three quarters of the way down
-     * each leg, with half the leg's thickness. Tester: "spiders still seem to have an issue" - the eight cuffs hung in
-     * the air under the body. A spider's legs are filed lying flat and are only swung out and down when it is drawn, so
-     * the model read at rest ({@link #of}) says nothing true about where they are, and the old layout guessed from the
-     * hitbox. This reads the LIVE model straight after the mob has been drawn, when its parts hold this mob's own pose.
+     * Where to cuff each sloping leg as the mob is drawn right now: three quarters of the way down, with half the leg's
+     * thickness. Read from the live model just after drawing, since legs like a spider's are posed only at draw time.
      *
      * @return one {x, y, z, half thickness} per leg, in blocks at the model's own size, feet at 0, facing +Z; empty if
      *         the mob is not drawn with a vanilla part tree (the caller keeps its hitbox layout)

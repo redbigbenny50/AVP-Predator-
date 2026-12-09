@@ -14,21 +14,14 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Oct 8 - BACK OFF AND THROW. [stated] "if it couldn't get to the player why didnt it just try to use a grenade" ...
- * "yes add that".
- * <p>
- * A grenade is only thrown at prey it can SEE, from {@value #MIN_DISTANCE}-ish to {@value #MAX_DISTANCE} blocks
- * (YautjaGrenadeGoal). A yautja standing under the prey's platform has neither, so it never threw. When the prey is out
- * of reach above it and either nothing climbable leads up there or a climb toward it has already failed, and it is
- * carrying a grenade, this picks a spot on its own level, {@value #MIN_DISTANCE}-{@value #MAX_DISTANCE} blocks out from
- * the prey, with a clear line of sight to it - and the chase walks it there. The grenade goal does the rest with its
- * own rules unchanged (safe distance per grenade kind, the cooldown, a Hunter's breaching reserve).
- * <p>
- * Out of grenades, it goes back to trying to climb. One search per yautja per {@value #CACHE_TICKS} ticks.
+ * Back off and throw. When prey is out of reach above and it cannot climb there, a yautja carrying a grenade picks a
+ * spot on its own level {@value #MIN_DISTANCE}-{@value #MAX_DISTANCE} blocks from the prey with line of sight, and the
+ * chase walks it there; YautjaGrenadeGoal then throws under its own rules. Out of grenades, it goes back to climbing.
+ * One search per yautja per {@value #CACHE_TICKS} ticks.
  */
 public final class ThrowStand {
 
-    /** Not closer than this - also keeps it outside the explosive grenades' blast. */
+    /** Not closer than this; also keeps it outside the explosive grenades' blast. */
     private static final double MIN_DISTANCE = 10.0;
 
     /** Inside the grenade goal's 24-block range with room to spare. */

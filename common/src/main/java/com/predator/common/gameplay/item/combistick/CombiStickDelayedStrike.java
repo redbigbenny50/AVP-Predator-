@@ -8,33 +8,25 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Holds a combi stick's damage back until the spear is actually extended.
- * <h2>⚠⚠ WHY THIS EXISTS</h2> Vanilla applies damage the INSTANT the attack button is pressed, at {@code attackTime} 0.
- * The stab animation peaks its thrust at 30% of the swing — roughly 8 ticks in at the 26-tick swing length — so the
- * target was being hurt about four tenths of a second BEFORE the point arrived. You could break a block or damage a mob
- * while the spear was still winding back.
- * <p>
- * The alternative was compressing the animation so the peak lands on tick 0, which would undo the readable thrust we
- * built. A spear should connect at full extension, so the STRIKE moves rather than the animation.
- * <h2>⚠ Server-side only</h2> The map is keyed by player UUID and only ever touched from the server thread through
- * {@code Player.attack} and {@code Player.tick}. It must not be used client-side — the client's attack is predictive
- * and would double-fire.
+ * Holds a combi stick's damage back until the spear is extended. Vanilla deals damage the instant the button is
+ * pressed, but the stab's thrust peaks partway through the swing, so the strike is moved to match the animation.
+ * Server-side only, from {@code Player.attack} and {@code Player.tick}; the client's predictive attack would
+ * double-fire.
  */
 public final class CombiStickDelayedStrike {
 
     /**
-     * ⚠ Must equal AVP_COMBI_SWING_TICKS * AVP_THRUST_END from the render mixins (26 * 0.24). If the swing length or
-     * the thrust window changes, this has to move with them or the hit drifts off the point again.
+     * Must equal AVP_COMBI_SWING_TICKS * AVP_THRUST_END from the render mixins (20 * 0.24 = 4.8, rounded). Move it with
+     * them or the hit drifts off the point.
      */
-    public static final int STRIKE_DELAY_TICKS = 5; // Oct 29: 20 * 0.24 = 4.8, rounded - was 6 at the 26-tick swing.
+    public static final int STRIKE_DELAY_TICKS = 5;
 
-    /** ⚠ Must equal AVP_COMBI_SWING_TICKS in MixinLivingEntity_CombiStickSwingDuration. */
-    public static final int SWING_TICKS = 20; // Oct 29: was 26.
+    /** Must equal AVP_COMBI_SWING_TICKS in MixinLivingEntity_CombiStickSwingDuration. */
+    public static final int SWING_TICKS = 20;
 
     /**
-     * ⚠ A strike is dropped if the target moves further than this from where the player stands when it lands. Without
-     * it, holding the button while a mob runs away would still connect from across the room — the delay would have
-     * turned a melee weapon into a ranged one.
+     * A strike is dropped if the target is further than this from the player when it lands, so the delay cannot turn a
+     * melee weapon into a ranged one.
      */
     private static final double MAX_STRIKE_RANGE_SQR = 36.0;
 
@@ -50,24 +42,20 @@ public final class CombiStickDelayedStrike {
             return false;
         }
 
-        // Nov 27 - Riptide. A spinning player's touch hit comes through Player.attack too (vanilla
-        // Player.doAutoAttackOnTouch, read from its bytecode). It has no thrust animation to wait for, and vanilla
-        // ends the spin right after it, so holding it back 5 ticks would land it after the spin - at normal melee
-        // damage, or not at all once the player has bounced out of range. It goes straight through.
+        // Riptide's touch hit also comes through Player.attack, has no thrust to wait for, and the spin ends right
+        // after it, so it goes straight through.
         if (player.isAutoSpinAttack()) {
             return false;
         }
 
-        // ⚠ Re-entrancy guard. release() calls Player.attack again, which comes straight back through here; without
-        // this the strike would defer itself forever and never land.
+        // Re-entrancy guard: release() calls Player.attack again, which comes back through here.
         var pending = PENDING.get(player.getUUID());
 
         if (pending != null && pending.releasing) {
             return false;
         }
 
-        // ⚠ A new swing REPLACES a pending one rather than queueing. Two spears' worth of damage from one animation
-        // would be a duplication bug, and the player only ever has one spear out.
+        // A new swing replaces a pending one rather than queueing, so one animation never deals damage twice.
         PENDING.put(player.getUUID(), new Pending(target, player.tickCount + STRIKE_DELAY_TICKS));
 
         return true;
@@ -89,8 +77,7 @@ public final class CombiStickDelayedStrike {
 
         var target = pending.target;
 
-        // ⚠ Everything can change during those 8 ticks: the target dies, despawns, or walks off. All three have to
-        // be survivable, because the alternative is a crash or a hit from impossible range.
+        // The target may have died, despawned or walked off during the delay.
         if (!target.isAlive() || target.isRemoved()) {
             return;
         }
@@ -99,11 +86,8 @@ public final class CombiStickDelayedStrike {
             return;
         }
 
-        // ⚠ Dropping the spear mid-thrust cancels the strike — the point never arrived.
-        // Nov 11 fix - [stated] the two spears "only do thrown damage no melee damage. they should do both". defer()
-        // takes ANY combi-stick-type weapon out in the hand (CombiStickItem.isExtendedInHand, true for the spears,
-        // which extend CombiStickItem), but this release only passed the combi stick ITEM itself - so a spear's hit
-        // was cancelled at the swing and never landed. The release now asks the same question the defer did.
+        // Putting the spear away mid-thrust cancels the strike. Same test as defer(), so the worshipper spears (which
+        // extend CombiStickItem) land too.
         if (!CombiStickItem.isExtendedInHand(player)) {
             return;
         }
@@ -116,7 +100,7 @@ public final class CombiStickDelayedStrike {
         PENDING.remove(player.getUUID());
     }
 
-    /** ⚠ Called on logout so a disconnected player cannot leave an entry behind. */
+    /** Called on logout so a disconnected player leaves no entry behind. */
     public static void forget(Player player) {
         PENDING.remove(player.getUUID());
     }

@@ -41,29 +41,21 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
     protected void addTags(HolderLookup.Provider wrapperLookup) {
         addArmors();
 
-        // Oct 7 - [stated] the predator mask is ignored by Gigeresque facehuggers.
+        // The predator mask is ignored by Gigeresque facehuggers.
         getOrCreateTagBuilder(PredatorItemTags.FACEHUGGER_PROOF_HELMETS)
             .add(PredatorArmorItems.JUNGLE_PREDATOR_HELMET.get());
-        // Dec 6 - [stated] "our manuals cant seem to go into the chiseled bookshelfs": a chiseled bookshelf only takes
-        // items in vanilla's bookshelf_books tag.
+        // A chiseled bookshelf only takes items in vanilla's bookshelf_books tag.
         getOrCreateTagBuilder(ItemTags.BOOKSHELF_BOOKS).add(PredatorItems.HUNTERS_JOURNAL.get());
         addAutomatedTagItems();
         addCasterWorthyWeapons();
         addTauntWorthyWeapons();
 
-        // ⚠⚠ THIS USED TO BE GATED ON AVPHuman.MOD.isLoaded() AND THEREFORE NEVER RAN. Optional mods are not on the
-        // datagen runtime classpath, so the gate is always false there — the generated hostile_weapons.json in this
-        // tree contains only the four vanilla entries, and no yautja has ever treated a marine with a pulse rifle as
-        // armed. Built from strings instead: no avp_human class is referenced, so nothing needs gating, and
-        // addOptionalTag means a world without avp_human simply resolves it to nothing.
-        //
-        // Dec 1 - [stated] "trident dont count? it should and any weapon tag": tridents and maces, vanilla's weapon
-        // enchantability tags (so a modded weapon that takes weapon enchantments counts), and the shared "c" weapon
-        // tags both loaders use for modded spears, melee and ranged weapons.
+        // Built from strings, not gated on AVPHuman.MOD.isLoaded(): optional mods are not on the datagen classpath, so
+        // a gate is always false there. addOptionalTag resolves to nothing without avp_human. Includes tridents, maces,
+        // vanilla's weapon enchantability tags (so modded weapons count) and the shared "c" weapon tags.
         getOrCreateTagBuilder(PredatorItemTags.HOSTILE_WEAPONS)
-            // ⚠ Dec 2 - the enchantability tags are OPTIONAL entries: datagen refuses a required reference to a tag no
-            // provider in this run builds (it failed on enchantable/mace and enchantable/crossbow, which only vanilla's
-            // own data defines). Optional entries still pull in every item those tags hold when the game loads.
+            // The enchantability tags are optional entries: datagen refuses a required reference to a tag that only
+            // vanilla's data defines. They still pull in every item when the game loads.
             .addTag(ItemTags.AXES)
             .addTag(ItemTags.SWORDS)
             .addOptionalTag(ItemTags.WEAPON_ENCHANTABLE)
@@ -86,36 +78,22 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .addOptionalTag(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "tools/crossbow"))
             .addOptionalTag(siblingId("avp_human", "guns"));
 
-        // ⚠⚠ THIS IS WHAT LETS A PLAYER PUT LOYALTY ON THE COMBI STICK. Loyalty's supported_items is
-        // #minecraft:enchantable/trident, so without this entry an anvil and an enchanting table both REFUSE it —
-        // and since the drop no longer arrives enchanted, the spear would have had no way to return at all.
-        //
-        // ⚠ It admits the whole trident set, not just Loyalty: Impaling, Channeling and Riptide come with it.
-        // Impaling and Channeling are fine on a spear. RIPTIDE IS THE ONE TO WATCH — it launches the player while
-        // holding the weapon in rain or water, and the stick's own throw is bound to the same right-click. If that
-        // conflicts in testing, the fix is a datapack override on riptide rather than removing this tag.
-        // ⚠ What the gauntlet accepts. Darts and nets are what the wrist launcher fires on land; the tag exists so
-        // a new round can be added without touching GauntletMenu.
-        // ⚠⚠ THE CHAIN WHIP BELONGS HERE TOO. The gauntlet's slots accept only this tag, so without it the ammo type
-        // could be CYCLED TO but the item could never be PUT IN — which is exactly the state it shipped in. It is not
-        // consumed when fired, but it is still loaded like ammunition, so the slot filter must let it through.
+        // What the gauntlet's slots accept (GauntletMenu reads only this tag). Everything the gauntlet can cycle to
+        // must be here, including the chain whip and casters, or it can be selected but never loaded.
         getOrCreateTagBuilder(PredatorItemTags.GAUNTLET_AMMUNITION)
             .add(PredatorItems.VERITANIUM_DART.get())
             .add(PredatorItems.FIRE_PELLET.get())
             .add(PredatorItems.NET.get())
             .add(PredatorItems.CHAIN_WHIP.get())
-            // ⚠ In the tag or it cycles in the gauntlet but cannot be PLACED in its slot — the chain whip lesson.
+            // In the tag or it cycles in the gauntlet but cannot be placed in its slot.
             .add(PredatorItems.PLASMA_SHURIKEN.get())
-            // Nov 18 - [stated] the hand caster goes into a gauntlet ammo slot as the shoulder caster; same lesson.
+            // The hand caster goes into a gauntlet ammo slot as the shoulder caster.
             .add(PredatorItems.HAND_CASTER.get())
-            // Nov 24 - the Wolf's caster is a hand caster in every tag.
+            // The Wolf's caster is a hand caster in every tag.
             .add(PredatorItems.WOLF_HAND_CASTER.get());
 
-        // [stated] "it needs a whitelist and to have only the weapons for the yautja minus the handcaster" — the only
-        // items
-        // the yautja screen's MAIN HAND accepts. The weapons its loadout holds in hand; no plasma shuriken
-        // (gauntlet-fired),
-        // no hand caster (player-only).
+        // The only items the yautja screen's main hand accepts: its loadout's hand weapons, without the plasma
+        // shuriken (gauntlet-fired) or the hand caster (player-only).
         getOrCreateTagBuilder(PredatorItemTags.YAUTJA_HAND_WEAPONS)
             .add(PredatorItems.VERITANIUM_SWORD.get())
             .add(PredatorItems.VERITANIUM_AXE.get())
@@ -127,11 +105,8 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .add(PredatorItems.SHURIKEN.get())
             .add(PredatorItems.SMART_DISC.get());
 
-        // [stated] "the rack should have a white list too. the weapons, the ammo it uses, and the healing items" —
-        // every
-        // hand weapon (by tag), the gauntlet-fired plasma shuriken, and its ammunition. Healing items are accepted
-        // through
-        // Yautja.isHealingItem (the potions cannot be told apart by a tag).
+        // The yautja rack's whitelist: every hand weapon (by tag), the plasma shuriken and its ammunition. Healing
+        // items are accepted through Yautja.isHealingItem, since potions cannot be told apart by a tag.
         getOrCreateTagBuilder(PredatorItemTags.YAUTJA_RACK_ITEMS)
             .addTag(PredatorItemTags.YAUTJA_HAND_WEAPONS)
             .add(PredatorItems.PLASMA_SHURIKEN.get())
@@ -143,10 +118,10 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .add(com.predator.common.registry.init.PredatorBlocks.TRIP_MINE_BLOCK.get().asItem())
             .add(PredatorItems.CHAIN_WHIP.get());
 
-        // [stated] "dont let it accept this weapon" — what the yautja's screen refuses: player-only weapons.
+        // What the yautja's screen refuses: player-only weapons.
         getOrCreateTagBuilder(PredatorItemTags.YAUTJA_FORBIDDEN)
             .add(PredatorItems.HAND_CASTER.get())
-            // Nov 24 - the Wolf's caster is a hand caster in every tag.
+            // The Wolf's caster is a hand caster in every tag.
             .add(PredatorItems.WOLF_HAND_CASTER.get());
 
         // Every bow draws from minecraft:arrows — this is what lets vanilla and veritanium bows fire it.
@@ -156,13 +131,14 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
         getOrCreateTagBuilder(PredatorItemTags.CLOAK_CORES)
             .add(PredatorItems.CLOAKING_DEVICE.get());
 
+        // Loyalty (and the rest of the trident set) on the combi stick and spears, since they drop unenchanted. Riptide
+        // shares the throw's right-click; if that conflicts, override riptide in a datapack.
         getOrCreateTagBuilder(ItemTags.TRIDENT_ENCHANTABLE)
             .add(PredatorItems.COMBI_STICK.get())
             .add(PredatorItems.VERITANIUM_SPEAR.get())
             .add(PredatorItems.XENO_SPEAR.get());
 
-        // ⚠ Durability too — the stick has 512 uses, and without this Unbreaking and Mending are refused on an item
-        // that can visibly wear out, which reads as a bug rather than a rule.
+        // Durability too: the stick wears out, so Unbreaking and Mending must be allowed.
         getOrCreateTagBuilder(ItemTags.DURABILITY_ENCHANTABLE)
             .add(PredatorItems.COMBI_STICK.get())
             .add(PredatorItems.VERITANIUM_SPEAR.get())
@@ -170,8 +146,8 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .add(PredatorItems.WORSHIPPER_SHIELD.get())
             .add(PredatorItems.WAR_PAINTED_DRONE_SHIELD.get());
 
-        // Nov 8 - the Armorer's dog armour wears out like vanilla's (Unbreaking and Mending), and is dyed like it (the
-        // overlay vanilla's wolf armour layer tints only for items in minecraft:dyeable).
+        // The Armorer's dog armour wears out like vanilla's and is dyed like it (wolf armour's overlay tints only
+        // items in minecraft:dyeable).
         for (var kind : com.predator.common.gameplay.item.mount.MountArmor.values()) {
             if (!kind.isHorse()) {
                 getOrCreateTagBuilder(ItemTags.DURABILITY_ENCHANTABLE).add(PredatorItems.MOUNT_ARMOR.get(kind).get());
@@ -179,7 +155,7 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
             }
         }
 
-        // Nov 8 - never in an arena loadout or reward set: the valuables (and the convention tags other mods fill).
+        // Never in an arena loadout or reward set: the valuables (and the convention tags other mods fill).
         getOrCreateTagBuilder(PredatorItemTags.ARENA_VALUABLES)
             .add(
                 Items.DIAMOND,
@@ -204,80 +180,68 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .addOptionalTag(net.minecraft.resources.ResourceLocation.parse("c:ingots"))
             .addOptionalTag(net.minecraft.resources.ResourceLocation.parse("c:nuggets"))
             .addOptionalTag(net.minecraft.resources.ResourceLocation.parse("c:raw_materials"));
-        // Nov 8 - ammo INFINITE AMMO keeps topped up besides arrows: avp_human's ammo, and the shared convention tag.
+        // What infinite ammo keeps topped up besides arrows: avp_human's ammo, and the shared convention tag.
         getOrCreateTagBuilder(PredatorItemTags.ARENA_AMMO)
             .addOptionalTag(net.minecraft.resources.ResourceLocation.parse("avp_human:ammo_items"))
             .addOptionalTag(net.minecraft.resources.ResourceLocation.parse("c:ammo"));
-        // Nov 8 - never in an arena loadout or reward: things whose use outlives the fight.
+        // Never in an arena loadout or reward: things whose use outlives the fight.
         getOrCreateTagBuilder(PredatorItemTags.ARENA_REFUSED)
             .add(Items.EGG, Items.EXPERIENCE_BOTTLE, Items.ENDER_EYE, Items.LEAD, Items.BUNDLE);
-        // Nov 8 - extra arena round rewards a pack allows (empty).
+        // Extra arena round rewards a pack allows (empty).
         getOrCreateTagBuilder(PredatorItemTags.ARENA_REWARDS_ALLOWED);
 
-        // Nov 8 - weapons the Metalsmith may hone that its own rules miss (empty; for packs).
+        // Weapons the Metalsmith may hone that its own rules miss (empty; for packs).
         getOrCreateTagBuilder(com.predator.common.gameplay.workstation.sharpen.Sharpening.SHARPENABLE);
 
-        // [stated] "let it be enchantable with sword fire enchantment." SWORD_ENCHANTABLE alone is not enough:
-        // Fire Aspect and Sharpness are gated on their own tags, so the whip joins the whole melee family.
-        // Items whose own right click must beat the worn gauntlet's. Vanilla's lead PASSES on a right-click at air,
-        // which handed the click to the gauntlet and fired a net out of it.
-        // ⚠ THE WHIP IS NO LONGER HERE. It blocked the gauntlet's right click because it used to grapple on one;
-        // now that the grapple IS the gauntlet's, the whip must let that click through.
-        // Items a yautja can heal with. ⚠ ITEMS ONLY: the Healing II potion it also counts is
-        // recognised by potion TYPE in Yautja.isHealingItem, because every potion is the same item, minecraft:potion,
-        // and tagging that would make water bottles and poison count too.
-        // [stated] Oct 25 - the enchanted golden apple is no longer one (it heals by regeneration). The tag stays,
-        // EMPTY,
-        // so data packs can still add items.
+        // Items a yautja can heal with. Empty, so data packs can add items: the Healing II potion is recognised by type
+        // in Yautja.isHealingItem, since every potion is the same item.
         getOrCreateTagBuilder(PredatorItemTags.YAUTJA_HEALING_ITEMS);
 
-        // Nov 29 - Trophy Hunter: [stated] "for axes and swords only".
+        // Trophy Hunter: swords and axes only.
         getOrCreateTagBuilder(PredatorItemTags.TROPHY_HUNTER_ENCHANTABLE)
             .addTag(net.minecraft.tags.ItemTags.SWORDS)
             .addTag(net.minecraft.tags.ItemTags.AXES);
 
-        // [stated] "only predator armor is valid in the slot" — what the yautja screen's armour slots accept.
+        // What the yautja screen's armour slots accept: predator armour only.
         getOrCreateTagBuilder(PredatorItemTags.YAUTJA_ARMOR)
             .add(com.predator.common.registry.init.item.PredatorArmorItems.JUNGLE_PREDATOR_HELMET.get())
             .add(com.predator.common.registry.init.item.PredatorArmorItems.JUNGLE_PREDATOR_CHESTPLATE.get())
             .add(com.predator.common.registry.init.item.PredatorArmorItems.JUNGLE_PREDATOR_LEGGINGS.get())
             .add(com.predator.common.registry.init.item.PredatorArmorItems.JUNGLE_PREDATOR_BOOTS.get());
 
-        // ⚠⚠ THE POSE READS THIS TAG AND NOTHING ELSE. MixinHumanoidModel_BattleaxePose used to check
-        // `instanceof BattleaxeItem`; it now checks #avp_predator:two_handed, so an EMPTY tag means the two-handed
-        // carry silently stops working for everything. Anything held in both hands belongs here.
+        // MixinHumanoidModel_BattleaxePose reads only this tag, so anything held in both hands belongs here.
         getOrCreateTagBuilder(PredatorItemTags.TWO_HANDED)
             .add(PredatorItems.BATTLEAXE.get())
             .add(PredatorItems.COMBI_STICK.get())
             .add(PredatorItems.VERITANIUM_SPEAR.get())
             .add(PredatorItems.XENO_SPEAR.get());
 
+        // Items whose own right click must beat the worn gauntlet's. Vanilla's lead passes on a right-click at air,
+        // which would hand the click to the gauntlet. The whip is not here: the grapple is the gauntlet's now.
         getOrCreateTagBuilder(PredatorItemTags.BLOCKS_GAUNTLET_FIRE)
             .add(Items.LEAD)
             .add(PredatorItems.COMBI_STICK.get())
-            // Nov 8 - right click is the spear's throw too.
+            // Right click is the spear's throw too.
             .add(PredatorItems.VERITANIUM_SPEAR.get())
             .add(PredatorItems.XENO_SPEAR.get())
-            // ⚠ Two hands on the haft, and right click is the slam — [stated] "when equiped the gauntlet cant be
-            // fired". The worn gauntlet still SHOWS in third person; it just cannot be used.
+            // Two hands on the haft and right click is the slam. The worn gauntlet still shows; it just cannot fire.
             .add(PredatorItems.BATTLEAXE.get());
 
-        // ⚠⚠ TAGS ARE ADDITIVE, SO "EVERY BOW ENCHANTMENT EXCEPT TWO" IS NOT EXPRESSIBLE. Power, Punch, Flame and
-        // Infinity all come from #minecraft:enchantable/bow; Mending and Unbreaking from
-        // #minecraft:enchantable/durability. There is no way to join a tag and subtract one enchantment.
-        // veritanium bow -> both tags: everything, as an ordinary bow.
-        // plasma bow -> bow only: no Mending, as he asked. ⚠ That also costs it Unbreaking, and it still
-        // accepts Infinity — which is harmless, since it already never consumes ammo.
+        // Tags are additive, so "every bow enchantment but Mending" cannot be expressed. The veritanium bow gets both
+        // the bow and durability tags; the plasma bow only the bow tag (no Mending or Unbreaking; Infinity is harmless
+        // as it never consumes ammo).
         getOrCreateTagBuilder(ItemTags.BOW_ENCHANTABLE)
             .add(PredatorItems.VERITANIUM_BOW.get())
             .add(PredatorItems.PLASMA_BOW.get())
-            // [stated] Oct 30: the hand caster takes bow enchantments (Infinity refused separately).
+            // The hand caster takes bow enchantments (Infinity refused separately).
             .add(PredatorItems.HAND_CASTER.get())
-            // Nov 24 - the Wolf's caster is a hand caster in every tag.
+            // The Wolf's caster is a hand caster in every tag.
             .add(PredatorItems.WOLF_HAND_CASTER.get());
 
         getOrCreateTagBuilder(ItemTags.DURABILITY_ENCHANTABLE).add(PredatorItems.VERITANIUM_BOW.get());
 
+        // The whip takes sword enchantments; Fire Aspect and Sharpness have their own tags, so it joins the whole
+        // melee family.
         getOrCreateTagBuilder(ItemTags.SWORD_ENCHANTABLE).add(PredatorItems.WHIP.get());
         getOrCreateTagBuilder(ItemTags.SHARP_WEAPON_ENCHANTABLE).add(PredatorItems.WHIP.get());
         getOrCreateTagBuilder(ItemTags.FIRE_ASPECT_ENCHANTABLE).add(PredatorItems.WHIP.get());
@@ -290,21 +254,6 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
         addCompatibilityTags();
     }
 
-    /**
-     * The weapons that justify bringing the plasma caster out.
-     * <p>
-     * His rule, verbatim: "rapid fire caseless bullet weapons, drum ammo weapons, rocket launchers, and sentry guns".
-     * The line is drawn at <b>reach</b>, because the caster is his answer to being outgunned at range — a hunter that
-     * can close the distance does not need it.
-     * <ul>
-     * <li><b>In:</b> pulse rifle and F903WE (caseless, 64 blocks), M4RA (64), smartgun and Old Painless (drum-fed, a
-     * shot every tick), rocket launcher (100), sniper (128).</li>
-     * <li><b>Out:</b> both shotguns and the flamethrower — 20 blocks and 16 blocks, so they are a melee problem; and
-     * the combat pistol, at 3 damage.</li>
-     * </ul>
-     * ⚠ Entries are optional and string-built for the reason spelled out above. The sentry turret is NOT here — it
-     * carries no item, and the caster recognises it by entity id in {@code PlasmaCaster.isSentryTurret}.
-     */
     /**
      * Weapons whose wielder is a trophy worth a laugh: avp_human's sniper, Old Painless and smartgun (optional ids),
      * and the heavy-hitting predator weapons.
@@ -322,10 +271,16 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .add(PredatorItems.PLASMA_BOW.get())
             .add(PredatorItems.PLASMA_SWORD.get())
             .add(PredatorItems.HAND_CASTER.get())
-            // Nov 24 - the Wolf's caster is a hand caster in every tag.
+            // The Wolf's caster is a hand caster in every tag.
             .add(PredatorItems.WOLF_HAND_CASTER.get());
     }
 
+    /**
+     * The weapons that justify bringing the plasma caster out: ranged heavy weapons that outgun the yautja at reach
+     * (pulse rifle, F903WE, M4RA, smartgun, Old Painless, rocket launcher, sniper). Shotguns, the flamethrower and the
+     * pistol are short-range or weak, so they are out. Optional, string-built ids; the sentry turret is recognised by
+     * entity id in {@code PlasmaCaster.isSentryTurret}.
+     */
     private void addCasterWorthyWeapons() {
         var casterWorthy = getOrCreateTagBuilder(PredatorItemTags.CASTER_WORTHY_WEAPONS);
 
@@ -345,12 +300,9 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
     }
 
     /**
-     * {@return an id in another mod's namespace, built from strings — used for both tag ids and item ids}
-     * <p>
-     * ⚠ The whole point is that no class from that mod is touched. Sibling mods here are {@code modCompileOnly}: a hard
-     * class reference inside a datagen provider compiles fine and then throws {@code NoClassDefFoundError} at
-     * generation time, taking the ENTIRE provider down — every tag it ships, not just the cross-mod one — while the
-     * build still reports success.
+     * {@return an id in another mod's namespace, built from strings, for tag and item ids} No class from that mod may
+     * be touched: sibling mods are compile-only, and a class reference would throw at generation time and silently drop
+     * the whole provider.
      */
     private static ResourceLocation siblingId(String namespace, String path) {
         return ResourceLocation.fromNamespaceAndPath(namespace, path);

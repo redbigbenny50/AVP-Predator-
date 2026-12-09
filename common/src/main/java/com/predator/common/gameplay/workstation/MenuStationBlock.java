@@ -14,8 +14,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 8 - a workstation with a work-at-once screen and no storage (the Metalsmith Table): right-click opens it. Like an
- * anvil, anything left in its slots goes back to the player when the screen closes, so the block needs no block entity.
+ * A workstation with a work-at-once screen and no storage (the Metalsmith Table). Like an anvil, anything left in its
+ * slots goes back to the player when the screen closes, so it needs no block entity.
  */
 public class MenuStationBlock extends WrightDecorBlock {
 

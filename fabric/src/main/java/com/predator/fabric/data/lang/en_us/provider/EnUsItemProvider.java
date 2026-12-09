@@ -25,9 +25,9 @@ public class EnUsItemProvider {
         addItem(builder, PredatorItems.HAND_CASTER, "Hand Caster");
         addItem(builder, PredatorItems.VERITANIUM_SCRAP, "Veritanium Scrap");
         addItem(builder, PredatorItems.VERITANIUM_INGOT, "Veritanium Ingot");
-        // Nov 29 - the enchantment's name.
+        // The enchantment's name.
         builder.add("enchantment.avp_predator.trophy_hunter", "Trophy Hunter");
-        // Nov 29 - Veritanium Shackles.
+        // Veritanium Shackles.
         addItem(builder, PredatorItems.VERITANIUM_SHACKLES, "Veritanium Shackles");
         builder.add("item.avp_predator.veritanium_shackles.bind", "Right-click a creature to bind it");
         builder.add("item.avp_predator.veritanium_shackles.free", "Sneak and right-click with an empty hand to free");
@@ -37,12 +37,12 @@ public class EnUsItemProvider {
         builder.add("message.avp_predator.shackles.yautja_hunter", "This yautja cannot be caught");
         builder.add("message.avp_predator.shackles.yautja_weak", "This yautja hasn't been weakened");
         builder.add("message.avp_predator.capture.binding_too_weak", "This binding is too weak");
-        // Nov 30 - the Hunter's Journal.
+        // The Hunter's Journal.
         addItem(builder, PredatorItems.HUNTERS_JOURNAL, "Hunter's Journal");
         builder.add("screen.avp_predator.hunters_journal", "Among the Hunters");
         builder.add("item.avp_predator.hand_caster.shots", "Shots: %s / %s");
         builder.add("item.avp_predator.hand_caster.no_core", "No plasma core to reload");
-        // Nov 24 - the Wolf's caster, its own item now (PredatorItems.WOLF_HAND_CASTER).
+        // The Wolf's caster (PredatorItems.WOLF_HAND_CASTER).
         addItem(builder, PredatorItems.WOLF_HAND_CASTER, "Wolf's Plasma Caster");
         builder.add("item.avp_predator.hand_caster.wolf.xeno", "+50% damage to xenomorphs");
         builder.add("item.avp_predator.hand_caster.wolf.charge", "Charges in half the time");
@@ -71,15 +71,16 @@ public class EnUsItemProvider {
         addItem(builder, PredatorItems.XENO_SPEAR, "Xeno Spear");
         addItem(builder, PredatorItems.WORSHIPPER_SHIELD, "Worshipper Shield");
         addItem(builder, PredatorItems.WAR_PAINTED_DRONE_SHIELD, "War-Painted Drone Shield");
-        // Nov 8 - the worshipper workstations: the Armorer's mount armour, the Shaman's pet totem, the Tracker's
-        // bounty map, and the Metalsmith's edge, the feast and the bounty lines.
+        // The worshipper workstations: the Armorer's mount armour, the Shaman's pet totem, the Tracker's bounty map,
+        // and
+        // the Metalsmith's edge, the feast and the bounty lines.
         for (var kind : com.predator.common.gameplay.item.mount.MountArmor.values()) {
             var metal = kind.metal().substring(0, 1).toUpperCase(java.util.Locale.ROOT) + kind.metal().substring(1);
             addItem(builder, PredatorItems.MOUNT_ARMOR.get(kind), metal + (kind.isHorse() ? " Horse Armor" : " Dog Armor"));
         }
         builder.add("item.avp_predator.mount_armor.acid_proof", "Keeps xenomorph acid off the animal");
         addItem(builder, PredatorItems.PET_TOTEM, "Pet Totem");
-        // Nov 8 - the arena's setup messages.
+        // The arena's setup messages.
         builder.add("message.avp_predator.arena.not_owner", "Only this arena's owner can change it");
         builder.add("message.avp_predator.arena.storage_fighting", "You can't open your arena storage during a fight");
         builder.add("message.avp_predator.arena.storage_empty", "Your arena storage is empty");
@@ -148,7 +149,7 @@ public class EnUsItemProvider {
         builder.add("item.avp_predator.bounty_map.reward", "Reward: %s honor");
         builder.add("message.avp_predator.bounty.progress", "Bounty: %s - %s / %s");
         builder.add("message.avp_predator.bounty.complete", "Bounty complete: %s. +%s honor");
-        // Nov 8 - the name on the Tracker worshipper's explorer map.
+        // The name on the Tracker worshipper's explorer map.
         builder.add("item.avp_predator.tracker_temple_map", "Jungle Temple Map");
         addItem(builder, PredatorItems.WHIP, "Veritanium Whip");
         addItem(builder, PredatorItems.CHAIN_WHIP, "Chain Whip");
@@ -181,7 +182,7 @@ public class EnUsItemProvider {
         addItem(builder, PredatorItems.VERITANIUM_SHOVEL, "Veritanium Shovel");
         addItem(builder, PredatorItems.VERITANIUM_SWORD, "Veritanium Sword");
 
-        // Nov 7 - the dye buckets.
+        // The dye buckets.
         for (var color : net.minecraft.world.item.DyeColor.values()) {
             var name = java.util.Arrays.stream(color.getName().split("_"))
                 .map(word -> word.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + word.substring(1))
@@ -190,7 +191,7 @@ public class EnUsItemProvider {
         }
 
         // Spawn Egg Items
-        // Nov 23 - the classic egg spawns a Blooded yautja, so it is named for that now; the id is unchanged.
+        // The classic egg spawns a Blooded yautja, so it is named for that; the id is unchanged.
         addItem(builder, PredatorSpawnEggItems.YAUTJA_SPAWN_EGG, "Blooded Yautja Spawn Egg");
         addItem(builder, PredatorSpawnEggItems.YAUTJA_UNBLOODED_SPAWN_EGG, "Unblooded Yautja Spawn Egg");
         addItem(builder, PredatorSpawnEggItems.YAUTJA_YOUNGBLOOD_SPAWN_EGG, "Youngblood Yautja Spawn Egg");

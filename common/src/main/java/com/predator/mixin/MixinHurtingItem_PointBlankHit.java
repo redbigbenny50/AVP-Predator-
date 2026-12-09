@@ -12,13 +12,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Marks a Point Blank round while it is landing, so the yautja's gun balancing can tell it from a sword swing — Point
- * Blank hurts with plain {@code player_attack}. See {@link PointBlankBulletResistance}.
- * <p>
- * ⚠ {@code @Pseudo}: Point Blank is optional. Without it the target class does not exist and this mixin is skipped. The
- * handler names only vanilla types, so nothing here needs Point Blank on the classpath. avp_alien has its own copy of
- * this hook for xenomorphs; two mods injecting into the same method is fine.
- * </p>
+ * Marks a Point Blank round while it lands, so the yautja's gun balancing can tell it from a sword swing (both hurt
+ * with {@code player_attack}). See {@link PointBlankBulletResistance}. {@code @Pseudo}: skipped when Point Blank is
+ * absent, and the handler names only vanilla types. avp_alien has its own copy of this hook.
  */
 @Pseudo
 @Mixin(targets = "com.vicmatskiv.pointblank.item.HurtingItem", remap = false)

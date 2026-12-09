@@ -10,9 +10,8 @@ import java.util.Map;
 /**
  * Starts and retires the wet-cloak loop, one instance per shorting-out wearer.
  * <p>
- * Driven from the level-render hook rather than a client tick event because that hook already exists for the scene
- * capture and is guaranteed to run every frame the world is drawn. The scan is over the cloak cache, not all entities,
- * so it costs nothing when nobody is cloaked.
+ * Driven from the level-render hook, which already runs every frame the world is drawn. It scans the cloak cache, not
+ * all entities, so it costs nothing when nobody is cloaked.
  */
 public final class PredatorCloakSounds {
 
@@ -48,7 +47,7 @@ public final class PredatorCloakSounds {
         }
     }
 
-    /** Dropped on world change — the instances reference entities that no longer exist. */
+    /** Dropped on world change: the instances reference entities that no longer exist. */
     public static void clear() {
         ACTIVE.clear();
     }

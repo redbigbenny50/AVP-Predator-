@@ -10,27 +10,16 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Player counterplay to being netted: the struggle bar.
- * <h2>⚠⚠ DELIBERATELY THE SAME MECHANIC AS avp_alien'S HostStruggle, NUMBER FOR NUMBER</h2> His ruling: a netted player
- * should "struggle out of it like you can struggle free from a facehugger or a drone capturing you". So this is not a
- * second struggle system with its own feel — it is the same one. The cooldown, the gain per mash, the decay grace and
- * the decay rate are all copied from {@code HostStruggle} so a player who has learned to break a drone's grip already
- * knows how to break a net.
- * <p>
- * ⚠ Mobs do not get this. They are simply held, exactly as they are by a capture — resistance is the thing that makes a
- * player different from prey.
- * <h2>Why the mash cooldown exists</h2> ⚠ {@value #MASH_COOLDOWN_TICKS} ticks between accepted inputs caps an
- * autoclicker at a human's rate. Without it the mechanic is not a struggle, it is a check for whether the player has a
- * macro.
- * <h2>Why it decays</h2> ⚠ The bar bleeds back down after a short grace, so it has to be filled in one sustained effort
- * rather than chipped at. That is what makes the escape a race against the hunter closing on you.
+ * A netted player's struggle bar, the same mechanic as avp_alien's {@code HostStruggle} (only the gain per mash
+ * differs). Mobs are simply held. The mash cooldown caps autoclickers; the bar decays after a short grace, so it must
+ * be filled in one effort.
  */
 public final class NetStruggle {
 
-    /** Minimum ticks between two accepted mashes. Copied from HostStruggle — caps autoclickers at a human's rate. */
+    /** Minimum ticks between two accepted mashes, as in HostStruggle. */
     public static final int MASH_COOLDOWN_TICKS = 3;
 
-    /** ⚠ Bar fill per accepted mash. 1/40 rather than the drone's 1/60: a net is thinner than a xenomorph's grip. */
+    /** Bar fill per accepted mash: 1/40 rather than the drone's 1/60, as a net is weaker than a xenomorph's grip. */
     private static final float MASH_GAIN = 1.0F / 40.0F;
 
     /** Ticks of silence before the bar starts bleeding back down. */
@@ -45,12 +34,7 @@ public final class NetStruggle {
         throw new UnsupportedOperationException();
     }
 
-    /**
-     * Driven from the player's own tick.
-     * <p>
-     * ⚠ From the PLAYER's tick, not the net's — same reasoning HostStruggle documents. The bar has to be torn down
-     * correctly even if whatever netted them dies, unloads, or is never ticked again.
-     */
+    /** Driven from the player's own tick, so the bar is torn down even if whatever netted them is gone. */
     public static void tickPlayer(Player player) {
         if (player.level().isClientSide || !(player instanceof ServerPlayer serverPlayer)) {
             return;
@@ -88,7 +72,7 @@ public final class NetStruggle {
         var now = player.level().getGameTime();
 
         if (now - state.lastInputTick < MASH_COOLDOWN_TICKS) {
-            // Too soon — an autoclicker earns nothing here.
+            // Too soon: an autoclicker earns nothing here.
             return;
         }
 
@@ -103,13 +87,13 @@ public final class NetStruggle {
             BossEvent.BossBarOverlay.PROGRESS
         );
 
-        // ⚠ Shown to the struggling player ALONE. It is their problem, not an event for the server.
+        // Shown to the struggling player alone.
         bar.addPlayer(player);
 
         return new State(bar);
     }
 
-    /** ⚠ Always removes the player from the bar. A bar left attached stays on screen with nothing driving it. */
+    /** Always removes the player from the bar; one left attached would stay on screen. */
     private static void end(ServerPlayer player) {
         var state = STRUGGLES.remove(player);
 

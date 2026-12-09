@@ -14,32 +14,20 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The yautja battleaxe: a two-handed axe that hits harder than any vanilla axe and slams the ground on right click.
- * <p>
- * [stated] "more damage than an axe and its as slow as an axe", "the slam is right click with a long cooldown".
- * <h2>Numbers</h2> 16 damage at 0.85 swings a second.
- * <ul>
- * <li>[stated] "raise the damage from 12 to 16 and keep it at that so its not quite 1.5x damage but its stronger than
- * the normal damage would be." Every hit already LOOKS and SOUNDS like a crit (see hurtEnemy); this is the weight
- * behind it, short of a true crit's 18.</li>
- * <li>[stated] "veritanium is better than netherite." So it is built on {@code PredatorTiers.VERITANIUM} now, not
- * netherite: 2640 uses instead of 2031, repaired with veritanium shards. The veritanium axe on the same tier hits for
- * 12 — the battleaxe used to merely match it.</li>
- * <li>[stated] "slow down by another 15% the swing speed for a player." 1.0 swings a second became 0.85 (a swing every
- * 23.5 ticks), slower than the veritanium axe's 0.90. Damage per second still rises, 12 to 13.6.</li>
- * </ul>
- * ⚠ A YAUTJA holding it gains the same +4: a mob's held weapon adds to its attack damage exactly as a player's does,
- * and its slam scales from that too. Its own swing rate is set separately, in YautjaCombat.
+ * The yautja battleaxe: a two-handed veritanium-tier axe, 16 damage at 0.85 swings a second (the veritanium axe is 12
+ * at 0.90). Every landed hit looks and sounds like a crit without the crit damage. Right click leaps and slams the
+ * ground on landing, with a long cooldown. A yautja holding it gains the same bonus; its swing rate is set in
+ * YautjaCombat.
  */
 public class BattleaxeItem extends AxeItem {
 
     /** Attack damage added on top of the tier's. 1 (hand) + 5 (veritanium tier) + 10 = 16. */
     public static final float ATTACK_DAMAGE_BONUS = 10.0F;
 
-    /** 0.85 swings a second — 15% slower than an axe's 1.0, and slower than the veritanium axe's 0.90. */
+    /** 0.85 swings a second: slower than an axe's 1.0 and the veritanium axe's 0.90. */
     public static final float ATTACK_SPEED = -3.15F;
 
-    /** [stated] "a long cooldown". 15 seconds. */
+    /** The slam's cooldown: 15 seconds. */
     public static int SLAM_COOLDOWN_TICKS = 300;
 
     public BattleaxeItem() {
@@ -50,22 +38,10 @@ public class BattleaxeItem extends AxeItem {
     }
 
     /**
-     * The slam.
-     * <p>
-     * ⚠ Right click belongs to the slam, which is why the battleaxe is in BLOCKS_GAUNTLET_FIRE — [stated] "when equiped
-     * the gauntlet cant be fired".
-     */
-    /**
-     * The slam — now a LEAP, then the slam as you land.
-     * <p>
-     * [stated] "for the special attack with rightclick you should also jump with the slam too like the pred does." The
-     * yautja's slam clip lifts it 21 px — about 1.3 blocks — by 0.17 s and brings the axe down at 0.54 s. A launch of
-     * {@link #LEAP_VELOCITY} peaks at 1.37 blocks and lands after 12 ticks (0.6 s), so the player's slam arrives with
-     * the same weight and the same beat.
-     * <p>
-     * ⚠ The jump is applied on BOTH sides, as vanilla's riptide trident does: a player's movement is driven by their
-     * own client, so a server-only push would arrive late and rubber-band. The SLAM itself is server-only, on landing.
-     * ⚠ Right click belongs to the slam, which is why the battleaxe is in BLOCKS_GAUNTLET_FIRE.
+     * The slam: a leap, then the slam on landing, matched to the yautja's slam clip ({@link #LEAP_VELOCITY} peaks near
+     * 1.37 blocks and lands after 12 ticks). The jump is applied on both sides, like a riptide trident, so it does not
+     * rubber-band; the slam itself is server-only. Right click belongs to the slam, so the battleaxe is in
+     * BLOCKS_GAUNTLET_FIRE.
      */
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
@@ -79,8 +55,7 @@ public class BattleaxeItem extends AxeItem {
             return InteractionResultHolder.fail(stack);
         }
 
-        // ⚠ From the ground only. Already airborne, there is nothing to leap FROM, and a mid-air right click that
-        // stacked a second launch would let a player climb by spamming it.
+        // From the ground only, so spamming it mid-air cannot climb.
         if (!player.onGround()) {
             return InteractionResultHolder.fail(stack);
         }
@@ -91,7 +66,7 @@ public class BattleaxeItem extends AxeItem {
         player.hasImpulse = true;
 
         // The pose raises the axe from this moment (BattleaxeSlamPose). Stamped on both sides so the swinger's own view
-        // responds at once; the server's copy is the one every other client receives.
+        // responds at once.
         stack.set(com.predator.common.registry.init.PredatorDataComponents.BATTLEAXE_LEAP_AT.get(), level.getGameTime());
 
         if (!level.isClientSide) {
@@ -100,18 +75,13 @@ public class BattleaxeItem extends AxeItem {
 
         player.getCooldowns().addCooldown(this, SLAM_COOLDOWN_TICKS);
 
-        // ⚠⚠ CONSUME, NOT SUCCESS. [stated] "you swing then jump then swing again which then does the smash." Vanilla
-        // swings the arm on any SUCCESSFUL use (InteractionResult.shouldSwing is SUCCESS only — checked in the jar);
-        // that
-        // was the first swing. The motion is the slam pose now: raise while airborne, chop on landing.
+        // CONSUME, not SUCCESS: SUCCESS makes vanilla swing the arm. The slam pose is the motion.
         return InteractionResultHolder.consume(stack);
     }
 
     /**
-     * Lands the slam when the leap comes down.
-     * <p>
-     * ⚠ inventoryTick runs every tick for every stack a player carries, which is why the slam is keyed to the PLAYER
-     * and checked against the tick the leap began, not simply fired whenever this stack is ticked.
+     * Lands the slam when the leap comes down. Keyed to the player and the tick the leap began, since inventoryTick
+     * runs for every stack the player carries.
      */
     @Override
     public void inventoryTick(
@@ -127,7 +97,7 @@ public class BattleaxeItem extends AxeItem {
             return;
         }
 
-        // Oct 10 - see the note in PlasmaSwordItem.inventoryTick: the hotbar index is also handed to the offhand.
+        // The hotbar index is also handed to the offhand stack (see PlasmaSwordItem.inventoryTick).
         selected = selected && player.getMainHandItem() == stack;
 
         playSelectionSound(stack, player, selected);
@@ -142,48 +112,35 @@ public class BattleaxeItem extends AxeItem {
             return;
         }
 
-        // ⚠ No fall damage from the leap itself — it is a weapon move, not a fall.
+        // No fall damage from the leap itself.
         player.fallDistance = 0.0F;
 
         var airborne = player.tickCount - startedAt;
 
-        // [stated] the slam's swing sound goes "at the height of the axe going into the fall" - timed so its peak
-        // lands with the slam. See BattleaxeSounds for the numbers. Played once: airborne passes each value once.
+        // The slam's swing sound, timed so its peak lands with the slam (see BattleaxeSounds). Played once.
         if (airborne == BattleaxeSounds.playerSlamSwingTick() && !player.onGround()) {
             BattleaxeSounds.playSlamSwing(player);
         }
 
-        // ⚠ Give it a couple of ticks to leave the ground, or the tick it launched would count as a landing.
+        // A couple of ticks to leave the ground first, or the launch tick would count as a landing.
         if (airborne >= MIN_AIRBORNE_TICKS && player.onGround()) {
             PENDING_SLAMS.remove(player.getUUID());
             BattleaxeSlam.perform(serverLevel, player, (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE));
-            // ⚠ No player.swing here any more — that was the second swing. The landing is stamped instead, and the pose
-            // drives the axe down from raised (BattleaxeSlamPose).
+            // The landing is stamped and the pose drives the axe down from raised (BattleaxeSlamPose); no swing.
             stack.set(com.predator.common.registry.init.PredatorDataComponents.BATTLEAXE_SLAM_AT.get(), level.getGameTime());
 
             return;
         }
 
-        // ⚠ A leap that never comes down in time — off a cliff, into water — is abandoned rather than kept waiting, so
-        // it cannot become a long fall-damage immunity.
+        // A leap that never lands in time (off a cliff, into water) is abandoned, so it is not lasting fall immunity.
         if (airborne > MAX_AIRBORNE_TICKS) {
             PENDING_SLAMS.remove(player.getUUID());
         }
     }
 
     /**
-     * Makes every landed swing a CRITICAL hit to look at and to hear.
-     * <p>
-     * [stated] "since its a two handed weapon and does more damage have each hit count as a critical hit. like when you
-     * jump and hit something with a sword and you get the particles and the harder hitting sound. have the axe do that
-     * but with each time it hits."
-     * <p>
-     * ⚠ VERIFIED WHERE THIS RUNS: Player.attack calls hurtEnemy only inside the branch where the hit actually landed,
-     * after its own crit handling — so this fires once per connecting swing and never for a miss. ⚠ Player.crit is
-     * vanilla's own crit effect: it broadcasts the crit-sparks packet to everyone nearby, so it looks exactly like a
-     * jump crit. ⚠ SKIPPED WHEN VANILLA ALREADY CRIT — falling onto the target — or it would spark and sound twice. ⚠
-     * LOOK AND SOUND ONLY. A vanilla crit also multiplies damage by 1.5, which would take this from 12 to 18 a hit;
-     * that has not been added.
+     * Makes every landed swing look and sound like a critical hit, using vanilla's Player.crit. hurtEnemy only runs for
+     * a connecting swing, and it is skipped when vanilla already crit. No crit damage multiplier is added.
      */
     @Override
     public boolean hurtEnemy(
@@ -193,7 +150,7 @@ public class BattleaxeItem extends AxeItem {
     ) {
         var hit = super.hurtEnemy(stack, target, attacker);
 
-        // Oct 10 - one of his three strikes on every connecting swing, under the crit below. See BattleaxeSounds.
+        // One of the three strike sounds on every connecting swing (see BattleaxeSounds).
         if (attacker instanceof Player && !attacker.level().isClientSide) {
             BattleaxeSounds.playPlayerStrike(attacker);
         }
@@ -216,15 +173,12 @@ public class BattleaxeItem extends AxeItem {
         return hit;
     }
 
-    /** ⚠ Stops an axe already in the hotbar announcing itself the moment a player logs in. */
+    /** Stops an axe already in the hotbar announcing itself the moment a player logs in. */
     private static final int SELECTION_SOUND_GRACE_TICKS = 10;
 
     /**
-     * Oct 10 - his equip sound on taking the axe out, his put-away sound on switching off it. Fires on the CHANGE of
-     * selection, the same shape as the hand caster's deploy / retract.
-     * <p>
-     * ⚠ Writing the flag changes the stack's components; MixinItemInHandRenderer_MainHandKeep already keeps the
-     * battleaxe from re-equipping over its own state changes (the slam stamps do the same), so this causes no arm drop.
+     * Plays the equip sound on selecting the axe and the put-away sound on switching off it. The flag it writes is a
+     * component change, but MixinItemInHandRenderer_MainHandKeep stops that re-equipping the arm.
      */
     private static void playSelectionSound(ItemStack stack, Player player, boolean selected) {
         var wasSelected = stack.getOrDefault(com.predator.common.registry.init.PredatorDataComponents.BATTLEAXE_WAS_SELECTED.get(), false);
@@ -240,7 +194,7 @@ public class BattleaxeItem extends AxeItem {
         }
     }
 
-    /** Upward launch of the leap. 1.37 blocks high, 12 ticks in the air — matched to the yautja's slam clip. */
+    /** Upward launch of the leap: about 1.37 blocks high, 12 ticks in the air, matched to the yautja's slam clip. */
     public static double LEAP_VELOCITY = 0.44D;
 
     private static final int MIN_AIRBORNE_TICKS = 3;
@@ -251,11 +205,7 @@ public class BattleaxeItem extends AxeItem {
     /** Leaps in progress, server side: player -> the tick it launched. */
     private static final java.util.Map<java.util.UUID, Integer> PENDING_SLAMS = new java.util.HashMap<>();
 
-    /**
-     * ⚠⚠ NO LOG STRIPPING. AxeItem's right click on a block strips wood; here right click is the SLAM, and a battleaxe
-     * that quietly stripped the log you were standing next to instead of slamming would read as broken. PASS hands the
-     * click on to {@link #use}.
-     */
+    /** No log stripping: right click is the slam, so PASS hands the click on to {@link #use}. */
     @Override
     public @NotNull InteractionResult useOn(@NotNull UseOnContext context) {
         return InteractionResult.PASS;

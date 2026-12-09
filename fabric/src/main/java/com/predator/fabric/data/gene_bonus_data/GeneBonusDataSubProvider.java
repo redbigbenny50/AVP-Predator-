@@ -16,8 +16,8 @@ import net.minecraft.world.entity.EntityType;
 import java.util.List;
 
 /**
- * Yautja species gene data (team-reviewed donor table, Oct 25/26), on the predators tag so every yautja variant shares
- * it. Values are derived from avp_human's gene caps via {@link GeneTier}.
+ * Yautja species gene data (team-reviewed donor table), on the predators tag so every yautja variant shares it. Values
+ * are derived from avp_human's gene caps via {@link GeneTier}.
  */
 public class GeneBonusDataSubProvider extends GeneBonusDataProvider {
 
@@ -47,8 +47,8 @@ public class GeneBonusDataSubProvider extends GeneBonusDataProvider {
     }
 
     /**
-     * Raises a gene a broader file already gives this mob up to {@code target}: files that match the same mob are
-     * SUMMED, so the narrower file only carries the difference.
+     * Raises a gene a broader file already gives this mob up to {@code target}: files matching the same mob are summed,
+     * so the narrower file only carries the difference.
      */
     private static Tuple2<Gene, Double> topUp(Gene gene, GeneTier target, GeneTier alreadyGiven) {
         return new Tuple2<>(gene, target.speciesValue(gene) - alreadyGiven.speciesValue(gene));

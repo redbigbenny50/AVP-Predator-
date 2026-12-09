@@ -7,11 +7,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Client cache of who is muddy, fed by {@code S2CMudStatePayload}.
- * <p>
- * Stores an <em>expiry game-time</em> rather than a countdown, so nothing here needs a client tick hook: remaining
- * duration is derived from the level's current game time whenever it is asked for, and an entry that has run out simply
- * stops matching. The server refreshes each muddy entity about once a second, which keeps the two in step.
+ * Client cache of who is muddy, fed by {@code S2CMudStatePayload}. Stores an expiry game time rather than a countdown,
+ * so no client tick is needed; the server refreshes each muddy entity about once a second.
  */
 public final class PredatorMudClientState {
 

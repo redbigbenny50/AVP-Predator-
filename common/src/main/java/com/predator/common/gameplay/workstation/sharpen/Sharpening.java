@@ -24,16 +24,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Supplier;
 
 /**
- * Nov 8 - the Metalsmith Table's sharpening. [stated] "Sharpening weapons i like" - any melee weapon, vanilla or
- * another mod's.
- * <ul>
- * <li>An edge adds damage for a number of hits, then wears off. Honing again replaces the edge, never stacks.</li>
- * <li>The bonus is added where vanilla adds enchantment damage ({@code EnchantmentHelper.modifyDamage}), which both a
- * player's and a mob's melee hit go through (checked in Player/ServerPlayer and Mob bytecode) - so a worshipper
- * warrior's honed spear hits harder too, and the bonus is scaled by the attack cooldown like Sharpness.</li>
- * <li>A hit is counted where vanilla wears the weapon ({@code ItemStack.hurtEnemy}) for players, and in the
- * worshipper's own attack for warriors.</li>
- * </ul>
+ * The Metalsmith Table's sharpening, for any melee weapon from any mod. An edge adds damage for a number of hits, then
+ * wears off; honing again replaces it. The bonus is added in {@code EnchantmentHelper.modifyDamage}, so mobs' hits get
+ * it too and it scales with the attack cooldown like Sharpness. Hits are counted in {@code ItemStack.hurtEnemy} for
+ * players and in the worshipper's own attack for warriors.
  */
 public final class Sharpening {
 
