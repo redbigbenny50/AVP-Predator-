@@ -6,7 +6,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -106,13 +105,16 @@ public class WrightStorageBlockEntity extends RandomizableContainerBlockEntity {
             : ChestMenu.threeRows(containerId, inventory, this);
     }
 
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
+
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
 
         if (!tryLoadLootTable(tag)) {
-            ContainerHelper.loadAllItems(tag, items, registries);
+            com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, items, registries, itemsUnread);
         }
     }
 
@@ -121,7 +123,7 @@ public class WrightStorageBlockEntity extends RandomizableContainerBlockEntity {
         super.saveAdditional(tag, registries);
 
         if (!trySaveLootTable(tag)) {
-            ContainerHelper.saveAllItems(tag, items, registries);
+            com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, items, true, registries, itemsUnread);
         }
     }
 

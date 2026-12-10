@@ -142,6 +142,24 @@ public class Predator {
             com.predator.common.gameplay.whip.WhipGrapple.clear();
             com.predator.common.gameplay.item.gauntlet.ShoulderCaster.clear();
             com.predator.common.gameplay.explosion.plasma.PlasmaDetonation.clear();
+            com.predator.common.gameplay.cloak.PredatorCloakManager.clear();
+            com.predator.common.gameplay.cloak.PredatorCloakLostTrack.clear();
+            com.predator.common.gameplay.entity.living.yautja.YautjaTaunts.clear();
+            com.predator.common.gameplay.item.battleaxe.BattleaxeItem.clear();
+            // A debug switch; the next world in this session must not start with every yautja in test mode.
+            com.predator.common.debug.PredatorCasterTestMode.setEnabled(false);
+            com.predator.common.gameplay.entity.living.worshipper.WorshipperTrades.clearTempleCache();
+        });
+        // A non-player cloak wearer that dies or is removed leaves no runtime behind (servers ran up one per yautja).
+        MOD.events().onEntityRemove().register((entity, reason) -> {
+            if (
+                !entity.level().isClientSide()
+                    && !(entity instanceof net.minecraft.world.entity.player.Player)
+                    && (reason == net.minecraft.world.entity.Entity.RemovalReason.KILLED
+                        || reason == net.minecraft.world.entity.Entity.RemovalReason.DISCARDED)
+            ) {
+                com.predator.common.gameplay.cloak.PredatorCloakManager.forget(entity);
+            }
         });
         MOD.events().onEntityLoad().register(com.predator.common.gameplay.arena.ArenaFights::onEntityLoad);
         // A weapon held on a yautja for 2-3 s turns it on the shooter. See YautjaAimSense.

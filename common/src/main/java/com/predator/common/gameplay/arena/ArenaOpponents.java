@@ -24,8 +24,8 @@ import java.util.Map;
  * Who an arena can be fought against, grouped by mod: each mod's MONSTER mobs plus {@code
  * avp_predator:arena_opponents}. Bosses ({@code avp_predator:arena_bosses}, which includes {@code c:bosses}) appear
  * only when the {@code arenaBosses} game rule allows. Mobs too wide or tall for the arena are listed but unavailable.
- * Groups are ordered weakest to strongest by base health. The registry walk is cached; only the size check runs per
- * arena, when its screen opens.
+ * Groups are ordered weakest to strongest by base health. The list is built (a walk of the entity registry) each time
+ * an arena's screen opens, so tag changes show at once; it is small work on a click.
  */
 public final class ArenaOpponents {
 

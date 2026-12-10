@@ -456,8 +456,10 @@ public class HuntersJournalScreen extends Screen {
         if (id == null || id.isBlank() || "minecraft:air".equals(id)) {
             return ItemStack.EMPTY;
         }
-        ResourceLocation location = ResourceLocation.parse(id);
-        if (!BuiltInRegistries.ITEM.containsKey(location)) {
+        // tryParse: a bad id in the journal JSON (a pack override, a typo) would throw every frame and crash the
+        // client.
+        ResourceLocation location = ResourceLocation.tryParse(id);
+        if (location == null || !BuiltInRegistries.ITEM.containsKey(location)) {
             return ItemStack.EMPTY;
         }
         Item item = BuiltInRegistries.ITEM.get(location);
@@ -846,9 +848,13 @@ public class HuntersJournalScreen extends Screen {
     }
 
     private static ResourceLocation textureLocation(String image) {
+        // A bad image id shows the missing texture instead of throwing every frame (which crashed the client).
         ResourceLocation parsed = image.contains(":")
-            ? ResourceLocation.parse(image)
-            : ResourceLocation.fromNamespaceAndPath(Predator.MOD_ID, image);
+            ? ResourceLocation.tryParse(image)
+            : ResourceLocation.tryBuild(Predator.MOD_ID, image);
+        if (parsed == null) {
+            return net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation();
+        }
         String path = parsed.getPath();
         if (!path.startsWith("textures/")) {
             path = "textures/" + path;
@@ -856,7 +862,8 @@ public class HuntersJournalScreen extends Screen {
         if (!path.endsWith(".png")) {
             path = path + ".png";
         }
-        return ResourceLocation.fromNamespaceAndPath(parsed.getNamespace(), path);
+        var location = ResourceLocation.tryBuild(parsed.getNamespace(), path);
+        return location != null ? location : net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation();
     }
 
     private static int clamp(int value, int min, int max) {

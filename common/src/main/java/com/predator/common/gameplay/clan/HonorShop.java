@@ -247,6 +247,13 @@ public final class HonorShop {
             return;
         }
 
+        // Not mid-fight: the arena wipes the inventory when the fight ends, so a purchase made now (honor really spent)
+        // was deleted with the arena gear.
+        if (com.predator.common.gameplay.arena.ArenaFightState.isFighting(player)) {
+            refuse(player, "The Jungle Clan does not trade during an arena fight.");
+            return;
+        }
+
         var offer = OFFERS.get(index);
         var rank = ClanReputation.rank(player, YautjaClan.JUNGLE);
 

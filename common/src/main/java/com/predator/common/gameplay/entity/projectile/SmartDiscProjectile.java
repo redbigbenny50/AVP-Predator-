@@ -354,9 +354,19 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
             if (!(yautja.getInventory().addItemStack(stack) instanceof com.blib.api.common.inventory.v1.BLibInventory.AddResult.Success)) {
                 yautja.spawnAtLocation(stack);
             }
-        } else if (owner instanceof LivingEntity) {
-            // A yautja catches it back into its hand rather than dropping it at its feet.
-            ((LivingEntity) owner).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+        } else if (owner instanceof Player player) {
+            // A creative or spectator owner: into the inventory like anyone else's, never over what they hold.
+            if (!player.getInventory().add(stack)) {
+                player.drop(stack, false);
+            }
+        } else if (owner instanceof LivingEntity living) {
+            // A yautja catches it back into an empty hand rather than dropping it at its feet. A held item is never
+            // replaced (it was deleted); the disc drops beside it instead.
+            if (living.getMainHandItem().isEmpty()) {
+                living.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+            } else {
+                living.spawnAtLocation(stack);
+            }
         }
 
         discard();

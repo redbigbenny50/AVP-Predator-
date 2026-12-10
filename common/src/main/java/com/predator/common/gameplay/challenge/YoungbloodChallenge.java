@@ -27,7 +27,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -146,6 +145,13 @@ public final class YoungbloodChallenge {
 
         boolean coward;
 
+        /**
+         * A member died some other way than at the challenger's hand in a fair fight (lava, a fall, a dispenser).
+         * Saved. Such a challenge ends without rewards: before, the deaths counted as wins and the full honorable
+         * reward was paid with no duel fought.
+         */
+        boolean voided;
+
         @Nullable
         UUID duelist;
 
@@ -182,7 +188,7 @@ public final class YoungbloodChallenge {
             return anyLevel.getServer()
                 .overworld()
                 .getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(Store::new, Store::load, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES), FILE_ID);
+                .computeIfAbsent(new SavedData.Factory<>(Store::new, Store::load, null), FILE_ID);
         }
 
         void add(Group group) {
@@ -224,6 +230,7 @@ public final class YoungbloodChallenge {
                 group.duelist = compound.hasUUID("duelist") ? compound.getUUID("duelist") : null;
                 group.honorable = compound.getBoolean("honorable");
                 group.coward = compound.getBoolean("coward");
+                group.voided = compound.getBoolean("voided");
                 group.phaseStart = compound.getLong("phaseStart");
                 group.spawnedAt = compound.getLong("spawnedAt");
                 group.drankHealing = compound.getBoolean("drankHealing");
@@ -270,6 +277,7 @@ public final class YoungbloodChallenge {
 
                 compound.putBoolean("honorable", group.honorable);
                 compound.putBoolean("coward", group.coward);
+                compound.putBoolean("voided", group.voided);
                 compound.putLong("phaseStart", group.phaseStart);
                 compound.putLong("spawnedAt", group.spawnedAt);
                 compound.putBoolean("drankHealing", group.drankHealing);
@@ -645,15 +653,22 @@ public final class YoungbloodChallenge {
         var challenger = group.challenger == null ? null : level.getServer().getPlayerList().getPlayer(group.challenger);
         var remaining = loadedMembers(level, group);
 
-        if (group.members.isEmpty()) {
-            finish(store, group, challenger);
-            return;
-        }
-
         var wonDuel = group.phase == Phase.DUEL
             && yautja.getUUID().equals(group.duelist)
             && challenger != null
             && source.getEntity() == challenger;
+
+        // Only the challenger's own kills count: in a duel, or in the melee once the fair fight was broken.
+        var fairKill = wonDuel || (group.phase == Phase.MELEE && challenger != null && source.getEntity() == challenger);
+
+        if (!fairKill && group.phase.ordinal() >= Phase.ANNOUNCED.ordinal()) {
+            group.voided = true;
+        }
+
+        if (group.members.isEmpty()) {
+            finish(store, group, challenger);
+            return;
+        }
 
         if (wonDuel) {
             group.duelist = null;
@@ -703,6 +718,12 @@ public final class YoungbloodChallenge {
         store.remove(group);
 
         if (challenger == null) {
+            return;
+        }
+
+        // Won by deaths the challenger did not deal: no achievement, honor or rep.
+        if (group.voided) {
+            message(challenger, "message.avp_predator.youngblood_challenge.voided", ChatFormatting.GRAY);
             return;
         }
 

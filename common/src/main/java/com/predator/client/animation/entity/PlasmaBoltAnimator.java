@@ -53,9 +53,8 @@ public class PlasmaBoltAnimator extends AzEntityAnimator<PlasmaBoltProjectile> {
     /**
      * Pitches the bolt to its flight angle and pins its scale and offset.
      * <p>
-     * No heading yaw here: {@code AzEntityModelRenderer.applyRotations} already applies {@code getYRot()}, and adding
-     * it again made the bolt fly sideways. The renderer never applies pitch to a non-living entity, so that is done
-     * here.
+     * No heading yaw here: the renderer ({@code PlasmaBoltRenderer}) applies {@code getYRot()}, and adding it again
+     * made the bolt fly sideways. The renderer applies no pitch, so that is done here, and only here.
      */
     @Override
     public void setCustomAnimations(PlasmaBoltProjectile animatable, float partialTick) {

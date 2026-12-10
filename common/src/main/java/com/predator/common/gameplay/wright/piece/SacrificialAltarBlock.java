@@ -209,7 +209,7 @@ public class SacrificialAltarBlock extends WrightPieceBlock {
             var originState = level.getBlockState(origin);
 
             if (originState.is(this)) {
-                if (!player.isCreative()) {
+                if (!player.isCreative() && player.hasCorrectToolForDrops(originState)) {
                     Block.dropResources(originState, level, origin, level.getBlockEntity(origin), player, player.getMainHandItem());
                 }
 
@@ -244,6 +244,19 @@ public class SacrificialAltarBlock extends WrightPieceBlock {
         // the
         // other part is removed here. The altar has no block entity.
         if (!state.is(newState.getBlock())) {
+            var origin = originOfAny(pos, state);
+
+            // A part other than the origin removed by anything but a player's hand (an explosion, hive carving, a
+            // command, another mod) drops the piece from its origin here; the origin then went silently and the piece
+            // was lost. The hand path drops it in playerWillDestroy and clears the origin first.
+            if (!isOrigin(state) && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                var dropFrom = level.getBlockState(origin);
+
+                if (dropFrom.is(this)) {
+                    Block.dropResources(dropFrom, serverLevel, origin, null);
+                }
+            }
+
             for (var other : partPositions(pos, state)) {
                 if (!other.equals(pos) && level.getBlockState(other).is(this)) {
                     level.setBlock(other, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);

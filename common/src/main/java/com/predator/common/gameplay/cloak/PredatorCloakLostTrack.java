@@ -28,6 +28,11 @@ public final class PredatorCloakLostTrack {
 
     private static final Map<UUID, Pursuit> PURSUITS = new HashMap<>();
 
+    /** Forgets every pursuit when the server stops. */
+    public static void clear() {
+        PURSUITS.clear();
+    }
+
     private PredatorCloakLostTrack() {
         throw new UnsupportedOperationException();
     }

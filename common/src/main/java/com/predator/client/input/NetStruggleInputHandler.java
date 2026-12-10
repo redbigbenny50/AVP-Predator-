@@ -53,5 +53,9 @@ public final class NetStruggleInputHandler {
         while (minecraft.options.keyJump.consumeClick()) {
             // Swallow the jump: it is a struggle input.
         }
+
+        // Consuming the click left the key held, and the player's movement reads the held state, so a netted player
+        // still jumped. Released here (before the player ticks); the next press sets it again, which is the mash.
+        minecraft.options.keyJump.setDown(false);
     }
 }

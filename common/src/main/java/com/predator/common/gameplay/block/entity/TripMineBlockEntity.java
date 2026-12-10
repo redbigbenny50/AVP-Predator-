@@ -111,6 +111,20 @@ public class TripMineBlockEntity extends BlockEntity implements com.blib.api.com
             return false;
         }
 
+        // Decorations and markers never move, so they don't set it off ("anything that moves"): placed beside an armor
+        // stand, a painting or an item frame, the mine fired at once. An arrow stuck in a wall is the same.
+        if (
+            entity instanceof net.minecraft.world.entity.decoration.HangingEntity
+                || entity instanceof net.minecraft.world.entity.decoration.ArmorStand
+                || entity instanceof net.minecraft.world.entity.Display
+                || entity instanceof net.minecraft.world.entity.Marker
+                || entity instanceof net.minecraft.world.entity.Interaction
+                || (entity instanceof net.minecraft.world.entity.projectile.AbstractArrow
+                    && entity.getX() == entity.xo && entity.getY() == entity.yo && entity.getZ() == entity.zo)
+        ) {
+            return false;
+        }
+
         return !(entity instanceof Player player) || !BLibEntityPredicates.isInvulnerable(player);
     }
 
@@ -204,10 +218,18 @@ public class TripMineBlockEntity extends BlockEntity implements com.blib.api.com
         expiresAt = tag.getLong("ExpiresAt");
     }
 
-    /** Placed by a structure: the saved owner is whoever built the structure, so a structure's mine has no owner. */
+    /**
+     * Placed by a structure: the saved owner is whoever built the structure, so a structure's mine has no owner. It
+     * also starts armed and idle: a countdown or a mob's expiry time saved in the template belongs to the world it was
+     * saved in.
+     */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
         owner = null;
+        triggered = false;
+        fuse = 0;
+        ownerIsMob = false;
+        expiresAt = 0;
         setChanged();
     }
 }

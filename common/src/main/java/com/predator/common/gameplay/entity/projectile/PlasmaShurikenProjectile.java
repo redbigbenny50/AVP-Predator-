@@ -193,11 +193,16 @@ public class PlasmaShurikenProjectile extends ThrowableItemProjectile {
             return;
         }
 
-        // Sets fire on the face it struck.
+        // Sets fire on the face it struck; a yautja's only where mobs may grief (mobGriefing).
         var pos = result.getBlockPos();
         var firePos = pos.relative(result.getDirection());
 
-        if (level().getBlockState(pos).ignitedByLava() && BaseFireBlock.canBePlacedAt(level(), firePos, result.getDirection())) {
+        if (
+            (getOwner() instanceof net.minecraft.world.entity.player.Player
+                || level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING))
+                && level().getBlockState(pos).ignitedByLava()
+                && BaseFireBlock.canBePlacedAt(level(), firePos, result.getDirection())
+        ) {
             level().setBlock(firePos, BaseFireBlock.getState(level(), firePos), 11);
         }
 

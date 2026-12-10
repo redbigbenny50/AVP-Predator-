@@ -30,6 +30,24 @@ public final class PredatorViewers {
         PredatorInfoPages.register();
         // The Wright Table tab: every catalog design, its materials and the piece it makes.
         WrightViewerPages.register();
+        // The clan tabs: honor exchange, Tracker bounties and altar offerings.
+        HonorViewerPages.register();
+        // The Metalsmith's sharpening and the Butcher's feast.
+        WorkstationViewerPages.register();
+        // Where veritanium shards come from (no single recipe or drop page says it all).
+        BLibViewers.registerInfo(
+            new com.blib.api.client.viewer.v1.ViewerInfo(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Predator.MOD_ID, "info/veritanium_shard_sources"),
+                () -> List.of(new ItemStack(PredatorItems.VERITANIUM_SHARD.get())),
+                List.of(
+                    Component.translatable("info.avp_predator.veritanium_shard.title").withStyle(ChatFormatting.BOLD),
+                    Component.translatable("info.avp_predator.veritanium_shard.drops"),
+                    Component.translatable("info.avp_predator.veritanium_shard.breaks"),
+                    Component.translatable("info.avp_predator.veritanium_shard.crafting"),
+                    Component.translatable("info.avp_predator.veritanium_shard.trade")
+                )
+            )
+        );
 
         BLibViewers.worldInteractions();
         BLibViewers.registerPages(PredatorViewers::worldInteractions);
@@ -104,7 +122,7 @@ public final class PredatorViewers {
         info(
             "gauntlet",
             List.of("gauntlet"),
-            "Only Hunters carry one: a dead Hunter leaves its gauntlet set down ARMED - it counts down and explodes. Right-click it and match its four-digit code to disarm it, or break it to destroy it with no blast."
+            "Only Hunters carry one: a dead Hunter leaves its gauntlet set down, ARMED if the self-destruct game rule is on - it counts down and explodes. Right-click it and match its four-digit code to disarm it, or break it to destroy it with no blast."
         );
     }
 

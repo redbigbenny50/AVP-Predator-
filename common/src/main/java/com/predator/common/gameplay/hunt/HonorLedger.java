@@ -6,7 +6,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.NotNull;
 
@@ -67,13 +66,13 @@ public final class HonorLedger extends SavedData {
 
     /**
      * The three-argument factory: the two-argument form is a NeoForge patch missing from the vanilla jar
-     * {@code :common} compiles against, and would crash on Fabric.
+     * {@code :common} compiles against. Its null data-fix type is safe on both loaders.
      */
     public static HonorLedger get(MinecraftServer server) {
         return server.overworld()
             .getDataStorage()
             .computeIfAbsent(
-                new SavedData.Factory<>(HonorLedger::new, HonorLedger::load, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES),
+                new SavedData.Factory<>(HonorLedger::new, HonorLedger::load, null),
                 FILE_ID
             );
     }

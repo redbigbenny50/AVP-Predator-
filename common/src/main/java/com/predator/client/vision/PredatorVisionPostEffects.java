@@ -125,7 +125,7 @@ public final class PredatorVisionPostEffects {
             return false;
         }
 
-        return PredatorVisionAccessor.currentVisionMode() != PredatorVisionMode.REGULAR
+        return PredatorVisionAccessor.currentVisionMode().usesVisionShader()
             || PredatorVisionTransition.isActive();
     }
 
@@ -135,17 +135,17 @@ public final class PredatorVisionPostEffects {
 
     private static int oldMode() {
         if (PredatorVisionTransition.isActive()) {
-            return PredatorVisionTransition.oldMode().ordinal();
+            return PredatorVisionTransition.oldMode().shaderIndex();
         }
 
-        return PredatorVisionAccessor.currentVisionMode().ordinal();
+        return PredatorVisionAccessor.currentVisionMode().shaderIndex();
     }
 
     private static int newMode() {
         if (PredatorVisionTransition.isActive()) {
-            return PredatorVisionTransition.newMode().ordinal();
+            return PredatorVisionTransition.newMode().shaderIndex();
         }
 
-        return PredatorVisionAccessor.currentVisionMode().ordinal();
+        return PredatorVisionAccessor.currentVisionMode().shaderIndex();
     }
 }

@@ -867,7 +867,8 @@ public final class HuntDirector {
 
     /**
      * {@return whether this stands guard over the player}: a sentry turret, an iron golem, a pet the player tamed, or
-     * an avp_human marine. Matched without a compile dependency on avp_human.
+     * any avp_human soldier of any faction (W-Y units included) or the marine dog. Matched by tag, without a compile
+     * dependency on avp_human.
      */
     private static boolean isDefence(net.minecraft.world.entity.LivingEntity candidate, ServerPlayer player) {
         if (candidate instanceof net.minecraft.world.entity.player.Player) {

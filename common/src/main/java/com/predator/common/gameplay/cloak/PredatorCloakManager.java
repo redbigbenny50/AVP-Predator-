@@ -37,6 +37,9 @@ import java.util.UUID;
  */
 public final class PredatorCloakManager {
 
+    /** How soon after joining a device saved switched on is still trusted as the player's own relog. */
+    private static final int RELOG_RESTORE_TICKS = 200;
+
     private static final Map<UUID, Runtime> RUNTIMES = new HashMap<>();
 
     private PredatorCloakManager() {
@@ -133,6 +136,13 @@ public final class PredatorCloakManager {
                 player.getCooldowns().addCooldown(PredatorItems.CLOAKING_DEVICE.get(), storedCooldownTicks);
                 setStoredActivation(player, false);
                 return;
+            }
+
+            // A device left switched on is only taken as on just after joining (a relog while cloaked). One dropped or
+            // stashed while on and picked up later, by anyone, comes back off; before, it cloaked whoever picked it
+            // up, skipping the toggle and its cooldown.
+            if (storedActivation(player) && player.tickCount > RELOG_RESTORE_TICKS) {
+                setStoredActivation(player, false);
             }
 
             if (storedActivation(player)) {
@@ -313,6 +323,15 @@ public final class PredatorCloakManager {
     }
 
     /** Drops the entity's runtime so the map does not grow without bound. */
+    /**
+     * Forgets every wearer when the server stops. The deadlines are server tick counts, which restart at 0 in the next
+     * world, so a yautja that had fired or overloaded would refuse to cloak for as long as the last session ran.
+     */
+    public static void clear() {
+        RUNTIMES.clear();
+        NO_DEVICE_NEXT_SCAN.clear();
+    }
+
     public static void forget(Entity entity) {
         RUNTIMES.remove(entity.getUUID());
     }

@@ -355,8 +355,12 @@ public final class ShoulderCaster {
 
         var entity = player.level().getEntity(target.entityId());
 
+        // The target comes from the client, so the server checks the sight line itself, once per shot: a lock held
+        // on a mob that walked behind a wall (or one a modified client reported) sends the bolt where the player looks,
+        // not into the wall in front of the mob.
         return entity instanceof LivingEntity living && living.isAlive()
-            && living.distanceToSqr(player) <= MAX_REPORTED_DISTANCE * MAX_REPORTED_DISTANCE ? living : null;
+            && living.distanceToSqr(player) <= MAX_REPORTED_DISTANCE * MAX_REPORTED_DISTANCE
+            && player.hasLineOfSight(living) ? living : null;
     }
 
     /**

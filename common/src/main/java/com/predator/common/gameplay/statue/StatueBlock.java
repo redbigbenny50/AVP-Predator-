@@ -201,7 +201,7 @@ public class StatueBlock extends HorizontalDirectionalBlock implements EntityBlo
             var originState = level.getBlockState(origin);
 
             if (originState.is(this)) {
-                if (!player.isCreative()) {
+                if (!player.isCreative() && player.hasCorrectToolForDrops(originState)) {
                     Block.dropResources(originState, level, origin, level.getBlockEntity(origin), player, player.getMainHandItem());
                 }
 
@@ -224,6 +224,17 @@ public class StatueBlock extends HorizontalDirectionalBlock implements EntityBlo
             // Whichever part went first, the rest go with it, silently: the statue drops once, from its origin.
             var origin = originOf(pos, state);
             var facing = state.getValue(FACING);
+
+            // A part other than the origin removed by anything but a player's hand (an explosion, hive carving, a
+            // command, another mod) drops the piece from its origin here; the origin then went silently and the piece
+            // was lost. The hand path drops it in playerWillDestroy and clears the origin first.
+            if (!isOrigin(state) && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                var dropFrom = level.getBlockState(origin);
+
+                if (dropFrom.is(this)) {
+                    Block.dropResources(dropFrom, serverLevel, origin, level.getBlockEntity(origin));
+                }
+            }
 
             for (int x = 0; x < kind.width(); x++) {
                 for (int y = 0; y < kind.height(); y++) {

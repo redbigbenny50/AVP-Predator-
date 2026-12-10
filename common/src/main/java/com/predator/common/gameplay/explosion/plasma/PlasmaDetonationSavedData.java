@@ -5,7 +5,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -56,8 +55,7 @@ public class PlasmaDetonationSavedData extends SavedData {
 
     /**
      * Uses the three-argument {@code SavedData.Factory}: the two-argument form is a NeoForge patch that the common
-     * module cannot see, and its null data-fix type would crash on unpatched Fabric. The named type barely matters,
-     * since files are stamped with the current data version.
+     * module cannot see. The data-fix type is null (no fixer): NeoForge skips a null type and so does Fabric API.
      */
     public static PlasmaDetonationSavedData get(ServerLevel level) {
         return level.getDataStorage()
@@ -65,7 +63,7 @@ public class PlasmaDetonationSavedData extends SavedData {
                 new SavedData.Factory<>(
                     PlasmaDetonationSavedData::new,
                     PlasmaDetonationSavedData::load,
-                    DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES
+                    null
                 ),
                 FILE_ID
             );

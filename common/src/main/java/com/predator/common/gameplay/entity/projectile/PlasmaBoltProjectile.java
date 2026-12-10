@@ -328,8 +328,13 @@ public class PlasmaBoltProjectile extends ThrowableProjectile {
             }
 
             // The bolt burns through leaves and carries on, so it can reach prey in a canopy. No drops, or the caster
-            // would be a sapling harvester.
-            if (level().getBlockState(pos).is(BlockTags.LEAVES)) {
+            // would be a sapling harvester. A yautja's only where mobs may grief (mobGriefing); otherwise the leaves
+            // stop it like any block.
+            if (
+                level().getBlockState(pos).is(BlockTags.LEAVES)
+                    && (getOwner() instanceof net.minecraft.world.entity.player.Player
+                        || level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING))
+            ) {
                 level().destroyBlock(pos, false);
 
                 if (level() instanceof ServerLevel serverLevel) {

@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Finds heat sources near the camera and hands them to the vision shader as boxes. Each layer of same-heat surface
@@ -134,6 +133,8 @@ public final class PredatorHeatSourceScanner {
         published = List.of();
         packed = EMPTY;
         lastRefreshAtMillis = 0L;
+        passActive = false;
+        passChunks = java.util.List.of();
     }
 
     /**
@@ -159,37 +160,46 @@ public final class PredatorHeatSourceScanner {
     }
 
     /**
-     * Re-examines the volume if the timer is due. Skips whole chunk sections whose palette holds nothing hot, which is
-     * nearly all of them.
+     * Re-examines the volume, a slice per frame. A pass starts when the timer is due and reads at most
+     * {@link #SECTIONS_PER_FRAME} hot sections each frame until it has covered the volume (or hit
+     * {@link #MAX_HOT_BLOCKS}); only then are the new sources published, so the old ones show until the new set is
+     * whole. Doing a whole pass in one frame was a stutter four times a second over a lava sea. Skips whole chunk
+     * sections whose palette holds nothing hot, which is nearly all of them.
      */
     private static void refreshIfDue(ClientLevel level, BlockPos cameraPos) {
-        var now = System.currentTimeMillis();
+        if (!passActive) {
+            var now = System.currentTimeMillis();
 
-        if (now - lastRefreshAtMillis < REFRESH_INTERVAL_IN_MILLIS) {
-            return;
+            if (now - lastRefreshAtMillis < REFRESH_INTERVAL_IN_MILLIS) {
+                return;
+            }
+
+            lastRefreshAtMillis = now;
+            startPass(level, cameraPos);
         }
 
-        lastRefreshAtMillis = now;
+        continuePass(level);
+    }
+
+    private static void startPass(ClientLevel level, BlockPos cameraPos) {
         originX = cameraPos.getX();
         originY = cameraPos.getY();
         originZ = cameraPos.getZ();
 
         WORKING.clear();
 
-        var minX = originX - RADIUS_HORIZONTAL;
-        var maxX = originX + RADIUS_HORIZONTAL;
-        var minY = Math.max(level.getMinBuildHeight(), originY - RADIUS_VERTICAL);
-        var maxY = Math.min(level.getMaxBuildHeight() - 1, originY + RADIUS_VERTICAL);
-        var minZ = originZ - RADIUS_HORIZONTAL;
-        var maxZ = originZ + RADIUS_HORIZONTAL;
-
-        var cursor = new BlockPos.MutableBlockPos();
+        passMinX = originX - RADIUS_HORIZONTAL;
+        passMaxX = originX + RADIUS_HORIZONTAL;
+        passMinY = Math.max(level.getMinBuildHeight(), originY - RADIUS_VERTICAL);
+        passMaxY = Math.min(level.getMaxBuildHeight() - 1, originY + RADIUS_VERTICAL);
+        passMinZ = originZ - RADIUS_HORIZONTAL;
+        passMaxZ = originZ + RADIUS_HORIZONTAL;
 
         // Chunks nearest-first, so if MAX_HOT_BLOCKS is reached the cap drops the far blocks, not the lake in front.
         var chunks = new ArrayList<long[]>();
 
-        for (var chunkX = minX >> 4; chunkX <= maxX >> 4; chunkX++) {
-            for (var chunkZ = minZ >> 4; chunkZ <= maxZ >> 4; chunkZ++) {
+        for (var chunkX = passMinX >> 4; chunkX <= passMaxX >> 4; chunkX++) {
+            for (var chunkZ = passMinZ >> 4; chunkZ <= passMaxZ >> 4; chunkZ++) {
                 var dx = (chunkX << 4) + 8 - originX;
                 var dz = (chunkZ << 4) + 8 - originZ;
 
@@ -199,33 +209,45 @@ public final class PredatorHeatSourceScanner {
 
         chunks.sort(Comparator.comparingLong(entry -> entry[2]));
 
-        for (var entry : chunks) {
-            if (WORKING.size() >= MAX_HOT_BLOCKS) {
-                break;
-            }
+        // Sections nearest the camera's height first, for the same reason. The same order for every chunk.
+        var sectionCount = (passMaxY >> 4) - (passMinY >> 4) + 1;
+        var order = new Integer[sectionCount];
 
+        for (var i = 0; i < sectionCount; i++) {
+            order[i] = (passMinY >> 4) + i;
+        }
+
+        java.util.Arrays.sort(order, Comparator.comparingInt(sectionY -> Math.abs(((sectionY << 4) + 8) - originY)));
+
+        passChunks = chunks;
+        passSectionOrder = order;
+        passChunkIndex = 0;
+        passSectionIndex = 0;
+        passActive = true;
+    }
+
+    private static void continuePass(ClientLevel level) {
+        var cursor = new BlockPos.MutableBlockPos();
+        var budget = SECTIONS_PER_FRAME;
+
+        while (passChunkIndex < passChunks.size() && WORKING.size() < MAX_HOT_BLOCKS) {
+            var entry = passChunks.get(passChunkIndex);
             var chunkX = (int) entry[0];
             var chunkZ = (int) entry[1];
 
-            // getChunkNow never loads or generates — an unloaded chunk simply has no heat, which is correct.
+            // getChunkNow never loads or generates - an unloaded chunk simply has no heat, which is correct.
             var chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
 
             if (chunk == null) {
+                passChunkIndex++;
+                passSectionIndex = 0;
                 continue;
             }
 
             var sections = chunk.getSections();
 
-            // Sections nearest the camera's height first, for the same reason.
-            var order = new ArrayList<Integer>();
-
-            for (var sectionY = minY >> 4; sectionY <= maxY >> 4; sectionY++) {
-                order.add(sectionY);
-            }
-
-            order.sort(Comparator.comparingInt(sectionY -> Math.abs(((sectionY << 4) + 8) - originY)));
-
-            for (var sectionY : order) {
+            while (passSectionIndex < passSectionOrder.length) {
+                var sectionY = passSectionOrder[passSectionIndex++];
                 var index = chunk.getSectionIndexFromSectionY(sectionY);
 
                 if (index < 0 || index >= sections.length) {
@@ -239,19 +261,55 @@ public final class PredatorHeatSourceScanner {
                     continue;
                 }
 
-                scanSection(section, chunkX, sectionY, chunkZ, minX, maxX, minY, maxY, minZ, maxZ, cursor);
+                scanSection(level, section, chunkX, sectionY, chunkZ, passMinX, passMaxX, passMinY, passMaxY, passMinZ, passMaxZ, cursor);
 
-                if (WORKING.size() >= MAX_HOT_BLOCKS) {
+                if (WORKING.size() >= MAX_HOT_BLOCKS || --budget <= 0) {
                     break;
                 }
             }
+
+            if (passSectionIndex >= passSectionOrder.length) {
+                passChunkIndex++;
+                passSectionIndex = 0;
+            }
+
+            if (budget <= 0) {
+                return;
+            }
         }
 
+        passActive = false;
         publish();
     }
 
+    /** Hot sections read per frame during a pass; each is at most 4,096 block reads. */
+    private static final int SECTIONS_PER_FRAME = 6;
+
+    private static boolean passActive;
+
+    private static java.util.List<long[]> passChunks = java.util.List.of();
+
+    private static Integer[] passSectionOrder = new Integer[0];
+
+    private static int passChunkIndex;
+
+    private static int passSectionIndex;
+
+    private static int passMinX;
+
+    private static int passMaxX;
+
+    private static int passMinY;
+
+    private static int passMaxY;
+
+    private static int passMinZ;
+
+    private static int passMaxZ;
+
     /** Reads a section that the palette says is worth reading, clipped to the search box. */
     private static void scanSection(
+        ClientLevel level,
         LevelChunkSection section,
         int chunkX,
         int sectionY,
@@ -286,7 +344,7 @@ public final class PredatorHeatSourceScanner {
 
                     // Surface only: the inside of a lava lake is never visible, and an 8-deep sea has about
                     // eight times more buried blocks than exposed ones.
-                    if (!isExposed(section, x, y, z)) {
+                    if (!isExposed(level, section, baseX, baseY, baseZ, x, y, z)) {
                         continue;
                     }
 
@@ -302,22 +360,52 @@ public final class PredatorHeatSourceScanner {
         }
     }
 
+    /** Neighbour lookups across a section edge. Client thread only, like the rest of the scan. */
+    private static final BlockPos.MutableBlockPos NEIGHBOUR = new BlockPos.MutableBlockPos();
+
     /**
      * {@return whether this hot block is on the outside of its heat volume}
      * <p>
      * Tests up and the four sides. Down is skipped on purpose (a lake's underside is rarely seen and would undo most of
-     * the saving). Blocks on a section edge always count, to avoid a chunk lookup per block.
+     * the saving). Inside the section the neighbours are read from the section itself; only a neighbour across the
+     * section edge goes through the level. Edge blocks used to count as exposed without looking, which put every
+     * section seam of a buried lava lake on the list (about a third of a full section) and used up the block cap.
      */
-    private static boolean isExposed(LevelChunkSection section, int x, int y, int z) {
-        if (x == 0 || x == 15 || y == 0 || y == 15 || z == 0 || z == 15) {
-            return true;
+    private static boolean isExposed(
+        ClientLevel level,
+        LevelChunkSection section,
+        int baseX,
+        int baseY,
+        int baseZ,
+        int x,
+        int y,
+        int z
+    ) {
+        return isCold(level, section, baseX, baseY, baseZ, x, y + 1, z)
+            || isCold(level, section, baseX, baseY, baseZ, x - 1, y, z)
+            || isCold(level, section, baseX, baseY, baseZ, x + 1, y, z)
+            || isCold(level, section, baseX, baseY, baseZ, x, y, z - 1)
+            || isCold(level, section, baseX, baseY, baseZ, x, y, z + 1);
+    }
+
+    /** {@return whether the block at these section-local coordinates gives off no heat} They may lie just outside. */
+    private static boolean isCold(
+        ClientLevel level,
+        LevelChunkSection section,
+        int baseX,
+        int baseY,
+        int baseZ,
+        int x,
+        int y,
+        int z
+    ) {
+        if (x >= 0 && x <= 15 && y >= 0 && y <= 15 && z >= 0 && z <= 15) {
+            return PredatorHeatSources.heatOf(section.getBlockState(x, y, z)) <= 0.0F;
         }
 
-        return PredatorHeatSources.heatOf(section.getBlockState(x, y + 1, z)) <= 0.0F
-            || PredatorHeatSources.heatOf(section.getBlockState(x - 1, y, z)) <= 0.0F
-            || PredatorHeatSources.heatOf(section.getBlockState(x + 1, y, z)) <= 0.0F
-            || PredatorHeatSources.heatOf(section.getBlockState(x, y, z - 1)) <= 0.0F
-            || PredatorHeatSources.heatOf(section.getBlockState(x, y, z + 1)) <= 0.0F;
+        // An unloaded neighbour reads as air, so the block counts as exposed, as before.
+        NEIGHBOUR.set(baseX + x, baseY + y, baseZ + z);
+        return PredatorHeatSources.heatOf(level.getBlockState(NEIGHBOUR)) <= 0.0F;
     }
 
     /**
@@ -361,7 +449,9 @@ public final class PredatorHeatSourceScanner {
         var grid = blocks.size() >= COARSEN_ABOVE ? GRID : 1;
         var coarse = new LongOpenHashSet();
 
-        for (var pos : blocks) {
+        // Primitive iteration and a primitive sort: no Long boxing for big lava lakes.
+        for (var iterator = blocks.iterator(); iterator.hasNext();) {
+            var pos = iterator.nextLong();
             var cellX = Math.floorDiv(BlockPos.getX(pos), grid);
             var cellZ = Math.floorDiv(BlockPos.getZ(pos), grid);
 
@@ -369,8 +459,8 @@ public final class PredatorHeatSourceScanner {
         }
 
         var remaining = new LongOpenHashSet(coarse);
-        var ordered = new ArrayList<>(coarse);
-        ordered.sort(null);
+        var ordered = coarse.toLongArray();
+        java.util.Arrays.sort(ordered);
 
         for (var start : ordered) {
             if (!remaining.contains(start)) {
@@ -412,7 +502,7 @@ public final class PredatorHeatSourceScanner {
         }
     }
 
-    private static boolean rowPresent(Set<Long> remaining, int x, int y, int z, int width) {
+    private static boolean rowPresent(LongOpenHashSet remaining, int x, int y, int z, int width) {
         for (var dx = 0; dx < width; dx++) {
             if (!remaining.contains(BlockPos.asLong(x + dx, y, z))) {
                 return false;

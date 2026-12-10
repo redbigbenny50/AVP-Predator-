@@ -192,7 +192,7 @@ public final class PredatorNet {
         living.setDeltaMovement(
             Math.cos(angle) * STRUGGLE_LURCH * scale,
             living.onGround() ? STRUGGLE_HOP * scale : living.getDeltaMovement().y,
-            Math.sin(angle) * STRUGGLE_LURCH
+            Math.sin(angle) * STRUGGLE_LURCH * scale
         );
         living.hurtMarked = true;
         living.setYRot(living.getYRot() + (random.nextFloat() - 0.5F) * STRUGGLE_TWIST * scale);
@@ -345,6 +345,12 @@ public final class PredatorNet {
                     setGoapEnabled(mob, true);
                 }
 
+                // Clients are told too: a player keeps the same entity id when they respawn, and without this their
+                // client still thought them netted (clicks swallowed, struggle screen up) until a relog.
+                if (entity instanceof LivingEntity dead) {
+                    broadcast(dead, false);
+                }
+
                 NETTED.remove(id);
                 WAS_ALREADY_NO_AI.remove(id);
 
@@ -355,7 +361,12 @@ public final class PredatorNet {
             // themselves (MixinMob_NettedHold).
             if (serverLevel.getGameTime() >= NETTED.get(id)) {
                 release(living);
+                continue;
             }
+
+            // The hold is a transient modifier, gone when a player logs out; a relog inside the window walked free
+            // while still counted as netted. Put back if missing (a no-op otherwise).
+            holdStill(living);
         }
     }
 

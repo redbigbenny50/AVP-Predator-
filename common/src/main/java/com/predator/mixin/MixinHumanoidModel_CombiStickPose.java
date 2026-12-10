@@ -98,9 +98,10 @@ public abstract class MixinHumanoidModel_CombiStickPose extends EntityModel<Livi
             return;
         }
 
-        // Reads vanilla's item-use state (see CombiStickCharge).
-        if (CombiStickCharge.charging(net.minecraft.client.Minecraft.getInstance().player)) {
-            windBack(arm, side);
+        // Reads vanilla's item-use state (see CombiStickCharge), which is synced for every player: the one being drawn,
+        // not the local player (whose charge used to cock every other player's arm back).
+        if (CombiStickCharge.charging(player)) {
+            windBack(player, arm, side);
         }
     }
 
@@ -155,9 +156,9 @@ public abstract class MixinHumanoidModel_CombiStickPose extends EntityModel<Livi
     }
 
     /** Holding right click to charge a throw: the arm cocks back over the shoulder and follows the look. */
-    private void windBack(ModelPart arm, float side) {
+    private void windBack(Player player, ModelPart arm, float side) {
         var charge = Mth.clamp(
-            CombiStickCharge.charge(net.minecraft.client.Minecraft.getInstance().player)
+            CombiStickCharge.charge(player)
                 / (float) com.predator.common.gameplay.item.combistick.CombiStickItem.FULL_CHARGE_TICKS,
             0.0F,
             1.0F

@@ -228,10 +228,11 @@ public final class MaskHud {
     }
 
     /**
-     * {@return the HUD's colour this frame, 0xRRGGBB} Red, or green while EM vision is on.
+     * {@return the HUD's colour this frame, 0xRRGGBB} Red, or green while EM or night vision is on.
      */
     public static int color() {
-        return PredatorVisionAccessor.currentVisionMode() == PredatorVisionMode.ELECTROMAGNETIC ? EM_GREEN : RED;
+        var mode = PredatorVisionAccessor.currentVisionMode();
+        return mode == PredatorVisionMode.ELECTROMAGNETIC || mode == PredatorVisionMode.NIGHT ? EM_GREEN : RED;
     }
 
     /** {@return the shoulder caster readout's right edge while the HUD shows - inside the honeycomb} */

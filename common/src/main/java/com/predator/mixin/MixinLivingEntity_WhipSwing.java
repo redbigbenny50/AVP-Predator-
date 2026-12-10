@@ -19,7 +19,9 @@ public abstract class MixinLivingEntity_WhipSwing {
 
     @Inject(method = "swing(Lnet/minecraft/world/InteractionHand;Z)V", at = @At("HEAD"))
     private void avp_predator$crackWhip(InteractionHand hand, boolean updateSelf, CallbackInfo callback) {
-        if (hand != InteractionHand.MAIN_HAND || !((Object) this instanceof Player player)) {
+        // updateSelf is false for the client's own swing packet (a left click, or a click at air) and true when the
+        // server swings for a right-click interaction (a door, a chest, a villager), which must not crack the whip.
+        if (hand != InteractionHand.MAIN_HAND || updateSelf || !((Object) this instanceof Player player)) {
             return;
         }
 

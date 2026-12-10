@@ -309,7 +309,7 @@ public class WrightTableBlockEntity extends BlockEntity implements WorldlyContai
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, items, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, items, true, registries, itemsUnread);
         tag.putInt("design", design);
         tag.putInt("replica", replica);
         tag.putInt("remaining", remaining);
@@ -318,11 +318,14 @@ public class WrightTableBlockEntity extends BlockEntity implements WorldlyContai
         tag.putInt("status", status.ordinal());
     }
 
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
+
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         items.replaceAll(stack -> ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, items, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, items, registries, itemsUnread);
         design = tag.getInt("design");
         replica = tag.contains("replica") ? tag.getInt("replica") : 1;
         remaining = tag.getInt("remaining");

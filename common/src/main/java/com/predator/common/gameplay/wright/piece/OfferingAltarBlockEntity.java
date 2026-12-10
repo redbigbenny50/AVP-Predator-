@@ -90,6 +90,9 @@ public class OfferingAltarBlockEntity extends BlockEntity {
         }
     }
 
+    /** The saved entry of an item from a mod that is not installed, kept until the slot is used. */
+    private @org.jetbrains.annotations.Nullable net.minecraft.nbt.CompoundTag offeringUnread;
+
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
@@ -97,6 +100,8 @@ public class OfferingAltarBlockEntity extends BlockEntity {
         if (!offering.isEmpty()) {
             tag.put("offering", offering.save(registries));
             tag.putLong("day", day);
+        } else if (offeringUnread != null) {
+            tag.put("offering", offeringUnread.copy());
         }
     }
 
@@ -104,6 +109,12 @@ public class OfferingAltarBlockEntity extends BlockEntity {
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         offering = tag.contains("offering") ? ItemStack.parseOptional(registries, tag.getCompound("offering")) : ItemStack.EMPTY;
+        // An item whose mod is not installed reads as nothing: its saved entry is kept and written back while the
+        // slot stays empty, so it returns if the mod does.
+        offeringUnread = offering.isEmpty() && tag.contains("offering", net.minecraft.nbt.Tag.TAG_COMPOUND) && !tag.getCompound("offering")
+            .isEmpty()
+                ? tag.getCompound("offering").copy()
+                : null;
         day = tag.getLong("day");
     }
 

@@ -158,7 +158,7 @@ public class ArenaTotemBlock extends HorizontalDirectionalBlock {
             var lowerState = level.getBlockState(lower);
 
             if (lowerState.is(this)) {
-                if (!player.isCreative()) {
+                if (!player.isCreative() && player.hasCorrectToolForDrops(lowerState)) {
                     Block.dropResources(lowerState, level, lower, null, player, player.getMainHandItem());
                 }
 
@@ -180,6 +180,17 @@ public class ArenaTotemBlock extends HorizontalDirectionalBlock {
         if (!state.is(newState.getBlock())) {
             var lower = lowerOf(pos, state);
             var other = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
+
+            // A part other than the origin removed by anything but a player's hand (an explosion, hive carving, a
+            // command, another mod) drops the piece from its origin here; the origin then went silently and the piece
+            // was lost. The hand path drops it in playerWillDestroy and clears the origin first.
+            if (state.getValue(HALF) != DoubleBlockHalf.LOWER && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                var dropFrom = level.getBlockState(lower);
+
+                if (dropFrom.is(this)) {
+                    Block.dropResources(dropFrom, serverLevel, lower, null);
+                }
+            }
 
             if (level.getBlockState(other).is(this)) {
                 level.setBlock(other, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);

@@ -21,8 +21,8 @@ import java.util.Arrays;
 
 /**
  * What players put on a shelf, one item per display spot (empty shows the spot's default group). Saved by spot number,
- * so an emptied middle spot stays empty and a spot that no longer exists is dropped instead of crashing. Synced to
- * clients for the renderer.
+ * so an emptied middle spot stays empty; an item on a spot that no longer exists is kept as saved (with unreadable
+ * items) instead of crashing. Synced to clients for the renderer.
  */
 public class WrightShelfBlockEntity extends BlockEntity {
 
@@ -94,6 +94,9 @@ public class WrightShelfBlockEntity extends BlockEntity {
         }
     }
 
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final ListTag itemsUnread = new ListTag();
+
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
@@ -108,6 +111,10 @@ public class WrightShelfBlockEntity extends BlockEntity {
             }
         }
 
+        for (var entry : itemsUnread) {
+            list.add(entry.copy());
+        }
+
         tag.put("Items", list);
     }
 
@@ -116,13 +123,24 @@ public class WrightShelfBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         items = empty(Math.max(items.length, spots(getBlockState())));
         var list = tag.getList("Items", Tag.TAG_COMPOUND);
+        itemsUnread.clear();
 
         for (int i = 0; i < list.size(); i++) {
             var entry = list.getCompound(i);
             var spot = entry.getInt("Slot");
 
             if (spot >= 0 && spot < items.length) {
-                items[spot] = ItemStack.parseOptional(registries, entry);
+                var stack = ItemStack.parseOptional(registries, entry);
+
+                // A kept entry whose spot has been filled since stays kept rather than replacing what is there.
+                if (stack.isEmpty() || !items[spot].isEmpty()) {
+                    itemsUnread.add(entry.copy());
+                } else {
+                    items[spot] = stack;
+                }
+            } else {
+                // A spot this shelf no longer has (an update gave it fewer): kept and written back, not deleted.
+                itemsUnread.add(entry.copy());
             }
         }
     }

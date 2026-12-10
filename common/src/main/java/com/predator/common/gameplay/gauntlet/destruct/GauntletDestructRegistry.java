@@ -10,7 +10,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
@@ -32,10 +31,12 @@ public class GauntletDestructRegistry extends SavedData {
 
     private static final String NAME = "avp_predator_gauntlet_destruct";
 
+    // No data fixer: the mod has no fixes of its own, and NeoForge (and Fabric API) skip a null type. A vanilla
+    // type would run that type's fixes over this file.
     private static final SavedData.Factory<GauntletDestructRegistry> FACTORY = new SavedData.Factory<>(
         GauntletDestructRegistry::new,
         GauntletDestructRegistry::load,
-        DataFixTypes.LEVEL
+        null
     );
 
     private final Map<UUID, Entry> entries = new LinkedHashMap<>();

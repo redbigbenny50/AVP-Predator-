@@ -118,12 +118,17 @@ public class GauntletBlockEntity extends BlockEntity implements com.blib.api.com
         }
     }
 
+    /** The saved entry of an item from a mod that is not installed, kept until the slot is used. */
+    private @org.jetbrains.annotations.Nullable net.minecraft.nbt.CompoundTag gauntletUnread;
+
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
 
         if (!gauntlet.isEmpty()) {
             tag.put("Gauntlet", gauntlet.save(registries));
+        } else if (gauntletUnread != null) {
+            tag.put("Gauntlet", gauntletUnread.copy());
         }
 
         if (beacon != null) {
@@ -135,6 +140,12 @@ public class GauntletBlockEntity extends BlockEntity implements com.blib.api.com
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         gauntlet = tag.contains("Gauntlet") ? ItemStack.parseOptional(registries, tag.getCompound("Gauntlet")) : ItemStack.EMPTY;
+        // An item whose mod is not installed reads as nothing: its saved entry is kept and written back while the
+        // slot stays empty, so it returns if the mod does.
+        gauntletUnread = gauntlet.isEmpty() && tag.contains("Gauntlet", net.minecraft.nbt.Tag.TAG_COMPOUND) && !tag.getCompound("Gauntlet")
+            .isEmpty()
+                ? tag.getCompound("Gauntlet").copy()
+                : null;
         beacon = tag.hasUUID("Beacon") ? tag.getUUID("Beacon") : null;
     }
 

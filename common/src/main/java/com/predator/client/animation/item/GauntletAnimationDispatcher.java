@@ -14,6 +14,8 @@ import java.util.WeakHashMap;
 /**
  * Plays the gauntlet's clips, picking the left or right set from the arm wearing it. {@code ready} loops and is
  * idempotent; {@code open}, {@code close} and {@code fire} replay each time they happen.
+ * <p>
+ * Not called anywhere at present (kept for when the gauntlet's clips are wired); nothing here runs per frame.
  */
 public final class GauntletAnimationDispatcher {
 

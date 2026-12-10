@@ -220,7 +220,7 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
 
         switch (kind) {
             case FIRE -> {
-                level.explode(this, at.x, at.y, at.z, HALF_POWER, true, Level.ExplosionInteraction.TNT);
+                level.explode(this, at.x, at.y, at.z, HALF_POWER, true, blockInteraction(Level.ExplosionInteraction.TNT));
                 firePatch(level, BlockPos.containing(at));
             }
             case FREEZE -> {
@@ -233,7 +233,7 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
                     this,
                     getOwner()
                 );
-                level.explode(this, coldBlast, null, at.x, at.y, at.z, HALF_POWER, false, Level.ExplosionInteraction.TNT);
+                level.explode(this, coldBlast, null, at.x, at.y, at.z, HALF_POWER, false, blockInteraction(Level.ExplosionInteraction.TNT));
                 FreezePatches.freeze(level, BlockPos.containing(at), PATCH_RADIUS, ICE_TICKS);
 
                 // Everything caught that can be frozen solid is, at once and at any health, with avp_human's freeze
@@ -243,10 +243,10 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
                 }
             }
             case IRRADIATED -> {
-                level.explode(this, at.x, at.y, at.z, IRRADIATED_POWER, Level.ExplosionInteraction.BLOCK);
+                level.explode(this, at.x, at.y, at.z, IRRADIATED_POWER, blockInteraction(Level.ExplosionInteraction.BLOCK));
                 radiationCloud(level, at);
             }
-            default -> level.explode(this, at.x, at.y, at.z, EXPLOSIVE_POWER, Level.ExplosionInteraction.TNT);
+            default -> level.explode(this, at.x, at.y, at.z, EXPLOSIVE_POWER, blockInteraction(Level.ExplosionInteraction.TNT));
         }
 
         if (breach) {
@@ -255,7 +255,28 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
     }
 
     /** Ordinary fire, placed where fire can sit; it may spread like normal fire. */
+    /**
+     * A yautja's grenade (or any non-player's) follows mobGriefing: MOB checks the rule, so a server with mob griefing
+     * off keeps its blocks. A player's grenade breaks blocks as given.
+     */
+    private Level.ExplosionInteraction blockInteraction(Level.ExplosionInteraction playerInteraction) {
+        return getOwner() instanceof net.minecraft.world.entity.player.Player ? playerInteraction : Level.ExplosionInteraction.MOB;
+    }
+
+    /**
+     * {@return whether this grenade may change blocks} (fire, breaching): always for a player's, by mobGriefing
+     * otherwise.
+     */
+    private boolean mayGrief(ServerLevel level) {
+        return getOwner() instanceof net.minecraft.world.entity.player.Player
+            || level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING);
+    }
+
     private void firePatch(ServerLevel level, BlockPos centre) {
+        if (!mayGrief(level)) {
+            return;
+        }
+
         var random = level.getRandom();
 
         for (
@@ -301,6 +322,10 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
 
     /** The Hunter's wall breach: every blacklisted block near the blast goes, whatever its blast resistance. */
     private void breach(ServerLevel level, BlockPos centre) {
+        if (!mayGrief(level)) {
+            return;
+        }
+
         for (
             var pos : BlockPos.betweenClosed(
                 centre.offset(-BREACH_RADIUS, -BREACH_RADIUS, -BREACH_RADIUS),

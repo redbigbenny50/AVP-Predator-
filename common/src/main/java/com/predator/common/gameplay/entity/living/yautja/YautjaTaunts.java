@@ -44,6 +44,11 @@ public final class YautjaTaunts {
 
     private static final List<MineBlast> RECENT_MINE_BLASTS = new ArrayList<>();
 
+    /** Drops every recorded blast when the server stops: each holds its level, so a closed world stayed in memory. */
+    public static void clear() {
+        RECENT_MINE_BLASTS.clear();
+    }
+
     private record MineBlast(
         ServerLevel level,
         Vec3 centre,

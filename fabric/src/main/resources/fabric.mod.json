@@ -43,5 +43,9 @@
 	"suggests": {
 		"avp_alien": ">=${avp_alien_version_fabric}",
 		"avp_human": ">=${avp_human_version_fabric}"
+	},
+	"breaks": {
+		"avp_alien": "<${avp_alien_version_fabric}",
+		"avp_human": "<${avp_human_version_fabric}"
 	}
 }

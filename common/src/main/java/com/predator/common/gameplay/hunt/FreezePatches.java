@@ -9,7 +9,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -50,7 +49,7 @@ public final class FreezePatches extends SavedData {
     public static FreezePatches get(ServerLevel level) {
         return level.getDataStorage()
             .computeIfAbsent(
-                new SavedData.Factory<>(FreezePatches::new, FreezePatches::load, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES),
+                new SavedData.Factory<>(FreezePatches::new, FreezePatches::load, null),
                 FILE_ID
             );
     }
@@ -184,13 +183,15 @@ public final class FreezePatches extends SavedData {
 
         for (var entry : tag.getList("thaws", Tag.TAG_COMPOUND)) {
             var compound = (CompoundTag) entry;
-            data.thaws.add(
-                new Thaw(
-                    BlockPos.of(compound.getLong("pos")),
-                    NbtUtils.readBlockState(blocks, compound.getCompound("state")),
-                    compound.getLong("at")
-                )
-            );
+            var state = NbtUtils.readBlockState(blocks, compound.getCompound("state"));
+            var savedName = compound.getCompound("state").getString("Name");
+
+            // A frozen block whose mod is gone reads as air. Thawing it to air would delete it, so it stays packed ice.
+            if (state.isAir() && !savedName.isEmpty() && !savedName.equals("minecraft:air")) {
+                continue;
+            }
+
+            data.thaws.add(new Thaw(BlockPos.of(compound.getLong("pos")), state, compound.getLong("at")));
         }
 
         for (var entry : tag.getList("patches", Tag.TAG_COMPOUND)) {

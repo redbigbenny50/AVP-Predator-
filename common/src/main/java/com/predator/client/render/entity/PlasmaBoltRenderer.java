@@ -72,13 +72,12 @@ public class PlasmaBoltRenderer extends AzEntityRenderer<PlasmaBoltProjectile> {
             float nativeScale
         ) {
             var yaw = net.minecraft.util.Mth.rotLerp(partialTick, bolt.yRotO, bolt.getYRot());
-            var pitch = net.minecraft.util.Mth.lerp(partialTick, bolt.xRotO, bolt.getXRot());
 
+            // BLib turns models the living-entity way (180 - yaw), which is wrong for a projectile's atan2 yaw and left
+            // diagonal shots sideways, so the heading is applied here. The pitch is not: PlasmaBoltAnimator already
+            // tilts the root bone to the flight angle (from the velocity, which doesn't lag), and tilting here as well
+            // doubled it.
             poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(yaw));
-            poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-pitch));
-            // BLib turns models the living-entity way (180 - yaw, no pitch), which is wrong for a projectile's atan2
-            // yaw and
-            // left diagonal shots sideways. For a +Z nose, YP(yaw) then XP(-pitch) points it along the flight path.
             poseStack.scale(BOLT_SCALE, BOLT_SCALE, BOLT_SCALE);
         }
     }

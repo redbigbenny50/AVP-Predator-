@@ -37,8 +37,15 @@ public final class PredatorVisionAccessor {
         return helmet.getOrDefault(PredatorDataComponents.VISION_MODE.get(), PredatorVisionMode.REGULAR);
     }
 
-    /** @return true if a non-regular vision mode is active on the worn predator helmet */
+    /**
+     * @return true if an entity-sorting vision (thermal or EM) is active on the worn predator helmet; night isn't one
+     */
     public static boolean isAnyVisionActive() {
-        return currentVisionMode() != PredatorVisionMode.REGULAR;
+        return currentVisionMode().classifiesEntities();
+    }
+
+    /** @return true while the worn predator helmet is in night vision */
+    public static boolean isNightVisionActive() {
+        return currentVisionMode() == PredatorVisionMode.NIGHT;
     }
 }

@@ -15,13 +15,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Cutting a netted creature loose by right-clicking it with a sword or axe (by tag, so modded blades work). Runs before
- * vanilla's own interaction, so the click doesn't also breed or leash.
+ * Cutting a netted creature loose by right-clicking it with a sword or axe (by tag, so modded blades work). Hooks the
+ * interaction's entry point ({@code Mob.interact}), before leashing and before any mob's own {@code mobInteract}: a
+ * villager's override opens trading without calling super, so a hook there never ran for it.
  */
 @Mixin(Mob.class)
 public abstract class MixinMob_NetCutFree {
 
-    @Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "interact", at = @At("HEAD"), cancellable = true)
     private void avp_predator$cutNetFree(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> callback) {
         var self = (Mob) (Object) this;
 
@@ -38,7 +39,8 @@ public abstract class MixinMob_NetCutFree {
         if (!self.level().isClientSide) {
             PredatorNet.release(self);
             self.level().playSound(null, self.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.1F);
-            held.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+            // The hand that cut: an off-hand blade wears down (and breaks) in the off hand.
+            held.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
         }
 
         callback.setReturnValue(InteractionResult.sidedSuccess(self.level().isClientSide));

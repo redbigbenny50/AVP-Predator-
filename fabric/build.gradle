@@ -64,6 +64,19 @@ dependencies {
     blibModCompileOnly("com.avp.human:avp_human-fabric-1.21.1:${project.avp_human_version}") {
         exclude group: 'com.blib'
     }
+
+    // Datagen RUNS the providers, and three of them (yautja infections, gene bonuses, the jungle helmet's facehugger
+    // tag) only run when avp_alien or avp_human is loaded. With the siblings compile-only they never ran, so their
+    // output froze. modRuntimeOnly puts them on the dev/datagen classpath WITHOUT bundling them or making them a hard
+    // dependency (the same as avp_human's build). Publish avp_alien and avp_human to Maven Local first.
+    modRuntimeOnly("com.avp.alien:avp_alien-fabric-1.21.1:${project.avp_alien_version}") {
+        exclude group: 'com.blib'
+        exclude group: 'org.slf4j', module: 'slf4j-api'
+    }
+    modRuntimeOnly("com.avp.human:avp_human-fabric-1.21.1:${project.avp_human_version}") {
+        exclude group: 'com.blib'
+        exclude group: 'org.slf4j', module: 'slf4j-api'
+    }
 }
 
 // configureLoom
@@ -210,8 +223,11 @@ if (keyPropsFile.exists()) {
 //
 // ⚠ To also remove ORPHANS — files a provider no longer emits — delete the whole generated folder instead:
 //       delete file("${rootProject.projectDir}/common/src/main/generated")
-//   That is safe here: everything under generated/ is datagen output. The hand-written item models
-//   (combi_stick.json, gauntlet.json) live in common/src/main/RESOURCES and are not touched either way.
+//   Safe again only while avp_alien and avp_human are on the datagen classpath (the modRuntimeOnly lines above): three
+//   providers - the facehugger-on-yautja infections, the yautja gene bonuses and the jungle helmet's
+//   facehugger_resistant_helmets entry - only run when those mods are loaded. Without them, wiping the folder would
+//   remove that data for good. (The hand-written item models, combi_stick.json and gauntlet.json, live in
+//   common/src/main/RESOURCES either way.)
 tasks.matching { it.name == 'runDatagen' }.configureEach {
     doFirst {
         delete file("${rootProject.projectDir}/common/src/main/generated/.cache")

@@ -193,7 +193,7 @@ public class ArenaAltarBlock extends HorizontalDirectionalBlock implements Entit
             var centerState = level.getBlockState(center);
 
             if (centerState.is(this)) {
-                if (!player.isCreative()) {
+                if (!player.isCreative() && player.hasCorrectToolForDrops(centerState)) {
                     Block.dropResources(centerState, level, center, level.getBlockEntity(center), player, player.getMainHandItem());
                 }
 
@@ -217,6 +217,17 @@ public class ArenaAltarBlock extends HorizontalDirectionalBlock implements Entit
 
             if (state.getValue(PART) == CENTER) {
                 ArenaSetup.altarRemoved(level, center, level.getBlockEntity(center) instanceof ArenaAltarBlockEntity altar ? altar : null);
+            }
+
+            // A part other than the origin removed by anything but a player's hand (an explosion, hive carving, a
+            // command, another mod) drops the piece from its origin here; the origin then went silently and the piece
+            // was lost. The hand path drops it in playerWillDestroy and clears the origin first.
+            if (state.getValue(PART) != CENTER && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                var dropFrom = level.getBlockState(center);
+
+                if (dropFrom.is(this)) {
+                    Block.dropResources(dropFrom, serverLevel, center, level.getBlockEntity(center));
+                }
             }
 
             for (int part = RIGHT; part <= LEFT; part++) {

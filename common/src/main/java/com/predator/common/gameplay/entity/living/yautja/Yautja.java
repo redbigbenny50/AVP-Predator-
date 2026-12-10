@@ -1601,11 +1601,11 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             return taken;
         }
 
-        if (tickCount - lastFireDamageTick > FIRE_EXPOSURE_RESET_TICKS) {
-            fireExposureTicks = 0;
-        }
+        var sinceLastFire = tickCount - lastFireDamageTick;
 
-        fireExposureTicks += tickCount - lastFireDamageTick;
+        // A new exposure starts at 0. Adding the gap since the last one (huge on the first ever hit) used to jump
+        // straight past the grace window, so it never applied.
+        fireExposureTicks = sinceLastFire > FIRE_EXPOSURE_RESET_TICKS ? 0 : fireExposureTicks + sinceLastFire;
         lastFireDamageTick = tickCount;
 
         if (fireExposureTicks < FIRE_GRACE_TICKS) {
@@ -2359,11 +2359,15 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             BLibInventory.CODEC.decode(BLibCodecs.Schema.NBT, tag.get(NBT_INVENTORY)).ifOk(loaded -> {
                 inventory.clear();
 
+                // In saved order, never merged; anything that no longer fits goes through the normal add.
                 for (var stack : loaded.getSerializedItemStacks()) {
-                    if (!stack.isEmpty()) {
+                    if (!stack.isEmpty() && !inventory.placeInFirstEmptySlot(stack)) {
                         inventory.addItemStack(stack);
                     }
                 }
+
+                // A removed mod's items are kept as saved, so they come back if the mod does.
+                inventory.keepUnreadFrom(loaded);
             });
         }
 

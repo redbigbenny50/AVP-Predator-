@@ -8,7 +8,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -186,9 +185,12 @@ public class ArenaAltarBlockEntity extends BlockEntity implements com.blib.api.c
 
         tag.put("loadouts", loadoutList);
         var rewardTag = new CompoundTag();
-        ContainerHelper.saveAllItems(rewardTag, rewards, true, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(rewardTag, rewards, true, registries, rewardsUnread);
         tag.put("rewards", rewardTag);
     }
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag rewardsUnread = new net.minecraft.nbt.ListTag();
 
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
@@ -224,7 +226,7 @@ public class ArenaAltarBlockEntity extends BlockEntity implements com.blib.api.c
         }
 
         rewards.clear();
-        ContainerHelper.loadAllItems(tag.getCompound("rewards"), rewards, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag.getCompound("rewards"), rewards, registries, rewardsUnread);
     }
 
     /**

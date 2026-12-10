@@ -29,8 +29,17 @@ public final class PredatorInfoPages {
     public static void register() {
         page(
             "veritanium_axe_veritanium_bow_veritanium_sword_whip_0",
-            new String[] { "battleaxe", "combi_stick", "hand_caster", "plasma_bow", "plasma_sword", "smart_disc" },
-            "               veritanium_axe, veritanium_bow, veritanium_sword, whip",
+            new String[] {
+                "battleaxe",
+                "combi_stick",
+                "hand_caster",
+                "plasma_bow",
+                "plasma_sword",
+                "smart_disc",
+                "veritanium_axe",
+                "veritanium_bow",
+                "veritanium_sword",
+                "whip" },
             "Yautja Weapons",
             "Dropped by Jungle Yautja when killed."
         );

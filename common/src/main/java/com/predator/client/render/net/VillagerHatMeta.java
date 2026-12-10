@@ -14,8 +14,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Answers whether a villager has a visible hat, the way vanilla does. The hat parts exist on every villager; the
  * {@code villager} section of the type and profession textures' {@code .mcmeta} decides whether they have pixels. If
- * neither has a hat the net skips the hat. Results are cached per texture and cleared on resource reload beside
- * {@link NetTextureScale}.
+ * neither has a hat the net skips the hat. Results are cached per texture and cleared on world change beside
+ * {@link NetTextureScale} (a resource reload in the same world keeps them until then).
  */
 public final class VillagerHatMeta {
 

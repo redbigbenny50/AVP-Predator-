@@ -255,12 +255,15 @@ public class SkinnedCorpseBlock extends BaseEntityBlock implements net.minecraft
 
         // Contents taken out first, so removing the old block spills nothing; then the new one is filled.
         var contents = corpse.takeAll();
+        // Removed-mod entries move with it too; left behind, they went with the old block.
+        var unread = corpse.takeUnread();
 
         level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(landing, landsFloating ? state.setValue(FLOATING, true).setValue(WATERLOGGED, true) : state, Block.UPDATE_ALL);
 
         if (level.getBlockEntity(landing) instanceof SkinnedCorpseBlockEntity moved) {
             var centre = net.minecraft.world.phys.Vec3.atCenterOf(landing);
+            moved.keepUnread(unread);
 
             for (var leftover : moved.fill(contents)) {
                 Containers.dropItemStack(level, centre.x, centre.y, centre.z, leftover);

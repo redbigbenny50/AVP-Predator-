@@ -13,9 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
-
 /**
  * Vision classification for creatures rendered through BLib's animation renderer. {@link AzEntityRenderer} is not a
  * {@code LivingEntityRenderer}, so BLib mobs (every xenomorph) fell between
@@ -27,7 +24,8 @@ import java.util.Deque;
 public abstract class MixinAzEntityRenderer_VisionClassification {
 
     /** Per-render frame: {@code [pushedLaneA, pushedLaneB, pushedMaterialId]}. A stack, so mounts nest safely. */
-    private static final ThreadLocal<Deque<int[]>> FRAME_STACK = ThreadLocal.withInitial(ArrayDeque::new);
+    private static final ThreadLocal<com.predator.client.vision.VisionFrameStack> FRAME_STACK =
+        ThreadLocal.withInitial(com.predator.client.vision.VisionFrameStack::new);
 
     @Inject(method = "render", at = @At("HEAD"))
     private void avp_predator$pushVisionState(
@@ -40,8 +38,8 @@ public abstract class MixinAzEntityRenderer_VisionClassification {
         CallbackInfo ci
     ) {
         // Always push a frame even when bailing: RETURN pops unconditionally, so the two must stay paired.
-        var frame = new int[3];
-        FRAME_STACK.get().push(frame);
+        var frames = FRAME_STACK.get();
+        frames.push();
 
         // Under a shader pack, skip the pack's own passes but take part in BLib's classification pass, which draws
         // into BLib's private framebuffer for the vision to sample.
@@ -65,7 +63,7 @@ public abstract class MixinAzEntityRenderer_VisionClassification {
             com.predator.client.vision.VisionBatchFlush.flush(buffer);
 
             BLibPostEffectFramework.pushMaterialId(materialId);
-            frame[2] = 1;
+            frames.set(1 << 2);
         }
 
         if (!(entity instanceof LivingEntity living)) {
@@ -89,12 +87,12 @@ public abstract class MixinAzEntityRenderer_VisionClassification {
 
         if (pushLaneA) {
             BLibPostEffectFramework.pushBackgroundEntity();
-            frame[0] = 1;
+            frames.set(1 << 0);
         }
 
         if (pushLaneB) {
             BLibPostEffectFramework.pushBackgroundEntityB();
-            frame[1] = 1;
+            frames.set(1 << 1);
         }
     }
 
@@ -116,22 +114,22 @@ public abstract class MixinAzEntityRenderer_VisionClassification {
 
         var frame = stack.pop();
 
-        if (frame[0] == 0 && frame[1] == 0 && frame[2] == 0) {
+        if ((frame & (1 << 0)) == 0 && (frame & (1 << 1)) == 0 && (frame & (1 << 2)) == 0) {
             return;
         }
 
         // One flush covers all three: this entity's vertices must be drawn under its own uniforms before they change.
         com.predator.client.vision.VisionBatchFlush.flush(buffer);
 
-        if (frame[1] == 1) {
+        if ((frame & (1 << 1)) != 0) {
             BLibPostEffectFramework.popBackgroundEntityB();
         }
 
-        if (frame[0] == 1) {
+        if ((frame & (1 << 0)) != 0) {
             BLibPostEffectFramework.popBackgroundEntity();
         }
 
-        if (frame[2] == 1) {
+        if ((frame & (1 << 2)) != 0) {
             BLibPostEffectFramework.popMaterialId();
         }
     }

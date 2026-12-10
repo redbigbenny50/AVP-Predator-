@@ -183,7 +183,7 @@ public class OvomorphPedestalBlock extends HorizontalDirectionalBlock implements
             var centreState = level.getBlockState(centre);
 
             if (centreState.is(this)) {
-                if (!player.isCreative()) {
+                if (!player.isCreative() && player.hasCorrectToolForDrops(centreState)) {
                     Block.dropResources(centreState, level, centre, level.getBlockEntity(centre), player, player.getMainHandItem());
                 }
 
@@ -214,6 +214,17 @@ public class OvomorphPedestalBlock extends HorizontalDirectionalBlock implements
 
             // Whichever part went first, the rest go with it, silently: the pedestal drops once, from its centre.
             var centre = centreOf(pos, state);
+
+            // A part other than the origin removed by anything but a player's hand (an explosion, hive carving, a
+            // command, another mod) drops the piece from its origin here; the origin then went silently and the piece
+            // was lost. The hand path drops it in playerWillDestroy and clears the origin first.
+            if (!isCentre(state) && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                var dropFrom = level.getBlockState(centre);
+
+                if (dropFrom.is(this)) {
+                    Block.dropResources(dropFrom, serverLevel, centre, level.getBlockEntity(centre));
+                }
+            }
 
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {

@@ -41,11 +41,17 @@ public final class ArenaContainers {
     /**
      * A screen from another mod with slots that are not the player's own inventory: backpacks, storage blocks, AE2 or
      * RS terminals, Create vaults. Vanilla's own work screens (anvil, crafting table, grindstone...) hand their items
-     * back on close, so only slots or containers from outside the game itself count. This mod's own screens (the
-     * arena's, the gauntlet's) were allowed before and still are.
+     * back on close, so only slots or containers from outside the game itself count. Of this mod's own screens only the
+     * arena's and the gauntlet's stay open; the work stations (metalsmith, butcher, gatherer, spirit totem, corpse
+     * scroll...) hold items of their own, so they go through the same slot test as any other mod's screen.
      */
     private static boolean isModdedStorage(ServerPlayer player, net.minecraft.world.inventory.AbstractContainerMenu menu) {
-        if (menu == player.inventoryMenu || menu.getClass().getName().startsWith("com.predator.")) {
+        if (
+            menu == player.inventoryMenu || menu instanceof com.predator.common.gameplay.arena.menu.ArenaAltarMenu
+                || menu instanceof com.predator.common.gameplay.arena.menu.ArenaLoadoutMenu
+                || menu instanceof com.predator.common.gameplay.arena.menu.ArenaRewardsMenu
+                || menu instanceof com.predator.common.gameplay.menu.GauntletMenu
+        ) {
             return false;
         }
 

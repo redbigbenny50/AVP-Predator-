@@ -46,6 +46,7 @@ public class EnUsAdvancementProvider {
         );
         builder.add("message.avp_predator.youngblood_challenge.coward", "Yautja don't like cowards");
         builder.add("message.avp_predator.youngblood_challenge.won_honorably", "The young yautja have been beaten with honor");
+        builder.add("message.avp_predator.youngblood_challenge.voided", "The young yautja fell, but not to you. No honor is earned");
     };
 
     private static void addAdvancement(

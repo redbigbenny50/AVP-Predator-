@@ -80,8 +80,8 @@ public final class PredatorVisionClassification {
     public static Classification nonLivingClassification() {
         var modes = activeModes();
         return new Classification(
-            modes.old == PredatorVisionMode.REGULAR ? Result.NONE : Result.BACKGROUND,
-            modes.next == PredatorVisionMode.REGULAR ? Result.NONE : Result.BACKGROUND
+            !modes.old.classifiesEntities() ? Result.NONE : Result.BACKGROUND,
+            !modes.next.classifiesEntities() ? Result.NONE : Result.BACKGROUND
         );
     }
 
@@ -120,7 +120,8 @@ public final class PredatorVisionClassification {
     }
 
     private static Result classifyUnder(PredatorVisionMode mode, LivingEntity entity) {
-        if (mode == null || mode == PredatorVisionMode.REGULAR) {
+        // Regular and night vision classify nothing.
+        if (mode == null || !mode.classifiesEntities()) {
             return Result.NONE;
         }
 

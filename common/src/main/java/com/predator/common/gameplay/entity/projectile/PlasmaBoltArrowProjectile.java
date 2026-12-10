@@ -127,7 +127,13 @@ public class PlasmaBoltArrowProjectile extends AbstractArrow {
      */
     @Override
     protected void onHitBlock(@NotNull BlockHitResult result) {
-        if (!level().isClientSide && level().getBlockState(result.getBlockPos()).is(BlockTags.LEAVES)) {
+        // A yautja's bolt burns leaves only where mobs may grief (mobGriefing); otherwise they stop it.
+        if (
+            !level().isClientSide
+                && level().getBlockState(result.getBlockPos()).is(BlockTags.LEAVES)
+                && (getOwner() instanceof net.minecraft.world.entity.player.Player
+                    || level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING))
+        ) {
             level().destroyBlock(result.getBlockPos(), false);
             spawnBurstParticles(Vec3.atCenterOf(result.getBlockPos()), 4);
 

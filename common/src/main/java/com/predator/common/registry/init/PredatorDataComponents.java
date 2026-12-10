@@ -63,7 +63,8 @@ public class PredatorDataComponents {
 
     /**
      * Whether this whip was the selected item last tick, so the equip sound fires on the change. On the stack, since it
-     * moves between slots and players; not synced, as only the server's sound needs it.
+     * moves between slots and players. Only the server's sound reads it, though a component with no stream codec is
+     * still sent to clients through its codec.
      */
     public static final BLibHolder<DataComponentType<Boolean>> WHIP_WAS_SELECTED = create(
         "whip_was_selected",

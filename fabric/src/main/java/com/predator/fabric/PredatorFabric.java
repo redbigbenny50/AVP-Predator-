@@ -15,9 +15,8 @@ public class PredatorFabric implements ModInitializer {
     public void onInitialize() {
         // The music disc fragments in ancient city and dungeon chests (PredatorVanillaLoot, both loaders).
         net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY.register((key, builder, source, provider) -> {
-            if (!source.isBuiltin()) {
-                return;
-            }
+            // Every table, a data pack's replacement included, as NeoForge's loot event does: the built-in-only check
+            // meant a pack that replaced a vanilla table lost these on Fabric only.
             for (var pool : com.predator.common.data.loot.PredatorVanillaLoot.extraPools(key)) {
                 builder.withPool(pool);
             }

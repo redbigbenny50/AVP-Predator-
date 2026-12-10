@@ -207,7 +207,7 @@ public final class PredatorSettings {
                 Setting.group(tier.serializedName(), name, children)
                     .describe(
                         "Every stat of a " + name
-                            + " yautja. What spawns naturally, from a spawn egg and from /summon is Blooded; the others come with hunts and events."
+                            + " yautja. What spawns naturally, from the classic spawn egg and from /summon is Blooded; each class spawn egg makes its own class, and the others come with hunts and events."
                     )
             );
         }

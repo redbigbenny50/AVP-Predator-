@@ -83,9 +83,39 @@ public final class WorshipperTrades {
         );
     }
 
+    /**
+     * Temples already found, per dimension and 512-block area, with when the answer runs out. The structure search
+     * reaches 100 chunks out and runs on the server thread, and every worshipper in a village (and every reset of their
+     * offers) asked again, so one area now searches once; a miss is kept for a shorter time. Cleared on server stop.
+     */
+    private static final java.util.Map<String, Object[]> TEMPLE_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static final long TEMPLE_FOUND_TICKS = 20L * 60L * 30L;
+
+    private static final long TEMPLE_MISSING_TICKS = 20L * 60L * 5L;
+
+    /** Server stop: the next world has its own temples. */
+    public static void clearTempleCache() {
+        TEMPLE_CACHE.clear();
+    }
+
+    private static @Nullable BlockPos nearestTemple(ServerLevel level, BlockPos from) {
+        var key = level.dimension().location() + "/" + (from.getX() >> 9) + "/" + (from.getZ() >> 9);
+        var now = level.getGameTime();
+        var cached = TEMPLE_CACHE.get(key);
+
+        if (cached != null && (long) cached[1] > now) {
+            return (BlockPos) cached[0];
+        }
+
+        var found = level.findNearestMapStructure(TRACKER_MAPS, from, 100, true);
+        TEMPLE_CACHE.put(key, new Object[] { found, now + (found != null ? TEMPLE_FOUND_TICKS : TEMPLE_MISSING_TICKS) });
+        return found;
+    }
+
     /** The cartographer's own way of drawing an explorer map (vanilla TreasureMapForEmeralds). Null if none is near. */
     private static @Nullable ItemStack templeMap(ServerLevel level, Entity trader) {
-        BlockPos target = level.findNearestMapStructure(TRACKER_MAPS, trader.blockPosition(), 100, true);
+        BlockPos target = nearestTemple(level, trader.blockPosition());
         if (target == null) {
             return null;
         }

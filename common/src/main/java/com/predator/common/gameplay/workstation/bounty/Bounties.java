@@ -52,14 +52,14 @@ public final class Bounties extends SavedData {
     }
 
     /**
-     * The data fixer must not be null: {@code DimensionDataStorage.readTagFromDisk} uses it unchecked, so a null one
-     * crashes the second time the world loads.
+     * No data fixer (null): vanilla's {@code DimensionDataStorage.readTagFromDisk} would use it unchecked, but NeoForge
+     * patches in a null check and Fabric API adds the same, so a null type is safe on both loaders.
      */
     public static Bounties get(MinecraftServer server) {
         return server.overworld()
             .getDataStorage()
             .computeIfAbsent(
-                new SavedData.Factory<>(Bounties::new, Bounties::load, net.minecraft.util.datafix.DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES),
+                new SavedData.Factory<>(Bounties::new, Bounties::load, null),
                 FILE_ID
             );
     }

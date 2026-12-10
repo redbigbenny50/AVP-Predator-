@@ -46,6 +46,11 @@ public class YautjaAmbushGoal extends Goal {
 
     private int nextAmbushTick;
 
+    /** After a check that found no ambush to set: two to five seconds, varied so a group doesn't search on one tick. */
+    private static final int RECHECK_BASE_TICKS = 40;
+
+    private static final int RECHECK_SPREAD_TICKS = 60;
+
     private int phaseEndTick;
 
     private @Nullable BlockPos exit;
@@ -119,8 +124,10 @@ public class YautjaAmbushGoal extends Goal {
 
         var path = yautja.getNavigation().createPath(target, 0);
 
-        // Reachable: no ambush, it just goes in (breaking what it can).
+        // Reachable: no ambush, it just goes in (breaking what it can). Looked at again in a few seconds, not next
+        // tick: the full path search ran every tick for as long as the target stayed out of sight.
         if (path == null || path.canReach() || path.getEndNode() == null) {
+            nextAmbushTick = yautja.tickCount + RECHECK_BASE_TICKS + yautja.getRandom().nextInt(RECHECK_SPREAD_TICKS);
             return;
         }
 

@@ -127,13 +127,14 @@ public final class PredatorCloakRendering {
         // Mobs are harder to spot than the player's own F5 view. Applied to the silhouette, ripple and pack-ghost
         // alphas; the refraction stays at full strength.
         effectIntensityForCurrentEntity = entity instanceof net.minecraft.world.entity.player.Player ? 1.0F : 0.45F;
-        // Sensors bypass the optical cloak: while the local viewer looks through a vision mode (non-regular mode AND
+        // Sensors bypass the optical cloak: while the local viewer looks through a vision mode (thermal or EM AND
         // first person, the same pair the overlay uses), the body renders normally and PredatorVisionClassification
         // decides how it reads. The stored mode alone is not enough: the mask remembers its mode in F5 too.
         var cloakGateCamera = Minecraft.getInstance().options.getCameraType();
         if (
             com.predator.client.vision.PredatorVisionAccessor
-                .currentVisionMode() != com.predator.common.gameplay.component.PredatorVisionMode.REGULAR
+                .currentVisionMode()
+                .classifiesEntities()
                 && cloakGateCamera != null && cloakGateCamera.isFirstPerson()
         ) {
             return original;
@@ -250,7 +251,8 @@ public final class PredatorCloakRendering {
                 var gateCam = Minecraft.getInstance().options.getCameraType();
                 if (
                     com.predator.client.vision.PredatorVisionAccessor
-                        .currentVisionMode() != com.predator.common.gameplay.component.PredatorVisionMode.REGULAR
+                        .currentVisionMode()
+                        .classifiesEntities()
                         && gateCam != null && gateCam.isFirstPerson()
                 ) {
                     visionGateOpen = true;
@@ -287,11 +289,12 @@ public final class PredatorCloakRendering {
             return original;
         }
 
-        // Same sensor bypass as wrap(): non-regular vision mode in first person shows armour normally.
+        // Same sensor bypass as wrap(): thermal or EM vision in first person shows armour normally.
         var cloakGateCamera = Minecraft.getInstance().options.getCameraType();
         if (
             com.predator.client.vision.PredatorVisionAccessor
-                .currentVisionMode() != com.predator.common.gameplay.component.PredatorVisionMode.REGULAR
+                .currentVisionMode()
+                .classifiesEntities()
                 && cloakGateCamera != null && cloakGateCamera.isFirstPerson()
         ) {
             return original;

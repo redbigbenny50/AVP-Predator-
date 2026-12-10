@@ -120,8 +120,15 @@ public class GauntletItem extends Item {
         // The shoulder caster's charge, sparks and target are kept up to date from the worn gauntlet's tick.
         com.predator.common.gameplay.item.gauntlet.ShoulderCaster.tick(player, stack);
 
-        syncClip(player, "ready", AzPlayBehaviors.LOOP);
+        // The idle loop is re-sent twice a second, not every tick: each send is a packet to the wearer and every
+        // tracking player, and the client drops repeats. Often enough that it resumes soon after a one-shot clip and
+        // reaches a player who has just come into range.
+        if (player.tickCount % READY_RESYNC_TICKS == 0) {
+            syncClip(player, "ready", AzPlayBehaviors.LOOP);
+        }
     }
+
+    private static final int READY_RESYNC_TICKS = 10;
 
     /**
      * Sends one of the worn gauntlet's clips (ready, fire, open, close) to every tracking client and the wearer, for

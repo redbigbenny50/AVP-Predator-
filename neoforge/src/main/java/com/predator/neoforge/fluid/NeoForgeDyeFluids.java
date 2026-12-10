@@ -85,6 +85,17 @@ public final class NeoForgeDyeFluids {
 
     private NeoForgeDyeFluids() {}
 
+    /** Whether {@code type} is one of the dye liquids. */
+    public static boolean isDye(FluidType type) {
+        for (var dye : TYPES.values()) {
+            if (dye.get() == type) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static void register(IEventBus modBus) {
         FLUID_TYPES.register(modBus);
     }

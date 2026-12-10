@@ -3,7 +3,9 @@
   "minVersion": "0.8",
   "package": "com.predator.neoforge.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "MixinEntity_DyeIsWater"
+  ],
   "client": [],
   "server": [],
   "injectors": {

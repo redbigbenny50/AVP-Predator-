@@ -14,9 +14,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
-
 /**
  * Hooks {@code LivingEntityRenderer.render} while a non-regular vision mode is active;
  * {@link PredatorVisionClassification} decides how each entity is drawn. HEAD records what it pushed on a stack so
@@ -31,7 +28,8 @@ public abstract class MixinLivingEntityRenderer_VisionPerBoneLight {
      * Per render: {@code [pushedLaneA, pushedLaneB, pushedPerBoneLight, pushedMaterialId]} as 0/1. A stack so nested
      * renders (a passenger inside its mount's render) compose. Render thread only.
      */
-    private static final ThreadLocal<Deque<int[]>> FRAME_STACK = ThreadLocal.withInitial(ArrayDeque::new);
+    private static final ThreadLocal<com.predator.client.vision.VisionFrameStack> FRAME_STACK =
+        ThreadLocal.withInitial(com.predator.client.vision.VisionFrameStack::new);
 
     @Inject(method = "render", at = @At("HEAD"))
     private void predator$visionPushContext(
@@ -44,8 +42,8 @@ public abstract class MixinLivingEntityRenderer_VisionPerBoneLight {
         CallbackInfo ci
     ) {
         // Always push a frame, even when bailing: RETURN pops unconditionally.
-        var frame = new int[4];
-        FRAME_STACK.get().push(frame);
+        var frames = FRAME_STACK.get();
+        frames.push();
 
         // With a shader mod active, skip the pack's own passes but take part in BLib's classification pass, which
         // draws into BLib's private framebuffer that the vision samples.
@@ -70,12 +68,12 @@ public abstract class MixinLivingEntityRenderer_VisionPerBoneLight {
 
             if (pushLaneA) {
                 BLibPostEffectFramework.pushBackgroundEntity();
-                frame[0] = 1;
+                frames.set(1 << 0);
             }
 
             if (pushLaneB) {
                 BLibPostEffectFramework.pushBackgroundEntityB();
-                frame[1] = 1;
+                frames.set(1 << 1);
             }
         }
 
@@ -87,7 +85,7 @@ public abstract class MixinLivingEntityRenderer_VisionPerBoneLight {
             com.predator.client.vision.VisionBatchFlush.flush(buffer);
 
             BLibPostEffectFramework.pushMaterialId(materialId);
-            frame[3] = 1;
+            frames.set(1 << 3);
         }
 
         if (!classification.anyVisible()) {
@@ -114,7 +112,7 @@ public abstract class MixinLivingEntityRenderer_VisionPerBoneLight {
         }
 
         BLibPerBoneLightContext.push(mc.level, camera.getPosition(), blockLightFloor);
-        frame[2] = 1;
+        frames.set(1 << 2);
     }
 
     @Inject(method = "render", at = @At("RETURN"))
@@ -134,10 +132,10 @@ public abstract class MixinLivingEntityRenderer_VisionPerBoneLight {
         }
 
         var frame = stack.pop();
-        var poppedLaneA = frame[0] == 1;
-        var poppedLaneB = frame[1] == 1;
-        var poppedPerBoneLight = frame[2] == 1;
-        var poppedMaterialId = frame[3] == 1;
+        var poppedLaneA = (frame & (1 << 0)) != 0;
+        var poppedLaneB = (frame & (1 << 1)) != 0;
+        var poppedPerBoneLight = (frame & (1 << 2)) != 0;
+        var poppedMaterialId = (frame & (1 << 3)) != 0;
 
         if (poppedMaterialId) {
             com.predator.client.vision.VisionBatchFlush.flush(buffer);

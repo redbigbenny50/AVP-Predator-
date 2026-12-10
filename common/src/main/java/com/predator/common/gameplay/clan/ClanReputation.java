@@ -9,7 +9,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.NotNull;
 
@@ -53,7 +52,7 @@ public final class ClanReputation extends SavedData {
         return server.overworld()
             .getDataStorage()
             .computeIfAbsent(
-                new SavedData.Factory<>(ClanReputation::new, ClanReputation::load, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES),
+                new SavedData.Factory<>(ClanReputation::new, ClanReputation::load, null),
                 FILE_ID
             );
     }
@@ -231,22 +230,38 @@ public final class ClanReputation extends SavedData {
     private void applyQuiet(ServerPlayer player, Entry entry, YautjaClan clan, int amount) {
         var before = entry.rank(clan);
         entry.points.merge(clan, amount, Integer::sum);
-        announceRank(player, clan, before, entry.rank(clan));
+        var line = rankLine(clan, before, entry.rank(clan));
+
+        // Every caller also queues the amount (notice), so the rank change waits with it and is shown after it.
+        if (line != null) {
+            var waiting = WAITING.computeIfAbsent(player.getUUID(), ignored -> new Waiting());
+
+            if (waiting.lines.isEmpty() && waiting.ranks.isEmpty()) {
+                waiting.dueTick = player.server.getTickCount() + NOTICE_GATHER_TICKS;
+            }
+
+            waiting.ranks.add(line);
+        }
     }
 
+    /** Said at once (an admin setting reputation outright, with no amount line to follow). */
     private static void announceRank(ServerPlayer player, YautjaClan clan, ClanRank before, ClanRank after) {
+        var line = rankLine(clan, before, after);
+
+        if (line != null && player.serverLevel().getGameRules().getBoolean(PredatorGameRules.REP_NOTICE)) {
+            player.sendSystemMessage(line);
+        }
+    }
+
+    /** {@return the line for a change of rank} or null when the rank did not change. Always a line of its own. */
+    private static @org.jetbrains.annotations.Nullable Component rankLine(YautjaClan clan, ClanRank before, ClanRank after) {
         if (before == after) {
-            return;
+            return null;
         }
 
         var up = after.ordinal() > before.ordinal();
-        // A change of rank is said at once and on its own line; only reputation amounts are added up (notice).
-        if (player.serverLevel().getGameRules().getBoolean(PredatorGameRules.REP_NOTICE)) {
-            player.sendSystemMessage(
-                Component.literal("The " + clan.displayName() + " now sees you as " + after.displayName() + ".")
-                    .withStyle(up ? ChatFormatting.GREEN : ChatFormatting.RED)
-            );
-        }
+        return Component.literal("The " + clan.displayName() + " now sees you as " + after.displayName() + ".")
+            .withStyle(up ? ChatFormatting.GREEN : ChatFormatting.RED);
     }
 
     /**
@@ -265,6 +280,9 @@ public final class ClanReputation extends SavedData {
 
         private final java.util.Map<String, int[]> lines = new java.util.LinkedHashMap<>();
 
+        /** Changes of rank the gathered amounts caused, shown after them. */
+        private final java.util.List<Component> ranks = new java.util.ArrayList<>();
+
         private int dueTick;
     }
 
@@ -279,7 +297,7 @@ public final class ClanReputation extends SavedData {
     private static void notice(ServerPlayer player, int amount, String wording) {
         var waiting = WAITING.computeIfAbsent(player.getUUID(), ignored -> new Waiting());
 
-        if (waiting.lines.isEmpty()) {
+        if (waiting.lines.isEmpty() && waiting.ranks.isEmpty()) {
             waiting.dueTick = player.server.getTickCount() + NOTICE_GATHER_TICKS;
         }
 
@@ -328,6 +346,10 @@ public final class ClanReputation extends SavedData {
                     Component.literal(signed(total) + line.getKey() + (count > 1 ? " x" + count : ""))
                         .withStyle(total >= 0 ? ChatFormatting.GREEN : ChatFormatting.RED)
                 );
+            }
+
+            for (var rank : waiting.ranks) {
+                player.sendSystemMessage(rank);
             }
         }
     }

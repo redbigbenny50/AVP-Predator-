@@ -19,6 +19,10 @@ public final class PredatorRecipeSerializers {
         BucketIntoResultRecipe.Serializer::new
     );
 
+    /** Shapeless crafting that takes only an empty, unarmed gauntlet (gauntlet into plasma core). */
+    public static final BLibHolder<RecipeSerializer<com.predator.common.gameplay.item.EmptyGauntletRecipe>> EMPTY_GAUNTLET =
+        REGISTRY.createHolder("empty_gauntlet", com.predator.common.gameplay.item.EmptyGauntletRecipe.Serializer::new);
+
     private PredatorRecipeSerializers() {}
 
     public static void initialize() {

@@ -6,7 +6,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -34,6 +33,12 @@ public final class ArenaStorage extends SavedData {
     ) {}
 
     private final Map<UUID, List<Stored>> stored = new HashMap<>();
+
+    /**
+     * Stored entries whose item's mod is not installed, kept as saved per player and written back, so a player's own
+     * gear returns with the mod. They used to be skipped on load and so deleted at the next save.
+     */
+    private final Map<UUID, ListTag> unread = new HashMap<>();
 
     /**
      * Each fighter's experience when the fight began (level, progress, total), restored when they leave so arena gear
@@ -82,7 +87,7 @@ public final class ArenaStorage extends SavedData {
         return server.overworld()
             .getDataStorage()
             .computeIfAbsent(
-                new SavedData.Factory<>(ArenaStorage::new, ArenaStorage::load, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES),
+                new SavedData.Factory<>(ArenaStorage::new, ArenaStorage::load, null),
                 FILE_ID
             );
     }
@@ -100,6 +105,12 @@ public final class ArenaStorage extends SavedData {
      * restore failed) stays: the new gear is added after it, never written over it.
      */
     public void store(ServerPlayer player) {
+        // A storage view still open is closed first, so it writes its list back now. Closed later, its old list
+        // replaced storage and the gear stored here was lost.
+        if (VIEWING.contains(player.getUUID())) {
+            player.closeContainer();
+        }
+
         var inventory = player.getInventory();
         var list = stored.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
 
@@ -147,7 +158,10 @@ public final class ArenaStorage extends SavedData {
         setDirty();
     }
 
-    /** Removes every arena-only item the player holds, the stack on their cursor included. */
+    /**
+     * Removes every arena-only item the player holds, the stack on their cursor and in their 2x2 crafting grid
+     * included.
+     */
     public static void stripArenaItems(ServerPlayer player) {
         var inventory = player.getInventory();
 
@@ -159,6 +173,14 @@ public final class ArenaStorage extends SavedData {
 
         if (ArenaItems.isArenaItem(player.containerMenu.getCarried())) {
             player.containerMenu.setCarried(ItemStack.EMPTY);
+        }
+
+        var craftSlots = player.inventoryMenu.getCraftSlots();
+
+        for (int slot = 0; slot < craftSlots.getContainerSize(); slot++) {
+            if (ArenaItems.isArenaItem(craftSlots.getItem(slot))) {
+                craftSlots.setItem(slot, ItemStack.EMPTY);
+            }
         }
 
         player.inventoryMenu.broadcastChanges();
@@ -176,6 +198,10 @@ public final class ArenaStorage extends SavedData {
             if (!player.containerMenu.getCarried().isEmpty()) {
                 player.containerMenu.setCarried(ItemStack.EMPTY);
             }
+
+            // The 2x2 crafting grid hands its items back to the inventory when the screen closes, so arena gear left
+            // there would come out after the wipe.
+            player.inventoryMenu.getCraftSlots().clearContent();
         } else {
             stripArenaItems(player);
         }
@@ -260,14 +286,25 @@ public final class ArenaStorage extends SavedData {
             var player = (CompoundTag) entry;
             var list = new ArrayList<Stored>();
 
+            var kept = new ListTag();
+
             for (var item : player.getList("items", Tag.TAG_COMPOUND)) {
                 var itemTag = (CompoundTag) item;
-                ItemStack.parse(registries, itemTag.getCompound("stack"))
-                    .ifPresent(stack -> list.add(new Stored(itemTag.getInt("slot"), stack)));
+                var parsed = ItemStack.parse(registries, itemTag.getCompound("stack"));
+
+                if (parsed.isPresent()) {
+                    list.add(new Stored(itemTag.getInt("slot"), parsed.get()));
+                } else {
+                    kept.add(itemTag.copy());
+                }
             }
 
             if (!list.isEmpty() && player.hasUUID("id")) {
                 storage.stored.put(player.getUUID("id"), list);
+            }
+
+            if (!kept.isEmpty() && player.hasUUID("id")) {
+                storage.unread.put(player.getUUID("id"), kept);
             }
         }
 
@@ -277,13 +314,15 @@ public final class ArenaStorage extends SavedData {
     @Override
     public @NotNull CompoundTag save(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         var players = new ListTag();
+        var ids = new java.util.LinkedHashSet<UUID>(stored.keySet());
+        ids.addAll(unread.keySet());
 
-        for (var entry : stored.entrySet()) {
+        for (var id : ids) {
             var player = new CompoundTag();
-            player.putUUID("id", entry.getKey());
+            player.putUUID("id", id);
             var items = new ListTag();
 
-            for (var item : entry.getValue()) {
+            for (var item : stored.getOrDefault(id, List.of())) {
                 if (item.stack().isEmpty()) {
                     continue;
                 }
@@ -292,6 +331,10 @@ public final class ArenaStorage extends SavedData {
                 itemTag.putInt("slot", item.slot());
                 itemTag.put("stack", item.stack().save(registries));
                 items.add(itemTag);
+            }
+
+            for (var keptEntry : unread.getOrDefault(id, new ListTag())) {
+                items.add(keptEntry.copy());
             }
 
             player.put("items", items);

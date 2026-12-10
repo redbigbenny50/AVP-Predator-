@@ -88,6 +88,11 @@ public class PredatorBlockTagProvider extends FabricTagProvider.BlockTagProvider
         for (var size : com.predator.common.gameplay.wright.skull.TrophyStandSize.values()) {
             pickaxe.add(com.predator.common.gameplay.wright.skull.XenoSkulls.stand(size).get());
         }
+        // Dye cauldrons copy the vanilla cauldron, which needs a pickaxe to drop: without this tag no tool counted, so
+        // breaking one destroyed the player's cauldron.
+        for (var color : net.minecraft.world.item.DyeColor.values()) {
+            pickaxe.add(com.predator.common.gameplay.dye.DyeBlocks.cauldron(color).get());
+        }
         var axe = getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_AXE);
         com.predator.common.gameplay.wright.WrightBlocks.MINEABLE_AXE.forEach(block -> axe.add(block.get()));
         com.predator.common.gameplay.wright.piece.StonePieces.MINEABLE_AXE.forEach(block -> axe.add(block.get()));

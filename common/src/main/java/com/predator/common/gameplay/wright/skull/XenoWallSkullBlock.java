@@ -64,9 +64,13 @@ public class XenoWallSkullBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        // As vanilla's WallSkullBlock: the first horizontal look direction names the wall; the skull faces away.
+        // As vanilla's WallSkullBlock: a horizontal look direction with a solid block behind names the wall; the skull
+        // faces away. With no wall there the item places the floor skull (it used to hang a wall skull in mid-air).
+        var level = context.getLevel();
+        var pos = context.getClickedPos();
+
         for (var direction : context.getNearestLookingDirections()) {
-            if (direction.getAxis().isHorizontal()) {
+            if (direction.getAxis().isHorizontal() && !level.getBlockState(pos.relative(direction)).canBeReplaced(context)) {
                 return defaultBlockState().setValue(FACING, direction.getOpposite());
             }
         }

@@ -126,7 +126,7 @@ public class GauntletMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(moving, GauntletContents.SIZE, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (!moveItemStackTo(moving, 0, GauntletContents.SIZE, false)) {
+        } else if (!moveIntoGauntlet(moving)) {
             return ItemStack.EMPTY;
         }
 
@@ -137,6 +137,51 @@ public class GauntletMenu extends AbstractContainerMenu {
         slot.onTake(player, moving);
 
         return original;
+    }
+
+    /**
+     * Shift-click into the gauntlet. Vanilla's moveItemStackTo merges by growing the slot's stack in place, but a
+     * gauntlet slot hands out a fresh copy each time and saves nothing on setChanged, so merged rounds vanished while
+     * the player's stack still shrank. Every change here goes through {@code slot.set}. {@return whether anything
+     * moved}
+     */
+    private boolean moveIntoGauntlet(ItemStack moving) {
+        var moved = false;
+
+        // Topping up stacks of the same ammo first, then empty slots, as vanilla does.
+        for (var index = 0; index < GauntletContents.SIZE && !moving.isEmpty(); index++) {
+            var slot = slots.get(index);
+            var existing = slot.getItem();
+
+            if (existing.isEmpty() || !ItemStack.isSameItemSameComponents(existing, moving) || !slot.mayPlace(moving)) {
+                continue;
+            }
+
+            var room = Math.min(slot.getMaxStackSize(existing), existing.getMaxStackSize()) - existing.getCount();
+
+            if (room <= 0) {
+                continue;
+            }
+
+            var added = Math.min(room, moving.getCount());
+            slot.set(existing.copyWithCount(existing.getCount() + added));
+            moving.shrink(added);
+            moved = true;
+        }
+
+        for (var index = 0; index < GauntletContents.SIZE && !moving.isEmpty(); index++) {
+            var slot = slots.get(index);
+
+            if (slot.hasItem() || !slot.mayPlace(moving)) {
+                continue;
+            }
+
+            var placed = Math.min(moving.getCount(), slot.getMaxStackSize(moving));
+            slot.set(moving.split(placed));
+            moved = true;
+        }
+
+        return moved;
     }
 
     /**

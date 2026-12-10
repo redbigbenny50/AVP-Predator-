@@ -44,7 +44,13 @@ public class ShurikenItem extends Item {
             return;
         }
 
-        stack.set(PredatorDataComponents.SHURIKEN_WAS_SELECTED.get(), selected);
+        // Removed rather than set false when put away, so a stack that is not in hand matches fresh shurikens again and
+        // they merge (a written "false" kept them apart for good).
+        if (selected) {
+            stack.set(PredatorDataComponents.SHURIKEN_WAS_SELECTED.get(), true);
+        } else {
+            stack.remove(PredatorDataComponents.SHURIKEN_WAS_SELECTED.get());
+        }
 
         if (selected && player.tickCount > EQUIP_SOUND_GRACE_TICKS) {
             level.playSound(

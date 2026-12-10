@@ -6,7 +6,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.NotNull;
@@ -36,7 +35,7 @@ public final class ArenaManager extends SavedData {
         // A real data fixer, never null: vanilla calls it unchecked when the file is read back (see Bounties).
         return server.getDataStorage()
             .computeIfAbsent(
-                new SavedData.Factory<>(ArenaManager::new, ArenaManager::load, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES),
+                new SavedData.Factory<>(ArenaManager::new, ArenaManager::load, null),
                 FILE_ID
             );
     }

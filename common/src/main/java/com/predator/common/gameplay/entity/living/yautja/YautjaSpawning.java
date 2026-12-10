@@ -61,12 +61,54 @@ public class YautjaSpawning {
         return false;
     }
 
-    public static boolean anyNearbyYautja(ServerLevelAccessor serverLevelAccessor, BlockPos blockPos, int requiredDistanceInBlocks) {
-        var allYautja = serverLevelAccessor.getLevel()
-            .getEntities(EntityTypeTest.forClass(Yautja.class), BLibEntityPredicates.alwaysTrue());
-        var requiredDistanceSquared = requiredDistanceInBlocks * requiredDistanceInBlocks;
+    /**
+     * Where each level's yautja stood, found once per game tick and shared by every spawn attempt in that tick: a
+     * spawning pass asks this many times, and each ask used to walk every entity in the level. Positions only, so the
+     * level is not held by its own entities; the map itself is weak.
+     */
+    private static final java.util.Map<net.minecraft.server.level.ServerLevel, YautjaPositions> POSITIONS =
+        java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
-        return allYautja.stream()
-            .anyMatch(yautja -> yautja.distanceToSqr(blockPos.getX(), blockPos.getY(), blockPos.getZ()) < requiredDistanceSquared);
+    private static final class YautjaPositions {
+
+        volatile long tick = Long.MIN_VALUE / 2;
+
+        volatile double[] xyz = new double[0];
+    }
+
+    public static boolean anyNearbyYautja(ServerLevelAccessor serverLevelAccessor, BlockPos blockPos, int requiredDistanceInBlocks) {
+        var level = serverLevelAccessor.getLevel();
+        var positions = POSITIONS.computeIfAbsent(level, $ -> new YautjaPositions());
+        var now = level.getGameTime();
+
+        if (positions.tick != now) {
+            var allYautja = level.getEntities(EntityTypeTest.forClass(Yautja.class), BLibEntityPredicates.alwaysTrue());
+            var xyz = new double[allYautja.size() * 3];
+            var i = 0;
+
+            for (var yautja : allYautja) {
+                xyz[i++] = yautja.getX();
+                xyz[i++] = yautja.getY();
+                xyz[i++] = yautja.getZ();
+            }
+
+            positions.xyz = xyz;
+            positions.tick = now;
+        }
+
+        var requiredDistanceSquared = (double) requiredDistanceInBlocks * requiredDistanceInBlocks;
+        var xyz = positions.xyz;
+
+        for (var i = 0; i < xyz.length; i += 3) {
+            var dx = xyz[i] - blockPos.getX();
+            var dy = xyz[i + 1] - blockPos.getY();
+            var dz = xyz[i + 2] - blockPos.getZ();
+
+            if (dx * dx + dy * dy + dz * dz < requiredDistanceSquared) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

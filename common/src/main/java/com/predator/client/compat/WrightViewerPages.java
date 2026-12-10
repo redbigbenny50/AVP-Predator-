@@ -374,7 +374,7 @@ public final class WrightViewerPages {
                         "Players cannot be bound, and anything praetorian size or larger (crushers too) is too large. Small creatures are too small: babies, chickens and anything their size, ovomorphs, facehuggers, chestbursters and adolescents."
                     ),
                     Component.literal(
-                        "A yautja must be under 10% health with its mask broken, and Hunters can never be caught."
+                        "A yautja must be at 15% health or less, and Hunters can never be caught."
                     ),
                     Component.literal("Shackles cannot be crafted. A bound creature that dies drops them.")
                 )

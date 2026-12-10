@@ -62,14 +62,6 @@ public final class HandCasterClient {
     }
 
     /**
-     * No-op kept for {@code HandCasterItemRenderer}'s call. The muzzle comes from the look basis instead (see
-     * {@code freshTip}); the bone-matrix tip was wrong at most yaws. Delete with the renderer's call.
-     */
-    public static void setBarrelTip(Vec3 tip) {
-        // Intentionally empty.
-    }
-
-    /**
      * The muzzle's world position, built from the player's own look basis. Unlike the renderer's bone matrix it does
      * not drift with yaw, is the same in first and third person, and needs no per-frame report.
      */

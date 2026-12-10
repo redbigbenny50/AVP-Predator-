@@ -112,6 +112,13 @@ public class BattleaxeItem extends AxeItem {
             return;
         }
 
+        // A leap stamped by an earlier player object (relog or respawn mid-leap restarts tickCount at 0) can never
+        // time out, and was lasting fall immunity while the axe was held: dropped.
+        if (player.tickCount < startedAt) {
+            PENDING_SLAMS.remove(player.getUUID());
+            return;
+        }
+
         // No fall damage from the leap itself.
         player.fallDistance = 0.0F;
 
@@ -204,6 +211,11 @@ public class BattleaxeItem extends AxeItem {
 
     /** Leaps in progress, server side: player -> the tick it launched. */
     private static final java.util.Map<java.util.UUID, Integer> PENDING_SLAMS = new java.util.HashMap<>();
+
+    /** Forgets every pending leap when the server stops. */
+    public static void clear() {
+        PENDING_SLAMS.clear();
+    }
 
     /** No log stripping: right click is the slam, so PASS hands the click on to {@link #use}. */
     @Override

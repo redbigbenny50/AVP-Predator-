@@ -76,6 +76,9 @@
     "MixinAbstractVillager_Leashable"
   ],
   "client": [
+    "vision.MixinFogRenderer_PredatorNightVision",
+    "vision.MixinGameRenderer_PredatorNightVision",
+    "vision.MixinLightTexture_PredatorNightVision",
     "MixinMinecraft_PredatorWorldChange",
     "MixinGigFacehuggerModelRenderer_YautjaFace",
     "MixinAbstractClientPlayer_RoarStunNoZoom",

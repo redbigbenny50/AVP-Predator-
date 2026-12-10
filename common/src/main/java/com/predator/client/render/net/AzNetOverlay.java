@@ -1,14 +1,11 @@
 package com.predator.client.render.net;
 
 import com.blib.api.client.render.v1.AzRendererPipelineContext;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.predator.PredatorResources;
 import com.predator.client.net.ClientNetState;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import org.joml.Matrix4f;
 
 import java.util.function.Function;
 
@@ -37,11 +34,6 @@ public final class AzNetOverlay {
         var baseTexture = pipeline.config().textureLocation(context.currentEntity(), context.animatable());
         var scale = NetTextureScale.forEntity(baseTexture, Function.identity());
         var type = RenderType.armorCutoutNoCull(TEXTURE);
-        var scaling = scale != 1.0F;
-
-        if (scaling) {
-            RenderSystem.setTextureMatrix(new Matrix4f().scale(scale, scale, 1.0F));
-        }
 
         // Save and restore the context's render type: BLib draws held items during the model pass from the context's
         // type,
@@ -52,19 +44,15 @@ public final class AzNetOverlay {
 
         // Drawn over solid cubes only; single-plane spines, fins and tubes stay bare.
         context.setRenderType(type);
-        context.setVertexConsumer(context.multiBufferSource().getBuffer(type));
+        // One density on every mob: coordinates scaled on the way in (the texture matrix this used was ignored by the
+        // shader, and its batch flush cost a draw per mob).
+        context.setVertexConsumer(
+            com.blib.api.client.render.v1.ScaledUvVertexConsumer.of(context.multiBufferSource().getBuffer(type), scale)
+        );
         context.setSkipFlatCubes(true);
         pipeline.reRender(context);
         context.setSkipFlatCubes(previousSkipFlatCubes);
         context.setRenderType(previousType);
         context.setVertexConsumer(previousConsumer);
-
-        if (scaling) {
-            if (context.multiBufferSource() instanceof MultiBufferSource.BufferSource source) {
-                source.endBatch(type);
-            }
-
-            RenderSystem.resetTextureMatrix();
-        }
     }
 }

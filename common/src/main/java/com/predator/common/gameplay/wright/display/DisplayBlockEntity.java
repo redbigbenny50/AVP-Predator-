@@ -31,10 +31,17 @@ public class DisplayBlockEntity extends BlockEntity {
         return List.copyOf(items);
     }
 
+    /** A relic's own items, built once: shown() runs every frame, and each build was a registry lookup per item. */
+    private @org.jetbrains.annotations.Nullable List<ItemStack> relicItems;
+
     /** What to draw: a relic's own items, else what players put on it. */
     public List<ItemStack> shown() {
         if (getBlockState().getBlock() instanceof DisplayBlock block && block.layout().isRelic()) {
-            return block.layout().fixed().stream().map(java.util.function.Supplier::get).toList();
+            if (relicItems == null) {
+                relicItems = block.layout().fixed().stream().map(java.util.function.Supplier::get).toList();
+            }
+
+            return relicItems;
         }
 
         return items();
@@ -71,6 +78,9 @@ public class DisplayBlockEntity extends BlockEntity {
         }
     }
 
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final ListTag itemsUnread = new ListTag();
+
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
@@ -80,6 +90,10 @@ public class DisplayBlockEntity extends BlockEntity {
             list.add(stack.save(registries));
         }
 
+        for (var entry : itemsUnread) {
+            list.add(entry.copy());
+        }
+
         tag.put("Items", list);
     }
 
@@ -87,6 +101,7 @@ public class DisplayBlockEntity extends BlockEntity {
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         items.clear();
+        itemsUnread.clear();
         var list = tag.getList("Items", Tag.TAG_COMPOUND);
 
         for (int i = 0; i < list.size(); i++) {
@@ -94,6 +109,8 @@ public class DisplayBlockEntity extends BlockEntity {
 
             if (!stack.isEmpty()) {
                 items.add(stack);
+            } else if (!list.getCompound(i).isEmpty()) {
+                itemsUnread.add(list.getCompound(i).copy());
             }
         }
     }

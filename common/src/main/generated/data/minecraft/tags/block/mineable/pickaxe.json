@@ -216,6 +216,22 @@
     "avp_predator:trophy_shelf",
     "avp_predator:small_skull_stand",
     "avp_predator:medium_skull_stand",
-    "avp_predator:large_skull_stand"
+    "avp_predator:large_skull_stand",
+    "avp_predator:white_dye_cauldron",
+    "avp_predator:orange_dye_cauldron",
+    "avp_predator:magenta_dye_cauldron",
+    "avp_predator:light_blue_dye_cauldron",
+    "avp_predator:yellow_dye_cauldron",
+    "avp_predator:lime_dye_cauldron",
+    "avp_predator:pink_dye_cauldron",
+    "avp_predator:gray_dye_cauldron",
+    "avp_predator:light_gray_dye_cauldron",
+    "avp_predator:cyan_dye_cauldron",
+    "avp_predator:purple_dye_cauldron",
+    "avp_predator:blue_dye_cauldron",
+    "avp_predator:brown_dye_cauldron",
+    "avp_predator:green_dye_cauldron",
+    "avp_predator:red_dye_cauldron",
+    "avp_predator:black_dye_cauldron"
   ]
 }

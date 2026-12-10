@@ -10,14 +10,22 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Vision mode stored on a predator helmet, stepped by the keybind through {@link #cycleNext()}. Each non-regular mode
- * has a {@link #visibleTag()} and optionally a {@link #hotTag()}. The effect reads the worn helmet each frame, so
- * taking it off turns the vision off and the stored mode resumes on re-equip.
+ * Vision mode stored on a predator helmet, stepped by the keybind through {@link #cycleNext()}. Every mode but regular
+ * runs the vision post effect (so every switch plays the wipe). Thermal and EM also sort entities
+ * ({@link #classifiesEntities()}), each with a {@link #visibleTag()} and optionally a {@link #hotTag()}; night vision
+ * only brightens and tints. Saved by name, so adding a mode never changes a helmet's stored mode. The effect reads the
+ * worn helmet each frame, so taking it off turns the vision off and the stored mode resumes on re-equip.
  */
 public enum PredatorVisionMode {
 
     /** No shader effect. Default for newly-crafted helmets. */
     REGULAR(null, null),
+
+    /**
+     * Night vision: vanilla night vision's brightness (no potion effect) under a light green tint, with light sources
+     * showing bright white but never glaring. No entity classification, and cloaks still hide, as with the bare eye.
+     */
+    NIGHT(null, null),
 
     /** Thermal-vision post-effect. Visible: warm-blooded biology. Hot: fire creatures, lava-dwellers. */
     THERMAL(PredatorEntityTypeTags.THERMAL_VISIBLE, PredatorEntityTypeTags.THERMAL_HOT),
@@ -42,6 +50,32 @@ public enum PredatorVisionMode {
     /** @return the entity-type tag whose members are floored at max block-light in this mode, or {@code null}. */
     public @Nullable TagKey<EntityType<?>> hotTag() {
         return hotTag;
+    }
+
+    /** Whether this mode runs the vision post effect: every mode but regular. */
+    public boolean usesVisionShader() {
+        return this != REGULAR;
+    }
+
+    /**
+     * Whether this mode sorts entities into visible and background (thermal and EM), which also turns on the entity
+     * mask passes and lets the mode see past a cloak. Night vision doesn't.
+     */
+    public boolean classifiesEntities() {
+        return this == THERMAL || this == ELECTROMAGNETIC;
+    }
+
+    /**
+     * The mode number the vision shader expects: 0 regular, 1 thermal, 2 EM, 3 night. Not the ordinal, since night
+     * vision sits second in the cycle.
+     */
+    public int shaderIndex() {
+        return switch (this) {
+            case REGULAR -> 0;
+            case THERMAL -> 1;
+            case ELECTROMAGNETIC -> 2;
+            case NIGHT -> 3;
+        };
     }
 
     public PredatorVisionMode cycleNext() {

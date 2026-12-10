@@ -1,6 +1,5 @@
 package com.predator.client.render.layer;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.predator.PredatorResources;
 import com.predator.client.net.ClientNetState;
@@ -17,7 +16,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix4f;
 
 /**
  * Draws the net shrink-wrapped over any netted mob by re-rendering the mob's own model with the net texture, so it
@@ -58,11 +56,6 @@ public class NetOverlayLayer<T extends Entity, M extends EntityModel<T>> extends
         // depth
         // test to sit exactly on the surface without z-fighting.
         var type = RenderType.armorCutoutNoCull(TEXTURE);
-        var scaling = scale != 1.0F;
-
-        if (scaling) {
-            RenderSystem.setTextureMatrix(new Matrix4f().scale(scale, scale, 1.0F));
-        }
 
         poseStack.pushPose();
 
@@ -78,18 +71,17 @@ public class NetOverlayLayer<T extends Entity, M extends EntityModel<T>> extends
             ? VillagerHatMeta.hasHat(entity) ? java.util.List.<ModelPart>of() : hideHatParts(getParentModel(), true)
             : hideHatParts(getParentModel(), false);
 
-        getParentModel().renderToBuffer(poseStack, buffers.getBuffer(type), packedLight, OverlayTexture.NO_OVERLAY, -1);
+        // One density on every mob: coordinates scaled on the way in (see ScaledUvVertexConsumer).
+        getParentModel().renderToBuffer(
+            poseStack,
+            com.blib.api.client.render.v1.ScaledUvVertexConsumer.of(buffers.getBuffer(type), scale),
+            packedLight,
+            OverlayTexture.NO_OVERLAY,
+            -1
+        );
         restoreHatParts(hidden);
 
         poseStack.popPose();
-
-        if (scaling) {
-            if (buffers instanceof MultiBufferSource.BufferSource source) {
-                source.endBatch(type);
-            }
-
-            RenderSystem.resetTextureMatrix();
-        }
     }
 
     /** {@code getTextureLocation} is protected on the layer, so it is reached through a method reference. */

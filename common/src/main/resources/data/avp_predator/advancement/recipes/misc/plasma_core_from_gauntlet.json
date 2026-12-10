@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "avp_predator:plasma_core"
+        "recipe": "avp_predator:plasma_core_from_gauntlet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "avp_predator:plasma_core"
+      "avp_predator:plasma_core_from_gauntlet"
     ]
   }
 }

@@ -69,6 +69,12 @@ public final class ShackleLegs {
 
     private ShackleLegs() {}
 
+    /** Forgets what was read from the models, so a changed resource pack is read afresh (on a world change). */
+    public static void clear() {
+        CACHE.clear();
+        METHODS.clear();
+    }
+
     /** {@return this mob type's legs, read from its model the first time and remembered} */
     public static Legs of(LivingEntity entity) {
         var cached = CACHE.get(entity.getType());

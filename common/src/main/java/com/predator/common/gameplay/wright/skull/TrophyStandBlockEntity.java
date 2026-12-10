@@ -53,12 +53,17 @@ public class TrophyStandBlockEntity extends BlockEntity {
         }
     }
 
+    /** The saved entry of an item from a mod that is not installed, kept until the slot is used. */
+    private @org.jetbrains.annotations.Nullable net.minecraft.nbt.CompoundTag skullUnread;
+
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
 
         if (!skull.isEmpty()) {
             tag.put(SKULL_TAG, skull.save(registries));
+        } else if (skullUnread != null) {
+            tag.put(SKULL_TAG, skullUnread.copy());
         }
     }
 
@@ -67,6 +72,12 @@ public class TrophyStandBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         // Reset when absent: a client update after the skull was taken carries no tag.
         skull = tag.contains(SKULL_TAG) ? ItemStack.parseOptional(registries, tag.getCompound(SKULL_TAG)) : ItemStack.EMPTY;
+        // An item whose mod is not installed reads as nothing: its saved entry is kept and written back while the
+        // slot stays empty, so it returns if the mod does.
+        skullUnread = skull.isEmpty() && tag.contains(SKULL_TAG, net.minecraft.nbt.Tag.TAG_COMPOUND) && !tag.getCompound(SKULL_TAG)
+            .isEmpty()
+                ? tag.getCompound(SKULL_TAG).copy()
+                : null;
     }
 
     @Override

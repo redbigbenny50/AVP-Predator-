@@ -848,7 +848,11 @@ public final class ArenaFights {
         fight.bar.removePlayer(player);
 
         if (restore && player.isAlive()) {
-            ArenaStorage.get(player.server).restore(player, true);
+            var storage = ArenaStorage.get(player.server);
+            // This restore already wipes the arena gear, so a pending wipe mark (set when they left for another
+            // dimension) is spent here. Left set, the stranded-gear sweep wiped their real inventory moments later.
+            storage.takeWipe(player.getUUID());
+            storage.restore(player, true);
         }
         var halves = fight.earned.getOrDefault(player.getUUID(), 0);
         var honor = (halves + 1) / 2;

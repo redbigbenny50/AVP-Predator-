@@ -40,8 +40,8 @@ uniform float rainLevel;
 
 // Vision-mode wipe uniforms. Driven by PredatorVisionTransition + PredatorThermalPostEffects.
 // wipeLineX moves left-to-right in [0, 1]; the band of erosion is centered on this x, with thickness
-// BAND_HALF_WIDTH on each side. oldMode/newMode are PredatorVisionMode ordinals (0=REGULAR, 1=THERMAL,
-// 2=ELECTROMAGNETIC) telling the shader which coloring to use on each side of the band. When both modes match (no
+// BAND_HALF_WIDTH on each side. oldMode/newMode are PredatorVisionMode.shaderIndex() values (0=REGULAR, 1=THERMAL,
+// 2=ELECTROMAGNETIC, 3=NIGHT) telling the shader which coloring to use on each side of the band. When both modes match (no
 // transition active), the wipe logic short-circuits and the shader renders the active mode uniformly.
 uniform float wipeLineX;
 uniform int oldMode;
@@ -50,6 +50,7 @@ uniform int newMode;
 const int MODE_REGULAR = 0;
 const int MODE_THERMAL = 1;
 const int MODE_ELECTROMAGNETIC = 2;
+const int MODE_NIGHT = 3;
 
 in vec2 texCoord;
 
@@ -551,11 +552,30 @@ vec3 computeEm(vec3 src, vec3 srcDim, float mask, vec4 drawData, float dimFactor
     return result * dimFactor;
 }
 
-// Pick the right pre-computed RGB for a given mode. Centralizes the mode-dispatch so adding a new vision is just
-// "compute its rgb and add a case here + a forward decl."
-vec3 selectMode(int mode, vec3 srcDim, vec3 thermalRgb, vec3 emRgb) {
-    if (mode == MODE_THERMAL) return thermalRgb;
-    if (mode == MODE_ELECTROMAGNETIC) return emRgb;
+// Night vision. The world is already brightened by the light map (vanilla night vision's brightness, set on the Java
+// side), so this only tints it: a light phosphor green over the real colours, see-through rather than EM's flat green.
+// Light sources (torch flames, lanterns, glowstone, lava) are the brightest pixels; they read bright white, as an
+// image intensifier shows them, but with no glow spilling round them, so looking at one never blinds the wearer.
+const vec3 NIGHT_PHOSPHOR = vec3(0.30, 1.00, 0.40);
+const float NIGHT_TINT = 0.35;
+const float NIGHT_WHITE_FROM = 0.80;
+const float NIGHT_WHITE_TO = 0.97;
+
+vec3 computeNight(vec3 src, float dimFactor) {
+    float luma = dot(src, vec3(0.299, 0.587, 0.114));
+    vec3 phosphor = NIGHT_PHOSPHOR * min(luma * 1.15, 1.0);
+    vec3 tinted = mix(src, phosphor, NIGHT_TINT);
+    float peak = max(src.r, max(src.g, src.b));
+    float white = smoothstep(NIGHT_WHITE_FROM, NIGHT_WHITE_TO, peak);
+    return mix(tinted, vec3(0.95, 1.0, 0.95), white) * dimFactor;
+}
+
+// One side of the wipe's colour. Only the mode in use is computed: the mode is a uniform, so every pixel takes the same
+// branch, and night vision and regular sight never pay for the thermal and EM passes.
+vec3 modeRgb(int mode, vec3 src, vec3 srcDim, float mask, vec4 drawData, vec4 specular, int materialId, float dimFactor, float background, float blockHeat) {
+    if (mode == MODE_THERMAL) return computeThermal(src, srcDim, mask, drawData, specular, materialId, dimFactor, background, blockHeat);
+    if (mode == MODE_ELECTROMAGNETIC) return computeEm(src, srcDim, mask, drawData, dimFactor, background);
+    if (mode == MODE_NIGHT) return computeNight(src, dimFactor);
     return srcDim;
 }
 
@@ -600,7 +620,9 @@ void main() {
 
     // Sky pixels sit at the far plane and have no surface to warm, so the source loop is skipped there entirely.
     float pixelDepth = geometryDepth;
-    float blockHeat = pixelDepth >= 1.0 ? 0.0 : blockHeatAt(reconstructWorldOffset(texCoord, pixelDepth));
+    // Only thermal (and the heat debug view) reads block heat; the source loop is skipped for every other mode.
+    bool needsHeat = oldMode == MODE_THERMAL || newMode == MODE_THERMAL || heatDebugView != 0;
+    float blockHeat = (pixelDepth >= 1.0 || !needsHeat) ? 0.0 : blockHeatAt(reconstructWorldOffset(texCoord, pixelDepth));
 
     // Category breakdown of the mask byte. Values written by BLibEntityShaderPatcher.Category, plus the special
     // 0.875 "held item" written when BlibHeldItem is set during first-person hand or third-person ItemInHandLayer
@@ -627,13 +649,8 @@ void main() {
     // it's the only way to give an entity that's visible under exactly one mode the right routing on each side
     // simultaneously. When oldMode == newMode (no transition active) bgLaneA == bgLaneB and the two halves
     // collapse to the same result, so the wipe short-circuits below.
-    vec3 thermalRgbOld = computeThermal(src, srcDim, mask, drawData, specular, materialId, dimFactor, effectiveBgOld, blockHeat);
-    vec3 emRgbOld = computeEm(src, srcDim, mask, drawData, dimFactor, effectiveBgOld);
-    vec3 oldRgb = selectMode(oldMode, srcDim, thermalRgbOld, emRgbOld);
-
-    vec3 thermalRgbNew = computeThermal(src, srcDim, mask, drawData, specular, materialId, dimFactor, effectiveBgNew, blockHeat);
-    vec3 emRgbNew = computeEm(src, srcDim, mask, drawData, dimFactor, effectiveBgNew);
-    vec3 newRgb = selectMode(newMode, srcDim, thermalRgbNew, emRgbNew);
+    vec3 oldRgb = modeRgb(oldMode, src, srcDim, mask, drawData, specular, materialId, dimFactor, effectiveBgOld, blockHeat);
+    vec3 newRgb = modeRgb(newMode, src, srcDim, mask, drawData, specular, materialId, dimFactor, effectiveBgNew, blockHeat);
 
     // Debug view (-Davp_predator.heatDebug=true). Three independent signals in one image, so a single screenshot says
     // which link of the chain is broken instead of another round of guessing:

@@ -86,6 +86,8 @@ public final class PredatorSceneColor extends AbstractTexture {
         // A resource pack may change texture resolutions between worlds.
         com.predator.client.render.net.NetTextureScale.clear();
         com.predator.client.render.net.VillagerHatMeta.clear();
+        // Read from the mobs' models, which a resource pack can change between worlds.
+        com.predator.client.render.shackle.ShackleLegs.clear();
     }
 
     /** Copies the whole screen; for callers without the camera. */

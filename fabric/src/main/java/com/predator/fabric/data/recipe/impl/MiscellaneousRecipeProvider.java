@@ -38,11 +38,20 @@ public class MiscellaneousRecipeProvider {
             .pattern("VVV")
             .into(8, PredatorItems.PLASMA_SHURIKEN);
 
-        // Breaking a gauntlet down gives its plasma core (the hand caster's recipe is further down).
-        builder.shapeless()
-            .withCategory(RecipeCategory.MISC)
-            .requires(1, PredatorItems.GAUNTLET)
-            .into(1, PredatorItems.PLASMA_CORE);
+        // Trip mine: TNT armed with veritanium shards. Makes 3. (The recipe had no provider left, only a stale
+        // generated file that a clean datagen run would have deleted.)
+        builder.shaped()
+            .withCategory(RecipeCategory.COMBAT)
+            .define('V', PredatorItems.VERITANIUM_SHARD)
+            .define('T', Items.TNT)
+            .pattern(" V ")
+            .pattern(" T ")
+            .pattern("V V")
+            .into(3, com.predator.common.registry.init.item.PredatorBlockItems.TRIP_MINE_BLOCK);
+
+        // Breaking a gauntlet down gives its plasma core: hand-written in
+        // data/avp_predator/recipe/plasma_core_from_gauntlet.json (avp_predator:empty_gauntlet), which takes only an
+        // empty, unarmed gauntlet. A plain shapeless recipe deleted everything stored in it.
 
         // ---------------------------------------------------------------- veritanium scrap
         // Nine shards make one scrap.

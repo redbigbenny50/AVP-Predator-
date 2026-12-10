@@ -151,7 +151,7 @@ public class GathererStationBlockEntity extends BlockEntity implements WorldlyCo
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, items, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, items, true, registries, itemsUnread);
         tag.putInt("Amount", amount);
         tag.putInt("Grind", grind);
 
@@ -160,11 +160,14 @@ public class GathererStationBlockEntity extends BlockEntity implements WorldlyCo
         }
     }
 
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
+
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         items.clear();
-        ContainerHelper.loadAllItems(tag, items, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, items, registries, itemsUnread);
         amount = Math.max(0, Math.min(CAPACITY, tag.getInt("Amount")));
         grind = Math.max(0, Math.min(GRIND_TICKS, tag.getInt("Grind")));
         color = tag.contains("Color") ? DyeColor.byName(tag.getString("Color"), null) : null;
