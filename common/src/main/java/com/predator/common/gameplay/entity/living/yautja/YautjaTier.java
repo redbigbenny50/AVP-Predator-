@@ -5,9 +5,10 @@ import com.predator.common.config.YautjaTierConfig;
 import java.util.Locale;
 
 /**
- * The yautja class ranks and the numbers behind each. Natural spawns, spawn eggs and /summon all give {@link #BLOODED}.
- * Hunter bonuses are inverted on purpose: low tiers get the biggest bonus (+10% stats, +30% health) and Clan Leader the
- * smallest (+2%, +10%), because armour and toughness compound at high tiers.
+ * The yautja class ranks and the numbers behind each. The classic spawn egg and a plain /summon give {@link #BLOODED};
+ * natural spawns are 75% Youngblood and 25% Blooded, and each class spawn egg gives its own class. Hunter bonuses are
+ * inverted on purpose: low tiers get the biggest bonus (+10% stats, +30% health) and Clan Leader the smallest (+2%,
+ * +10%), because armour and toughness compound at high tiers.
  */
 public enum YautjaTier {
 
@@ -35,7 +36,10 @@ public enum YautjaTier {
         550.0, 17.0, 12.0, 20.0, 1.00, 24.0, 0.20F, 0.02, 0.10, 2.0, 2.67
     );
 
-    /** What spawn eggs, natural spawns and /summon produce. Changing it rebalances every existing world. */
+    /**
+     * The tier a yautja starts with: what the classic spawn egg and a plain /summon produce, and what natural spawns
+     * keep the 25% of the time they do not become Youngbloods. Changing it rebalances every existing world.
+     */
     public static final YautjaTier DEFAULT = BLOODED;
 
     private static final YautjaTier[] VALUES = values();

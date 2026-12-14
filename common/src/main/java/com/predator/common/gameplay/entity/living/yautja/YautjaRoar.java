@@ -17,10 +17,16 @@ public final class YautjaRoar {
     /** 90 seconds. */
     public static final int COOLDOWN_TICKS = 1800;
 
-    /** How long the roar clip runs before the body returns to normal locomotion. Matches the 1.5s clip. */
-    public static final int ROAR_TICKS = 30;
+    /** Length of the roar.maskless clip in yautja_jungle.animation.json, in seconds at normal speed. */
+    private static final double ROAR_CLIP_SECONDS = 1.4;
 
-    /** How long the stun holds: 3 s, longer than the 1.5 s roar. */
+    /**
+     * How long the roar clip runs before the body returns to normal locomotion: the 1.4 s clip played at
+     * ROAR_ANIMATION_SPEED (0.5), so 56 ticks. The server and the client both hold the body this long.
+     */
+    public static final int ROAR_TICKS = (int) Math.round(ROAR_CLIP_SECONDS * 20.0 / YautjaMovement.ROAR_ANIMATION_SPEED);
+
+    /** How long the stun holds: 3 s, a little longer than the 2.8 s roar. */
     private static final int STUN_TICKS = 60;
 
     /** Blocks. Every living thing except yautja inside this is stunned; half the queen's 32. */

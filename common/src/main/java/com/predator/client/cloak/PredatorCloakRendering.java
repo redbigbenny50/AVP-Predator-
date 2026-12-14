@@ -44,11 +44,12 @@ public final class PredatorCloakRendering {
      * Body opacity (0-255) under an active shader pack. Packs run the custom shimmer types through their solid entity
      * program (a black statue), so under a pack the body draws once through vanilla {@code entityTranslucent} instead.
      */
-    // Iris discards entity pixels at 10% alpha or less on every pack, so this must stay above 25.5; 28 is about 11%.
-    private static final int PACK_GHOST_ALPHA = 28;
+    // Iris discards entity pixels at 10% alpha or less, and some packs cut higher, so 11% vanished on Complementary
+    // (Dec 12 tester video). Owner ruling Dec 12: about 25% under packs, plus denser sparks. 64 is about 25%.
+    private static final int PACK_GHOST_ALPHA = 64;
 
-    /** Lowest ghost alpha Iris will still draw (0.1 cutoff is 25.5 of 255). The mob dial never goes below it. */
-    private static final int PACK_GHOST_MIN_ALPHA = 27;
+    /** Lowest ghost alpha under a pack. The mob dial never goes below it, so mobs get the same 25% as players. */
+    private static final int PACK_GHOST_MIN_ALPHA = 64;
 
     /**
      * Scrolling pattern for the ripple shimmer. Pure white with varying alpha: this pass blends translucently, so any
@@ -68,6 +69,12 @@ public final class PredatorCloakRendering {
 
     /** Packed light for full brightness: block 240, sky 240 (same as {@code setUv2(240, 240)}). */
     private static final int FULL_BRIGHT = 240 << 16 | 240;
+
+    /** How far the refraction lens pushes a sample out from the wearer's centre; the scene copy must reach that far. */
+    static final float REFRACTION_LENS_STRENGTH = RefractionVertexConsumer.LENS_STRENGTH;
+
+    /** The most the normal nudge and the ripple together move a sample, in screen UV; the copy must cover that too. */
+    static final float REFRACTION_MAX_NUDGE = RefractionVertexConsumer.REFRACTION_STRENGTH + RefractionVertexConsumer.RIPPLE_AMPLITUDE;
 
     private PredatorCloakRendering() {
         throw new UnsupportedOperationException();
@@ -115,9 +122,9 @@ public final class PredatorCloakRendering {
      * {@return the buffer source the entity should actually be drawn through, or {@code original} when the cloak is not
      * a factor for this entity or this viewer}
      */
-    public static MultiBufferSource wrap(MultiBufferSource original, Entity entity) {
-        // Every entity replays through the recorded lanes (see recordFor). Held items are not part of the body:
-        // hand back the untouched source so a sword doesn't inherit the shimmer or arcing.
+    public static MultiBufferSource wrap(MultiBufferSource original, Entity entity, float partialTicks) {
+        // Every entity replays through the recorded lanes (see recordFor). An entity drawn from inside a held-item
+        // draw is not part of the body: hand back the untouched source.
         if (renderingHeldItem) {
             return original;
         }
@@ -127,16 +134,11 @@ public final class PredatorCloakRendering {
         // Mobs are harder to spot than the player's own F5 view. Applied to the silhouette, ripple and pack-ghost
         // alphas; the refraction stays at full strength.
         effectIntensityForCurrentEntity = entity instanceof net.minecraft.world.entity.player.Player ? 1.0F : 0.45F;
-        // Sensors bypass the optical cloak: while the local viewer looks through a vision mode (thermal or EM AND
-        // first person, the same pair the overlay uses), the body renders normally and PredatorVisionClassification
-        // decides how it reads. The stored mode alone is not enough: the mask remembers its mode in F5 too.
-        var cloakGateCamera = Minecraft.getInstance().options.getCameraType();
-        if (
-            com.predator.client.vision.PredatorVisionAccessor
-                .currentVisionMode()
-                .classifiesEntities()
-                && cloakGateCamera != null && cloakGateCamera.isFirstPerson()
-        ) {
+        // Sensors bypass the optical cloak: while the local viewer looks through a vision mode (thermal or EM, seen
+        // through their own mask: first person, not a spectator, the same gate the overlay uses), the body renders
+        // normally and PredatorVisionClassification decides how it reads. The stored mode alone is not enough: the
+        // mask remembers its mode in F5 too.
+        if (com.predator.client.vision.PredatorVisionAccessor.isAnyVisionActive()) {
             return original;
         }
 
@@ -156,14 +158,23 @@ public final class PredatorCloakRendering {
             wrapDiag(entity, "PACK_GHOST");
 
             // Cloaked yautja shed faint sparks under a pack, since some packs crush low alpha and hide the ghost
-            // entirely. Particles go through the pack's own pipeline. Mobs only; runs per render frame.
-            if (entity instanceof com.predator.common.gameplay.entity.living.yautja.Yautja sparkling && sparkling.level() != null) {
+            // entirely. Particles go through the pack's own pipeline. Mobs only. This runs per render call (every
+            // frame, and again for a shadow pass), so the roll happens at most once per game tick per yautja and the
+            // spark rate does not follow the frame rate.
+            if (
+                entity instanceof com.predator.common.gameplay.entity.living.yautja.Yautja sparkling && sparkling.level() != null
+                    && firstSparkRollThisTick(sparkling)
+            ) {
                 var sparkRandom = sparkling.level().random;
 
-                if (sparkRandom.nextFloat() < 0.08F) {
+                // About 7 sparks a second (owner ruling Dec 12: easier to track under packs). One in four is a larger
+                // glowing end-rod glint so the tell reads at a distance.
+                if (sparkRandom.nextFloat() < 0.35F) {
                     sparkling.level()
                         .addParticle(
-                            net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                            sparkRandom.nextInt(4) == 0
+                                ? net.minecraft.core.particles.ParticleTypes.END_ROD
+                                : net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
                             sparkling.getRandomX(0.6),
                             sparkling.getY() + sparkRandom.nextDouble() * sparkling.getBbHeight(),
                             sparkling.getRandomZ(0.6),
@@ -199,9 +210,11 @@ public final class PredatorCloakRendering {
                     PredatorCloakRenderTypes.noOutline(PredatorSceneColor.LOCATION),
                     PredatorCloakRenderTypes.noOutline(bodyTexture),
                     bodyTexture,
-                    (float) (entity.getX() - camera.x),
-                    (float) (entity.getY() + entity.getBbHeight() * 0.5 - camera.y),
-                    (float) (entity.getZ() - camera.z)
+                    // The interpolated position the dispatcher draws the body at, so the lens stays centred on a
+                    // moving wearer between ticks.
+                    (float) (Mth.lerp(partialTicks, entity.xOld, entity.getX()) - camera.x),
+                    (float) (Mth.lerp(partialTicks, entity.yOld, entity.getY()) + entity.getBbHeight() * 0.5 - camera.y),
+                    (float) (Mth.lerp(partialTicks, entity.zOld, entity.getZ()) - camera.z)
                 );
             }
         }
@@ -211,6 +224,28 @@ public final class PredatorCloakRendering {
         // drawn behind it, so the wearer becomes a window through the lake.
         wrapDiag(entity, texture == null ? "NO_BODY_TEXTURE" : "CONCEALED");
         return texture == null ? original : new ConcealedBufferSource(original, PredatorCloakRenderTypes.noOutline(texture), texture);
+    }
+
+    /** Game tick of each cloaked yautja's last spark roll, by entity id. */
+    private static final it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap LAST_SPARK_TICK =
+        new it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap();
+
+    /** {@return true the first time this is asked for this yautja in the current game tick} Render thread only. */
+    private static boolean firstSparkRollThisTick(Entity entity) {
+        var now = entity.level().getGameTime();
+
+        if (LAST_SPARK_TICK.containsKey(entity.getId()) && LAST_SPARK_TICK.get(entity.getId()) == now) {
+            return false;
+        }
+
+        // Ids are reused and a world change empties the cloaked set, so ids no longer cloaked are dropped.
+        if (LAST_SPARK_TICK.size() > 32) {
+            var cloaked = PredatorCloakClientState.cloakedIds();
+            LAST_SPARK_TICK.keySet().removeIf((it.unimi.dsi.fastutil.ints.IntPredicate) id -> !cloaked.contains(id));
+        }
+
+        LAST_SPARK_TICK.put(entity.getId(), now);
+        return true;
     }
 
     /**
@@ -233,30 +268,54 @@ public final class PredatorCloakRendering {
         }
     }
 
-    /**
-     * Armour variant of {@link #wrap}. Keeps the armour's own render type and only drives its alpha down: armour UVs
-     * are mapped to its own texture, so substituting the wearer's skin comes out as magenta blocks.
-     */
     private static long armourDiagWindowStart;
 
     private static int armourDiagCalls;
 
+    /** Armour-model calls that go through the real consumers per wearer before concealing: a full set, one frame. */
+    private static final int ARMOUR_WARMUP_CALLS = 4;
+
+    /** Above this many tracked wearers the map is simply restarted; it only costs those wearers one more frame. */
+    private static final int ARMOUR_WARMUP_MAX_TRACKED = 4096;
+
+    /** Armour-model calls seen per wearer id, for the level they were counted in. Render thread only. */
+    private static final it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap ARMOUR_WARMUP = new it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap();
+
+    private static java.lang.ref.WeakReference<net.minecraft.world.level.Level> armourWarmupLevel = new java.lang.ref.WeakReference<>(null);
+
+    /**
+     * Counts this armour call for the wearer; true once its first armour renders have gone through the real consumers.
+     */
+    private static boolean armourWarmedUp(Entity entity) {
+        var level = entity.level();
+
+        // A new level (login, dimension change) starts every wearer over, as the old 100-tick session grace did.
+        if (armourWarmupLevel.get() != level || ARMOUR_WARMUP.size() > ARMOUR_WARMUP_MAX_TRACKED) {
+            ARMOUR_WARMUP.clear();
+            armourWarmupLevel = new java.lang.ref.WeakReference<>(level);
+        }
+
+        var seen = ARMOUR_WARMUP.get(entity.getId());
+
+        if (seen >= ARMOUR_WARMUP_CALLS) {
+            return true;
+        }
+
+        ARMOUR_WARMUP.put(entity.getId(), seen + 1);
+        return false;
+    }
+
+    /**
+     * Armour variant of {@link #wrap}. Keeps the armour's own render type and only drives its alpha down: armour UVs
+     * are mapped to its own texture, so substituting the wearer's skin comes out as magenta blocks.
+     */
     public static MultiBufferSource wrapArmour(MultiBufferSource original, Entity entity) {
         // Diagnostic: armour-model calls per second. Four worn pieces should mean four calls per frame.
         if (CLOAK_DIAG) {
             armourDiagCalls++;
             var now = System.currentTimeMillis();
             if (now - armourDiagWindowStart >= 1000L) {
-                var visionGateOpen = false;
-                var gateCam = Minecraft.getInstance().options.getCameraType();
-                if (
-                    com.predator.client.vision.PredatorVisionAccessor
-                        .currentVisionMode()
-                        .classifiesEntities()
-                        && gateCam != null && gateCam.isFirstPerson()
-                ) {
-                    visionGateOpen = true;
-                }
+                var visionGateOpen = com.predator.client.vision.PredatorVisionAccessor.isAnyVisionActive();
                 var branch = "ORIGINAL";
                 if (visionGateOpen) {
                     branch = "VISION_GATE";
@@ -276,27 +335,16 @@ public final class PredatorCloakRendering {
             }
         }
 
-        // Inert for each wearer's first 100 ticks (5 s): concealing armour during its first renders after a
-        // cloaked login left it invisible for the whole session.
-        if (entity.tickCount < 100) {
+        // Each wearer's first armour renders in this level go through the real consumers: concealing armour on its
+        // very first renders after a cloaked login left it invisible for the whole session. Counted per wearer, not
+        // by entity age, so a cloaked wearer walking into view is hidden from its second frame instead of showing
+        // its armour for 5 seconds.
+        if (!armourWarmedUp(entity)) {
             return original;
         }
 
-        // Same 100-tick grace for the local player's session, so the first armour renders always use real consumers.
-        var localPlayer = Minecraft.getInstance().player;
-
-        if (localPlayer != null && localPlayer.tickCount < 100) {
-            return original;
-        }
-
-        // Same sensor bypass as wrap(): thermal or EM vision in first person shows armour normally.
-        var cloakGateCamera = Minecraft.getInstance().options.getCameraType();
-        if (
-            com.predator.client.vision.PredatorVisionAccessor
-                .currentVisionMode()
-                .classifiesEntities()
-                && cloakGateCamera != null && cloakGateCamera.isFirstPerson()
-        ) {
+        // Same sensor bypass as wrap(): thermal or EM vision seen through the mask shows armour normally.
+        if (com.predator.client.vision.PredatorVisionAccessor.isAnyVisionActive()) {
             return original;
         }
 
@@ -799,8 +847,9 @@ public final class PredatorCloakRendering {
     private static long lastFlushDiagMillis;
 
     /**
-     * Set while a held item is being drawn, so the cloak leaves it alone; the wrap covers the whole entity render and
-     * would otherwise put the body's effect on the item. Render thread only.
+     * Set while YautjaItemLayer draws a held item. The cloak buffers do NOT exempt held items: by the owner's ruling a
+     * cloaked wearer's weapon is cloaked with the body (no floating sword). Only an entity drawn from inside a
+     * held-item draw (see wrap) skips the cloak. Render thread only.
      */
     private static boolean renderingHeldItem;
 
@@ -810,11 +859,6 @@ public final class PredatorCloakRendering {
 
     public static void endHeldItem() {
         renderingHeldItem = false;
-    }
-
-    /** {@return whether the cloak should leave the current draw alone} */
-    public static boolean isRenderingHeldItem() {
-        return renderingHeldItem;
     }
 
     public static Entity currentEntity() {
@@ -838,7 +882,9 @@ public final class PredatorCloakRendering {
         // Scroll the shell so the arcing crawls over the body instead of sitting still.
         var minecraft = Minecraft.getInstance();
         var level = minecraft.level;
-        var time = level == null ? 0.0F : (float) level.getGameTime() + minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+        // Wrapped to the 100-tick scroll period first: a float of the raw game time loses the partial tick on old
+        // worlds.
+        var time = level == null ? 0.0F : (float) (level.getGameTime() % 100L) + minecraft.getTimer().getGameTimeDeltaPartialTick(false);
         var scroll = time * 0.01F % 1.0F;
         return RenderType.energySwirl(ENERGY_SWIRL_TEXTURE, scroll, scroll);
     }
@@ -888,7 +934,8 @@ public final class PredatorCloakRendering {
         public VertexConsumer getBuffer(RenderType renderType) {
             var normal = delegate.getBuffer(renderType);
 
-            // The shadow draws normally while shorting out but must never get the swirl chained onto it.
+            // The shadow draws normally while shorting out and never gets the swirl chained on. The held weapon is part
+            // of the wearer (owner's ruling): it shorts out with the body.
             if (
                 renderType == SHADOW_RENDER_TYPE || !isEntityModelPass(renderType)
                     || !PredatorSceneColor.isRenderingLevel()
@@ -1208,7 +1255,10 @@ public final class PredatorCloakRendering {
         }
     }
 
-    /** The shader-pack ghost: one draw of the body through vanilla entityTranslucent, everything else dropped. */
+    /**
+     * The shader-pack ghost: one draw of the body through vanilla entityTranslucent; the held weapon and everything
+     * else is dropped.
+     */
     private record PackGhostBufferSource(
         MultiBufferSource delegate,
         ResourceLocation bodyTexture

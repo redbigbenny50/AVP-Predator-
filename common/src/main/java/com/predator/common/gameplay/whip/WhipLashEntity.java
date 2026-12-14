@@ -78,7 +78,7 @@ public class WhipLashEntity extends Entity {
             return;
         }
 
-        var origin = WhipCord.handOrigin(owner, 1.0F);
+        var origin = WhipCord.openHandOrigin(owner);
         var direction = owner.getViewVector(1.0F);
         var side = direction.cross(new Vec3(0.0D, 1.0D, 0.0D)).normalize();
 
@@ -89,11 +89,29 @@ public class WhipLashEntity extends Entity {
         }
     }
 
-    /** Walks the cord and damages whatever it touches, once each. */
+    /**
+     * Walks the cord from the hand out and damages whatever it touches, once each. The cord stops at the first block in
+     * its way (checked segment by segment from the owner's eyes, like the chem thrower's open-line check), and a mob is
+     * only hit if nothing solid stands between the cord and it, so the lash never hits through a wall, door or floor.
+     */
     private void sampleHits(LivingEntity owner, Vec3 origin, Vec3 direction, Vec3 side, float progress) {
-        for (var i = 1; i <= WhipCord.SEGMENTS; i++) {
+        var previous = owner.getEyePosition();
+
+        for (var i = 0; i <= WhipCord.SEGMENTS; i++) {
             var along = i / (double) WhipCord.SEGMENTS;
             var point = WhipCord.pointAt(origin, direction, side, progress, along);
+
+            if (blocked(owner, previous, point)) {
+                return;
+            }
+
+            previous = point;
+
+            if (i == 0) {
+                // The hand itself: only checks the eyes-to-hand leg, as before nothing is struck at the grip.
+                continue;
+            }
+
             var box = net.minecraft.world.phys.AABB.ofSize(
                 point,
                 WhipTuning.LASH_HIT_RADIUS * 2,
@@ -102,13 +120,44 @@ public class WhipLashEntity extends Entity {
             );
 
             for (var victim : level().getEntitiesOfClass(LivingEntity.class, box)) {
-                if (victim == owner || !victim.isAlive() || !alreadyHit.add(victim.getId())) {
+                if (victim == owner || !victim.isAlive() || alreadyHit.contains(victim.getId())) {
                     continue;
                 }
+
+                // Clamped into the mob's box: the nearest part of it to the cord must be in the open from here.
+                var bounds = victim.getBoundingBox();
+                var nearest = new Vec3(
+                    net.minecraft.util.Mth.clamp(point.x, bounds.minX, bounds.maxX),
+                    net.minecraft.util.Mth.clamp(point.y, bounds.minY, bounds.maxY),
+                    net.minecraft.util.Mth.clamp(point.z, bounds.minZ, bounds.maxZ)
+                );
+
+                if (blocked(owner, point, nearest)) {
+                    continue;
+                }
+
+                alreadyHit.add(victim.getId());
 
                 hit(owner, victim, (float) along);
             }
         }
+    }
+
+    /** {@return whether a solid block stands on the straight line between the two points} */
+    private boolean blocked(LivingEntity owner, Vec3 from, Vec3 to) {
+        if (from.distanceToSqr(to) < 1.0E-6D) {
+            return false;
+        }
+
+        return level().clip(
+            new net.minecraft.world.level.ClipContext(
+                from,
+                to,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE,
+                owner
+            )
+        ).getType() != net.minecraft.world.phys.HitResult.Type.MISS;
     }
 
     /**
@@ -126,9 +175,37 @@ public class WhipLashEntity extends Entity {
             EnchantmentHelper.doPostAttackEffectsWithItemSource(serverLevel, victim, source, weapon);
         }
 
-        victim.hurt(source, damage);
+        if (victim.hurt(source, damage) && level() instanceof ServerLevel) {
+            wearEdge(owner);
+        }
+
         sparks(victim.position().add(0.0D, victim.getBbHeight() * 0.5D, 0.0D), 8);
         level().playSound(null, victim.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.7F, 1.3F);
+    }
+
+    /**
+     * A lash hit gets the Metalsmith's edge bonus, so it wears the edge too. The lash holds a copy of the whip, so the
+     * wear goes on the whip still in the owner's hand, and the copy is refreshed so the rest of this lash matches it.
+     */
+    private void wearEdge(LivingEntity owner) {
+        var edge = com.predator.common.gameplay.workstation.sharpen.Sharpening.edgeOf(weapon);
+
+        if (edge == null) {
+            return;
+        }
+
+        // Matched on item and edge only: the swing takes a point of durability after this copy was made.
+        for (var hand : net.minecraft.world.InteractionHand.values()) {
+            var held = owner.getItemInHand(hand);
+
+            if (held.is(weapon.getItem()) && edge.equals(com.predator.common.gameplay.workstation.sharpen.Sharpening.edgeOf(held))) {
+                com.predator.common.gameplay.workstation.sharpen.Sharpening.onHit(held);
+                weapon = held.copy();
+                return;
+            }
+        }
+
+        com.predator.common.gameplay.workstation.sharpen.Sharpening.onHit(weapon);
     }
 
     /** The crack at full extension: the sound and a burst of sparks, both at the tip rather than the player. */

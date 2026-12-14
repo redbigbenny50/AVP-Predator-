@@ -105,7 +105,7 @@ public class YautjaAmbushGoal extends Goal {
     }
 
     private void tickIdle(ServerLevel level, LivingEntity target) {
-        if (yautja.hasLineOfSight(target)) {
+        if (yautja.getSensing().hasLineOfSight(target)) {
             hiddenTicks = 0;
 
             return;
@@ -171,7 +171,7 @@ public class YautjaAmbushGoal extends Goal {
 
     private void tickWatching(LivingEntity target) {
         // It came out (or time ran out): the ambush is over and the fight resumes.
-        if (yautja.tickCount > phaseEndTick || yautja.hasLineOfSight(target)) {
+        if (yautja.tickCount > phaseEndTick || yautja.getSensing().hasLineOfSight(target)) {
             reset();
 
             return;

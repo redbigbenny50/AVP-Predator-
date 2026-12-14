@@ -79,7 +79,7 @@ public class YautjaThrowGoal extends Goal {
 
                 var inHand = yautja.getMainHandItem();
 
-                if (mark != null && mark.isAlive() && yautja.hasLineOfSight(mark)) {
+                if (mark != null && mark.isAlive() && yautja.getSensing().hasLineOfSight(mark)) {
                     if (releasingDisc && inHand.is(PredatorItems.SMART_DISC.get())) {
                         ItemGoalUtil.shootSmartDisc(yautja);
                     } else if (!releasingDisc && inHand.is(PredatorItems.SHURIKEN.get())) {
@@ -102,7 +102,7 @@ public class YautjaThrowGoal extends Goal {
                 || !target.isAlive()
                 || !YautjaPredicates.isValidTarget(yautja, target)
                 || yautja.distanceToSqr(target) > MAX_RANGE * MAX_RANGE
-                || !yautja.hasLineOfSight(target)
+                || !yautja.getSensing().hasLineOfSight(target)
         ) {
             return;
         }

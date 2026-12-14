@@ -198,12 +198,10 @@ public class SkinnedCorpseBlock extends BaseEntityBlock implements net.minecraft
         return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
     }
 
-    /** How far a corpse with nothing under it falls before it is given up as lost in the void. */
-    private static final int MAX_FALL = 64;
-
     /**
-     * Lying on nothing: it falls to the first ground below, contents and all. Over the void it comes apart and its
-     * contents spill where it was.
+     * Lying on nothing: it falls to the first ground below, however far, contents and all. It floats on still water and
+     * sinks through flowing water. Over the void, or into lava or another fluid, it comes apart and its contents spill
+     * where it was.
      */
     @Override
     protected void tick(
@@ -219,7 +217,7 @@ public class SkinnedCorpseBlock extends BaseEntityBlock implements net.minecraft
         BlockPos landing = null;
         var landsFloating = false;
 
-        for (var depth = 1; depth <= MAX_FALL; depth++) {
+        for (var depth = 1;; depth++) {
             var candidate = pos.below(depth);
 
             if (!level.isInWorldBounds(candidate)) {
@@ -238,7 +236,20 @@ public class SkinnedCorpseBlock extends BaseEntityBlock implements net.minecraft
                 break;
             }
 
-            if (!candidateState.canBeReplaced() || !candidateState.getFluidState().isEmpty()) {
+            if (!candidateState.canBeReplaced()) {
+                // Something solid but not a full floor (a slab, fence, chest, path, waterlogged or not): it rests on
+                // top of it rather than coming apart. Right under it already, it just stays where it is.
+                if (depth == 1) {
+                    return;
+                }
+
+                landing = candidate.above();
+                break;
+            }
+
+            // Flowing water is fallen through; lava or another mod's fluid destroys it.
+            var candidateFluid = candidateState.getFluidState();
+            if (!candidateFluid.isEmpty() && !candidateFluid.is(net.minecraft.tags.FluidTags.WATER)) {
                 break;
             }
 
@@ -255,15 +266,12 @@ public class SkinnedCorpseBlock extends BaseEntityBlock implements net.minecraft
 
         // Contents taken out first, so removing the old block spills nothing; then the new one is filled.
         var contents = corpse.takeAll();
-        // Removed-mod entries move with it too; left behind, they went with the old block.
-        var unread = corpse.takeUnread();
 
         level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(landing, landsFloating ? state.setValue(FLOATING, true).setValue(WATERLOGGED, true) : state, Block.UPDATE_ALL);
 
         if (level.getBlockEntity(landing) instanceof SkinnedCorpseBlockEntity moved) {
             var centre = net.minecraft.world.phys.Vec3.atCenterOf(landing);
-            moved.keepUnread(unread);
 
             for (var leftover : moved.fill(contents)) {
                 Containers.dropItemStack(level, centre.x, centre.y, centre.z, leftover);

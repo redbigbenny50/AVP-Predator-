@@ -102,10 +102,15 @@ public final class WhipCordRenderer {
     public static Vec3 handAnchor(LivingEntity owner, float partialTick) {
         var minecraft = Minecraft.getInstance();
 
-        if (owner == minecraft.player && minecraft.options.getCameraType().isFirstPerson()) {
+        // Only while viewing from the player's own eyes: looking through another entity (a sentry turret camera)
+        // draws the body in third person, so the cord must leave its drawn hand.
+        if (
+            owner == minecraft.player
+                && minecraft.getCameraEntity() == owner
+                && minecraft.options.getCameraType().isFirstPerson()
+        ) {
             // Built from the player's own axes, not vanilla's yRot/xRot on a world vector, which moves the root
-            // differently
-            // depending on which way the player faces.
+            // differently depending on which way the player faces.
             var look = owner.getViewVector(partialTick);
             var right = look.cross(new Vec3(0.0D, 1.0D, 0.0D));
 
@@ -160,11 +165,24 @@ public final class WhipCordRenderer {
         int packedLight,
         float flare
     ) {
+        draw(poseStack, buffers, origin, points, packedLight, flare, CORD_TEXTURE);
+    }
+
+    /** The same, with another texture laid along it (the grapple's chain). */
+    public static void draw(
+        PoseStack poseStack,
+        MultiBufferSource buffers,
+        Vec3 origin,
+        Vec3[] points,
+        int packedLight,
+        float flare,
+        net.minecraft.resources.ResourceLocation texture
+    ) {
         if (points.length < 2) {
             return;
         }
 
-        var vertices = buffers.getBuffer(RenderType.entityCutoutNoCull(CORD_TEXTURE));
+        var vertices = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
         var pose = poseStack.last();
 
         for (var i = 0; i < points.length - 1; i++) {

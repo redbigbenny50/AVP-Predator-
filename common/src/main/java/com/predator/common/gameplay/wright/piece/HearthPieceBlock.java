@@ -49,9 +49,13 @@ public class HearthPieceBlock extends WrightPieceBlock implements EntityBlock {
         @NotNull BlockState state,
         @NotNull BlockEntityType<T> type
     ) {
-        // Server only; the tick itself returns at once when nothing is on the hearth.
-        return level.isClientSide || type != PredatorBlockEntityTypes.HEARTH.get()
-            ? null
+        // The server cooks; the client only turns the spit (see clientTick).
+        if (type != PredatorBlockEntityTypes.HEARTH.get()) {
+            return null;
+        }
+
+        return level.isClientSide
+            ? (BlockEntityTicker<T>) (BlockEntityTicker<HearthBlockEntity>) HearthBlockEntity::clientTick
             : (BlockEntityTicker<T>) (BlockEntityTicker<HearthBlockEntity>) HearthBlockEntity::serverTick;
     }
 
@@ -91,7 +95,8 @@ public class HearthPieceBlock extends WrightPieceBlock implements EntityBlock {
         @NotNull BlockState newState,
         boolean movedByPiston
     ) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof HearthBlockEntity hearth) {
+        // Not on a move (a Sable ship): what the hearth holds travels with the block entity's data.
+        if (!state.is(newState.getBlock()) && !movedByPiston && level.getBlockEntity(pos) instanceof HearthBlockEntity hearth) {
             hearth.dropAll(level, pos);
         }
 

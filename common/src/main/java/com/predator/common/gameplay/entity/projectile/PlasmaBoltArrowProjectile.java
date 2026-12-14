@@ -96,8 +96,15 @@ public class PlasmaBoltArrowProjectile extends AbstractArrow {
 
     @Override
     protected void onHitEntity(@NotNull EntityHitResult result) {
+        // The hit runs before vanilla moves the arrow and an entity hit's location is only the mob's feet, so the burst
+        // is placed where the flight met the mob. Worked out first: a refused hit reverses the arrow's velocity.
+        var struck = result.getEntity();
+        var from = position();
+        var at = struck.getBoundingBox().inflate(0.3D).clip(from, from.add(getDeltaMovement())).orElse(struck.getBoundingBox().getCenter());
+
         // A true BASE_DAMAGE before tier scaling; see hitFlat.
         hitFlat(result);
+        setPos(at);
         burst();
     }
 
@@ -127,12 +134,11 @@ public class PlasmaBoltArrowProjectile extends AbstractArrow {
      */
     @Override
     protected void onHitBlock(@NotNull BlockHitResult result) {
-        // A yautja's bolt burns leaves only where mobs may grief (mobGriefing); otherwise they stop it.
+        // Only where the shooter may break the leaves, as with the plasma caster's bolt; otherwise they stop it.
         if (
             !level().isClientSide
                 && level().getBlockState(result.getBlockPos()).is(BlockTags.LEAVES)
-                && (getOwner() instanceof net.minecraft.world.entity.player.Player
-                    || level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING))
+                && PlasmaBoltProjectile.mayBurnLeaves(level(), getOwner(), result.getBlockPos())
         ) {
             level().destroyBlock(result.getBlockPos(), false);
             spawnBurstParticles(Vec3.atCenterOf(result.getBlockPos()), 4);

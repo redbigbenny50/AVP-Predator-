@@ -246,6 +246,7 @@ public final class HuntChallenges {
         var pay = payout(choice);
         var honor = honorLedger.entry(player.getUUID()).honor() + pay;
         honorLedger.setHonor(player.getUUID(), honor, com.predator.common.config.YautjaHonorConfig.unlockThreshold());
+        YautjaHonor.awardWorthyIfDue(player);
         say(player, "Challenge won. Your stake returns as " + pay + " honor.", ChatFormatting.GOLD);
         HuntLedger.get(player.server).countChallengeWon(entry);
 
@@ -253,6 +254,33 @@ public final class HuntChallenges {
             ClanReputation.spread(player, YautjaClan.JUNGLE, CHAMPION_WIN_REP, "champion defeated");
         } else {
             com.predator.common.gameplay.clan.ClanRepEvents.onHuntWon(player, HunterLadder.rungOf(CHOICES.get(choice).tier()));
+        }
+    }
+
+    /**
+     * The challenge ended with no winner: its Hunter died to something else, or hunts were switched off or the player
+     * exempted. The stake goes back, with a word if they are online. Call before the hunt is ended (that clears it).
+     */
+    static void refundUnfinished(net.minecraft.server.MinecraftServer server, java.util.UUID playerId, HuntLedger.Entry entry, String why) {
+        var stake = entry.challengeStake;
+
+        if (stake <= 0) {
+            return;
+        }
+
+        var honorLedger = HonorLedger.get(server);
+        honorLedger.setHonor(
+            playerId,
+            honorLedger.entry(playerId).honor() + stake,
+            com.predator.common.config.YautjaHonorConfig.unlockThreshold()
+        );
+        entry.challengeStake = 0;
+
+        var player = server.getPlayerList().getPlayer(playerId);
+
+        if (player != null) {
+            YautjaHonor.awardWorthyIfDue(player);
+            say(player, why + " Your stake of " + stake + " honor is returned.", ChatFormatting.GRAY);
         }
     }
 
@@ -325,6 +353,7 @@ public final class HuntChallenges {
                 honorLedger.entry(player.getUUID()).honor() + stake,
                 com.predator.common.config.YautjaHonorConfig.unlockThreshold()
             );
+            YautjaHonor.awardWorthyIfDue(player);
         }
 
         // Through the normal withdraw, so the Hunter (and any squad) leaves and the ledger ends cleanly.

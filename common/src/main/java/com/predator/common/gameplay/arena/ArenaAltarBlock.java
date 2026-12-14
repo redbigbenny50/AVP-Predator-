@@ -62,6 +62,16 @@ public class ArenaAltarBlock extends HorizontalDirectionalBlock implements Entit
         builder.add(FACING, PART, STAGE);
     }
 
+    /** A mirror swaps left and right, so the side parts swap too; the centre, which holds the block entity, stays. */
+    @Override
+    protected @NotNull BlockState mirror(@NotNull BlockState state, @NotNull net.minecraft.world.level.block.Mirror mirror) {
+        if (mirror == net.minecraft.world.level.block.Mirror.NONE) {
+            return state;
+        }
+
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING))).setValue(PART, LEFT - state.getValue(PART));
+    }
+
     /** {@return the position of {@code part} for an altar whose centre is {@code center}} */
     public static BlockPos partPos(BlockPos center, Direction facing, int part) {
         return center.relative(facing.getClockWise(), part - CENTER);
@@ -222,7 +232,9 @@ public class ArenaAltarBlock extends HorizontalDirectionalBlock implements Entit
             // A part other than the origin removed by anything but a player's hand (an explosion, hive carving, a
             // command, another mod) drops the piece from its origin here; the origin then went silently and the piece
             // was lost. The hand path drops it in playerWillDestroy and clears the origin first.
-            if (state.getValue(PART) != CENTER && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            // Not on a move (a Sable ship carries every part, data included): no drop and no clearing, or the altar
+            // would be duplicated. Pistons cannot push the altar.
+            if (!movedByPiston && state.getValue(PART) != CENTER && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
                 var dropFrom = level.getBlockState(center);
 
                 if (dropFrom.is(this)) {
@@ -230,7 +242,7 @@ public class ArenaAltarBlock extends HorizontalDirectionalBlock implements Entit
                 }
             }
 
-            for (int part = RIGHT; part <= LEFT; part++) {
+            for (int part = RIGHT; part <= LEFT && !movedByPiston; part++) {
                 var other = partPos(center, state.getValue(FACING), part);
 
                 if (!other.equals(pos) && level.getBlockState(other).is(this)) {

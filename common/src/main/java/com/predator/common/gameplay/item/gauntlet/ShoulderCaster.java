@@ -280,7 +280,12 @@ public final class ShoulderCaster {
         var contents = new GauntletContents(gauntlet);
         var caster = contents.getItem(slot);
 
-        if (!(caster.getItem() instanceof HandCasterItem)) {
+        // Re-checked as press() checks them: a caster swapped into the slot mid-charge must still have a shot and be
+        // off cooldown, or an empty one would fire anyway.
+        if (
+            !(caster.getItem() instanceof HandCasterItem) || !player.isAlive() || HandCasterItem.shots(caster) <= 0
+                || player.getCooldowns().isOnCooldown(caster.getItem())
+        ) {
             return;
         }
 
@@ -290,7 +295,7 @@ public final class ShoulderCaster {
             return;
         }
 
-        var muzzle = muzzle(player);
+        var muzzle = HandCasterItem.unobstructedMuzzle(level, player, muzzle(player));
         var target = lockedTarget(player);
         var aim = target != null ? target.getBoundingBox().getCenter() : HandCasterItem.aimPoint(player);
         var power = Math.min(1.0F, (float) held / HandCasterItem.chargeTicks(caster, player));
@@ -616,7 +621,8 @@ public final class ShoulderCaster {
     }
 
     /**
-     * Forgets a player. Nothing calls this yet; a new login is detected by its entity id instead.
+     * Forgets a player. Called on logout (Predator's entity-remove hook); a new login is also detected by its entity
+     * id.
      *
      * @param player the player
      */
@@ -635,12 +641,29 @@ public final class ShoulderCaster {
         THREATS.clear();
     }
 
+    /**
+     * Registered against {@code onPlayerStartTrackingEntity}. Sends a player's charge and target to someone who comes
+     * into range, so a watcher who left mid-charge and missed the release does not keep the old charge and laser.
+     */
+    public static void onStartTracking(net.minecraft.world.entity.Entity tracked, Player observer) {
+        if (!(observer instanceof ServerPlayer serverObserver) || !(tracked instanceof Player player)) {
+            return;
+        }
+
+        Predator.MOD.networking().sendToClient(serverObserver, payloadFor(player));
+    }
+
     /** Tells everyone tracking the shooter, the shooter included, its charge and target. */
     private static void broadcast(Player player) {
         if (player.level().isClientSide) {
             return;
         }
 
+        Predator.MOD.networking().sendToAllClientsTrackingEntity(player, payloadFor(player));
+    }
+
+    /** The shooter's current charge and target, as sent to clients. */
+    private static S2CShoulderCasterPayload payloadFor(Player player) {
         var charge = CHARGING.get(player.getUUID());
         var target = TARGETS.get(player.getUUID());
         var chargeTicks = HandCasterItem.CHARGE_TICKS;
@@ -650,16 +673,12 @@ public final class ShoulderCaster {
             chargeTicks = HandCasterItem.chargeTicks(caster, player);
         }
 
-        Predator.MOD.networking()
-            .sendToAllClientsTrackingEntity(
-                player,
-                new S2CShoulderCasterPayload(
-                    player.getId(),
-                    charge != null,
-                    chargeTicks,
-                    target != null ? target.entityId() : -1,
-                    target != null && target.locked()
-                )
-            );
+        return new S2CShoulderCasterPayload(
+            player.getId(),
+            charge != null,
+            chargeTicks,
+            target != null ? target.entityId() : -1,
+            target != null && target.locked()
+        );
     }
 }

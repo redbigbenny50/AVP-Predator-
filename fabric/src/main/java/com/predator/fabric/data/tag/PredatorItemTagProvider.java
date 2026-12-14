@@ -50,8 +50,9 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
         addCasterWorthyWeapons();
         addTauntWorthyWeapons();
 
-        // Built from strings, not gated on AVPHuman.MOD.isLoaded(): optional mods are not on the datagen classpath, so
-        // a gate is always false there. addOptionalTag resolves to nothing without avp_human. Includes tridents, maces,
+        // Built from strings, not gated on AVPHuman.MOD.isLoaded(): a mod left off the datagen classpath makes such a
+        // gate read false and silently drops the tag. addOptionalTag resolves to nothing without avp_human. Includes
+        // tridents, maces,
         // vanilla's weapon enchantability tags (so modded weapons count) and the shared "c" weapon tags.
         getOrCreateTagBuilder(PredatorItemTags.HOSTILE_WEAPONS)
             // The enchantability tags are optional entries: datagen refuses a required reference to a tag that only
@@ -301,8 +302,8 @@ public class PredatorItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
     /**
      * {@return an id in another mod's namespace, built from strings, for tag and item ids} No class from that mod may
-     * be touched: sibling mods are compile-only, and a class reference would throw at generation time and silently drop
-     * the whole provider.
+     * be touched: a sibling that is not on the datagen classpath (avp_alien and avp_human are today, see
+     * fabric/build.gradle) would make a class reference throw at generation time and silently drop the whole provider.
      */
     private static ResourceLocation siblingId(String namespace, String path) {
         return ResourceLocation.fromNamespaceAndPath(namespace, path);

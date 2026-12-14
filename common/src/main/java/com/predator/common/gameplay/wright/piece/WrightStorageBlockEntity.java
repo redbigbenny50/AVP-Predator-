@@ -20,9 +20,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The inside of a storage piece (27 slots, or 9 for the Lapis Inlaid Box), on the origin block only; opens vanilla's
- * chest screen and works with hoppers. It counts openers like a vanilla chest ({@link ContainerOpenersCounter}) so the
- * sarcophagus lid can slide: the count goes to clients as a block event driving {@link #lidOpenness}.
+ * The inside of a storage piece, on the origin block only. Its size comes from the piece's spec (9 or 27 slots; 9 or
+ * fewer opens vanilla's one-row chest screen, otherwise the three-row one), and it works with hoppers. It counts
+ * openers like a vanilla chest ({@link ContainerOpenersCounter}) so the sarcophagus lid can slide: the count goes to
+ * clients as a block event driving {@link #lidOpenness}.
  */
 public class WrightStorageBlockEntity extends RandomizableContainerBlockEntity {
 
@@ -99,14 +100,11 @@ public class WrightStorageBlockEntity extends RandomizableContainerBlockEntity {
 
     @Override
     protected @NotNull AbstractContainerMenu createMenu(int containerId, @NotNull Inventory inventory) {
-        // Vanilla's own chest screens: one row for the 9-slot box, three for the 27-slot chest.
+        // Vanilla's own chest screens: one row for 9-slot pieces, three for 27-slot ones.
         return items.size() <= 9
             ? new ChestMenu(MenuType.GENERIC_9x1, containerId, inventory, this, 1)
             : ChestMenu.threeRows(containerId, inventory, this);
     }
-
-    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
-    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
 
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
@@ -114,7 +112,7 @@ public class WrightStorageBlockEntity extends RandomizableContainerBlockEntity {
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
 
         if (!tryLoadLootTable(tag)) {
-            com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, items, registries, itemsUnread);
+            net.minecraft.world.ContainerHelper.loadAllItems(tag, items, registries);
         }
     }
 
@@ -123,7 +121,7 @@ public class WrightStorageBlockEntity extends RandomizableContainerBlockEntity {
         super.saveAdditional(tag, registries);
 
         if (!trySaveLootTable(tag)) {
-            com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, items, true, registries, itemsUnread);
+            net.minecraft.world.ContainerHelper.saveAllItems(tag, items, true, registries);
         }
     }
 

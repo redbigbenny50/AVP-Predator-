@@ -74,7 +74,7 @@ public class YautjaSpearThrowGoal extends Goal {
             if (yautja.tickCount >= releaseAtTick) {
                 releaseAtTick = -1;
 
-                if (mark != null && mark.isAlive() && yautja.hasLineOfSight(mark)) {
+                if (mark != null && mark.isAlive() && yautja.getSensing().hasLineOfSight(mark)) {
                     release(mark);
                 }
             }
@@ -99,7 +99,7 @@ public class YautjaSpearThrowGoal extends Goal {
             target == null
                 || !target.isAlive()
                 || !YautjaPredicates.isValidTarget(yautja, target)
-                || !yautja.hasLineOfSight(target)
+                || !yautja.getSensing().hasLineOfSight(target)
         ) {
             return;
         }

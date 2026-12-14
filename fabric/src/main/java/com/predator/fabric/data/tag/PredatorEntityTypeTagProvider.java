@@ -142,8 +142,9 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
             .add(com.predator.common.registry.init.PredatorEntityTypes.WORSHIPPER.get())
             .add(com.predator.common.registry.init.PredatorEntityTypes.WORSHIPPER_WARRIOR.get());
 
-        // Cross-mod tags, never gated on isLoaded(): siblings are compile-only at datagen, so the check reads false.
-        // Tags are named by string, so nothing from a sibling has to load.
+        // Cross-mod tags, named by string and never gated on isLoaded(). avp_alien and avp_human are on the datagen
+        // runtime classpath now (fabric/build.gradle), but a sibling left compile-only once made such a gate read false
+        // and dropped the tags, so nothing here depends on a sibling being loaded.
         addRadiationResistant();
         addHatedByXenomorphs();
         addHosts();
@@ -314,8 +315,10 @@ public class PredatorEntityTypeTagProvider extends FabricTagProvider.EntityTypeT
     }
 
     /**
-     * Thermal heat tiers, by biology rather than hostility: an illager is as warm as a villager, a zombie is cold. The
-     * undead, arthropods, golems, slimes and xenomorphs are left out on purpose and show on EM instead.
+     * Thermal heat tiers, by biology rather than hostility: an illager is as warm as a villager, a zombie is cold.
+     * Arthropods, the other end beings, the warden and xenomorphs are left out and show on EM only; guardians and the
+     * Ender Dragon are in a tier AND on EM, so they show in both visions. The undead, golems and slimes are in no tier
+     * and not on EM either, so they are background in both visions (owner ruling).
      */
     private void addHeatTiers() {
         getOrCreateTagBuilder(PredatorEntityTypeTags.HEAT_WARM_BLOODED_LARGE)

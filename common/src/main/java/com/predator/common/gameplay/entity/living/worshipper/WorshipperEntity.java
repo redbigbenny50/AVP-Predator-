@@ -193,6 +193,9 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
     // client
     private byte lastDispatchedAttack;
 
+    /** Client: whether the attack counter has been seen once (see the dispatch). */
+    private boolean attackSequenceSeen;
+
     private final WorshipperAnimationDispatcher animationDispatcher = new WorshipperAnimationDispatcher(this);
 
     public WorshipperEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
@@ -400,6 +403,7 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
             if (--jobScanCooldown <= 0) {
                 jobScanCooldown = 80 + getRandom().nextInt(40);
                 updateJob(serverLevel);
+                warmTrackerMap(serverLevel);
             }
 
             // The bed search walks a large box, so it runs rarely and only while bedless; with a bed it re-checks one
@@ -426,6 +430,24 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
 
         if (level() instanceof ServerLevel serverLevel) {
             updatePersistentAnger(serverLevel, true);
+        }
+    }
+
+    /**
+     * The Tracker's temple map searches up to 100 chunks for a temple. A Tracker one level short of the map (or one
+     * whose saved offers will be rebuilt on the next click) does that search now, while a player is near, so the trade
+     * click that unlocks the map does not stall the server.
+     */
+    private void warmTrackerMap(ServerLevel level) {
+        if (getJob() != WorshipperJob.TRACKER) {
+            return;
+        }
+
+        var tradeLevel = getVillagerLevel();
+        var mapSoon = tradeLevel == 2 || tradeLevel >= 3 && offers == null;
+
+        if (mapSoon && level.getNearestPlayer(this, 16.0D) != null) {
+            WorshipperTrades.warmTempleCache(level, blockPosition());
         }
     }
 
@@ -866,16 +888,16 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
         super.addPassenger(passenger);
     }
 
-    /**
-     * A facehugger from either mod: avp_alien's (its {@code parasites} tag) or Gigeresque's (its facehugger entity
-     * types, matched by id so nothing from Gigeresque is loaded). Gigeresque's huggers reach a face by riding it, so
-     * the mask takes their first hug here too.
-     */
     /** From the startRiding hook: a facehugger latching on - the mask takes it if there is one. */
     public boolean tryBlockHug(Entity rider) {
         return isFacehugger(rider) && blockHug(rider);
     }
 
+    /**
+     * A facehugger from either mod: avp_alien's (its {@code parasites} tag) or Gigeresque's (its facehugger entity
+     * types, matched by id so nothing from Gigeresque is loaded). Gigeresque's huggers reach a face by riding it, so
+     * the mask takes their first hug here too.
+     */
     private static boolean isFacehugger(Entity entity) {
         if (entity.getType().is(PARASITES)) {
             return true;
@@ -1099,8 +1121,14 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
         var stamped = entityData.get(DATA_ATTACK);
         if (stamped != lastDispatchedAttack) {
             lastDispatchedAttack = stamped;
-            animationDispatcher.attack(stamped & 0x7);
+
+            // First sight (walking into range, relogging): the stamp is an old swing, not a new one.
+            if (attackSequenceSeen) {
+                animationDispatcher.attack(stamped & 0x7);
+            }
         }
+
+        attackSequenceSeen = true;
     }
 
     // ------------------------------------------------------------------------------------------------ trading
@@ -1118,6 +1146,13 @@ public class WorshipperEntity extends PathfinderMob implements Merchant, Neutral
         }
 
         if (!(player instanceof ServerPlayer serverPlayer) || getOffers().isEmpty()) {
+            return InteractionResult.CONSUME;
+        }
+
+        // No trading during an arena fight: arena-only copies would pass as payment. Refused before the menu opens, as
+        // closing it afterwards would leave this worshipper bound to the player (the trading player is set after).
+        if (com.predator.common.gameplay.arena.ArenaContainers.guarded(serverPlayer)) {
+            com.predator.common.gameplay.arena.ArenaContainers.tellNoTrading(serverPlayer);
             return InteractionResult.CONSUME;
         }
 

@@ -96,7 +96,10 @@ public class WhipItem extends Item {
         }
     }
 
-    /** {@return whether the cord is out, for the model predicate that swaps to the empty-handle sprite} */
+    /**
+     * {@return whether the cord is out, for the model predicate that swaps to the empty-handle sprite} Client side this
+     * asks the hooks the client can see, so it works for every player on a dedicated server.
+     */
     public static boolean isExtended(ItemStack stack, @NotNull LivingEntity holder) {
         return holder instanceof Player player && WhipGrapple.hookOf(player) != null;
     }

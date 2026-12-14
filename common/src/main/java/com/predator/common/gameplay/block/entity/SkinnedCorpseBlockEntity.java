@@ -160,27 +160,7 @@ public class SkinnedCorpseBlockEntity extends BaseContainerBlockEntity {
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt(SIZE_TAG, items.size());
-        com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, items, true, registries, itemsUnread);
-    }
-
-    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
-    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
-
-    /** Hands over the kept removed-mod entries (cleared here), for a corpse that falls to a new spot. */
-    public net.minecraft.nbt.ListTag takeUnread() {
-        var taken = itemsUnread.copy();
-        itemsUnread.clear();
-        setChanged();
-        return taken;
-    }
-
-    /** Takes kept removed-mod entries from the corpse this one fell from. */
-    public void keepUnread(net.minecraft.nbt.ListTag unread) {
-        for (var entry : unread) {
-            itemsUnread.add(entry.copy());
-        }
-
-        setChanged();
+        net.minecraft.world.ContainerHelper.saveAllItems(tag, items, true, registries);
     }
 
     @Override
@@ -190,6 +170,6 @@ public class SkinnedCorpseBlockEntity extends BaseContainerBlockEntity {
         var size = tag.contains(SIZE_TAG) ? Math.max(9, tag.getInt(SIZE_TAG)) : SIZE;
 
         items = NonNullList.withSize(size, ItemStack.EMPTY);
-        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, items, registries, itemsUnread);
+        net.minecraft.world.ContainerHelper.loadAllItems(tag, items, registries);
     }
 }

@@ -214,8 +214,9 @@ public class PredatorBlocks {
     public static final float VILLAGE_STONE_HARDNESS = 6.0F;
 
     /**
-     * Village stone blast resistance: a creeper cannot break it and TNT (about 17 at its centre) only chips the
-     * surface. Steel is 7, stone bricks 6, obsidian 1200.
+     * Village stone blast resistance: creepers and TNT cannot break it (each ray loses about 6 at the first block, more
+     * than a power-4 blast ever starts with); a bed, charged creeper, end crystal or bigger blast can. Steel is 7,
+     * stone bricks 6, obsidian 1200.
      */
     public static final float VILLAGE_STONE_BLAST_RESISTANCE = 20.0F;
 

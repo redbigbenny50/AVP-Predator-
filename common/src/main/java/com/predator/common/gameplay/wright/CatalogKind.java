@@ -33,6 +33,17 @@ public enum CatalogKind {
         return index >= 0 && index < designs.size() ? designs.get(index) : null;
     }
 
+    /** {@return the design with this id, or null if this table no longer has it} Saves use the id, not the index. */
+    public @Nullable WrightCatalog.Design byId(String id) {
+        for (var design : designs()) {
+            if (design.id().equals(id)) {
+                return design;
+            }
+        }
+
+        return null;
+    }
+
     /** Ticks to make one design: Wright 3 s, Mason 5 s, Armorer 20 s. */
     public int craftTicks() {
         return switch (this) {

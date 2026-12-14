@@ -93,9 +93,11 @@ public abstract class DyeFluid extends FlowingFluid {
         @NotNull Direction direction
     ) {
         // As water: only something flowing down into it, and never another water-tagged fluid, so dyes and water
-        // falling
-        // onto a pool do not overwrite it. Lava falling in is handled by lava itself.
-        return direction == Direction.DOWN && !fluid.is(net.minecraft.tags.FluidTags.WATER);
+        // falling onto a pool do not overwrite it. Dye is not renewable, so a source only gives way to lava, which
+        // turns it to stone as it does water. Lava falling in is handled by lava itself.
+        return direction == Direction.DOWN
+            && !fluid.is(net.minecraft.tags.FluidTags.WATER)
+            && (!fluidState.isSource() || fluid.is(net.minecraft.tags.FluidTags.LAVA));
     }
 
     @Override

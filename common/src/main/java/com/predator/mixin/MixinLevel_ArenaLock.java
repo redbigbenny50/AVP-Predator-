@@ -12,8 +12,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Blocks inside, above and below a fighting arena cannot be destroyed by mobs either (a zombie at a door, a wither's
- * body). Players are stopped earlier by their own lock. Free when no fight is running anywhere.
+ * Blocks inside, above and below a fighting arena cannot be destroyed by mobs either, where the mob breaks them through
+ * destroyBlock (a wither's body, a ravager), nor by breaks that name no breaker at all (a yautja climbing through, a
+ * plasma bolt burning leaves). Breaks through BLib's progress manager (acid, digging mobs, gunfire) are refused by the
+ * arena's BLib block lock before they start. A zombie breaking a door and fire burning a block remove the block
+ * directly, so those have their own locks (MixinBreakDoorGoal_ArenaLock, MixinFireBlock_ArenaLock). Players are stopped
+ * earlier by their own lock. Free when no fight is running anywhere.
  */
 @Mixin(Level.class)
 public abstract class MixinLevel_ArenaLock {
@@ -25,7 +29,7 @@ public abstract class MixinLevel_ArenaLock {
         var level = (Level) (Object) this;
 
         if (
-            breaker != null && !(breaker instanceof Player) && !level.isClientSide && ArenaFights.anyFight() && ArenaManager.locked(
+            !(breaker instanceof Player) && !level.isClientSide && ArenaFights.anyFight() && ArenaManager.locked(
                 level,
                 pos
             )

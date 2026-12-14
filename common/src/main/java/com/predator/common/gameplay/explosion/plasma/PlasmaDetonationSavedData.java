@@ -15,13 +15,14 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Carving progress of every unfinished nuclear explosion, per dimension, so one interrupted by a world unload (in
+ * Carving progress of every unfinished plasma detonation, per dimension, so one interrupted by a world unload (in
  * single player, logging out) resumes exactly where it stopped. Restarting would re-transform already carved terrain.
- * Only the id, centre, two ints and the opaque cursor array are stored; the caller rebuilds the explosion and its
- * callbacks, then restores the cursors.
+ * Only the id, centre, two ints, the opaque cursor array and whether the carve keeps to the world's rules are stored;
+ * the caller rebuilds the explosion and its callbacks, then restores the cursors.
  */
 public class PlasmaDetonationSavedData extends SavedData {
 
+    /** The doubled prefix is an old copy slip, kept: renaming the file would orphan detonations saved under it. */
     private static final String FILE_ID = "avp_predator_avp_predator_plasma_detonations";
 
     private static final String NBT_EXPLOSIONS = "Explosions";
@@ -40,17 +41,22 @@ public class PlasmaDetonationSavedData extends SavedData {
 
     private static final String NBT_CURSOR_STATE = "CursorState";
 
+    /** Set for a blast a mob armed (a killed Hunter's gauntlet); missing in older saves, which read as false. */
+    private static final String NBT_RESPECTS_RULES = "RespectsRules";
+
     /**
      * Everything needed to rebuild an interrupted explosion and put it back where it stopped.
      *
-     * @param cursorState opaque here; only meaningful to the explosion library
+     * @param cursorState   opaque here; only meaningful to the explosion library
+     * @param respectsRules whether the carve keeps to mobGriefing and claims (a blast a mob armed)
      */
     public record PendingExplosion(
         UUID id,
         Vec3 center,
         int radius,
         int maxKnockback,
-        int[] cursorState
+        int[] cursorState,
+        boolean respectsRules
     ) {}
 
     /**
@@ -94,7 +100,8 @@ public class PlasmaDetonationSavedData extends SavedData {
                     center,
                     entry.getInt(NBT_RADIUS),
                     entry.getInt(NBT_MAX_KNOCKBACK),
-                    entry.getIntArray(NBT_CURSOR_STATE)
+                    entry.getIntArray(NBT_CURSOR_STATE),
+                    entry.getBoolean(NBT_RESPECTS_RULES)
                 )
             );
         }
@@ -108,8 +115,8 @@ public class PlasmaDetonationSavedData extends SavedData {
      * Records an explosion's progress, replacing any earlier snapshot. Called once per carving cycle; it only marks the
      * data dirty, so at most one cycle of progress is lost.
      */
-    public void record(UUID id, Vec3 center, int radius, int maxKnockback, int[] cursorState) {
-        pendingExplosions.put(id, new PendingExplosion(id, center, radius, maxKnockback, cursorState));
+    public void record(UUID id, Vec3 center, int radius, int maxKnockback, int[] cursorState, boolean respectsRules) {
+        pendingExplosions.put(id, new PendingExplosion(id, center, radius, maxKnockback, cursorState, respectsRules));
         setDirty();
     }
 
@@ -138,6 +145,10 @@ public class PlasmaDetonationSavedData extends SavedData {
             entry.putInt(NBT_RADIUS, pendingExplosion.radius());
             entry.putInt(NBT_MAX_KNOCKBACK, pendingExplosion.maxKnockback());
             entry.putIntArray(NBT_CURSOR_STATE, pendingExplosion.cursorState());
+
+            if (pendingExplosion.respectsRules()) {
+                entry.putBoolean(NBT_RESPECTS_RULES, true);
+            }
 
             listTag.add(entry);
         }

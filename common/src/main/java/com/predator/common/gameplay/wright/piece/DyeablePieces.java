@@ -88,7 +88,7 @@ public final class DyeablePieces {
 
     /**
      * Washing a dyed piece's item in a water cauldron restores its natural colours and drops the water a level, like
-     * dyed leather. Registered once, after the items exist.
+     * dyed leather. Registered once at common setup, after the items exist, on the client too so it predicts the wash.
      */
     public static void registerWashing() {
         if (washingRegistered) {

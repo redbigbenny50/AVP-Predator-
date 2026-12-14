@@ -22,10 +22,11 @@ public abstract class MixinPlayer_ArenaLock {
         var self = (Player) (Object) this;
 
         if (
-            cir.getReturnValueZ() && !self.level().isClientSide && (ArenaManager.locked(self.level(), pos) || ArenaManager.locked(
-                self.level(),
-                pos.relative(face)
-            ))
+            cir.getReturnValueZ() && !self.level().isClientSide && (ArenaManager.lockedForPlayer(self.level(), pos) || ArenaManager
+                .lockedForPlayer(
+                    self.level(),
+                    pos.relative(face)
+                ))
         ) {
             cir.setReturnValue(false);
         }

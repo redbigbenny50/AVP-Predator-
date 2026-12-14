@@ -68,11 +68,12 @@ public class YautjaFirePelletGoal extends Goal {
 
         var target = yautja.getTarget();
 
-        if (target == null || !target.isAlive() || !YautjaPredicates.isValidTarget(yautja, target) || yautja.hasLineOfSight(target)) {
+        if (target == null || !target.isAlive() || !YautjaPredicates.isValidTarget(yautja, target)) {
             return;
         }
 
-        if (yautja.distanceToSqr(target) > MAX_RANGE * MAX_RANGE) {
+        // Range first: it is cheap, the sight check is a raycast.
+        if (yautja.distanceToSqr(target) > MAX_RANGE * MAX_RANGE || yautja.getSensing().hasLineOfSight(target)) {
             return;
         }
 

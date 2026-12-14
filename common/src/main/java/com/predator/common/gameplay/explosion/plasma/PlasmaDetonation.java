@@ -19,7 +19,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -75,7 +74,27 @@ public final class PlasmaDetonation {
 
     /** Detonates at {@code center}. {@code armer} is credited with every kill (may be offline; then no credit). */
     public static void detonate(ServerLevel level, Vec3 center, @Nullable UUID armer) {
-        create(level, center, RADIUS, MAX_KNOCKBACK, UUID.randomUUID(), armer).explode();
+        create(level, center, RADIUS, MAX_KNOCKBACK, UUID.randomUUID(), armer, armedByMob(level, armer)).explode();
+    }
+
+    /**
+     * Whether a mob armed this gauntlet: a killed Hunter arms the one it leaves with its own id, which no player on
+     * this server has ever had. Such a blast keeps to mobGriefing and player claims (see PlasmaDetonationEffects).
+     */
+    private static boolean armedByMob(ServerLevel level, @Nullable UUID armer) {
+        if (armer == null) {
+            return false;
+        }
+
+        var server = level.getServer();
+
+        if (server.getPlayerList().getPlayer(armer) != null) {
+            return false;
+        }
+
+        var profiles = server.getProfileCache();
+
+        return profiles == null || profiles.get(armer).isEmpty();
     }
 
     private static Explosion create(
@@ -84,9 +103,10 @@ public final class PlasmaDetonation {
         int radius,
         int maxKnockback,
         UUID explosionId,
-        @Nullable UUID armer
+        @Nullable UUID armer,
+        boolean respectsRules
     ) {
-        var effects = new PlasmaDetonationEffects();
+        var effects = new PlasmaDetonationEffects(respectsRules);
         var holder = new Explosion[1];
         var explosion = Explosion.builder(level, center)
             .withMaxMillisecondsPerCycle(CYCLE_BUDGET_MS)
@@ -104,7 +124,7 @@ public final class PlasmaDetonation {
             .onBlockSample(effects::apply)
             .onCycleFinish(
                 sampled -> PlasmaDetonationSavedData.get(level)
-                    .record(explosionId, center, radius, maxKnockback, holder[0].saveState())
+                    .record(explosionId, center, radius, maxKnockback, holder[0].saveState(), respectsRules)
             )
             .onExplosionFinish(() -> PlasmaDetonationSavedData.get(level).forget(explosionId))
             .build();
@@ -114,7 +134,12 @@ public final class PlasmaDetonation {
         return explosion;
     }
 
-    /** Outright, no falloff. The damage type carries the death message and bypasses armour. */
+    /**
+     * Outright, no falloff, but only inside the blast itself: the same ellipsoid the carve fills ({@code radius}
+     * across, {@link #RADIUS_UP} up, {@link #RADIUS_DOWN} down), measured to the nearest point of each entity's box.
+     * The search box alone reached 24 blocks every way, so it killed miners deep under the crater and anything in its
+     * corners. The damage type carries the death message and bypasses armour.
+     */
     private static void killEverythingInside(ServerLevel level, Vec3 center, int radius, int maxKnockback, @Nullable UUID armer) {
         var credited = armer == null ? null : level.getServer().getPlayerList().getPlayer(armer);
         // Not DamageSources.source(key, entity): it is private in vanilla (public only via NeoForge's access
@@ -126,16 +151,34 @@ public final class PlasmaDetonation {
 
         for (var entity : ExplosionUtil.getEntitiesInRadius(level, center, radius)) {
             // The damage type bypasses invulnerability, which also strips creative protection, so skip creative and
-            // spectators.
-            if (entity instanceof Player player && (player.isCreative() || player.isSpectator())) {
+            // spectators, and entities a map or server made invulnerable (NPCs, shopkeepers). Marker armour stands
+            // are map or data-pack markers, not things in the world.
+            if (
+                com.blib.api.common.entity.v1.BLibEntityPredicates.isInvulnerable(entity)
+                    || entity instanceof net.minecraft.world.entity.decoration.ArmorStand stand && stand.isMarker()
+                    || !insideBlast(entity, center, radius)
+            ) {
                 continue;
             }
 
             var distance = entity.distanceToSqr(center);
 
-            entity.hurt(source, Float.MAX_VALUE);
+            // A huge finite amount: Float.MAX_VALUE turns NaN with armour or Resistance and kills nothing.
+            entity.hurt(source, 10_000F);
             ExplosionUtil.applyKnockback(center, radius, entity, maxKnockback, distance);
         }
+    }
+
+    /** Whether the nearest point of {@code entity}'s box lies inside the blast's ellipsoid. */
+    private static boolean insideBlast(net.minecraft.world.entity.Entity entity, Vec3 center, int radius) {
+        var box = entity.getBoundingBox();
+        var dx = Mth.clamp(center.x, box.minX, box.maxX) - center.x;
+        var dy = Mth.clamp(center.y, box.minY, box.maxY) - center.y;
+        var dz = Mth.clamp(center.z, box.minZ, box.maxZ) - center.z;
+        double vertical = dy < 0 ? RADIUS_DOWN : RADIUS_UP;
+        double horizontal = Math.max(1, radius);
+
+        return (dx * dx + dz * dz) / (horizontal * horizontal) + (dy * dy) / (vertical * vertical) <= 1.0D;
     }
 
     /** Flash intensity 0..1 sent to nearby players; the client scales it by distance. */
@@ -220,7 +263,15 @@ public final class PlasmaDetonation {
 
         for (var pending : saved.pendingExplosions()) {
             try {
-                create(serverLevel, pending.center(), pending.radius(), pending.maxKnockback(), pending.id(), null)
+                create(
+                    serverLevel,
+                    pending.center(),
+                    pending.radius(),
+                    pending.maxKnockback(),
+                    pending.id(),
+                    null,
+                    pending.respectsRules()
+                )
                     .resume(pending.cursorState());
             } catch (RuntimeException exception) {
                 Predator.LOGGER.error(

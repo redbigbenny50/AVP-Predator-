@@ -245,6 +245,9 @@ public class CombiStickProjectile extends AbstractArrow {
                     source,
                     getWeaponItem()
                 );
+                // A thrown hit gets the Metalsmith's edge bonus above, so it wears the edge like a melee hit does.
+                // getWeaponItem is the stack that is picked back up, so the wear stays on the spear.
+                com.predator.common.gameplay.workstation.sharpen.Sharpening.onHit(getWeaponItem());
             }
 
             if (entity instanceof LivingEntity living) {

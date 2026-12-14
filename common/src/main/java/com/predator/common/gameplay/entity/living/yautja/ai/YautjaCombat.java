@@ -325,6 +325,10 @@ public final class YautjaCombat {
             return;
         }
 
+        // The honor code's reveal: a landed melee blow drops the cloak, as the lunge (doHurtTarget) already did. These
+        // blows skip doHurtTarget, so a yautja could fight on fully cloaked.
+        com.predator.common.gameplay.cloak.PredatorCloakManager.onMeleeHit(yautja);
+
         // A yautja's hurt() call plays no weapon sound, so play what a player's hit would: the knockback sound for the
         // finisher, the strong hit otherwise. The battleaxe always crits (sparks and sound, see
         // BattleaxeItem.hurtEnemy), and the plasma sword sets the target on fire here because a yautja's strike skips
@@ -522,7 +526,8 @@ public final class YautjaCombat {
      * to cover the gap, capped at {@link #MAX_INTERCEPT_LEAD}.
      */
     private static Vec3 interceptPoint(Yautja yautja, LivingEntity prey) {
-        var velocity = prey.getDeltaMovement();
+        // Known movement: a player's server-side delta movement stays near zero while they run.
+        var velocity = prey.getKnownMovement();
         var horizontal = new Vec3(velocity.x, 0.0, velocity.z);
 
         if (horizontal.length() < 1.0E-4) {

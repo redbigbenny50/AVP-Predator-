@@ -35,7 +35,12 @@ public final class NetStruggleInputHandler {
             return;
         }
 
-        var jumpDown = minecraft.options.keyJump.isDown();
+        // The jump key's own state is released every tick below, and the OS key repeat sets it again, so a held key
+        // read as a stream of fresh presses (an automatic mash). For a keyboard key, read the physical key instead.
+        var jumpKey = com.mojang.blaze3d.platform.InputConstants.getKey(minecraft.options.keyJump.saveString());
+        var jumpDown = jumpKey.getType() == com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM
+            ? com.mojang.blaze3d.platform.InputConstants.isKeyDown(minecraft.getWindow().getWindow(), jumpKey.getValue())
+            : minecraft.options.keyJump.isDown();
         var attackDown = minecraft.options.keyAttack.isDown();
         var mashed = (jumpDown && !jumpWasDown) || (attackDown && !attackWasDown);
 

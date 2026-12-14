@@ -30,7 +30,8 @@ public class PredatorEntityTypeTags {
 
     /**
      * Hated enemies beyond the built-in xenomorph rule (every avp_alien entity, see YautjaPredicates): add any other
-     * entity type to make yautja hunt it on sight. Ships empty.
+     * entity type to make yautja hunt it on sight. Ships with Ad Astra's hostile fauna as optional ids (they only take
+     * effect with Ad Astra installed).
      */
     public static final TagKey<EntityType<?>> HATED_ENEMIES = TagKey.create(
         Registries.ENTITY_TYPE,
@@ -135,8 +136,10 @@ public class PredatorEntityTypeTags {
     public static final TagKey<EntityType<?>> THERMAL_HOT = create("thermal_hot");
 
     /**
-     * Entity types visible in the EM vision; others are skipped in the gbuffer pass while EM is active. Datagen
-     * populates it with end-realm beings (enderman, ender dragon, endermite).
+     * Entity types visible in the EM vision; others are skipped in the gbuffer pass while EM is active. Datagen fills
+     * it with end-realm beings, arthropods, the warden, guardians, breezes, shulkers and Gigeresque's xenos. The
+     * undead, golems and slimes are in neither this nor the thermal list, so they are background in both visions (owner
+     * ruling).
      */
     public static final TagKey<EntityType<?>> EM_VISIBLE = create("em_visible");
 

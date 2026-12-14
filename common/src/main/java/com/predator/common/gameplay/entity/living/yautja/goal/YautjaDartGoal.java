@@ -79,7 +79,7 @@ public class YautjaDartGoal extends Goal {
                 || yautja.distanceToSqr(target) > MAX_RANGE * MAX_RANGE
                 // No darts inside melee reach: the same boundary the melee action uses, so it never does both.
                 || yautja.distanceToSqr(target) <= YautjaSensors.meleeReachSqr(yautja)
-                || !yautja.hasLineOfSight(target)
+                || !yautja.getSensing().hasLineOfSight(target)
         ) {
             return;
         }

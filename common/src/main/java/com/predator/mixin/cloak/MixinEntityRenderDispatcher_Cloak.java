@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Swaps the buffer source for a cloaked entity's whole render. Hooked on {@link EntityRenderDispatcher} because
  * {@code AzEntityRenderer} is not a {@code LivingEntityRenderer}, so this one hook covers players, vanilla mobs and
  * BLib mobs. Replacing the buffer source (not just the body render type, as vanilla invisibility does) carries body,
- * armour, held items and other mods' layers along. The handler must capture the full argument list after the value, or
- * Mixin silently never binds it.
+ * armour and other mods' layers along; held weapons are cloaked with the wearer. The handler must capture the full
+ * argument list after the value, or Mixin silently never binds it.
  */
 @Mixin(EntityRenderDispatcher.class)
 public abstract class MixinEntityRenderDispatcher_Cloak {
@@ -35,7 +35,7 @@ public abstract class MixinEntityRenderDispatcher_Cloak {
         int packedLight
     ) {
         PredatorCloakRendering.beginEntity(entity);
-        return PredatorCloakRendering.wrap(value, entity);
+        return PredatorCloakRendering.wrap(value, entity, partialTicks);
     }
 
     /** Clears the render-thread entity context once this entity's whole render (layers and armour included) is done. */

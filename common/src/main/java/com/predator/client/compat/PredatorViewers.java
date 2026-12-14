@@ -77,7 +77,7 @@ public final class PredatorViewers {
         info(
             "worshipper_trades_metalsmith",
             List.of("metalsmith_table"),
-            "Metalsmith worshippers take this workstation. They trade in gold - Novice: 15 Coal for 3 Gold Nuggets; 1 Gold Ingot for 1 Iron Sword | Apprentice: 4 Iron Ingots for 5 Gold Nuggets; 1 Gold Ingot for 1 Iron Axe | Journeyman: 2 Lava Buckets for 1 Gold Ingot; 6 Gold Nuggets for 4 Chains | Expert: 3 Gold Ingots for 1 Enchanted Iron Sword | Master: 8 Gold Ingots for 1 Veritanium Shard (2 per restock)"
+            "Metalsmith worshippers take this workstation. They trade in gold - Novice: 15 Coal for 3 Gold Nuggets; 1 Gold Ingot for 1 Iron Sword | Apprentice: 4 Iron Ingots for 5 Gold Nuggets; 1 Gold Ingot for 1 Iron Axe | Journeyman: 1 Lava Bucket for 5 Gold Nuggets (the bucket comes back); 6 Gold Nuggets for 4 Chains | Expert: 3 Gold Ingots for 1 Enchanted Iron Sword | Master: 8 Gold Ingots for 1 Veritanium Shard (2 per restock)"
         );
         info(
             "worshipper_trades_armorer",
@@ -97,7 +97,7 @@ public final class PredatorViewers {
         info(
             "worshipper_trades_gatherer",
             List.of("gatherer_station"),
-            "Gatherer worshippers take this workstation. They trade in gold - Novice: 22 Cocoa Beans for 3 Gold Nuggets; 3 Gold Nuggets for 4 Red Dyes | Apprentice: 4 Melons for 3 Gold Nuggets; 4 Gold Nuggets for 6 Glow Berries | Journeyman: 16 Sweet Berries for 3 Gold Nuggets; 5 Gold Nuggets for 3 Honey Bottles | Expert: 12 Poppys for 4 Gold Nuggets; 1 Gold Ingot for 1 Red Dye Bucket | Master: 1 Gold Ingot for 4 Glistering Melon Slices; 2 Gold Ingots for 2 Blue Dye Buckets"
+            "Gatherer worshippers take this workstation. They trade in gold - Novice: 22 Cocoa Beans for 3 Gold Nuggets; 3 Gold Nuggets for 4 Red Dyes | Apprentice: 4 Melons for 3 Gold Nuggets; 4 Gold Nuggets for 6 Glow Berries | Journeyman: 16 Sweet Berries for 3 Gold Nuggets; 5 Gold Nuggets for 3 Honey Bottles | Expert: 12 Poppys for 4 Gold Nuggets; 1 Gold Ingot for 1 Red Dye Bucket | Master: 1 Gold Ingot for 4 Glistering Melon Slices; 1 Gold Ingot for 1 Blue Dye Bucket"
         );
         info(
             "worshipper_trades_tracker",

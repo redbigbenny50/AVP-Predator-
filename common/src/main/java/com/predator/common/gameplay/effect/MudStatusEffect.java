@@ -96,11 +96,7 @@ public class MudStatusEffect extends MobEffect {
         }
 
         var payload = new S2CMudStatePayload(entity.getId(), remainingTicks);
+        // Includes the entity itself (BLib sends to trackers and self), so a muddy player gets their overlay copy.
         Predator.MOD.networking().sendToAllClientsTrackingEntity(entity, payload);
-
-        // Trackers exclude the entity itself, and a muddy player needs their own copy for the screen overlay ramp.
-        if (entity instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-            Predator.MOD.networking().sendToClient(serverPlayer, payload);
-        }
     }
 }

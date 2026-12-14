@@ -35,14 +35,20 @@ public final class YautjaThreatAssessment {
 
     /**
      * Each yautja's crowd, cached for the rest of the game tick since several goals ask for it each tick and each scan
-     * is an entity query plus line-of-sight rays. Weak keys.
+     * is an entity query plus line-of-sight rays. Emptied whenever the game time moves on, so it only ever holds this
+     * tick's entries, and on server stop, so a quit world is not kept in memory (each crowd holds its mobs, and through
+     * them their level).
      */
-    private static final java.util.Map<Yautja, CrowdSnapshot> CROWD_THIS_TICK = new java.util.WeakHashMap<>();
+    private static final java.util.Map<Yautja, List<LivingEntity>> CROWD_THIS_TICK = new java.util.HashMap<>();
 
-    private record CrowdSnapshot(
-        long gameTime,
-        List<LivingEntity> crowd
-    ) {}
+    /** The game time the entries in {@link #CROWD_THIS_TICK} belong to. */
+    private static long crowdGameTime = Long.MIN_VALUE;
+
+    /** Drops every cached crowd. Called on server stop. */
+    public static void clear() {
+        CROWD_THIS_TICK.clear();
+        crowdGameTime = Long.MIN_VALUE;
+    }
 
     /** {@return everything within CROWD_RADIUS that is in this fight, unmodifiable} */
     public static List<LivingEntity> crowd(Yautja yautja) {
@@ -52,14 +58,18 @@ public final class YautjaThreatAssessment {
         }
 
         var gameTime = yautja.level().getGameTime();
-        var cached = CROWD_THIS_TICK.get(yautja);
+        if (gameTime != crowdGameTime) {
+            CROWD_THIS_TICK.clear();
+            crowdGameTime = gameTime;
+        }
 
-        if (cached != null && cached.gameTime() == gameTime) {
-            return cached.crowd();
+        var cached = CROWD_THIS_TICK.get(yautja);
+        if (cached != null) {
+            return cached;
         }
 
         var fresh = java.util.List.copyOf(scanCrowd(yautja));
-        CROWD_THIS_TICK.put(yautja, new CrowdSnapshot(gameTime, fresh));
+        CROWD_THIS_TICK.put(yautja, fresh);
 
         return fresh;
     }

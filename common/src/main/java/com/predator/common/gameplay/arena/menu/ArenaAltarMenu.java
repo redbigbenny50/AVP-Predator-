@@ -40,10 +40,11 @@ public class ArenaAltarMenu extends AbstractContainerMenu {
     /** SET never goes below the rounds honor needs. */
     public static final int MIN_ROUNDS = com.predator.common.gameplay.arena.ArenaFights.MIN_ROUNDS_FOR_HONOR;
 
-    // Buttons
-    public static final int MOD = 0;
+    // Buttons. The mod and mob lists have no fixed length (a big pack can list hundreds), so they sit in their own
+    // ranges above every fixed button: MOD + index up to MOB, then MOB + index. The button packet carries a full int.
+    public static final int MOD = 10_000;
 
-    public static final int MOB = 100;
+    public static final int MOB = 1_000_000;
 
     public static final int MODE_DEFAULT = 200;
 
@@ -210,11 +211,11 @@ public class ArenaAltarMenu extends AbstractContainerMenu {
             return false;
         }
 
-        if (id >= MOD && id < MOD + 64 && id - MOD < groups.size()) {
+        if (id >= MOD && id < MOB && id - MOD < groups.size()) {
             data.set(D_MOD, id - MOD);
             data.set(D_MOB, 0);
             selectFirstAvailable();
-        } else if (id >= MOB && id < MOB + 100 && !groups.isEmpty()) {
+        } else if (id >= MOB && !groups.isEmpty()) {
             var options = groups.get(data.get(D_MOD)).options();
             var index = id - MOB;
 

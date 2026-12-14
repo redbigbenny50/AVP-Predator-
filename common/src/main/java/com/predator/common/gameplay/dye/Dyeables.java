@@ -47,9 +47,6 @@ public final class Dyeables {
 
     /** Parses every family file and swaps the table in one go (a recolour mid-reload sees old or new, never half). */
     static void install(Map<ResourceLocation, JsonElement> files) {
-        // The water-cauldron wash for the dyeable pieces, once the items exist.
-        com.predator.common.gameplay.wright.piece.DyeablePieces.registerWashing();
-
         var blocks = new HashMap<Block, Member>();
         var items = new HashMap<Item, Member>();
 

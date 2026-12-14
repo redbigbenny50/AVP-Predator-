@@ -50,9 +50,13 @@ public abstract class MixinAzEntityRenderer_VisionClassification {
             return;
         }
 
-        // No vision showing: nothing reads the material id or the lanes, and the batch flushes below would only cost
-        // draw calls. The frame above is still pushed, so RETURN stays paired.
-        if (!com.predator.client.vision.PredatorVisionPostEffects.isRunning()) {
+        // No thermal or EM on either side of the view (nothing showing, or night vision, which only recolours the
+        // scene): nothing reads the material id or the lanes, and the batch flushes below would only cost draw calls.
+        // The frame above is still pushed, so RETURN stays paired.
+        if (
+            !com.predator.client.vision.PredatorVisionPostEffects.isRunning()
+                || !PredatorVisionClassification.isClassifying()
+        ) {
             return;
         }
 

@@ -16,8 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * The plasma sword lights blocks it hits. Hooked here because the server does not call Item.canAttackBlock when a
- * player starts hitting a block, and this action carries the struck face. The guards live in
- * PlasmaSwordItem.igniteBlock.
+ * player starts hitting a block, and this action carries the struck face. Hooked at the hit's enchantment call rather
+ * than the head: by then the loader's left-click event (claim mods cancel it), reach, spawn protection, the creative
+ * branch and adventure mode have all been checked. The remaining guards live in PlasmaSwordItem.igniteBlock.
  */
 @Mixin(ServerPlayerGameMode.class)
 public abstract class MixinServerPlayerGameMode_PlasmaSword {
@@ -29,7 +30,14 @@ public abstract class MixinServerPlayerGameMode_PlasmaSword {
     @Shadow
     protected ServerLevel level;
 
-    @Inject(method = "handleBlockBreakAction", at = @At("HEAD"))
+    // Only reached in the START_DESTROY_BLOCK branch, on a non-air block, after every vanilla and loader check.
+    @Inject(
+        method = "handleBlockBreakAction",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;onHitBlock(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/level/block/state/BlockState;Ljava/util/function/Consumer;)V"
+        )
+    )
     private void avp_predator$plasmaSwordIgnites(
         BlockPos pos,
         ServerboundPlayerActionPacket.Action action,

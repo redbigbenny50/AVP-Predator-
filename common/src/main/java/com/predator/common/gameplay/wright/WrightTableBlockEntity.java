@@ -309,25 +309,39 @@ public class WrightTableBlockEntity extends BlockEntity implements WorldlyContai
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
-        com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, items, true, registries, itemsUnread);
+        net.minecraft.world.ContainerHelper.saveAllItems(tag, items, true, registries);
         tag.putInt("design", design);
+        // By id as well: adding a design shifts every later index, so a saved index alone could craft the wrong piece.
+        var entry = kind().get(design);
+
+        if (entry != null) {
+            tag.putString("design_id", entry.id());
+        }
+
         tag.putInt("replica", replica);
+        tag.putString("replica_id", com.predator.common.gameplay.statue.StatueReplica.byIndex(replica).id());
         tag.putInt("remaining", remaining);
         tag.putInt("progress", progress);
         tag.putBoolean("creative", creative);
         tag.putInt("status", status.ordinal());
     }
 
-    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
-    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
-
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         items.replaceAll(stack -> ItemStack.EMPTY);
-        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, items, registries, itemsUnread);
-        design = tag.getInt("design");
-        replica = tag.contains("replica") ? tag.getInt("replica") : 1;
+        net.minecraft.world.ContainerHelper.loadAllItems(tag, items, registries);
+        // The id wins; the index is only read from saves made before ids were stored.
+        if (tag.contains("design_id")) {
+            var entry = kind().byId(tag.getString("design_id"));
+            design = entry != null ? entry.index() : -1;
+        } else {
+            design = tag.getInt("design");
+        }
+
+        replica = tag.contains("replica_id")
+            ? com.predator.common.gameplay.statue.StatueReplica.byId(tag.getString("replica_id")).ordinal()
+            : tag.contains("replica") ? tag.getInt("replica") : 1;
         remaining = tag.getInt("remaining");
         progress = tag.getInt("progress");
         creative = tag.getBoolean("creative");

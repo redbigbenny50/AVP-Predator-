@@ -118,7 +118,8 @@ public class PredatorServerListener {
 
     /** A disarm attempt on a placed gauntlet. The server holds the code; the client only sends what it typed. */
     public static void handleDisarmGauntletPayload(C2SDisarmGauntletPayload payload, Player player) {
-        if (!(player.level() instanceof ServerLevel level)) {
+        // A spectator or a dead player cannot touch the gauntlet's keypad.
+        if (player.isSpectator() || !player.isAlive() || !(player.level() instanceof ServerLevel level)) {
             return;
         }
 
@@ -138,6 +139,11 @@ public class PredatorServerListener {
 
     /** Opens the gauntlet menu. The server finds the worn gauntlet itself; the payload carries nothing. */
     public static void handleOpenGauntletPayload(C2SOpenGauntletPayload payload, Player player) {
+        // A spectator keeps the worn gauntlet but must not open it: the door clip and sound would give them away.
+        if (player.isSpectator()) {
+            return;
+        }
+
         var gauntlet = GauntletItem.equipped(player);
 
         if (gauntlet.isEmpty()) {
@@ -158,6 +164,11 @@ public class PredatorServerListener {
      * free cloak.
      */
     public static void handleToggleGauntletCloakPayload(C2SToggleGauntletCloakPayload payload, Player player) {
+        // A spectator toggles nothing: the cloak sound plays to everyone nearby.
+        if (player.isSpectator()) {
+            return;
+        }
+
         var gauntlet = GauntletItem.equipped(player);
 
         if (gauntlet.isEmpty()) {
@@ -285,7 +296,7 @@ public class PredatorServerListener {
      * spoofed one buys nothing.
      */
     public static void handleToggleCloakPayload(C2SToggleCloakPayload payload, Player player) {
-        if (!(player instanceof ServerPlayer serverPlayer)) {
+        if (!(player instanceof ServerPlayer serverPlayer) || serverPlayer.isSpectator()) {
             return;
         }
 

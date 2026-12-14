@@ -113,7 +113,10 @@ public class YautjaWhipGoal extends Goal {
 
         var target = yautja.getTarget();
 
-        if (target == null || !target.isAlive() || !YautjaPredicates.isValidTarget(yautja, target) || !yautja.hasLineOfSight(target)) {
+        if (
+            target == null || !target.isAlive() || !YautjaPredicates.isValidTarget(yautja, target) || !yautja.getSensing()
+                .hasLineOfSight(target)
+        ) {
             return;
         }
 
@@ -178,7 +181,7 @@ public class YautjaWhipGoal extends Goal {
             target != null
                 && target.isAlive()
                 && YautjaPredicates.isValidTarget(yautja, target)
-                && yautja.hasLineOfSight(target)
+                && yautja.getSensing().hasLineOfSight(target)
                 && yautja.distanceToSqr(target) <= (MAX_RANGE + COMBO_LEAP_DISTANCE) * (MAX_RANGE + COMBO_LEAP_DISTANCE)
         ) {
             hook(level, target);

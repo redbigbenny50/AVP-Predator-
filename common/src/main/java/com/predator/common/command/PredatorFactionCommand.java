@@ -272,6 +272,7 @@ public final class PredatorFactionCommand {
             Math.max(DEMO_HONOR, honor.entry(player.getUUID()).honor()),
             com.predator.common.config.YautjaHonorConfig.unlockThreshold()
         );
+        com.predator.common.gameplay.hunt.YautjaHonor.awardWorthyIfDue(player);
         HuntChallenges.setUnlocked(player, true);
         HuntChallenges.clearWaits(player);
         ClanReputation.clearToday(player);

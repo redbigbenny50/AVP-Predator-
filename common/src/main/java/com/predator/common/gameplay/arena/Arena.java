@@ -33,6 +33,12 @@ public final class Arena {
 
     private boolean fighting;
 
+    /**
+     * Game time until which the arena stays locked after its fight ends, so acid, fire and fuses left over from the
+     * fight cannot eat the floor or walls. Not saved: a restart clears it.
+     */
+    private long settleUntil;
+
     public Arena(UUID id, BlockPos altar, List<BlockPos> totems) {
         this.id = id;
         this.altar = altar.immutable();
@@ -109,6 +115,19 @@ public final class Arena {
         this.fighting = fighting;
     }
 
+    /** Whether the arena is still locked at {@code gameTime}: fighting, or within the settle window after a fight. */
+    public boolean lockedAt(long gameTime) {
+        return fighting || gameTime < settleUntil;
+    }
+
+    public boolean settling(long gameTime) {
+        return gameTime < settleUntil;
+    }
+
+    public void settleUntil(long gameTime) {
+        this.settleUntil = gameTime;
+    }
+
     /** Whether the column at {@code x, z} (block centre) is inside the border. Even-odd rule over the totem polygon. */
     public boolean contains(double x, double z) {
         if (x < minX || x > maxX + 1 || z < minZ || z > maxZ + 1) {
@@ -134,6 +153,54 @@ public final class Arena {
 
     public boolean contains(BlockPos pos) {
         return contains(pos.getX() + 0.5D, pos.getZ() + 0.5D);
+    }
+
+    /**
+     * Whether {@code pos} is inside the border or within one block of it. The block-change lock uses this, so the walls
+     * and floor along every border line (the east and south lines read as outside to {@link #contains}) and a wall
+     * built just outside the totems are protected during a fight too.
+     */
+    public boolean containsOrBorders(BlockPos pos) {
+        if (pos.getX() < minX - 1 || pos.getX() > maxX + 1 || pos.getZ() < minZ - 1 || pos.getZ() > maxZ + 1) {
+            return false;
+        }
+
+        for (var dx = -1; dx <= 1; dx++) {
+            for (var dz = -1; dz <= 1; dz++) {
+                var x = pos.getX() + dx + 0.5D;
+                var z = pos.getZ() + dz + 0.5D;
+
+                if (contains(x, z) || onBorder(x, z)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /** Whether the point lies on the border line itself (which {@link #contains} counts as outside on two sides). */
+    private boolean onBorder(double x, double z) {
+        var n = totems.size();
+
+        for (int i = 0, j = n - 1; i < n; j = i++) {
+            double ax = totems.get(j).getX() + 0.5D;
+            double az = totems.get(j).getZ() + 0.5D;
+            double bx = totems.get(i).getX() + 0.5D;
+            double bz = totems.get(i).getZ() + 0.5D;
+            double ex = bx - ax;
+            double ez = bz - az;
+            double lengthSqr = ex * ex + ez * ez;
+            double t = lengthSqr == 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / lengthSqr));
+            double dx = ax + t * ex - x;
+            double dz = az + t * ez - z;
+
+            if (dx * dx + dz * dz < 0.25D) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** {@return whether {@code pos} is this arena's altar or one of its totems (either half)} */

@@ -85,8 +85,14 @@ public final class HuntDirector {
         // second
         // is plenty for a switch.
         if (disabled && gameTime % 20 == 0) {
-            for (var running : huntLedger.runningHunts()) {
-                withdraw(serverLevel, huntLedger, running, HuntLedger.Stage.NONE);
+            for (var running : huntLedger.runningHuntsByPlayer()) {
+                HuntChallenges.refundUnfinished(
+                    serverLevel.getServer(),
+                    running.getKey(),
+                    running.getValue(),
+                    "The hunts have been called off."
+                );
+                withdraw(serverLevel, huntLedger, running.getValue(), HuntLedger.Stage.NONE);
             }
         }
 
@@ -98,6 +104,7 @@ public final class HuntDirector {
             // costs one field read.
             if (disabled || entry.exempt) {
                 if (entry.stage != HuntLedger.Stage.NONE) {
+                    HuntChallenges.refundUnfinished(serverLevel.getServer(), player.getUUID(), entry, "The hunt is called off.");
                     withdraw(serverLevel, huntLedger, entry, HuntLedger.Stage.NONE);
                 }
 
@@ -241,8 +248,13 @@ public final class HuntDirector {
             case FINAL -> {
                 if (isDaylight) {
                     withdraw(level, ledger, entry, HuntLedger.Stage.AWAITING_RETURN);
-                } else if (gameTime % BRAIN_INTERVAL == 0) {
-                    tickHunter(level, player, ledger, entry);
+                } else {
+                    // The stall check runs in the final fight too: a warp it starts must also land.
+                    tickPendingWarp(level, player, entry, gameTime);
+
+                    if (gameTime % BRAIN_INTERVAL == 0) {
+                        tickHunter(level, player, ledger, entry);
+                    }
                 }
             }
             case AWAITING_RETURN -> {
@@ -1004,6 +1016,10 @@ public final class HuntDirector {
         hunter.setLastHurtByMob(null);
 
         entry.waitUntil = level.getGameTime() + WAIT_TICKS;
+
+        // A warp still clicking in when it fled is called off: it would otherwise land beside the player later.
+        entry.warpStartTick = -1;
+        entry.warpSpot = null;
         ledger.setStage(entry, HuntLedger.Stage.WAITING);
     }
 
@@ -1171,6 +1187,9 @@ public final class HuntDirector {
                     com.predator.common.gameplay.clan.ClanRepEvents.onHuntWon(player, HunterLadder.rungOf(hunter.getTier()));
                 }
             }
+        } else {
+            // The challenged Hunter fell to something else: no winner, so the stake comes back.
+            HuntChallenges.refundUnfinished(server, playerId, entry, "Your challenger fell, but not to you.");
         }
 
         ledger.endHunt(entry);
@@ -1290,7 +1309,7 @@ public final class HuntDirector {
 
     /**
      * Exempting a player mid-hunt ends it now, online or not; a Hunter in an unloaded chunk removes itself when next
-     * loaded. Their honor is untouched. {@return whether the exemption changed}
+     * loaded. A challenge stake still held is returned. {@return whether the exemption changed}
      */
     public static boolean setExempt(net.minecraft.server.MinecraftServer server, java.util.UUID player, boolean exempt) {
         var ledger = HuntLedger.get(server);
@@ -1298,6 +1317,9 @@ public final class HuntDirector {
         var entry = ledger.entry(player);
 
         if (exempt && entry.stage != HuntLedger.Stage.NONE) {
+            // Before withdrawing: ending the hunt clears the stake, so the per-tick refund for exempt players never saw
+            // it.
+            HuntChallenges.refundUnfinished(server, player, entry, "The hunt is called off.");
             withdraw(server.overworld(), ledger, entry, HuntLedger.Stage.NONE);
         }
 
@@ -1307,7 +1329,9 @@ public final class HuntDirector {
     /** Debug: ends a player's hunt, sending away any Hunter that is out. */
     public static void stopHunt(ServerPlayer player) {
         var ledger = HuntLedger.get(player.server);
-        withdraw(player.server.overworld(), ledger, ledger.entry(player.getUUID()), HuntLedger.Stage.NONE);
+        var entry = ledger.entry(player.getUUID());
+        HuntChallenges.refundUnfinished(player.server, player.getUUID(), entry, "The hunt is called off.");
+        withdraw(player.server.overworld(), ledger, entry, HuntLedger.Stage.NONE);
     }
 
     /** Debug: sends the Hunter now, ignoring the clock. {@return whether one was sent} */
@@ -1487,7 +1511,9 @@ public final class HuntDirector {
             return;
         }
 
-        if (!level.isLoaded(home)) {
+        // The whole door search must be loaded: reading a block in an unloaded chunk loads it on the main thread, and
+        // this retries every few seconds. Wait for the player to come back, or for the forced placement.
+        if (!doorSearchLoaded(level, home)) {
             if (!force) {
                 return;
             }
@@ -1508,8 +1534,21 @@ public final class HuntDirector {
         }
     }
 
-    /** {@return the block just outside the door nearest {@code home} (the side open to the sky), or null if none} */
+    /** {@return whether every chunk the door search round {@code home} reads, door sides included, is loaded} */
+    private static boolean doorSearchLoaded(ServerLevel level, BlockPos home) {
+        var reach = DOOR_SEARCH_RADIUS + 1;
+        return level.hasChunksAt(home.getX() - reach, home.getZ() - reach, home.getX() + reach, home.getZ() + reach);
+    }
+
+    /**
+     * {@return the block just outside the door nearest {@code home} (the side open to the sky), or null if none or if
+     * part of the search is unloaded}
+     */
     private static @Nullable BlockPos findOutsideOfDoor(ServerLevel level, BlockPos home) {
+        if (!doorSearchLoaded(level, home)) {
+            return null;
+        }
+
         BlockPos nearest = null;
         var nearestDistance = Double.MAX_VALUE;
 

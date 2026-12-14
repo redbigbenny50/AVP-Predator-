@@ -145,6 +145,12 @@ public final class GauntletSelfDestruct {
         var deadline = deadline(stack);
 
         if (id != null && !registry.contains(id)) {
+            // Defused while the rule was off and nobody held it: clear it, keep the gauntlet and its contents.
+            if (registry.takeDefused(id)) {
+                clear(stack);
+                return;
+            }
+
             // The backstop already fired this one (or it was disarmed elsewhere): this copy is spent.
             onDetonated.run();
             return;
@@ -227,7 +233,10 @@ public final class GauntletSelfDestruct {
         var id = id(stack);
 
         if (id != null) {
-            GauntletDestructRegistry.get(level.getServer()).remove(id);
+            var registry = GauntletDestructRegistry.get(level.getServer());
+
+            registry.remove(id);
+            registry.takeDefused(id);
         }
 
         clear(stack);

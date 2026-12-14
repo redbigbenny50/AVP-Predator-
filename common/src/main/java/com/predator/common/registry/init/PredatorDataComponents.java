@@ -83,7 +83,10 @@ public class PredatorDataComponents {
         builder -> builder.persistent(com.mojang.serialization.Codec.BOOL)
     );
 
-    /** Whether this shuriken was the selected item last tick; the equip sound fires on the change. */
+    /**
+     * No longer set: it kept shurikens from stacking, so ShurikenItem tracks the hand per player now and clears this
+     * from old stacks. Still registered so saves that carry it load.
+     */
     public static final BLibHolder<DataComponentType<Boolean>> SHURIKEN_WAS_SELECTED = create(
         "shuriken_was_selected",
         builder -> builder.persistent(com.mojang.serialization.Codec.BOOL)

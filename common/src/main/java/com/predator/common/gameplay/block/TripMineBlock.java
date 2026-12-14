@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -32,6 +34,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -105,7 +108,7 @@ public class TripMineBlock extends BaseEntityBlock {
         return level.getBlockState(supportPos).isFaceSturdy(level, supportPos, mount);
     }
 
-    /** Support gone: the mine drops as an item, like a lever, and does not explode. */
+    /** Support gone: the mine drops as an item, like a lever, and does not explode (a yautja's mine drops nothing). */
     @Override
     protected @NotNull BlockState updateShape(
         @NotNull BlockState state,
@@ -185,6 +188,19 @@ public class TripMineBlock extends BaseEntityBlock {
                 (BlockEntityType<? extends TripMineBlockEntity>) PredatorBlockEntityTypes.TRIP_MINE.get(),
                 TripMineBlockEntity::serverTick
             );
+    }
+
+    /**
+     * A yautja never uses up its mines, so its mines drop nothing however they are removed (mined, support broken,
+     * commands). Otherwise every yautja would be an endless source of free mines.
+     */
+    @Override
+    protected @NotNull List<ItemStack> getDrops(@NotNull BlockState state, LootParams.@NotNull Builder params) {
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof TripMineBlockEntity mine && mine.isMobMine()) {
+            return List.of();
+        }
+
+        return super.getDrops(state, params);
     }
 
     @Override

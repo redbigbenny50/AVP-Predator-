@@ -25,6 +25,14 @@ public class ShurikenItem extends Item {
     /** Stops a hotbar of shuriken announcing themselves the moment a player logs in. */
     private static final int EQUIP_SOUND_GRACE_TICKS = 10;
 
+    /** Whether each player had a shuriken in hand at their last tick (server side). */
+    private static final java.util.Map<Player, Held> HELD = new java.util.WeakHashMap<>();
+
+    private record Held(
+        int tick,
+        boolean held
+    ) {}
+
     /** The equip sound plays on the change only, not every inventoryTick, like the whip's and the disc's. */
     @Override
     public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int slot, boolean selected) {
@@ -34,22 +42,29 @@ public class ShurikenItem extends Item {
             return;
         }
 
-        // "selected" is not "in the main hand": Inventory.tick passes it by index for every compartment, so offhand
-        // and armour items can be "selected" too. Compare against the main hand instead.
-        selected = selected && player.getMainHandItem() == stack;
+        // Old saves carried an in-hand marker on the stack itself. It kept picked-up and returned shurikens from
+        // merging
+        // into the held stack, so it is cleared; whether one is in hand is now kept per player instead.
+        if (stack.has(PredatorDataComponents.SHURIKEN_WAS_SELECTED.get())) {
+            stack.remove(PredatorDataComponents.SHURIKEN_WAS_SELECTED.get());
+        }
 
-        var wasSelected = stack.getOrDefault(PredatorDataComponents.SHURIKEN_WAS_SELECTED.get(), false);
+        // Every shuriken stack the player carries ticks, so the check is per player, once a tick. "selected" is not
+        // "in the main hand" (Inventory.tick passes it by index for every compartment), so the main hand is read.
+        var now = player.tickCount;
+        var last = HELD.get(player);
 
-        if (selected == wasSelected) {
+        if (last != null && last.tick == now) {
             return;
         }
 
-        // Removed rather than set false when put away, so a stack that is not in hand matches fresh shurikens again and
-        // they merge (a written "false" kept them apart for good).
-        if (selected) {
-            stack.set(PredatorDataComponents.SHURIKEN_WAS_SELECTED.get(), true);
-        } else {
-            stack.remove(PredatorDataComponents.SHURIKEN_WAS_SELECTED.get());
+        selected = player.getMainHandItem().getItem() instanceof ShurikenItem;
+        // A gap means no shuriken was carried for a while: nothing was in hand.
+        var wasSelected = last != null && last.tick >= now - 1 && last.held;
+        HELD.put(player, new Held(now, selected));
+
+        if (selected == wasSelected) {
+            return;
         }
 
         if (selected && player.tickCount > EQUIP_SOUND_GRACE_TICKS) {
@@ -99,9 +114,11 @@ public class ShurikenItem extends Item {
             return;
         }
 
-        // Full charge: the ready cue. Only reached when the draw actually completes.
+        // Full charge: the ready cue. Only reached when the draw actually completes. The client level plays a sound
+        // only
+        // when the player passed is the local player (null is dropped), so this is the thrower's own cue.
         level.playSound(
-            null,
+            player,
             player.blockPosition(),
             PredatorSoundEvents.SHURIKEN_CHARGE_END.get(),
             SoundSource.PLAYERS,
@@ -139,6 +156,8 @@ public class ShurikenItem extends Item {
                 // A single-count copy, or the projectile would carry (and drop) the whole stack.
                 var thrown = stack.copy();
                 thrown.setCount(1);
+                // Without the in-hand marker, or the blade comes back apart from the rest and won't stack with them.
+                thrown.remove(PredatorDataComponents.SHURIKEN_WAS_SELECTED.get());
                 shurikenItemEntity.setItem(thrown);
                 shurikenItemEntity.setOwner(player);
                 shurikenItemEntity.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, powerForTime * 6.5F, 1.0F);

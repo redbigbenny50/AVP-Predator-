@@ -1,6 +1,5 @@
 package com.predator.mixin;
 
-import com.predator.common.gameplay.arena.ArenaFightState;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,7 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * A fighter cannot use any held item on a block that keeps items (a decorated pot, lectern, jukebox, campfire, any
- * modded block entity): it would outlive the fight there. Plain blocks are untouched.
+ * modded block entity): it would outlive the fight there. Plain blocks are untouched. The same holds for a player back
+ * from logging out mid-fight until their arena copies are wiped.
  */
 @Mixin(ServerPlayerGameMode.class)
 public abstract class MixinServerPlayerGameMode_ArenaItems {
@@ -32,7 +32,11 @@ public abstract class MixinServerPlayerGameMode_ArenaItems {
         CallbackInfoReturnable<InteractionResult> cir
     ) {
         // Whatever they hold: something crafted from arena gear carries no mark but is just as much arena gear.
-        if (ArenaFightState.isFighting(player) && !stack.isEmpty() && level.getBlockEntity(hit.getBlockPos()) != null) {
+        // Also anyone back from logging out mid-fight, until their arena copies are wiped.
+        if (
+            !stack.isEmpty() && level.getBlockEntity(hit.getBlockPos()) != null
+                && com.predator.common.gameplay.arena.ArenaContainers.guarded(player)
+        ) {
             player.displayClientMessage(
                 Component.translatable("message.avp_predator.arena.no_containers").withStyle(ChatFormatting.RED),
                 true

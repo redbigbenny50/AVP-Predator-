@@ -184,7 +184,12 @@ public class ArenaTotemBlock extends HorizontalDirectionalBlock {
             // A part other than the origin removed by anything but a player's hand (an explosion, hive carving, a
             // command, another mod) drops the piece from its origin here; the origin then went silently and the piece
             // was lost. The hand path drops it in playerWillDestroy and clears the origin first.
-            if (state.getValue(HALF) != DoubleBlockHalf.LOWER && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            // Not on a move (a Sable ship carries both halves): no drop and no clearing, or the totem would be
+            // duplicated. Pistons cannot push totems.
+            if (
+                !movedByPiston && state.getValue(HALF) != DoubleBlockHalf.LOWER
+                    && level instanceof net.minecraft.server.level.ServerLevel serverLevel
+            ) {
                 var dropFrom = level.getBlockState(lower);
 
                 if (dropFrom.is(this)) {
@@ -192,7 +197,7 @@ public class ArenaTotemBlock extends HorizontalDirectionalBlock {
                 }
             }
 
-            if (level.getBlockState(other).is(this)) {
+            if (!movedByPiston && level.getBlockState(other).is(this)) {
                 level.setBlock(other, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
             }
 

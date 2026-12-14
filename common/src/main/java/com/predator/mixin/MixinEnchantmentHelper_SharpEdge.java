@@ -12,8 +12,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * The Metalsmith's edge adds its damage where vanilla adds enchantment damage. Both melee paths call this:
- * {@code ServerPlayer.getEnchantedDamage} and {@code Mob.doHurtTarget}.
+ * The Metalsmith's edge adds its damage where vanilla adds enchantment damage. Both melee paths call this
+ * ({@code ServerPlayer.getEnchantedDamage} and {@code Mob.doHurtTarget}), and so do thrown tridents, combi sticks,
+ * spears and the whip lash; each of those wears the edge on a hit (see Sharpening).
  */
 @Mixin(EnchantmentHelper.class)
 public abstract class MixinEnchantmentHelper_SharpEdge {

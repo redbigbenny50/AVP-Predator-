@@ -5,7 +5,8 @@ import com.predator.common.gameplay.component.PredatorVisionMode;
 /**
  * Client-side state for the wipe that plays when the helmet's vision mode changes, started locally by the keybind.
  * {@link #progress()} drives the shader's {@code wipeLineX}; the old and new modes go to
- * {@code oldMode}/{@code newMode} as ordinals so each side of the sweep is coloured right.
+ * {@code oldMode}/{@code newMode} as shader indices ({@link PredatorVisionMode#shaderIndex()}, not ordinals) so each
+ * side of the sweep is coloured right.
  */
 public final class PredatorVisionTransition {
 

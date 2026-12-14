@@ -78,9 +78,6 @@ public class DisplayBlockEntity extends BlockEntity {
         }
     }
 
-    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
-    private final ListTag itemsUnread = new ListTag();
-
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
@@ -90,10 +87,6 @@ public class DisplayBlockEntity extends BlockEntity {
             list.add(stack.save(registries));
         }
 
-        for (var entry : itemsUnread) {
-            list.add(entry.copy());
-        }
-
         tag.put("Items", list);
     }
 
@@ -101,16 +94,14 @@ public class DisplayBlockEntity extends BlockEntity {
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         items.clear();
-        itemsUnread.clear();
         var list = tag.getList("Items", Tag.TAG_COMPOUND);
 
         for (int i = 0; i < list.size(); i++) {
             var stack = ItemStack.parseOptional(registries, list.getCompound(i));
 
+            // An item whose mod is not installed reads as empty and is dropped.
             if (!stack.isEmpty()) {
                 items.add(stack);
-            } else if (!list.getCompound(i).isEmpty()) {
-                itemsUnread.add(list.getCompound(i).copy());
             }
         }
     }

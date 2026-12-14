@@ -175,7 +175,9 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
             return;
         }
 
-        setPos(hit.getLocation());
+        // Just off the face too, so the blast does not start inside the block it hit.
+        var face = hit.getDirection();
+        setPos(hit.getLocation().add(face.getStepX() * 0.05, face.getStepY() * 0.05, face.getStepZ() * 0.05));
         detonate();
     }
 
@@ -188,12 +190,20 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
         }
 
         var target = hit.getEntity();
+        // The hit runs before vanilla moves the grenade, so position() is still where this tick's flight began. An
+        // entity hit's location is only the mob's feet, so the point where the flight met the mob is worked out here.
+        var from = position();
+        var at = target.getBoundingBox()
+            .inflate(0.3D)
+            .clip(from, from.add(getDeltaMovement()))
+            .orElse(target.getBoundingBox().getCenter());
 
         if (kind == GrenadeKind.STICKY) {
-            stick(position(), target.getId(), position().subtract(target.position()));
+            stick(at, target.getId(), at.subtract(target.position()));
             return;
         }
 
+        setPos(at);
         detonate();
     }
 
@@ -220,7 +230,9 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
 
         switch (kind) {
             case FIRE -> {
-                level.explode(this, at.x, at.y, at.z, HALF_POWER, true, blockInteraction(Level.ExplosionInteraction.TNT));
+                // Fire is set whatever the block interaction, so it follows the same griefing rule (as a ghast's
+                // fireball does).
+                level.explode(this, at.x, at.y, at.z, HALF_POWER, mayGrief(level), blockInteraction(Level.ExplosionInteraction.TNT));
                 firePatch(level, BlockPos.containing(at));
             }
             case FREEZE -> {
@@ -234,7 +246,11 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
                     getOwner()
                 );
                 level.explode(this, coldBlast, null, at.x, at.y, at.z, HALF_POWER, false, blockInteraction(Level.ExplosionInteraction.TNT));
-                FreezePatches.freeze(level, BlockPos.containing(at), PATCH_RADIUS, ICE_TICKS);
+                // The ice patch swaps blocks, so it follows the same griefing rule as the fire patch and the breach;
+                // the cold blast and the freezing below still happen.
+                if (mayGrief(level)) {
+                    FreezePatches.freeze(level, BlockPos.containing(at), PATCH_RADIUS, ICE_TICKS);
+                }
 
                 // Everything caught that can be frozen solid is, at once and at any health, with avp_human's freeze
                 // sound. The lingering ice patch keeps the ordinary 10% rule.
@@ -254,7 +270,6 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
         }
     }
 
-    /** Ordinary fire, placed where fire can sit; it may spread like normal fire. */
     /**
      * A yautja's grenade (or any non-player's) follows mobGriefing: MOB checks the rule, so a server with mob griefing
      * off keeps its blocks. A player's grenade breaks blocks as given.
@@ -272,6 +287,7 @@ public class YautjaGrenadeProjectile extends ThrowableItemProjectile {
             || level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING);
     }
 
+    /** Ordinary fire, placed where fire can sit; it may spread like normal fire. */
     private void firePatch(ServerLevel level, BlockPos centre) {
         if (!mayGrief(level)) {
             return;

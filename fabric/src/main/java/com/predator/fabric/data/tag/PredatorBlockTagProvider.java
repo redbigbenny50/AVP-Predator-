@@ -119,9 +119,6 @@ public class PredatorBlockTagProvider extends FabricTagProvider.BlockTagProvider
             walls.add(family.wall().get());
         });
 
-        getOrCreateTagBuilder(PredatorBlockTags.XENOMORPH_THREAT_BLOCKS)
-            .add(PredatorBlocks.GAUNTLET_BLOCK.get());
-
         getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL)
             .add(
                 PredatorBlocks.TRIP_MINE_BLOCK.get()

@@ -121,6 +121,11 @@ public final class PetSpirits {
             ((AbstractHorseAccessor) horse).avp_predator$inventory().clearContent();
         }
 
+        // A donkey, mule or llama's chest is a flag, not a slot: vanilla drops a chest for it unless it is cleared.
+        if (pet instanceof net.minecraft.world.entity.animal.horse.AbstractChestedHorse chested) {
+            chested.setChest(false);
+        }
+
         var totem = new ItemStack(PredatorItems.PET_TOTEM.get());
         totem.set(PredatorDataComponents.PET_SPIRIT.get(), spirit);
         pet.spawnAtLocation(totem);

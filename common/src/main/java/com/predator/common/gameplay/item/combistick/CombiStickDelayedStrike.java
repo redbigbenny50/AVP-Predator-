@@ -69,7 +69,17 @@ public final class CombiStickDelayedStrike {
 
         var pending = PENDING.get(player.getUUID());
 
-        if (pending == null || pending.releasing || player.tickCount < pending.dueTick) {
+        if (pending == null || pending.releasing) {
+            return;
+        }
+
+        // A strike due further off than one delay is left over from before a relog (tickCount restarts at 0): drop it.
+        if (pending.dueTick - player.tickCount > STRIKE_DELAY_TICKS) {
+            PENDING.remove(player.getUUID());
+            return;
+        }
+
+        if (player.tickCount < pending.dueTick) {
             return;
         }
 
@@ -103,6 +113,11 @@ public final class CombiStickDelayedStrike {
     /** Called on logout so a disconnected player leaves no entry behind. */
     public static void forget(Player player) {
         PENDING.remove(player.getUUID());
+    }
+
+    /** Called when the server stops, so no strike or target carries into the next single-player world. */
+    public static void clear() {
+        PENDING.clear();
     }
 
     private static final class Pending {

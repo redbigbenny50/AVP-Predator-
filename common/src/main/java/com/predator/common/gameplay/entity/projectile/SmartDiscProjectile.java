@@ -79,6 +79,11 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
 
     private boolean returning;
 
+    /**
+     * Set once a homeward disc has flown through a block: from then on it hits nobody, so it never hits through a wall.
+     */
+    private boolean passedThroughWall;
+
     /** Client-side only: the flight hum is started once, on the first tick this disc is seen. */
     private boolean loopStarted;
 
@@ -89,11 +94,16 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
     public SmartDiscProjectile(Level level, LivingEntity livingEntity) {
         super(PredatorEntityTypes.SMART_DISC.get(), livingEntity, level);
         // A yautja throws a copy and keeps its own disc in hand, so its throw must never turn into an item: not on the
-        // catch (that would overwrite whatever it holds by then) and not on the ground if it dies mid-throw.
-        this.free = livingEntity instanceof com.predator.common.gameplay.entity.living.yautja.Yautja;
+        // catch (that would overwrite whatever it holds by then) and not on the ground if it dies mid-throw. A creative
+        // throw keeps the disc in hand too, so it is free as well, or every throw would add another disc.
+        this.free = livingEntity instanceof com.predator.common.gameplay.entity.living.yautja.Yautja
+            || livingEntity instanceof Player player && player.getAbilities().instabuild;
     }
 
-    /** Set for a yautja's throw; see the constructor. Saved, so a reloaded disc still yields nothing. */
+    /**
+     * Set for a yautja's or a creative player's throw; see the constructor. Saved, so a reloaded disc still yields
+     * nothing.
+     */
     private boolean free;
 
     @Override
@@ -264,7 +274,7 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
             return;
         }
 
-        if (struck.contains(target.getUUID())) {
+        if (struck.contains(target.getUUID()) || passedThroughWall) {
             return;
         }
 
@@ -290,14 +300,48 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
         }
     }
 
-    /** A wall ends the outbound run, so a disc that clips terrain comes back rather than grinding along it. */
+    /** Claim mods answer through the break event, asked as a question so break listeners change nothing. */
+    private boolean mayChipBlock(net.minecraft.core.BlockPos pos) {
+        if (getOwner() instanceof net.minecraft.world.entity.player.Player player) {
+            var state = level().getBlockState(pos);
+
+            return player.mayBuild()
+                && level().mayInteract(player, pos)
+                && com.blib.api.common.block.v1.BlockBreakQuery.ask(
+                    () -> com.predator.Predator.MOD.events().preBlockBreak().dispatcher().invoke(level(), player, pos, state)
+                );
+        }
+
+        return level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING);
+    }
+
+    /**
+     * A wall ends the outbound run, so a disc that clips terrain comes back rather than grinding along it. A disc
+     * already on its way home flies through terrain without striking it again, and strikes no mob after that.
+     */
     @Override
     protected void onHitBlock(@NotNull BlockHitResult result) {
         if (level().isClientSide) {
             return;
         }
 
-        BlockBreakProgressManager.damage(level(), result.getBlockPos(), BLOCK_DAMAGE);
+        if (returning) {
+            passedThroughWall = true;
+            return;
+        }
+
+        // Vanilla moves the disc by its velocity right after this hit, which would sink it into the wall and make it
+        // strike the same block again next tick. It waits on the face instead; the turn home below sets its new
+        // heading.
+        var face = result.getDirection();
+        setPos(result.getLocation().add(face.getStepX() * 0.05D, face.getStepY() * 0.05D, face.getStepZ() * 0.05D));
+        setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+
+        // A player's throw chips blocks only where that player could break them (not adventure mode, spawn protection
+        // or a land claim); anyone else's only with mobGriefing on, as with every other yautja block effect.
+        if (mayChipBlock(result.getBlockPos())) {
+            BlockBreakProgressManager.damage(level(), result.getBlockPos(), BLOCK_DAMAGE);
+        }
 
         // Wood for logs, metal for metal blocks, stone for stone and ore, general for anything else.
         level()
@@ -331,7 +375,7 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
                 1.0F
             );
 
-        // A yautja's throw was a copy; its own disc never left its hand or rack.
+        // A yautja's or creative player's throw was a copy; their own disc never left their hand or rack.
         if (free) {
             discard();
             return;
@@ -355,7 +399,8 @@ public class SmartDiscProjectile extends ThrowableItemProjectile implements Leaf
                 yautja.spawnAtLocation(stack);
             }
         } else if (owner instanceof Player player) {
-            // A creative or spectator owner: into the inventory like anyone else's, never over what they hold.
+            // An owner who threw in survival and is now creative or spectator: the disc was paid for, so it comes back
+            // into the inventory like anyone else's, never over what they hold.
             if (!player.getInventory().add(stack)) {
                 player.drop(stack, false);
             }

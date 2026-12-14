@@ -64,7 +64,7 @@ public abstract class MixinItemInHandRenderer_BattleaxeFirstPerson {
         var partial = net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         var slam = com.predator.common.gameplay.item.battleaxe.BattleaxeSlamPose.of(
             player.getMainHandItem(),
-            player.level().getGameTime() + partial,
+            (double) player.level().getGameTime() + partial,
             player
         );
 

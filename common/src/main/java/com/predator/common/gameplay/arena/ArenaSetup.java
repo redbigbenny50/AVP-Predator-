@@ -39,6 +39,11 @@ public final class ArenaSetup {
 
     private ArenaSetup() {}
 
+    /** Server stopped: the next single-player world must not start with this one's choices in progress. */
+    public static void clear() {
+        SELECTING.clear();
+    }
+
     private static void tell(Player player, String key, ChatFormatting colour, Object... args) {
         player.displayClientMessage(Component.translatable("message.avp_predator.arena." + key, args).withStyle(colour), true);
     }
@@ -85,6 +90,8 @@ public final class ArenaSetup {
 
         if (
             selection == null || selection.dimension() != level.dimension()
+            // Not loaded: a far-off altar is not loaded (or generated) just to check it.
+                || !level.isLoaded(selection.altar())
                 || !(level.getBlockEntity(selection.altar()) instanceof ArenaAltarBlockEntity altar)
                 || !player.getUUID().equals(altar.selector())
         ) {

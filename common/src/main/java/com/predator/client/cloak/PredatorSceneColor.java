@@ -78,10 +78,13 @@ public final class PredatorSceneColor extends AbstractTexture {
         PredatorCloakSounds.clear();
         com.predator.client.effect.PredatorMudClientState.clear();
         com.predator.client.handcaster.CasterChargeClientState.clear();
+        // Each hold loop pins its shooter's world; ids are reused too.
+        com.predator.client.sound.CasterChargeLoopSounds.clear();
 
         // Entity ids are reused across worlds, so a stale netted set would net an unrelated mob.
         com.predator.client.net.ClientNetState.clear();
         com.predator.common.gameplay.shackle.Shackles.clearClient();
+        com.predator.common.gameplay.whip.WhipGrapple.clearClient();
 
         // A resource pack may change texture resolutions between worlds.
         com.predator.client.render.net.NetTextureScale.clear();
@@ -185,11 +188,8 @@ public final class PredatorSceneColor extends AbstractTexture {
     /** Grow each cloaked entity's box by this much (blocks) for poses, weapons and dreadlocks past the box. */
     private static final double BOX_GROWTH = 0.6;
 
-    /** Screen padding around the cloaked area for the ripple's outer edge: at least this many pixels... */
+    /** Extra screen padding (pixels) past the furthest point the refraction samples. */
     private static final int MIN_PADDING_PIXELS = 48;
-
-    /** ...or this fraction of the area's own size, whichever is larger. */
-    private static final double PADDING_FRACTION = 0.35;
 
     /** Above this share of the screen, the whole screen is copied. */
     private static final double FULL_COPY_SHARE = 0.6;
@@ -286,6 +286,33 @@ public final class PredatorSceneColor extends AbstractTexture {
                 continue; // wholly off screen
             }
 
+            // The lens pushes each sample out from the wearer's centre (up to 1 + strength times as far), plus the
+            // normal nudge and ripple, so the copy must reach where the samples land, not just the body's own box.
+            corner.set(
+                (float) (entity.getX() - cameraPos.x),
+                (float) (entity.getY() + entity.getBbHeight() * 0.5 - cameraPos.y),
+                (float) (entity.getZ() - cameraPos.z),
+                1.0F
+            );
+            viewProjection.transform(corner);
+
+            if (corner.w <= 0.05F) {
+                return full;
+            }
+
+            var centreX = corner.x / corner.w;
+            var centreY = corner.y / corner.w;
+            var reach = 1.0 + PredatorCloakRendering.REFRACTION_LENS_STRENGTH;
+            var nudge = 2.0 * PredatorCloakRendering.REFRACTION_MAX_NUDGE; // UV to NDC
+            var sMinX = Math.min(eMinX, centreX - reach * (centreX - eMinX)) - nudge;
+            var sMaxX = Math.max(eMaxX, centreX + reach * (eMaxX - centreX)) + nudge;
+            var sMinY = Math.min(eMinY, centreY - reach * (centreY - eMinY)) - nudge;
+            var sMaxY = Math.max(eMaxY, centreY + reach * (eMaxY - centreY)) + nudge;
+            eMinX = sMinX;
+            eMaxX = sMaxX;
+            eMinY = sMinY;
+            eMaxY = sMaxY;
+
             anyVisible = true;
             minX = Math.min(minX, eMinX);
             maxX = Math.max(maxX, eMaxX);
@@ -302,8 +329,8 @@ public final class PredatorSceneColor extends AbstractTexture {
         var px1 = (maxX * 0.5 + 0.5) * width;
         var py0 = (minY * 0.5 + 0.5) * height;
         var py1 = (maxY * 0.5 + 0.5) * height;
-        var padX = Math.max(MIN_PADDING_PIXELS, (px1 - px0) * PADDING_FRACTION);
-        var padY = Math.max(MIN_PADDING_PIXELS, (py1 - py0) * PADDING_FRACTION);
+        var padX = MIN_PADDING_PIXELS;
+        var padY = MIN_PADDING_PIXELS;
         var x0 = Math.max(0, (int) Math.floor(px0 - padX));
         var y0 = Math.max(0, (int) Math.floor(py0 - padY));
         var x1 = Math.min(width, (int) Math.ceil(px1 + padX));

@@ -147,6 +147,14 @@ public class SarcophagusLidRenderer implements BlockEntityRenderer<WrightStorage
         return storage.getBlockState().getBlock() instanceof SarcophagusBlock;
     }
 
+    /**
+     * NeoForge's culling box (an interface default there, a plain method on Fabric): the lid spans two blocks and
+     * slides past them.
+     */
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(WrightStorageBlockEntity entity) {
+        return new net.minecraft.world.phys.AABB(entity.getBlockPos()).inflate(2.0D);
+    }
+
     /** Vanilla stops drawing block entities at 64 blocks; the lid must stay as long as the baked base does. */
     @Override
     public int getViewDistance() {

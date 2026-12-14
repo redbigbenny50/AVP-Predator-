@@ -193,7 +193,8 @@ public final class PredatorPathDiagnostics {
 
         // Target changes are logged the instant they happen; churn at tick resolution is invisible on a two-second
         // sample.
-        if (target != state.lastTarget) {
+        var lastTarget = state.lastTarget == null ? null : state.lastTarget.get();
+        if (target != lastTarget) {
             state.changes++;
 
             Predator.LOGGER.info(
@@ -201,12 +202,12 @@ public final class PredatorPathDiagnostics {
                 PREFIX,
                 yautja.getId(),
                 describe(target),
-                describe(state.lastTarget),
+                describe(lastTarget),
                 target == null ? "-" : String.format("%.1f", yautja.distanceTo(target)),
                 target == null ? "-" : (yautja.hasLineOfSight(target) ? "Y" : "N")
             );
 
-            state.lastTarget = target;
+            state.lastTarget = target == null ? null : new java.lang.ref.WeakReference<>(target);
         }
 
         var failures = yautja.getPathNavigator().getState().getConsecutiveFailures();
@@ -321,8 +322,9 @@ public final class PredatorPathDiagnostics {
 
     private static final class State {
 
+        // Weak: the target's level holds the yautja key, so a strong reference here would keep both alive.
         @Nullable
-        private LivingEntity lastTarget;
+        private java.lang.ref.WeakReference<LivingEntity> lastTarget;
 
         private int changes;
 

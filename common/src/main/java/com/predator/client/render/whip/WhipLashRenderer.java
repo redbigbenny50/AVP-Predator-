@@ -51,8 +51,10 @@ public class WhipLashRenderer extends EntityRenderer<WhipLashEntity> {
         // The flare peaks at the snap and falls away either side of it, so the tip "cracks" rather than just widening.
         var flare = Mth.clamp(1.0F - Math.abs(progress - WhipTuning.LASH_SNAP_AT) * 6.0F, 0.0F, 1.0F);
 
+        // The pose sits at the lash's interpolated position, so the points are made relative to that same position;
+        // the current one left the cord trailing behind the hand while the player moved.
         poseStack.pushPose();
-        WhipCordRenderer.draw(poseStack, buffers, lash.position(), points, packedLight, flare);
+        WhipCordRenderer.draw(poseStack, buffers, lash.getPosition(partialTick), points, packedLight, flare);
         poseStack.popPose();
     }
 

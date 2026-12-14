@@ -349,6 +349,9 @@ public final class YautjaClimb {
 
     /** One tick of upward movement, hugging whatever it is holding. */
     private static void ascend(Yautja yautja, Vec3 facing) {
+        // Same rule as climbSpeed; synced so the client plays the matching clip.
+        yautja.setClimbFast(yautja.getTarget() != null);
+
         yautja.setDeltaMovement(
             facing.x * CLING_PUSH,
             climbSpeed(yautja),
@@ -578,8 +581,15 @@ public final class YautjaClimb {
         for (var head : headCells(yautja)) {
             var state = level.getBlockState(head);
 
-            // An open trapdoor above: shut it and stand on it.
-            if (state.hasProperty(BlockStateProperties.OPEN) && state.getValue(BlockStateProperties.OPEN)) {
+            // An open trapdoor above: shut it and stand on it. Only trapdoors a hand can work (not iron), the way a
+            // player would; like a villager using a door this is not griefing, so mobGriefing does not gate it. Other
+            // blocks with an open state (barrels, fence gates) are left alone.
+            if (
+                state.is(BlockTags.TRAPDOORS)
+                    && !state.is(net.minecraft.world.level.block.Blocks.IRON_TRAPDOOR)
+                    && state.hasProperty(BlockStateProperties.OPEN)
+                    && state.getValue(BlockStateProperties.OPEN)
+            ) {
                 level.setBlockAndUpdate(head, state.setValue(BlockStateProperties.OPEN, false));
                 PredatorPathDiagnostics.onClimbObstacle(yautja, "closedTrapdoor", head);
                 cleared = true;

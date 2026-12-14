@@ -79,11 +79,33 @@ public final class ArenaFights {
 
     private static final Map<UUID, ArenaFight> FIGHTS = new HashMap<>();
 
+    /**
+     * How long an arena stays locked after its fight ends. Leftover acid lives at most about 46 seconds (a full-size
+     * pool shrinking step by step), so one minute covers it, along with fire and fuses still burning.
+     */
+    public static final long SETTLE_TICKS = 20L * 60L;
+
+    /**
+     * Per dimension, the game time until which some arena there is still settling. Expired entries are dropped by
+     * {@link ArenaManager#locked}.
+     */
+    private static final Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, Long> SETTLING =
+        new HashMap<>();
+
     private ArenaFights() {}
 
     /** Whether any fight is running anywhere: the hot hooks (every block break) return at once when not. */
     public static boolean anyFight() {
-        return !FIGHTS.isEmpty();
+        return !FIGHTS.isEmpty() || !SETTLING.isEmpty();
+    }
+
+    /** Drops this dimension's settle entry once its window has passed. */
+    static void expireSettling(net.minecraft.world.level.Level level) {
+        var until = SETTLING.get(level.dimension());
+
+        if (until != null && level.getGameTime() >= until) {
+            SETTLING.remove(level.dimension());
+        }
     }
 
     public static boolean isArenaMob(net.minecraft.world.entity.Entity entity) {
@@ -168,6 +190,18 @@ public final class ArenaFights {
         var storage = ArenaStorage.get(level.getServer());
 
         for (var player : fighters) {
+            // Another fighter's open screen (an altar with its own offering in it, a crafting table, an anvil) is
+            // closed first so its items go back into the inventory and are stored with the rest. Closed later, they
+            // would land in the arena inventory and be wiped when the fight ends. The starter's altar spends its
+            // offering itself; the loadout and reward editors hold no real items.
+            if (
+                player != starter && !(player.containerMenu == player.inventoryMenu
+                    || player.containerMenu instanceof com.predator.common.gameplay.arena.menu.ArenaLoadoutMenu
+                    || player.containerMenu instanceof com.predator.common.gameplay.arena.menu.ArenaRewardsMenu)
+            ) {
+                player.closeContainer();
+            }
+
             storage.store(player);
             equip(player, loadout);
             fight.fighters.add(player.getUUID());
@@ -235,6 +269,19 @@ public final class ArenaFights {
         // Gear left in storage by a disconnect, a crash or a death that slipped past the rescue comes back here.
         if (server.dimension() == Level.OVERWORLD && server.getGameTime() % 100L == 0L) {
             restoreStranded(server.getServer());
+        } else if (server.dimension() == Level.OVERWORLD) {
+            // A player who just logged in (a fresh entity, so a low tick count) is dealt with at once: a fighter who
+            // logged out mid-fight came back holding the arena copies, outside every fight guard, and had up to five
+            // seconds to put them in a chest.
+            ArenaStorage storage = null;
+            for (var player : server.getServer().getPlayerList().getPlayers()) {
+                if (player.tickCount < 20) {
+                    if (storage == null) {
+                        storage = ArenaStorage.get(server.getServer());
+                    }
+                    restoreOne(storage, player);
+                }
+            }
         }
 
         if (FIGHTS.isEmpty()) {
@@ -292,15 +339,31 @@ public final class ArenaFights {
 
         if (fight.toSpawn > 0 && fight.tick % 10 == 0 && fight.mobs.size() < MAX_ALIVE) {
             // Another mod's mob can throw while it sets itself up; never let that take the server tick down.
+            var before = fight.toSpawn;
+
             try {
                 spawnOne(level, fight);
             } catch (RuntimeException exception) {
                 com.predator.Predator.LOGGER.warn("Arena: could not spawn a {}, skipping it", fight.roundType, exception);
-                fight.toSpawn--;
+
+                // Only when spawnOne had not already counted it (a throw after it joined): counted twice, toSpawn went
+                // below zero and the round could never complete.
+                if (fight.toSpawn == before) {
+                    fight.toSpawn--;
+                }
+
+                fight.refusedSpawns = 0;
             }
         }
 
         if (fight.toSpawn == 0 && fight.mobs.isEmpty() && fight.tick % 20 == 0) {
+            // Every mob given up on (no room, refused by another mod): nothing was fought, so the round is not paid and
+            // the fight stops rather than hand out free honor each round.
+            if (fight.spawned == 0) {
+                end(level, fight, "no_room");
+                return;
+            }
+
             completeRound(level, fight, now);
             return;
         }
@@ -383,6 +446,9 @@ public final class ArenaFights {
         fight.roundStarted = now;
         fight.kind = ArenaRoundKind.of(fight.round);
         fight.champion = null;
+        fight.spawned = 0;
+        fight.failedSpawns = 0;
+        fight.refusedSpawns = 0;
         var unlocked = unlocked(fight);
         var fighters = fight.fighters.size();
 
@@ -453,7 +519,7 @@ public final class ArenaFights {
                 entity.discard();
             }
 
-            // Not a mob after all (nothing to fight): count it as spawned so the round can still end.
+            // Not a mob after all (nothing to fight): given up on so the round can still end (not counted as spawned).
             fight.toSpawn--;
             return;
         }
@@ -475,9 +541,19 @@ public final class ArenaFights {
 
         if (!level.addFreshEntity(mob)) {
             fight.mobs.remove(mob.getUUID());
+
+            // Another mod refused it (spawn control, a join listener): give up on it after a few tries rather than
+            // retry every 10 ticks until the round times out.
+            if (++fight.refusedSpawns >= 3) {
+                fight.refusedSpawns = 0;
+                fight.toSpawn--;
+            }
+
             return;
         }
 
+        fight.refusedSpawns = 0;
+        fight.spawned++;
         fight.toSpawn--;
 
         if (fight.kind == ArenaRoundKind.CHAMPION) {
@@ -809,7 +885,8 @@ public final class ArenaFights {
 
     /**
      * Death in the arena doesn't count, even in hardcore: a fighter's killing blow is turned aside (before the totem
-     * check) and they leave the fight at full health in front of the altar, in their own gear.
+     * check) and they leave the fight at full health just behind the altar (its front faces the arena), in their own
+     * gear.
      */
     public static void rescue(ServerPlayer player) {
         player.setHealth(player.getMaxHealth());
@@ -825,6 +902,19 @@ public final class ArenaFights {
                     ? state.getValue(HorizontalDirectionalBlock.FACING)
                     : net.minecraft.core.Direction.NORTH;
                 var spot = Vec3.atBottomCenterOf(fight.center.relative(front.getOpposite(), 2));
+                var box = player.getDimensions(player.getPose());
+
+                // Up to the first free space, as pushOut does: an altar built against a wall or a hillside put the
+                // rescued fighter inside blocks to suffocate. Nowhere free, and they stand on the altar.
+                for (int up = 0; up < 8 && !player.level().noCollision(player, box.makeBoundingBox(spot)); up++) {
+                    spot = spot.add(0.0D, 1.0D, 0.0D);
+                }
+
+                if (!player.level().noCollision(player, box.makeBoundingBox(spot))) {
+                    spot = Vec3.atBottomCenterOf(fight.center.above());
+                }
+
+                player.stopRiding();
                 player.teleportTo(spot.x, spot.y, spot.z);
                 player.setDeltaMovement(Vec3.ZERO);
                 release(player, fight, false, true);
@@ -879,6 +969,8 @@ public final class ArenaFights {
 
         if (honor > 0) {
             HonorLedger.get(player.server).add(player.getUUID(), honor, YautjaHonorConfig.unlockThreshold());
+            // The payout can carry them past the unlock threshold.
+            com.predator.common.gameplay.hunt.YautjaHonor.awardWorthyIfDue(player);
         }
 
         player.displayClientMessage(
@@ -928,6 +1020,8 @@ public final class ArenaFights {
         }
 
         arena.setFighting(false);
+        arena.settleUntil(level.getGameTime() + SETTLE_TICKS);
+        SETTLING.merge(level.dimension(), level.getGameTime() + SETTLE_TICKS, Math::max);
         var manager = ArenaManager.get(level);
 
         if (manager != null) {
@@ -952,6 +1046,12 @@ public final class ArenaFights {
         var storage = ArenaStorage.get(server);
 
         for (var player : server.getPlayerList().getPlayers()) {
+            restoreOne(storage, player);
+        }
+    }
+
+    private static void restoreOne(ArenaStorage storage, ServerPlayer player) {
+        {
             if (!ArenaFightState.isFighting(player) && player.isAlive() && holdsArenaItem(player)) {
                 ArenaStorage.stripArenaItems(player);
             }
@@ -1144,7 +1244,7 @@ public final class ArenaFights {
         return false;
     }
 
-    private static boolean holdsArenaItem(ServerPlayer player) {
+    static boolean holdsArenaItem(ServerPlayer player) {
         var inventory = player.getInventory();
 
         for (int i = 0; i < inventory.getContainerSize(); i++) {

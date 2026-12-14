@@ -96,11 +96,16 @@ public class FirePelletProjectile extends ThrowableItemProjectile {
 
         var entity = result.getEntity();
 
-        // Tech damage, not thrown: the gauntlet fires it (see YautjaTier.techDamage). A player's pellet is unchanged.
-        entity.hurt(damageSources().thrown(this, getOwner()), YautjaTier.scaleTech(getOwner(), IMPACT_DAMAGE));
+        // The hit runs before vanilla moves the pellet, so it bursts where its flight met the mob, not a step short.
+        var from = position();
+        setPos(entity.getBoundingBox().inflate(0.3D).clip(from, from.add(getDeltaMovement())).orElse(entity.getBoundingBox().getCenter()));
 
-        // Fire-immune mobs take the impact and nothing more.
-        if (!entity.fireImmune()) {
+        // Tech damage, not thrown: the gauntlet fires it (see YautjaTier.techDamage). A player's pellet is unchanged.
+        var hurt = entity.hurt(damageSources().thrown(this, getOwner()), YautjaTier.scaleTech(getOwner(), IMPACT_DAMAGE));
+
+        // Fire-immune mobs take the impact and nothing more. No fire either where the hit was refused (PvP off, a
+        // teammate), or the burn would hurt them anyway.
+        if (hurt && !entity.fireImmune()) {
             entity.igniteForSeconds(BURN_SECONDS);
         }
 
@@ -116,10 +121,19 @@ public class FirePelletProjectile extends ThrowableItemProjectile {
             return;
         }
 
-        // Vanilla's own rule for where fire may exist: a flammable neighbour, or a solid top.
+        // The burst goes on the face it struck, not where this tick's flight began.
+        var face = result.getDirection();
+        setPos(result.getLocation().add(face.getStepX() * 0.05D, face.getStepY() * 0.05D, face.getStepZ() * 0.05D));
+
+        // Vanilla's own rule for where fire may exist: a flammable neighbour, or a solid top. A yautja's pellet lights
+        // blocks only where mobs may grief (mobGriefing), like a blaze's fireball and every other yautja block effect.
         var firePos = result.getBlockPos().relative(result.getDirection());
 
-        if (BaseFireBlock.canBePlacedAt(level(), firePos, result.getDirection())) {
+        if (
+            (getOwner() instanceof net.minecraft.world.entity.player.Player
+                || level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING))
+                && BaseFireBlock.canBePlacedAt(level(), firePos, result.getDirection())
+        ) {
             level().setBlockAndUpdate(firePos, BaseFireBlock.getState(level(), firePos));
         }
 

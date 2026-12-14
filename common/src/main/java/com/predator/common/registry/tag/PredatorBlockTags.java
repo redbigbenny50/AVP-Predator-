@@ -26,12 +26,4 @@ public final class PredatorBlockTags {
         Registries.BLOCK,
         Predator.MOD.resources().createLocation("worshipper_beds")
     );
-
-    /**
-     * Blocks a xenomorph should seek out and break, as it treats a sentry gun (avp_predator lists the placed gauntlet).
-     */
-    public static final TagKey<Block> XENOMORPH_THREAT_BLOCKS = TagKey.create(
-        Registries.BLOCK,
-        Predator.MOD.resources().createLocation("xenomorph_threat_blocks")
-    );
 }

@@ -32,7 +32,7 @@ public final class ArenaManager extends SavedData {
             return null;
         }
 
-        // A real data fixer, never null: vanilla calls it unchecked when the file is read back (see Bounties).
+        // No data fixer: every vanilla one belongs to some other kind of save. Null is handled on both loaders.
         return server.getDataStorage()
             .computeIfAbsent(
                 new SavedData.Factory<>(ArenaManager::new, ArenaManager::load, null),
@@ -85,6 +85,18 @@ public final class ArenaManager extends SavedData {
      * or it is the altar or a totem of one.
      */
     public static boolean locked(Level level, BlockPos pos) {
+        return locked(level, pos, true);
+    }
+
+    /**
+     * The player version: a player may break and build again as soon as the fight ends. The settle window after a fight
+     * only holds back leftover acid, fire and explosions.
+     */
+    public static boolean lockedForPlayer(Level level, BlockPos pos) {
+        return locked(level, pos, false);
+    }
+
+    private static boolean locked(Level level, BlockPos pos, boolean includeSettle) {
         // Called for every block an explosion touches and every block broken or used, so with no fight it must cost
         // nothing.
         if (!ArenaFights.anyFight()) {
@@ -97,8 +109,11 @@ public final class ArenaManager extends SavedData {
             return false;
         }
 
+        ArenaFights.expireSettling(level);
+        var now = level.getGameTime();
+
         for (var arena : manager.arenas.values()) {
-            if (arena.fighting() && (arena.contains(pos) || arena.isPart(pos))) {
+            if ((includeSettle ? arena.lockedAt(now) : arena.fighting()) && (arena.containsOrBorders(pos) || arena.isPart(pos))) {
                 return true;
             }
         }

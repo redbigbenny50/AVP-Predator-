@@ -24,8 +24,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * What the plasma detonation scorches rim blocks into, loaded from data packs like avp_human's nuke so other mods'
  * blocks can be added: {@code data/<ns>/avp_predator/plasma_conversions/*.json}, each a {@code conversions} list of
  * {@code from} (block, {@code #tag} or list) and {@code to} (block, or weighted {@code block}/{@code weight} list). An
- * exact block beats a tag; tags go in file order, files in name order; a later duplicate wins. Missing mods' blocks are
- * skipped with a warning. Unlisted blocks become blackstone. Which blocks scorch at all stays in code.
+ * exact block beats a tag; tags go in file order, files in name order, and the first listed tag a block is in decides;
+ * a later duplicate of the same block or the same tag wins. Missing mods' blocks are skipped with a warning. Unlisted
+ * blocks become blackstone. Which blocks scorch at all stays in code.
  */
 public final class PlasmaConversions {
 
@@ -44,7 +45,9 @@ public final class PlasmaConversions {
     /** Replaces the whole table. Called by the reload listener once all files are read. */
     public static void install(List<FileEntries> files) {
         var exact = new HashMap<Block, Result>();
-        var tagged = new ArrayList<TagRule>();
+        // Keyed by tag so a later file naming the same tag replaces its result (as for blocks), while the tag keeps the
+        // place it first appeared in.
+        var byTag = new java.util.LinkedHashMap<TagKey<Block>, Result>();
 
         for (var file : files) {
             for (var rule : file.rules()) {
@@ -53,11 +56,13 @@ public final class PlasmaConversions {
                 }
 
                 for (var tag : rule.tags()) {
-                    tagged.add(new TagRule(tag, rule.result()));
+                    byTag.put(tag, rule.result());
                 }
             }
         }
 
+        var tagged = new ArrayList<TagRule>();
+        byTag.forEach((tag, result) -> tagged.add(new TagRule(tag, result)));
         table = new Table(exact, tagged);
         Predator.LOGGER.info("[Plasma] Loaded {} block and {} tag conversions", exact.size(), tagged.size());
     }

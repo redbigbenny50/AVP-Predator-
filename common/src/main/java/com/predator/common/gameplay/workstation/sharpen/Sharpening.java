@@ -26,8 +26,9 @@ import java.util.function.Supplier;
 /**
  * The Metalsmith Table's sharpening, for any melee weapon from any mod. An edge adds damage for a number of hits, then
  * wears off; honing again replaces it. The bonus is added in {@code EnchantmentHelper.modifyDamage}, so mobs' hits get
- * it too and it scales with the attack cooldown like Sharpness. Hits are counted in {@code ItemStack.hurtEnemy} for
- * players and in the worshipper's own attack for warriors.
+ * it too and it scales with the attack cooldown like Sharpness. Hits are counted wherever the bonus lands: in
+ * {@code ItemStack.hurtEnemy} for players' melee, in the worshipper's own attack for warriors, and on the hit of a
+ * thrown trident, combi stick or spear and of a whip lash.
  */
 public final class Sharpening {
 
@@ -99,8 +100,9 @@ public final class Sharpening {
 
     /**
      * Whether {@code stack} is a melee weapon: a sword, axe, trident or mace (or a subclass, which covers most modded
-     * swords and axes), anything in {@link #SHARPENABLE}, or any single item that is not a digging tool and adds main
-     * hand attack damage (the combi-stick, spears, the battleaxe and other mods' weapons).
+     * swords and axes), the whip (its lash adds the edge bonus and wears it, though it carries no attack damage
+     * modifier), anything in {@link #SHARPENABLE}, or any single item that is not a digging tool and adds main hand
+     * attack damage (the combi-stick, spears, the battleaxe and other mods' weapons).
      */
     public static boolean isWeapon(ItemStack stack) {
         if (stack.isEmpty()) {
@@ -110,9 +112,8 @@ public final class Sharpening {
         var item = stack.getItem();
 
         if (
-            item instanceof SwordItem || item instanceof AxeItem || item instanceof TridentItem || item instanceof MaceItem || stack.is(
-                SHARPENABLE
-            )
+            item instanceof SwordItem || item instanceof AxeItem || item instanceof TridentItem || item instanceof MaceItem
+                || item instanceof com.predator.common.gameplay.whip.WhipItem || stack.is(SHARPENABLE)
         ) {
             return true;
         }

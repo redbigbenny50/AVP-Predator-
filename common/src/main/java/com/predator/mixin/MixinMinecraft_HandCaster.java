@@ -34,7 +34,9 @@ public abstract class MixinMinecraft_HandCaster {
 
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void avp_predator$handCasterNoMining(boolean leftClick, CallbackInfo ci) {
-        if (HandCasterClient.isHolding(player)) {
+        // Not while viewing through another entity: avp_human's turret camera reads its trigger here and cancels
+        // itself.
+        if (HandCasterClient.isHolding(player) && ((Minecraft) (Object) this).getCameraEntity() == player) {
             ci.cancel();
         }
     }
@@ -43,6 +45,8 @@ public abstract class MixinMinecraft_HandCaster {
     private void avp_predator$handCasterTrigger(CallbackInfo ci) {
         HandCasterClient.clientTick((Minecraft) (Object) this);
         ShoulderCasterClient.clientTick((Minecraft) (Object) this);
+        // Replays a combi stick block strike deferred until its thrust lands; nothing called this, so it never fired.
+        com.predator.client.input.CombiStickDelayedBlockStrike.tick();
     }
 
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)

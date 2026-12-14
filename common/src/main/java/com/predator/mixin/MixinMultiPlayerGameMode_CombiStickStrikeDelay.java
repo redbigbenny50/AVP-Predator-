@@ -1,8 +1,6 @@
 package com.predator.mixin;
 
 import com.predator.client.input.CombiStickDelayedBlockStrike;
-import com.predator.common.gameplay.item.combistick.CombiStickItem;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,9 +38,9 @@ public abstract class MixinMultiPlayerGameMode_CombiStickStrikeDelay {
         Direction face,
         CallbackInfoReturnable<Boolean> callback
     ) {
-        var player = Minecraft.getInstance().player;
-
-        if (player != null && CombiStickItem.isExtendedInHand(player)) {
+        // Only while the thrust is still on its way; once the deferred break has started, mining carries on normally.
+        // Cancelled for as long as the spear was out, no block could ever be mined with it.
+        if (CombiStickDelayedBlockStrike.isWindingUp()) {
             callback.setReturnValue(false);
         }
     }

@@ -28,6 +28,26 @@ public final class CasterChargeLoopSounds {
 
     private CasterChargeLoopSounds() {}
 
+    /**
+     * A new world or none: stops and drops every loop. Each loop holds its shooter (and so the old world), and the
+     * engine's stopAll on disconnect never marks them finished; entity ids are also reused, so a stale entry would mute
+     * the next charge of whatever gets that id.
+     */
+    public static void clear() {
+        if (LOOPS.isEmpty()) {
+            return;
+        }
+
+        var soundManager = Minecraft.getInstance().getSoundManager();
+
+        for (var loop : LOOPS.values()) {
+            loop.release();
+            soundManager.stop(loop);
+        }
+
+        LOOPS.clear();
+    }
+
     /** From the charge-state packet. */
     public static void onCharge(int entityId, boolean charging) {
         onCharge(entityId, charging, -1);
@@ -110,8 +130,7 @@ public final class CasterChargeLoopSounds {
         private boolean started;
 
         /**
-         * /** Released and faded, or released while still queued (it then never ticks and would sit in the map
-         * forever).
+         * Released and faded, or released while still queued (it then never ticks and would sit in the map forever).
          */
         boolean isFinished() {
             return isStopped() || isReleased() && (!started || releaseTicks >= RELEASE_FADE_TICKS);

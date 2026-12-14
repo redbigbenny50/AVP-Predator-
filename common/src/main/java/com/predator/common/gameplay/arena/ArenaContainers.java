@@ -15,18 +15,27 @@ import net.minecraft.world.inventory.ShulkerBoxMenu;
  * The arena's "no storage while fighting" rule, shared by both loaders: the vanilla openMenu hook
  * (MixinServerPlayer_ArenaContainers) and NeoForge's PlayerContainerEvent.Open listener both call {@link #check}. An
  * item-storage container a fighter opens is closed again at once, so arena-only gear cannot outlive the fight; other
- * screens are left alone. Calling it twice is safe.
+ * screens are left alone. The same goes for anyone out of a fight who still holds arena-only copies or awaits the wipe
+ * (back from logging out mid-fight). Calling it twice is safe.
  */
 public final class ArenaContainers {
 
     private ArenaContainers() {}
 
     public static void check(ServerPlayer player) {
-        if (!ArenaFightState.isFighting(player)) {
+        if (!guarded(player)) {
             return;
         }
 
         var menu = player.containerMenu;
+
+        // Trading too: arena-only copies are accepted as payment (offers match on the item alone), so a fighter could
+        // turn free loadout gear into honor, clan rep and merchant levels that outlive the fight.
+        if (menu instanceof net.minecraft.world.inventory.MerchantMenu) {
+            player.closeContainer();
+            tellNoTrading(player);
+            return;
+        }
 
         if (
             menu instanceof ChestMenu || menu instanceof ShulkerBoxMenu || menu instanceof HopperMenu || menu instanceof DispenserMenu
@@ -70,7 +79,20 @@ public final class ArenaContainers {
         return false;
     }
 
+    /**
+     * Fighting, or out of a fight but still holding arena-only copies or awaiting the wipe (a fighter who logged out
+     * mid-fight and has just come back): none of them may put gear into storage.
+     */
+    public static boolean guarded(ServerPlayer player) {
+        return ArenaFightState.isFighting(player) || ArenaFights.holdsArenaItem(player)
+            || ArenaStorage.get(player.server).pendingWipe(player.getUUID());
+    }
+
     public static void tell(ServerPlayer player) {
         player.displayClientMessage(Component.translatable("message.avp_predator.arena.no_containers").withStyle(ChatFormatting.RED), true);
+    }
+
+    public static void tellNoTrading(ServerPlayer player) {
+        player.displayClientMessage(Component.translatable("message.avp_predator.arena.no_trading").withStyle(ChatFormatting.RED), true);
     }
 }

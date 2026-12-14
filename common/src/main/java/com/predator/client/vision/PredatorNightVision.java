@@ -20,7 +20,10 @@ public final class PredatorNightVision {
         throw new UnsupportedOperationException();
     }
 
-    /** Whether {@code entity} is the local player wearing the mask in night vision. */
+    /**
+     * Whether {@code entity} is the local player looking through the mask in night vision. Off in third person, for a
+     * spectator and on another entity's camera, like the rest of the vision.
+     */
     public static boolean appliesTo(Entity entity) {
         return entity != null
             && entity == Minecraft.getInstance().player

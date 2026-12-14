@@ -32,7 +32,16 @@ public enum CombiStickState {
      * sticks, an ordinal on the wire because both sides run the same build.
      */
     public static final Codec<CombiStickState> CODEC = Codec.STRING.xmap(
-        CombiStickState::valueOf,
+        name -> {
+            // An unknown saved name (renamed or removed later, or edited data) reads as COLLAPSED instead of failing.
+            for (var value : CombiStickState.values()) {
+                if (value.name().equals(name)) {
+                    return value;
+                }
+            }
+
+            return COLLAPSED;
+        },
         CombiStickState::name
     );
 

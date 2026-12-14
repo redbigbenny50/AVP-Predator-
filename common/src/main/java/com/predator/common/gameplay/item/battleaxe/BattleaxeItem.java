@@ -119,10 +119,18 @@ public class BattleaxeItem extends AxeItem {
             return;
         }
 
+        var airborne = player.tickCount - startedAt;
+
+        // A leap that never lands in time (off a cliff, into water) is abandoned, so it is not lasting fall immunity.
+        // Checked before the landing: a leap left pending while another slot was held must not slam later, the next
+        // time the axe is picked on the ground.
+        if (airborne > MAX_AIRBORNE_TICKS) {
+            PENDING_SLAMS.remove(player.getUUID());
+            return;
+        }
+
         // No fall damage from the leap itself.
         player.fallDistance = 0.0F;
-
-        var airborne = player.tickCount - startedAt;
 
         // The slam's swing sound, timed so its peak lands with the slam (see BattleaxeSounds). Played once.
         if (airborne == BattleaxeSounds.playerSlamSwingTick() && !player.onGround()) {
@@ -137,11 +145,6 @@ public class BattleaxeItem extends AxeItem {
             stack.set(com.predator.common.registry.init.PredatorDataComponents.BATTLEAXE_SLAM_AT.get(), level.getGameTime());
 
             return;
-        }
-
-        // A leap that never lands in time (off a cliff, into water) is abandoned, so it is not lasting fall immunity.
-        if (airborne > MAX_AIRBORNE_TICKS) {
-            PENDING_SLAMS.remove(player.getUUID());
         }
     }
 

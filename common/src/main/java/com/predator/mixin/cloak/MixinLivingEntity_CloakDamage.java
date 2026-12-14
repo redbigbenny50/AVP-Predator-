@@ -1,11 +1,14 @@
 package com.predator.mixin.cloak;
 
 import com.predator.common.gameplay.cloak.PredatorCloakManager;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -28,5 +31,16 @@ public abstract class MixinLivingEntity_CloakDamage {
         }
 
         PredatorCloakManager.onDamaged(self, source, amount);
+    }
+
+    /**
+     * A player's death switches their cloaking devices off before the inventory drops or is kept, so neither the
+     * respawned player nor whoever picks the device up comes back cloaked without the toggle and its cooldown.
+     */
+    @Inject(method = "dropAllDeathLoot", at = @At("HEAD"))
+    private void predator$cloakOffOnDeath(ServerLevel level, DamageSource source, CallbackInfo callback) {
+        if (LivingEntity.class.cast(this) instanceof ServerPlayer player) {
+            PredatorCloakManager.onDeath(player);
+        }
     }
 }

@@ -47,6 +47,11 @@ public class NetProjectile extends ThrowableItemProjectile implements LeafPierci
             return;
         }
 
+        // The hit runs before vanilla moves the net, so it lands where its flight met the mob, not a step short.
+        var struck = result.getEntity();
+        var from = position();
+        setPos(struck.getBoundingBox().inflate(0.3D).clip(from, from.add(getDeltaMovement())).orElse(struck.getBoundingBox().getCenter()));
+
         // PredatorNet.canBeNetted decides who can be netted (players included, so do not test for Mob here).
         if (result.getEntity() instanceof LivingEntity living && PredatorNet.canBeNetted(living)) {
             PredatorNet.capture(living);
@@ -64,6 +69,9 @@ public class NetProjectile extends ThrowableItemProjectile implements LeafPierci
         super.onHitBlock(result);
 
         if (!level().isClientSide) {
+            // Dropped just off the face it struck, not where this tick's flight began.
+            var face = result.getDirection();
+            setPos(result.getLocation().add(face.getStepX() * 0.05D, face.getStepY() * 0.05D, face.getStepZ() * 0.05D));
             dropAsItem();
             splat(SoundEvents.LEASH_KNOT_BREAK);
         }

@@ -93,8 +93,11 @@ public final class NetStruggle {
         return new State(bar);
     }
 
-    /** Always removes the player from the bar; one left attached would stay on screen. */
-    private static void end(ServerPlayer player) {
+    /**
+     * Always removes the player from the bar; one left attached would stay on screen. Also called when a netted player
+     * logs out, since they are never ticked again and the bar would keep the old player object alive.
+     */
+    public static void end(ServerPlayer player) {
         var state = STRUGGLES.remove(player);
 
         if (state != null) {

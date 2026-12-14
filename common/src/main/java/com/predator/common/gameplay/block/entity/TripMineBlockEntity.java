@@ -73,7 +73,9 @@ public class TripMineBlockEntity extends BlockEntity implements com.blib.api.com
         }
 
         if (!mine.triggered) {
-            if (mine.anythingInRange(level, blockPos)) {
+            // Every other tick, staggered by position so a field of mines doesn't all scan at once. Nothing crosses the
+            // trigger range in one tick, and the fuse is seconds long.
+            if (((level.getGameTime() + blockPos.asLong()) & 1L) == 0L && mine.anythingInRange(level, blockPos)) {
                 mine.arm(level, blockPos);
             }
 
@@ -112,9 +114,11 @@ public class TripMineBlockEntity extends BlockEntity implements com.blib.api.com
         }
 
         // Decorations and markers never move, so they don't set it off ("anything that moves"): placed beside an armor
-        // stand, a painting or an item frame, the mine fired at once. An arrow stuck in a wall is the same.
+        // stand, a painting, an item frame, a lead knot on a fence or an end crystal, the mine fired at once. An arrow
+        // stuck in a wall is the same. BlockAttachedEntity covers paintings, item frames and lead knots.
         if (
-            entity instanceof net.minecraft.world.entity.decoration.HangingEntity
+            entity instanceof net.minecraft.world.entity.decoration.BlockAttachedEntity
+                || entity instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal
                 || entity instanceof net.minecraft.world.entity.decoration.ArmorStand
                 || entity instanceof net.minecraft.world.entity.Display
                 || entity instanceof net.minecraft.world.entity.Marker
@@ -149,6 +153,11 @@ public class TripMineBlockEntity extends BlockEntity implements com.blib.api.com
 
     public boolean isOwnedBy(LivingEntity entity) {
         return isOwner(entity);
+    }
+
+    /** Laid by a mob (a yautja). Such a mine never drops as an item: a yautja never runs out of them. */
+    public boolean isMobMine() {
+        return ownerIsMob;
     }
 
     private void arm(Level level, BlockPos blockPos) {

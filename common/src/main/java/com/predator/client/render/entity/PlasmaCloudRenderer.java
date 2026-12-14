@@ -92,7 +92,19 @@ public class PlasmaCloudRenderer extends EntityRenderer<PlasmaCloudEntity> {
     @Override
     public boolean shouldRender(PlasmaCloudEntity entity, Frustum camera, double camX, double camY, double camZ) {
         var renderDistance = Math.max(MIN_RENDER_DISTANCE, entity.getRadius() * 10.0D);
-        return entity.distanceToSqr(camX, camY, camZ) <= renderDistance * renderDistance;
+
+        if (entity.distanceToSqr(camX, camY, camZ) > renderDistance * renderDistance) {
+            return false;
+        }
+
+        if (camera.isVisible(entity.getBoundingBoxForCulling())) {
+            return true;
+        }
+
+        // Out of view: nothing is emitted or sorted this frame, but the cloud keeps simulating (once per game tick, not
+        // per frame) so turning back to it costs no catch-up burst.
+        cloudletsFor(entity).tickTo(entity, entity.tickCount);
+        return false;
     }
 
     @Override

@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The battleaxe's ground slam, shared by the player and the yautja: a ring of dirt and stone particles and a strong
- * shove outward with boosted damage.
+ * shove outward with boosted damage, to everyone in reach but the user's own side (see spares).
  */
 public final class BattleaxeSlam {
 
@@ -38,11 +38,18 @@ public final class BattleaxeSlam {
         var damage = swingDamage * DAMAGE_MULTIPLIER;
         var box = new AABB(centre, centre).inflate(RADIUS, 2.0D, RADIUS);
 
-        for (var victim : level.getEntitiesOfClass(LivingEntity.class, box, living -> living != user && living.isAlive())) {
+        for (
+            var victim : level.getEntitiesOfClass(
+                LivingEntity.class,
+                box,
+                living -> living != user && living.isAlive() && !spares(user, living)
+            )
+        ) {
             var offset = victim.position().subtract(centre);
             var distance = Math.sqrt(offset.x * offset.x + offset.z * offset.z);
 
-            if (distance > RADIUS) {
+            // The shock does not travel through walls, floors or ceilings: only what the user can see is hit.
+            if (distance > RADIUS || !user.hasLineOfSight(victim)) {
                 continue;
             }
 
@@ -62,6 +69,29 @@ public final class BattleaxeSlam {
 
         burst(level, user);
         level.playSound(null, user.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 0.9F, 0.7F);
+    }
+
+    /**
+     * Who the slam leaves alone: the user's own side, the way the other area attacks choose. Anyone's mount and fellow
+     * riders, and anything on the user's team. A player's own tamed animals and horses. For a yautja: other yautja (or
+     * the struck one turns on the slammer and calls the clan in), worshippers, netted, captured or shackled prey, and
+     * anything it may not attack.
+     */
+    private static boolean spares(LivingEntity user, LivingEntity victim) {
+        if (user.isPassengerOfSameVehicle(victim) || victim.isAlliedTo(user)) {
+            return true;
+        }
+
+        if (user instanceof net.minecraft.world.entity.player.Player) {
+            return victim instanceof net.minecraft.world.entity.OwnableEntity owned && user.getUUID().equals(owned.getOwnerUUID());
+        }
+
+        return victim instanceof com.predator.common.gameplay.entity.living.yautja.Yautja
+            || com.predator.common.gameplay.entity.living.yautja.util.YautjaPredicates.isWorshipper(victim)
+            || com.predator.common.gameplay.net.PredatorNet.isNetted(victim)
+            || com.predator.common.gameplay.net.PredatorNet.isCaptured(victim)
+            || com.predator.common.gameplay.shackle.Shackles.isShackled(victim)
+            || !user.canAttack(victim);
     }
 
     /**

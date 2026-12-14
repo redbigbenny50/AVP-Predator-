@@ -86,17 +86,27 @@ public final class WorshipperTrades {
     /**
      * Temples already found, per dimension and 512-block area, with when the answer runs out. The structure search
      * reaches 100 chunks out and runs on the server thread, and every worshipper in a village (and every reset of their
-     * offers) asked again, so one area now searches once; a miss is kept for a shorter time. Cleared on server stop.
+     * offers) asked again, so one area now searches once, a miss as long as a find. Cleared on server stop. Trackers
+     * near a player warm this ahead of time ({@link #warmTempleCache}), so the search does not run on the trade click.
      */
     private static final java.util.Map<String, Object[]> TEMPLE_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static final long TEMPLE_FOUND_TICKS = 20L * 60L * 30L;
 
-    private static final long TEMPLE_MISSING_TICKS = 20L * 60L * 5L;
+    /** A miss searched the whole 100-chunk radius, the most expensive case, so it is not repeated sooner. */
+    private static final long TEMPLE_MISSING_TICKS = 20L * 60L * 30L;
 
     /** Server stop: the next world has its own temples. */
     public static void clearTempleCache() {
         TEMPLE_CACHE.clear();
+    }
+
+    /**
+     * Runs the temple search now, from a Tracker's own tick, so the trade click that unlocks the temple map finds the
+     * answer cached. Cheap when the area is already cached.
+     */
+    public static void warmTempleCache(ServerLevel level, BlockPos from) {
+        nearestTemple(level, from);
     }
 
     private static @Nullable BlockPos nearestTemple(ServerLevel level, BlockPos from) {
@@ -341,7 +351,7 @@ public final class WorshipperTrades {
                 new T(4, "poppy", 12, N, 4, 16),
                 new T(4, I, 1, "avp_predator:red_dye_bucket", 1, 6),
                 new T(5, I, 1, "glistering_melon_slice", 4, 8),
-                new T(5, I, 2, "avp_predator:blue_dye_bucket", 2, 4)
+                new T(5, I, 1, "avp_predator:blue_dye_bucket", 1, 4)
             );
             case SHAMAN -> List.of(
                 new T(1, "bone", 16, N, 3, 16),

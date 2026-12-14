@@ -50,7 +50,12 @@ public final class CombiStickDelayedBlockStrike {
         return true;
     }
 
-    /** Called each client tick; performs the break once the thrust has landed. */
+    /** Whether a deferred break is waiting for the thrust to land (the wind-up). */
+    public static boolean isWindingUp() {
+        return pendingPos != null;
+    }
+
+    /** Called each client tick (MixinMinecraft_HandCaster); performs the break once the thrust has landed. */
     public static void tick() {
         if (pendingPos == null) {
             return;

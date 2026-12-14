@@ -2,8 +2,6 @@ package com.predator.common.gameplay.net;
 
 import com.predator.common.registry.tag.PredatorEntityTypeTags;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 
@@ -111,10 +109,5 @@ public final class NetEscape {
     /** {@return whether this mob should be captured the moment the net lands, with no struggling at all} */
     public static boolean capturedOnContact(LivingEntity living) {
         return escapeChance(living) <= 0.0F;
-    }
-
-    /** {@return whether the mob is one the net can hold at all}: any {@code Mob}. */
-    public static boolean canBeHeld(LivingEntity living) {
-        return living instanceof Mob || living instanceof PathfinderMob;
     }
 }

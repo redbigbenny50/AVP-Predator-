@@ -75,6 +75,8 @@ public final class PedestalEggs {
         }
 
         egg.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        // Kept in the pedestal, not its chunk: BLib would otherwise take it as gone and drop its hive membership.
+        com.blib.api.common.entity.v1.HeldOffWorld.held(egg);
         pedestal.storeEgg(data);
         player.level().playSound(null, pedestal.getBlockPos(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 0.8F, 0.8F);
     }

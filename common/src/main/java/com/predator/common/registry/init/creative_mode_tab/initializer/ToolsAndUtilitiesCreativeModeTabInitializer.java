@@ -19,5 +19,8 @@ public class ToolsAndUtilitiesCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, PredatorItems.CLOAKING_DEVICE);
         CreativeModeTabUtil.accept(output, PredatorItems.VERITANIUM_SHACKLES);
         CreativeModeTabUtil.accept(output, PredatorItems.HUNTERS_JOURNAL);
+        // Blank here: a pet's spirit and a bounty are written on them in play.
+        CreativeModeTabUtil.accept(output, PredatorItems.PET_TOTEM);
+        CreativeModeTabUtil.accept(output, PredatorItems.BOUNTY_MAP);
     };
 }

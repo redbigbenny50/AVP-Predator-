@@ -101,7 +101,7 @@ public final class PlasmaCaster {
             return false;
         }
 
-        if (yautja.distanceToSqr(target) > WHIP_RANGE * WHIP_RANGE || !yautja.hasLineOfSight(target)) {
+        if (yautja.distanceToSqr(target) > WHIP_RANGE * WHIP_RANGE || !yautja.getSensing().hasLineOfSight(target)) {
             return false;
         }
 

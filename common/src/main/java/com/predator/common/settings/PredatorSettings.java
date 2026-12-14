@@ -80,7 +80,7 @@ public final class PredatorSettings {
             GameRuleSettings.bool(
                 PredatorGameRules.REP_NOTICE,
                 "Rep Notices",
-                "Shows clan reputation gains and losses in chat. Off hides them for every module."
+                "Shows clan reputation gains and losses in chat. Off hides them."
             ),
             GameRuleSettings.bool(
                 PredatorGameRules.PRED_MASK_HUD,
@@ -132,8 +132,10 @@ public final class PredatorSettings {
             TIERS.decimal("champion", "Champion Bonus", "champion_bonus", YautjaTierConfig.DEFAULT_CHAMPION_BONUS)
                 .range(0, 5)
                 .step(0.05)
-                .effect(NEW_SPAWNS)
-                .describe("Extra a Champion (the Wolf, and later ones) gets on top of its tier, as a fraction. 0.15 is 15% more.")
+                .describe(
+                    "Extra a Champion (the Wolf, and later ones) gets on top of its tier, as a fraction. 0.15 is 15% more. "
+                        + MIXED_NOTE
+                )
         );
 
         for (var tier : YautjaTier.values()) {
@@ -144,70 +146,81 @@ public final class PredatorSettings {
                 stat(
                     tier,
                     TIERS.decimal("health", "Health", at + "health", d.health()).range(1, 10000).step(5),
-                    "How much damage it takes to kill. A player has 20."
+                    "How much damage it takes to kill. A player has 20.",
+                    StatTiming.SPAWN
                 ),
                 stat(
                     tier,
                     TIERS.decimal("armor", "Armor", at + "armor", d.armor()).range(0, 30).step(1),
-                    "Armor points. Minecraft caps armor at 30."
+                    "Armor points. Minecraft caps armor at 30.",
+                    StatTiming.LIVE
                 ),
                 stat(
                     tier,
                     TIERS.decimal("toughness", "Toughness", at + "toughness", d.toughness()).range(0, 20).step(1),
-                    "How well its armor holds against big hits. It falls as the tier rises on purpose, so better weapons show against the top ranks."
+                    "How well its armor holds against big hits. It falls as the tier rises on purpose, so better weapons show against the top ranks.",
+                    StatTiming.LIVE
                 ),
                 stat(
                     tier,
                     TIERS.decimal("damage", "Damage", at + "damage", d.damage()).range(0, 1000).step(0.5),
-                    "Damage from its melee weapons, before armor."
+                    "Damage from its melee weapons, before armor.",
+                    StatTiming.SPAWN
                 ),
                 stat(
                     tier,
                     TIERS.decimal("knockback", "Knockback Resist", at + "knockback_resistance", d.knockbackResistance())
                         .range(0, 1)
                         .step(0.05),
-                    "How much it ignores knockback. 1 is none at all."
+                    "How much it ignores knockback. 1 is none at all.",
+                    StatTiming.SPAWN
                 ),
                 stat(
                     tier,
                     TIERS.decimal("caster", "Caster Damage", at + "caster_damage", d.casterDamage()).range(0, 1000).step(0.5),
-                    "Damage of one plasma caster bolt."
+                    "Damage of one plasma caster bolt.",
+                    StatTiming.LIVE
                 ),
                 stat(
                     tier,
                     TIERS.decimal("thrown", "Thrown Damage", at + "thrown_damage", d.thrownDamage()).range(0, 10).step(0.05),
-                    "Multiplies the damage of everything it throws: combi stick, shuriken, smart disc. 1 is normal."
+                    "Multiplies the damage of everything it throws: combi stick, shuriken, smart disc. 1 is normal.",
+                    StatTiming.LIVE
                 ),
                 stat(
                     tier,
                     TIERS.decimal("tech", "Tech Damage", at + "tech_damage", d.techDamage()).range(0, 10).step(0.05),
-                    "Multiplies the damage of its devices: wrist dart, fire pellet. 1 is normal. The caster has its own number."
+                    "Multiplies the damage of its devices: wrist dart, fire pellet. 1 is normal. The caster has its own number.",
+                    StatTiming.LIVE
                 ),
                 stat(
                     tier,
                     TIERS.decimal("deflect", "Deflect Chance", at + "deflect_chance", d.deflectChance()).range(0, 1).step(0.01),
-                    "Chance to deflect an arrow or bolt, from 0 to 1. 0.1 is 1 in 10."
+                    "Chance to deflect an arrow or bolt, from 0 to 1. 0.1 is 1 in 10.",
+                    StatTiming.LIVE
                 ),
                 stat(
                     tier,
                     TIERS.decimal("hunter_stats", "Hunter Stat Bonus", at + "hunter_stat_bonus", d.hunterStatBonus())
                         .range(0, 5)
                         .step(0.01),
-                    "Extra damage, armor and toughness a Hunter of this rank gets, as a fraction. Lower ranks get more on purpose."
+                    "Extra damage, armor and toughness a Hunter of this rank gets, as a fraction. Lower ranks get more on purpose.",
+                    StatTiming.MIXED
                 ),
                 stat(
                     tier,
                     TIERS.decimal("hunter_health", "Hunter Health Bonus", at + "hunter_health_bonus", d.hunterHealthBonus())
                         .range(0, 5)
                         .step(0.01),
-                    "Extra health a Hunter of this rank gets, as a fraction."
+                    "Extra health a Hunter of this rank gets, as a fraction.",
+                    StatTiming.SPAWN
                 )
             );
             rows.add(
                 Setting.group(tier.serializedName(), name, children)
                     .describe(
                         "Every stat of a " + name
-                            + " yautja. What spawns naturally, from the classic spawn egg and from /summon is Blooded; each class spawn egg makes its own class, and the others come with hunts and events."
+                            + " yautja. Natural spawns are 75% Youngblood and 25% Blooded; the classic spawn egg and /summon give Blooded; each class spawn egg makes its own class, and the others come with hunts and events."
                     )
             );
         }
@@ -215,10 +228,32 @@ public final class PredatorSettings {
         return rows;
     }
 
-    private static Setting stat(YautjaTier tier, Setting setting, String text) {
-        return setting.effect(NEW_SPAWNS)
-            .title(tierName(tier).toUpperCase(Locale.ROOT) + " " + setting.name().toUpperCase(Locale.ROOT))
-            .describe(text + " Yautja get their stats when they spawn, so ones already in the world keep theirs.");
+    /**
+     * When a stat change reaches yautja already in the world. Health, melee damage and knockback resistance are written
+     * to attributes when a yautja spawns or loads; armor, toughness, deflect and caster, thrown and device damage are
+     * read on every hit. MIXED is the hunter stat bonus, which feeds both kinds.
+     */
+    private enum StatTiming {
+        LIVE,
+        SPAWN,
+        MIXED
+    }
+
+    private static final String MIXED_NOTE =
+        "Armor, toughness and caster, thrown and device damage change right away; health, melee damage and knockback change when a yautja spawns or its area reloads.";
+
+    private static final String HUNTER_STATS_NOTE =
+        "Armor, toughness and caster, thrown and device damage change right away; melee damage changes when a yautja spawns or its area reloads.";
+
+    private static Setting stat(YautjaTier tier, Setting setting, String text, StatTiming timing) {
+        var titled = setting.title(tierName(tier).toUpperCase(Locale.ROOT) + " " + setting.name().toUpperCase(Locale.ROOT));
+
+        return switch (timing) {
+            case LIVE -> titled.describe(text + " Yautja already in the world use the new number right away.");
+            case SPAWN -> titled.effect(NEW_SPAWNS)
+                .describe(text + " Yautja take this when they spawn or their area reloads, so ones nearby keep the old number until then.");
+            case MIXED -> titled.describe(text + " " + HUNTER_STATS_NOTE);
+        };
     }
 
     private static String tierName(YautjaTier tier) {

@@ -95,7 +95,8 @@ public class HandCasterItem extends Item {
 
         var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
 
-        return data != null && WOLF.equals(data.copyTag().getString(CHAMPION_TAG));
+        // Read only, so no copy: the charge and the tooltip ask this often.
+        return data != null && WOLF.equals(data.getUnsafe().getString(CHAMPION_TAG));
     }
 
     /** {@return a new, fully charged Wolf caster} */
@@ -182,6 +183,37 @@ public class HandCasterItem extends Item {
     public static void cancel(Player player) {
         CHARGING.remove(player.getUUID());
         broadcastCharge(player, false);
+    }
+
+    /** A player logging out mid-charge leaves no entry behind (it holds their caster stack). */
+    public static void forget(Player player) {
+        if (CHARGING.remove(player.getUUID()) != null) {
+            broadcastCharge(player, false);
+        }
+    }
+
+    /** Forgets every charge when the server stops, so none carries into the next single-player world. */
+    public static void clear() {
+        CHARGING.clear();
+    }
+
+    /**
+     * Registered against {@code onPlayerStartTrackingEntity}. Sends a player's charge state to someone who comes into
+     * range, so a watcher who left mid-charge and missed the stop does not keep drawing the raised arm.
+     */
+    public static void onStartTracking(Entity tracked, Player observer) {
+        if (!(observer instanceof net.minecraft.server.level.ServerPlayer serverObserver) || !(tracked instanceof Player)) {
+            return;
+        }
+
+        com.predator.Predator.MOD.networking()
+            .sendToClient(
+                serverObserver,
+                new com.predator.common.network.packet.S2CCasterChargePayload(
+                    tracked.getId(),
+                    CHARGING.containsKey(tracked.getUUID())
+                )
+            );
     }
 
     /**
@@ -293,7 +325,34 @@ public class HandCasterItem extends Item {
         float charge,
         @org.jetbrains.annotations.Nullable Vec3 tip
     ) {
-        fireBolt(level, player, stack, charge, tip != null ? tip : muzzlePosition(player), aimPoint(player));
+        fireBolt(
+            level,
+            player,
+            stack,
+            charge,
+            unobstructedMuzzle(level, player, tip != null ? tip : muzzlePosition(player)),
+            aimPoint(player)
+        );
+    }
+
+    /**
+     * The bolt's start point, or the shooter's eyes when a block lies between the eyes and it. Pressed against a wall,
+     * both the reported barrel tip and the server's own muzzle can sit past the wall's face; a bolt started there would
+     * fly back into the wall and explode on its far side.
+     */
+    public static Vec3 unobstructedMuzzle(ServerLevel level, Entity shooter, Vec3 muzzle) {
+        var eye = shooter.getEyePosition();
+        var hit = level.clip(
+            new net.minecraft.world.level.ClipContext(
+                eye,
+                muzzle,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE,
+                shooter
+            )
+        );
+
+        return hit.getType() == HitResult.Type.MISS ? muzzle : eye;
     }
 
     /**

@@ -21,7 +21,8 @@ public abstract class MixinMinecraft_CloakToggle {
         var minecraft = Minecraft.getInstance();
         var player = minecraft.player;
 
-        if (player == null || !(player.getMainHandItem().getItem() instanceof CloakingDeviceItem)) {
+        // A spectator's left click stays vanilla's (spectating an entity); the server refuses their toggle anyway.
+        if (player == null || player.isSpectator() || !(player.getMainHandItem().getItem() instanceof CloakingDeviceItem)) {
             return;
         }
 

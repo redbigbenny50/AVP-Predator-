@@ -81,6 +81,16 @@ public class GauntletBlockEntity extends BlockEntity implements com.blib.api.com
      */
     private void tickBeacon(ServerLevel level, BlockPos pos) {
         if (!gauntlet.isEmpty() && GauntletSelfDestruct.isCounting(gauntlet)) {
+            // Xenomorphs nearby rush a counting gauntlet and smash it (avp_alien reads this list).
+            var id = threatId();
+
+            // The countdown id can change (re-armed) or vanish with the stack, so remember the id actually listed.
+            if (listedAs != null && !listedAs.equals(id)) {
+                com.blib.api.common.threat.v1.ThreatBeacons.unregister(level, listedAs);
+            }
+
+            com.blib.api.common.threat.v1.ThreatBeacons.register(level, id, threat);
+            listedAs = id;
             var previous = beacon;
             beacon = com.predator.common.gameplay.gauntlet.destruct.GauntletBeacon.ensure(level, pos, gauntlet, beacon);
 
@@ -91,10 +101,14 @@ public class GauntletBlockEntity extends BlockEntity implements com.blib.api.com
             if (level.getGameTime() % 20 == 0) {
                 com.predator.common.gameplay.gauntlet.destruct.GauntletBeacon.clearStrays(level, pos, beacon);
             }
-        } else if (beacon != null) {
-            com.predator.common.gameplay.gauntlet.destruct.GauntletBeacon.remove(level, pos, beacon);
-            beacon = null;
-            setChanged();
+        } else {
+            unlist(level);
+
+            if (beacon != null) {
+                com.predator.common.gameplay.gauntlet.destruct.GauntletBeacon.remove(level, pos, beacon);
+                beacon = null;
+                setChanged();
+            }
         }
     }
 
@@ -104,6 +118,10 @@ public class GauntletBlockEntity extends BlockEntity implements com.blib.api.com
      */
     @Override
     public void setRemoved() {
+        if (level instanceof ServerLevel serverLevel) {
+            unlist(serverLevel);
+        }
+
         if (level instanceof ServerLevel serverLevel && beacon != null) {
             com.predator.common.gameplay.gauntlet.destruct.GauntletBeacon.remove(serverLevel, worldPosition, beacon);
             beacon = null;
@@ -112,14 +130,77 @@ public class GauntletBlockEntity extends BlockEntity implements com.blib.api.com
         super.setRemoved();
     }
 
+    /** The id this gauntlet is currently listed under for xenomorphs; null when it is not listed. Not saved. */
+    private java.util.UUID listedAs;
+
+    private void unlist(ServerLevel level) {
+        if (listedAs != null) {
+            com.blib.api.common.threat.v1.ThreatBeacons.unregister(level, listedAs);
+            listedAs = null;
+        }
+    }
+
+    /** The id this gauntlet is listed under for xenomorphs: its countdown id, or its position. */
+    private java.util.UUID threatId() {
+        var id = gauntlet.isEmpty() ? null : GauntletSelfDestruct.id(gauntlet);
+        return id != null ? id : new java.util.UUID(0x6761756eL, worldPosition.asLong());
+    }
+
+    /** What a xenomorph sees: this block while it counts. */
+    private final com.blib.api.common.threat.v1.ThreatBeacons.Threat threat = new com.blib.api.common.threat.v1.ThreatBeacons.Threat() {
+
+        @Override
+        public Vec3 position() {
+            return Vec3.atCenterOf(getBlockPos());
+        }
+
+        @Override
+        public boolean isActive() {
+            return !isRemoved() && !gauntlet.isEmpty() && GauntletSelfDestruct.isCounting(gauntlet);
+        }
+
+        @Override
+        public void defuse(ServerLevel level, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity by) {
+            smash(level);
+        }
+    };
+
+    /**
+     * A xenomorph tore it off its spot: the countdown stops (defused, no blast) and the gauntlet drops as an item with
+     * everything still in it. The block's own removal then finds nothing to spill.
+     */
+    public void smash(ServerLevel level) {
+        if (gauntlet.isEmpty()) {
+            return;
+        }
+
+        // Inactive entries are dropped from the list on the next search too; this just makes it immediate.
+        unlist(level);
+        var taken = takeGauntlet();
+        GauntletSelfDestruct.forget(level, taken);
+        level.removeBlock(worldPosition, false);
+        level.playSound(
+            null,
+            worldPosition,
+            net.minecraft.sounds.SoundEvents.ANVIL_BREAK,
+            net.minecraft.sounds.SoundSource.BLOCKS,
+            0.8F,
+            1.4F
+        );
+        net.minecraft.world.Containers.dropItemStack(
+            level,
+            worldPosition.getX() + 0.5,
+            worldPosition.getY() + 0.5,
+            worldPosition.getZ() + 0.5,
+            taken
+        );
+    }
+
     private void sync() {
         if (level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
     }
-
-    /** The saved entry of an item from a mod that is not installed, kept until the slot is used. */
-    private @org.jetbrains.annotations.Nullable net.minecraft.nbt.CompoundTag gauntletUnread;
 
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
@@ -127,8 +208,6 @@ public class GauntletBlockEntity extends BlockEntity implements com.blib.api.com
 
         if (!gauntlet.isEmpty()) {
             tag.put("Gauntlet", gauntlet.save(registries));
-        } else if (gauntletUnread != null) {
-            tag.put("Gauntlet", gauntletUnread.copy());
         }
 
         if (beacon != null) {
@@ -140,12 +219,6 @@ public class GauntletBlockEntity extends BlockEntity implements com.blib.api.com
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         gauntlet = tag.contains("Gauntlet") ? ItemStack.parseOptional(registries, tag.getCompound("Gauntlet")) : ItemStack.EMPTY;
-        // An item whose mod is not installed reads as nothing: its saved entry is kept and written back while the
-        // slot stays empty, so it returns if the mod does.
-        gauntletUnread = gauntlet.isEmpty() && tag.contains("Gauntlet", net.minecraft.nbt.Tag.TAG_COMPOUND) && !tag.getCompound("Gauntlet")
-            .isEmpty()
-                ? tag.getCompound("Gauntlet").copy()
-                : null;
         beacon = tag.hasUUID("Beacon") ? tag.getUUID("Beacon") : null;
     }
 

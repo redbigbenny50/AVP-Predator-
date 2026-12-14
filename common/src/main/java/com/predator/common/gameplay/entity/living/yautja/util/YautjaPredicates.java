@@ -17,6 +17,12 @@ public class YautjaPredicates {
     }
 
     public static boolean isValidTarget(@NotNull Yautja yautja, @NotNull LivingEntity potentialTarget) {
+        // Worshippers serve the yautja and never fight them, so they are never prey, not even when a stray spear of
+        // theirs hits one. First, so no later rule (challenge, Hunter, armed mob) can make one a target.
+        if (isWorshipper(potentialTarget)) {
+            return false;
+        }
+
         // A Youngblood Challenge yautja fights only its challenger (and whatever attacks it) while the honorable fight
         // runs.
         var challengeRule = com.predator.common.gameplay.challenge.YoungbloodChallenge.targetRule(yautja, potentialTarget);
@@ -124,6 +130,12 @@ public class YautjaPredicates {
                 yield yautja.getLastAttacker() != null && yautja.getLastAttacker().is(potentialTarget);
             }
         };
+    }
+
+    /** {@return whether this is a worshipper (any type in avp_predator:worshippers), which a yautja never attacks} */
+    public static boolean isWorshipper(@NotNull LivingEntity entity) {
+        return entity.getType().is(com.predator.common.registry.tag.PredatorEntityTypeTags.WORSHIPPERS)
+            || entity instanceof com.predator.common.gameplay.entity.living.worshipper.WorshipperEntity;
     }
 
     /** Per creature type: [getBindManager, isFullyBound], or an empty array for a type that cannot be chained. */

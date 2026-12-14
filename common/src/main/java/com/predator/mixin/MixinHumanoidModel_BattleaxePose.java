@@ -71,7 +71,7 @@ public abstract class MixinHumanoidModel_BattleaxePose {
         // The slam overrides everything else, vanilla's swing included, for as long as it runs.
         var slam = com.predator.common.gameplay.item.battleaxe.BattleaxeSlamPose.of(
             player.getMainHandItem(),
-            player.level().getGameTime() + (ageInTicks - net.minecraft.util.Mth.floor(ageInTicks)),
+            (double) player.level().getGameTime() + (ageInTicks - net.minecraft.util.Mth.floor(ageInTicks)),
             player
         );
 

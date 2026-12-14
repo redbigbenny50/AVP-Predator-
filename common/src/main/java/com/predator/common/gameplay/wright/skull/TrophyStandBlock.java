@@ -172,7 +172,11 @@ public class TrophyStandBlock extends BaseEntityBlock {
         @NotNull BlockState newState,
         boolean movedByPiston
     ) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof TrophyStandBlockEntity stand && stand.hasSkull()) {
+        // Not on a move (a Sable ship): the skull travels with the block entity's data.
+        if (
+            !state.is(newState.getBlock()) && !movedByPiston && level.getBlockEntity(pos) instanceof TrophyStandBlockEntity stand && stand
+                .hasSkull()
+        ) {
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stand.takeSkull());
         }
 

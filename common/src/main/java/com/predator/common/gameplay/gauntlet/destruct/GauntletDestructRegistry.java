@@ -17,8 +17,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -40,6 +42,12 @@ public class GauntletDestructRegistry extends SavedData {
     );
 
     private final Map<UUID, Entry> entries = new LinkedHashMap<>();
+
+    /**
+     * Countdowns defused by turning the rule off. Gauntlets nobody held at the time (chests, unloaded chunks, offline
+     * players) still carry their countdown; when one is seen again it is cleared, not treated as already blown.
+     */
+    private final Set<UUID> defused = new HashSet<>();
 
     /** Whether this world has had the single-player {@code prednuke} default applied. See PredatorGameRules. */
     private boolean prednukeDefaulted;
@@ -99,9 +107,20 @@ public class GauntletDestructRegistry extends SavedData {
     /** Rule turned off with countdowns running: every one of them is defused, nothing goes off. */
     public void defuseAll() {
         if (!entries.isEmpty()) {
+            defused.addAll(entries.keySet());
             entries.clear();
             setDirty();
         }
+    }
+
+    /** {@return true, once, if this countdown was defused by the rule going off} The id is forgotten afterwards. */
+    public boolean takeDefused(UUID id) {
+        if (defused.remove(id)) {
+            setDirty();
+            return true;
+        }
+
+        return false;
     }
 
     /**
@@ -160,6 +179,10 @@ public class GauntletDestructRegistry extends SavedData {
             registry.entries.put(compound.getUUID("Id"), new Entry(dimension, pos, compound.getLong("Deadline"), armer));
         }
 
+        for (var element : tag.getList("Defused", Tag.TAG_INT_ARRAY)) {
+            registry.defused.add(net.minecraft.nbt.NbtUtils.loadUUID(element));
+        }
+
         return registry;
     }
 
@@ -185,6 +208,14 @@ public class GauntletDestructRegistry extends SavedData {
         }
 
         tag.put("Entries", list);
+
+        var defusedList = new ListTag();
+
+        for (var id : defused) {
+            defusedList.add(net.minecraft.nbt.NbtUtils.createUUID(id));
+        }
+
+        tag.put("Defused", defusedList);
         tag.putBoolean("PrednukeDefaulted", prednukeDefaulted);
 
         return tag;

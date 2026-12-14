@@ -26,7 +26,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
  * The shooter in first person sees {@link ShoulderCasterReticle} instead. Normally drawn in the world pass with
  * vanilla's lightning type ({@link #renderInWorld}); while a vision mode runs, drawn after it
  * ({@link #renderOverVision}) so they stay red. The depth is gone by then, so walls are found by block traces from the
- * camera along each beam.
+ * camera along the middle line of the three beams, shared by all three and kept for one game tick.
  */
 public final class ShoulderCasterLasers {
 
@@ -54,9 +54,21 @@ public final class ShoulderCasterLasers {
     private static final double MUZZLE_SPREAD = 0.012D;
 
     /** Over the vision: how far apart the beam is tested for walls, blocks, and the most tests one beam gets. */
-    private static final double OCCLUSION_STEP = 0.5D;
+    private static final double OCCLUSION_STEP = 1.0D;
 
-    private static final int MAX_OCCLUSION_SAMPLES = 80;
+    private static final int MAX_OCCLUSION_SAMPLES = 40;
+
+    /**
+     * Over the vision: each shooter's wall tests (the last entry is the dots), traced once per game tick along the
+     * middle line and shared by the three beams, which run a hair apart. Per frame and per beam it was hundreds of
+     * block traces.
+     */
+    private static final java.util.Map<Integer, boolean[]> OCCLUSION = new java.util.HashMap<>();
+
+    private static long occlusionTick = Long.MIN_VALUE;
+
+    /** The level the cached tests belong to, by identity (no reference kept, so an old world is never held). */
+    private static int occlusionLevel;
 
     private ShoulderCasterLasers() {
         throw new UnsupportedOperationException();
@@ -170,6 +182,12 @@ public final class ShoulderCasterLasers {
     }
 
     private static void drawAll(Minecraft minecraft, ClientLevel level, float partialTick, boolean traceWalls, Sink sink) {
+        if (traceWalls && (level.getGameTime() != occlusionTick || System.identityHashCode(level) != occlusionLevel)) {
+            OCCLUSION.clear();
+            occlusionTick = level.getGameTime();
+            occlusionLevel = System.identityHashCode(level);
+        }
+
         for (var player : level.players()) {
             if (!shows(minecraft, player)) {
                 continue;
@@ -185,6 +203,7 @@ public final class ShoulderCasterLasers {
                 level,
                 sink,
                 traceWalls,
+                player.getId(),
                 ShoulderCasterState.muzzle(player, partialTick),
                 target.getPosition(partialTick),
                 target.getBbWidth(),
@@ -207,6 +226,7 @@ public final class ShoulderCasterLasers {
         ClientLevel level,
         Sink sink,
         boolean traceWalls,
+        int shooter,
         Vec3 muzzle,
         Vec3 feet,
         float width,
@@ -240,6 +260,7 @@ public final class ShoulderCasterLasers {
         var camera = CasterCameraMatrices.cameraPosition();
         var left = new Vec3(Minecraft.getInstance().gameRenderer.getMainCamera().getLeftVector());
         var cameraUp = new Vec3(Minecraft.getInstance().gameRenderer.getMainCamera().getUpVector());
+        var mask = traceWalls ? occlusion(level, camera, shooter, muzzle, surface) : null;
 
         for (var corner = 0; corner < 3; corner++) {
             var angle = Math.toRadians(90.0D + corner * 120.0D);
@@ -248,9 +269,9 @@ public final class ShoulderCasterLasers {
             var start = muzzle.add(offset.scale(MUZZLE_SPREAD));
 
             if (traceWalls) {
-                beamTraced(level, sink, camera, start, end, 150);
+                beamTraced(sink, camera, start, end, mask, 150);
 
-                if (inView(level, camera, end)) {
+                if (mask[mask.length - 1]) {
                     billboard(sink, left, cameraUp, end, GLOW, 70);
                     billboard(sink, left, cameraUp, end, DOT, 255);
                 }
@@ -262,16 +283,42 @@ public final class ShoulderCasterLasers {
         }
     }
 
-    /** A beam drawn only where the camera can see it: tested at steps along it, each clear run drawn as one ribbon. */
-    private static void beamTraced(ClientLevel level, Sink sink, Vec3 camera, Vec3 start, Vec3 end, int alpha) {
+    /**
+     * {@return the shooter's wall tests along the middle line, muzzle to target: one per step, then one for the dots}
+     * Traced the first time in a game tick, then reused for the rest of that tick's frames.
+     */
+    private static boolean[] occlusion(ClientLevel level, Vec3 camera, int shooter, Vec3 start, Vec3 end) {
+        var cached = OCCLUSION.get(shooter);
+
+        if (cached != null) {
+            return cached;
+        }
+
         var length = start.distanceTo(end);
         var samples = (int) Math.min(MAX_OCCLUSION_SAMPLES, Math.max(2, Math.ceil(length / OCCLUSION_STEP) + 1));
+        var mask = new boolean[samples + 1];
+
+        for (var i = 0; i < samples; i++) {
+            mask[i] = inView(level, camera, start.lerp(end, (double) i / (samples - 1)));
+        }
+
+        mask[samples] = inView(level, camera, end);
+        OCCLUSION.put(shooter, mask);
+        return mask;
+    }
+
+    /**
+     * A beam drawn only where the camera can see it: the shared wall tests along it, each clear run drawn as one
+     * ribbon.
+     */
+    private static void beamTraced(Sink sink, Vec3 camera, Vec3 start, Vec3 end, boolean[] mask, int alpha) {
+        var samples = mask.length - 1;
         var runStart = -1.0D;
         var previous = 0.0D;
 
         for (var i = 0; i < samples; i++) {
             var t = (double) i / (samples - 1);
-            var visible = inView(level, camera, start.lerp(end, t));
+            var visible = mask[i];
 
             if (visible && runStart < 0.0D) {
                 // A run begins halfway back to the last hidden test, so it meets the wall rather than stopping short.

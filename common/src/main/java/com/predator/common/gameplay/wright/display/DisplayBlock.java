@@ -47,12 +47,21 @@ public class DisplayBlock extends BaseEntityBlock {
 
     private final DisplayLayout layout;
 
+    /** The outline as authored, facing north (kept for the codec). */
     private final VoxelShape shape;
+
+    /** The outline turned for each facing, the same way the blockstate turns the model. */
+    private final java.util.Map<Direction, VoxelShape> shapes = new java.util.EnumMap<>(Direction.class);
 
     public DisplayBlock(DisplayLayout layout, VoxelShape shape, Properties properties) {
         super(properties);
         this.layout = layout;
         this.shape = shape;
+
+        for (var direction : Direction.Plane.HORIZONTAL) {
+            shapes.put(direction, rotated(shape, direction));
+        }
+
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(PART_X, 0).setValue(PART_Y, 0));
     }
 
@@ -68,6 +77,28 @@ public class DisplayBlock extends BaseEntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, PART_X, PART_Y);
+    }
+
+    /** A structure or a moved ship turns the piece with it; the parts stay to its right, as the right turns too. */
+    @Override
+    protected @NotNull BlockState rotate(@NotNull BlockState state, @NotNull net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    /**
+     * A mirror swaps left and right, so a piece wider than one block would find its parts on the wrong side. Only the
+     * origin holds the items, so the parts cannot be renumbered; a wide piece turns to face the other way instead,
+     * which puts its parts back on its right and keeps it whole.
+     */
+    @Override
+    protected @NotNull BlockState mirror(@NotNull BlockState state, @NotNull net.minecraft.world.level.block.Mirror mirror) {
+        var facing = mirror.mirror(state.getValue(FACING));
+
+        if (layout.width() > 1 && mirror != net.minecraft.world.level.block.Mirror.NONE) {
+            facing = facing.getOpposite();
+        }
+
+        return state.setValue(FACING, facing);
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -192,7 +223,11 @@ public class DisplayBlock extends BaseEntityBlock {
         @NotNull BlockState newState,
         boolean movedByPiston
     ) {
-        if (!state.is(newState.getBlock())) {
+        // Carried whole by a mover (a Sable ship): every part and the items travel with their data, so nothing drops or
+        // is cleared. A vanilla piston pushing a part leaves a moving-piston block behind and still breaks the display.
+        var carried = movedByPiston && !newState.is(net.minecraft.world.level.block.Blocks.MOVING_PISTON);
+
+        if (!state.is(newState.getBlock()) && !carried) {
             var origin = originOf(pos, state);
 
             if (isOrigin(state) && level.getBlockEntity(pos) instanceof DisplayBlockEntity display) {
@@ -307,7 +342,34 @@ public class DisplayBlock extends BaseEntityBlock {
         @NotNull BlockPos pos,
         @NotNull CollisionContext context
     ) {
-        return shape;
+        return shapes.get(state.getValue(FACING));
+    }
+
+    /** Turns a north-facing shape about the block centre, clockwise for east, as the blockstate's y rotation does. */
+    private static VoxelShape rotated(VoxelShape north, Direction facing) {
+        if (facing == Direction.NORTH) {
+            return north;
+        }
+
+        var turned = net.minecraft.world.phys.shapes.Shapes.empty();
+
+        for (var box : north.toAabbs()) {
+            var part = switch (facing) {
+                case EAST -> net.minecraft.world.phys.shapes.Shapes.box(1 - box.maxZ, box.minY, box.minX, 1 - box.minZ, box.maxY, box.maxX);
+                case SOUTH -> net.minecraft.world.phys.shapes.Shapes.box(
+                    1 - box.maxX,
+                    box.minY,
+                    1 - box.maxZ,
+                    1 - box.minX,
+                    box.maxY,
+                    1 - box.minZ
+                );
+                default -> net.minecraft.world.phys.shapes.Shapes.box(box.minZ, box.minY, 1 - box.maxX, box.maxZ, box.maxY, 1 - box.minX);
+            };
+            turned = net.minecraft.world.phys.shapes.Shapes.or(turned, part);
+        }
+
+        return turned.optimize();
     }
 
     @Override

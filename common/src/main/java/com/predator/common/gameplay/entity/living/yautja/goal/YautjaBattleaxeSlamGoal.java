@@ -93,6 +93,12 @@ public class YautjaBattleaxeSlamGoal extends Goal {
             return;
         }
 
+        // The crowd count is a box search, so only a yautja that is fighting runs it: with a target, or hit in the
+        // last 5 seconds (the same gate as the rush).
+        if (yautja.getTarget() == null && yautja.getLastHurtByMob() == null) {
+            return;
+        }
+
         var inReach = countInReach();
 
         if (inReach == 0) {

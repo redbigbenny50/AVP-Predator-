@@ -462,8 +462,9 @@ public final class YautjaDreadlockPhysics {
     }
 
     /**
-     * /** Called from {@link YautjaAnimator#registerPoseModifiers} with the yautja's body. Each yautja has its own
-     * animator, rebuilt when the body changes, so the chains always match the model.
+     * Called from {@link YautjaAnimator#registerPoseModifiers} with the yautja's body. Each yautja has its own
+     * animator, rebuilt when the body changes, so the chains always match the model; the animator calls this again
+     * (after removing the old chains) when the caster appears or goes away.
      */
     public static void register(
         AzPoseModifierRegistry<Yautja> modifiers,

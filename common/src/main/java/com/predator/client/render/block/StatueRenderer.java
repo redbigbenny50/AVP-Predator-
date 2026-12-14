@@ -106,8 +106,16 @@ public class StatueRenderer extends AzBlockEntityRenderer<StatueBlockEntity> {
 
     @Override
     public boolean shouldRenderOffScreen(@NotNull StatueBlockEntity entity) {
-        // Up to four blocks tall and wider than its block: keep it drawn while its origin block is off screen.
+        // Several blocks tall and wider than its block: keep it drawn while its origin block is off screen.
         return true;
+    }
+
+    /**
+     * NeoForge's culling box (an interface default there, a plain method on Fabric): the biggest statues reach about 8
+     * blocks out and 9 up.
+     */
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(StatueBlockEntity entity) {
+        return new net.minecraft.world.phys.AABB(entity.getBlockPos()).inflate(8.0D, 1.0D, 8.0D).expandTowards(0.0D, 9.0D, 0.0D);
     }
 
     /** Vanilla's 64 blocks. Statues draw even off screen, so this distance is what bounds their cost. */

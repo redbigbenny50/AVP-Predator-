@@ -115,10 +115,6 @@ public final class PredatorHeatSources {
     }
 
     /**
-     * @return the heat rating for this state, or 0 when it is not a heat source (or is a switchable one that is
-     *         currently off).
-     */
-    /**
      * The answer per block state, worked out once. The heat scan asks up to six times per block of every hot section
      * four times a second, so a lava sea meant millions of map lookups.
      */
@@ -129,6 +125,10 @@ public final class PredatorHeatSources {
         HEAT_BY_STATE.defaultReturnValue(Float.NaN);
     }
 
+    /**
+     * @return the heat rating for this state, or 0 when it is not a heat source (or is a switchable one that is
+     *         currently off).
+     */
     public static float heatOf(BlockState state) {
         var cached = HEAT_BY_STATE.getFloat(state);
 

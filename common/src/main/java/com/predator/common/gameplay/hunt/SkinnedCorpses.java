@@ -72,8 +72,35 @@ public final class SkinnedCorpses {
         @Nullable Placement placement,
         List<ItemStack> items,
         boolean wholeDeath,
-        boolean trophyOnly
-    ) {}
+        boolean trophyOnly,
+        int tick
+    ) {
+
+        /**
+         * A death runs inside one server tick. One armed on an earlier tick was left behind (a mod's death handler
+         * threw before its end): it is dropped, or it swallowed every item dropped near that spot for the rest of the
+         * session.
+         */
+        boolean stale() {
+            var server = victim.getServer();
+            return server != null && server.getTickCount() != tick;
+        }
+    }
+
+    /** Disarms a left-behind capture, putting back on the ground what it had already taken. */
+    private static void dropStale(Capture capture) {
+        CAPTURE.remove();
+        var victim = capture.victim();
+
+        for (var stack : capture.items()) {
+            Containers.dropItemStack(victim.level(), victim.getX(), victim.getY(), victim.getZ(), stack);
+        }
+    }
+
+    private static int tickOf(LivingEntity entity) {
+        var server = entity.getServer();
+        return server == null ? 0 : server.getTickCount();
+    }
 
     /** Item drops further than this from the victim are not part of its death. */
     private static final double CAPTURE_RADIUS = 16.0;
@@ -105,7 +132,7 @@ public final class SkinnedCorpses {
             return;
         }
 
-        CAPTURE.set(new Capture(player, null, new ArrayList<>(), true, graveModInstalled()));
+        CAPTURE.set(new Capture(player, null, new ArrayList<>(), true, graveModInstalled(), tickOf(player)));
     }
 
     /** End of the player's {@code die}: lay the corpse out where they fell. */
@@ -144,17 +171,25 @@ public final class SkinnedCorpses {
         var existing = CAPTURE.get();
 
         if (existing != null && existing.wholeDeath()) {
-            return;
+            if (!existing.stale()) {
+                return;
+            }
+
+            dropStale(existing);
         }
 
         CAPTURE.remove();
 
-        if (!isSkinnableKill(victim, source) || isObserved(level, victim, source.getEntity())) {
+        // An arena mob's death drops are cancelled by the arena, so the end of this would never run to disarm it.
+        if (
+            com.predator.common.gameplay.arena.ArenaFights.isArenaMob(victim) || !isSkinnableKill(victim, source)
+                || isObserved(level, victim, source.getEntity())
+        ) {
             return;
         }
 
         findPlacement(level, victim.blockPosition(), level.random)
-            .ifPresent(placement -> CAPTURE.set(new Capture(victim, placement, new ArrayList<>(), false, false)));
+            .ifPresent(placement -> CAPTURE.set(new Capture(victim, placement, new ArrayList<>(), false, false, tickOf(victim))));
     }
 
     /**
@@ -164,6 +199,11 @@ public final class SkinnedCorpses {
      */
     public static boolean tryCapture(Entity entity) {
         var capture = CAPTURE.get();
+
+        if (capture != null && capture.stale()) {
+            dropStale(capture);
+            return false;
+        }
 
         if (capture == null || capture.trophyOnly() || !(entity instanceof net.minecraft.world.entity.item.ItemEntity item)) {
             return false;
@@ -306,7 +346,8 @@ public final class SkinnedCorpses {
     }
 
     private static boolean isFloatSpot(ServerLevel level, BlockPos pos) {
-        if (!level.isInWorldBounds(pos) || !level.isInWorldBounds(pos.above())) {
+        // An unloaded chunk is never a spot: reading it would load it on the main thread.
+        if (!level.isInWorldBounds(pos) || !level.isInWorldBounds(pos.above()) || !level.hasChunkAt(pos)) {
             return false;
         }
 
@@ -362,7 +403,9 @@ public final class SkinnedCorpses {
     }
 
     private static boolean isFree(ServerLevel level, BlockPos pos) {
-        if (!level.isInWorldBounds(pos)) {
+        // An unloaded chunk is never free: reading it would load it on the main thread. The checks on the blocks above
+        // and below a free spot stay in its loaded column.
+        if (!level.isInWorldBounds(pos) || !level.hasChunkAt(pos)) {
             return false;
         }
 
@@ -451,6 +494,14 @@ public final class SkinnedCorpses {
         var groundHidden = new ArrayList<BlockPos>();
         var minSqr = BED_CARD_MIN_DISTANCE * BED_CARD_MIN_DISTANCE;
         var maxSqr = BED_CARD_MAX_DISTANCE * BED_CARD_MAX_DISTANCE;
+        // The sight ray may cross a chunk the spots themselves are not in; only trace it when the whole ring is loaded,
+        // otherwise every spot counts as hidden.
+        var ringLoaded = level.hasChunksAt(
+            bed.getX() - BED_CARD_MAX_DISTANCE,
+            bed.getZ() - BED_CARD_MAX_DISTANCE,
+            bed.getX() + BED_CARD_MAX_DISTANCE,
+            bed.getZ() + BED_CARD_MAX_DISTANCE
+        );
 
         for (var dy = -2; dy <= 3; dy++) {
             for (var dx = -BED_CARD_MAX_DISTANCE; dx <= BED_CARD_MAX_DISTANCE; dx++) {
@@ -474,7 +525,7 @@ public final class SkinnedCorpses {
                         continue;
                     }
 
-                    var seen = level.clip(
+                    var seen = ringLoaded && level.clip(
                         new net.minecraft.world.level.ClipContext(
                             from,
                             Vec3.atCenterOf(pos),

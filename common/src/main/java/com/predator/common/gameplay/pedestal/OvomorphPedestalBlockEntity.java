@@ -271,6 +271,38 @@ public class OvomorphPedestalBlockEntity extends BlockEntity {
         }
     }
 
+    /**
+     * An egg still inside when the pedestal is broken without avp_alien (it can't be released then) rides on the
+     * dropped pedestal and goes back in when it is placed, instead of being deleted.
+     */
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
+        super.collectImplicitComponents(components);
+        // Only without avp_alien: with it, breaking releases the egg into the world, and carrying it on the drop as
+        // well made a second egg (and a second cord) when the pedestal was placed and opened.
+        if (egg != null && !AVPAlien.MOD.isLoaded()) {
+            var data = new CompoundTag();
+            data.put("PedestalEgg", egg.copy());
+            components.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(data));
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.@NotNull DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        var data = input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        if (data != null && data.contains("PedestalEgg")) {
+            egg = data.copyTag().getCompound("PedestalEgg");
+            displayEgg = null;
+        }
+    }
+
+    @Override
+    public void removeComponentsFromTag(@NotNull CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove("PedestalEgg");
+    }
+
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);

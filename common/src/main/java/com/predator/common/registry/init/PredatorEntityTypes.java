@@ -103,6 +103,8 @@ public class PredatorEntityTypes {
         "whip_hook",
         EntityType.Builder.<WhipHookEntity>of(WhipHookEntity::new, MobCategory.MISC)
             .sized(0.25F, 0.25F)
+            // Never saved: its anchor and throw origin live only in the running grapple, so a reloaded hook is dead.
+            .noSave()
             .clientTrackingRange(8)
             .updateInterval(1)
     );

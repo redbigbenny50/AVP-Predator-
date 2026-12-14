@@ -172,6 +172,14 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
                             .setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1))
                             .add(
                                 net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(block)
+                                    // An egg left inside without avp_alien installed rides on the pedestal item.
+                                    .apply(
+                                        net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction
+                                            .copyComponents(
+                                                net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction.Source.BLOCK_ENTITY
+                                            )
+                                            .include(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
+                                    )
                                     .when(
                                         net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
                                             .hasBlockStateProperties(block)

@@ -83,8 +83,10 @@ public enum YautjaBodyState {
                 return CLIMB_IDLE;
             }
 
-            // Same rule as YautjaClimb.climbSpeed. A vault is always the fast clip; the slow one looks like drifting.
-            return yautja.isClimbVaulting() || yautja.getTarget() != null ? CLIMB_FAST : CLIMB_SLOW;
+            // Chase-speed climbing (synced from YautjaClimb.ascend, as the target is server-only). A vault is always
+            // the
+            // fast clip; the slow one looks like drifting.
+            return yautja.isClimbVaulting() || yautja.isClimbFast() ? CLIMB_FAST : CLIMB_SLOW;
         }
 
         // Set server-side in updateSwimming from isUnderWater, so wading a shallow river still walks.

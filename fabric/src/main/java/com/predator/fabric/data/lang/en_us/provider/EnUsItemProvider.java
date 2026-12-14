@@ -93,6 +93,7 @@ public class EnUsItemProvider {
         builder.add("message.avp_predator.arena.summary_creative", "Arena: reached round %s (no honor in creative)");
         builder.add("message.avp_predator.arena.no_capture", "Arena mobs can't be captured");
         builder.add("message.avp_predator.arena.no_containers", "You can't use storage during an arena fight");
+        builder.add("message.avp_predator.arena.no_trading", "You can't trade during an arena fight");
         builder.add("message.avp_predator.arena.keep_out", "An arena fight is under way: keep out");
         builder.add("message.avp_predator.arena.not_allowed", "Not allowed: no blocks or valuables");
         builder.add("message.avp_predator.arena.loadouts_full", "An altar holds at most %s loadouts");
@@ -117,6 +118,7 @@ public class EnUsItemProvider {
         builder.add("message.avp_predator.arena.end_won", "Victory after round %s");
         builder.add("message.avp_predator.arena.end_left", "A fighter left the border: the fight is over");
         builder.add("message.avp_predator.arena.end_timed_out", "Round %s timed out: the fight is over");
+        builder.add("message.avp_predator.arena.end_no_room", "Round %s: no room for its mobs, the fight is over");
         builder.add("message.avp_predator.arena.end_all_out", "Every fighter is out: the fight is over");
         builder.add("message.avp_predator.arena.restored", "Your arena gear storage has been returned");
         builder.add("container.avp_predator.arena_altar", "Arena Altar");

@@ -89,6 +89,12 @@ final class ArenaFight {
     /** Spawn attempts in a row that found no spot. */
     int failedSpawns;
 
+    /** Spawns in a row another mod refused (addFreshEntity false). */
+    int refusedSpawns;
+
+    /** Mobs that actually joined the world this round: a round where none did was never fought and pays nothing. */
+    int spawned;
+
     final net.minecraft.server.level.ServerBossEvent bar = new net.minecraft.server.level.ServerBossEvent(
         net.minecraft.network.chat.Component.empty(),
         net.minecraft.world.BossEvent.BossBarColor.YELLOW,

@@ -55,10 +55,13 @@ public final class BattleaxeSlamPose {
      * ground, instead of waiting for the server's {@code BATTLEAXE_SLAM_AT} stamp (a ping-long delay). The server still
      * owns the damage, and its stamp is the fallback for anyone who never saw the touchdown.
      */
-    private static final Map<Integer, Float> LOCAL_LANDINGS = new ConcurrentHashMap<>();
+    private static final Map<Integer, Double> LOCAL_LANDINGS = new ConcurrentHashMap<>();
 
-    /** @param now game time plus the partial tick, for smooth motion between ticks */
-    public static Pose of(ItemStack stack, float now) {
+    /**
+     * @param now game time plus the partial tick, for smooth motion between ticks. A double, because a float of the
+     *            game time drops the partial tick on old worlds.
+     */
+    public static Pose of(ItemStack stack, double now) {
         return of(stack, now, null);
     }
 
@@ -66,12 +69,12 @@ public final class BattleaxeSlamPose {
      * @param holder the player being rendered, so the landing can be seen locally instead of waited for. Null falls
      *               back to the server's stamp.
      */
-    public static Pose of(ItemStack stack, float now, @Nullable Player holder) {
+    public static Pose of(ItemStack stack, double now, @Nullable Player holder) {
         var leapAt = stack.get(PredatorDataComponents.BATTLEAXE_LEAP_AT.get());
         var slamAt = stack.get(PredatorDataComponents.BATTLEAXE_SLAM_AT.get());
 
         if (leapAt != null && (slamAt == null || slamAt < leapAt)) {
-            var airborne = now - leapAt;
+            var airborne = (float) (now - leapAt);
 
             if (airborne < 0.0F || airborne > MAX_AIRBORNE_TICKS) {
                 forget(holder);
@@ -83,7 +86,7 @@ public final class BattleaxeSlamPose {
             if (holder != null && airborne >= MIN_AIRBORNE_TICKS && holder.onGround()) {
                 var landedAt = LOCAL_LANDINGS.computeIfAbsent(holder.getId(), $ -> now);
 
-                return struck(now - landedAt);
+                return struck((float) (now - landedAt));
             }
 
             forget(holder);
@@ -96,7 +99,7 @@ public final class BattleaxeSlamPose {
             var landedAt = LOCAL_LANDINGS.get(holder.getId());
 
             if (landedAt != null) {
-                var since = now - landedAt;
+                var since = (float) (now - landedAt);
 
                 if (since >= 0.0F && since < STRIKE_TICKS + HOLD_TICKS + RETURN_TICKS) {
                     return struck(since);
@@ -110,7 +113,7 @@ public final class BattleaxeSlamPose {
             return NONE;
         }
 
-        var landed = now - slamAt;
+        var landed = (float) (now - slamAt);
 
         return landed < 0.0F ? NONE : struck(landed);
     }

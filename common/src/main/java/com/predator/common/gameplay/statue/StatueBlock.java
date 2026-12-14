@@ -220,7 +220,9 @@ public class StatueBlock extends HorizontalDirectionalBlock implements EntityBlo
         @NotNull BlockState newState,
         boolean movedByPiston
     ) {
-        if (!state.is(newState.getBlock())) {
+        // Not on a move (a Sable ship carries every part, data included; pistons cannot push statues): dropping or
+        // clearing parts here would duplicate the statue.
+        if (!state.is(newState.getBlock()) && !movedByPiston) {
             // Whichever part went first, the rest go with it, silently: the statue drops once, from its origin.
             var origin = originOf(pos, state);
             var facing = state.getValue(FACING);
@@ -260,6 +262,11 @@ public class StatueBlock extends HorizontalDirectionalBlock implements EntityBlo
         @NotNull Player player,
         @NotNull BlockHitResult hit
     ) {
+        // Empty hand only: with an item in hand the click places it (a block against the statue) instead.
+        if (!player.getMainHandItem().isEmpty()) {
+            return InteractionResult.PASS;
+        }
+
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }

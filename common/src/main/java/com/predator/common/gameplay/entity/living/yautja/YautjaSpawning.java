@@ -76,6 +76,25 @@ public class YautjaSpawning {
         volatile double[] xyz = new double[0];
     }
 
+    /**
+     * Adds a yautja being spawned now to this tick's positions, so a second spawn later in the same tick (the next of a
+     * pack's three tries, or another chunk) still sees it and keeps its distance, as the old full scan did.
+     */
+    public static void noteSpawning(net.minecraft.server.level.ServerLevel level, double x, double y, double z) {
+        var positions = POSITIONS.get(level);
+        if (positions == null || positions.tick != level.getGameTime()) {
+            return; // no snapshot this tick: the next ask scans the level, which then includes it
+        }
+        synchronized (positions) {
+            var old = positions.xyz;
+            var grown = java.util.Arrays.copyOf(old, old.length + 3);
+            grown[old.length] = x;
+            grown[old.length + 1] = y;
+            grown[old.length + 2] = z;
+            positions.xyz = grown;
+        }
+    }
+
     public static boolean anyNearbyYautja(ServerLevelAccessor serverLevelAccessor, BlockPos blockPos, int requiredDistanceInBlocks) {
         var level = serverLevelAccessor.getLevel();
         var positions = POSITIONS.computeIfAbsent(level, $ -> new YautjaPositions());

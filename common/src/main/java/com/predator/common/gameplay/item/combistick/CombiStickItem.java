@@ -135,7 +135,9 @@ public class CombiStickItem extends Item {
             level.playSound(null, holder.getX(), holder.getY(), holder.getZ(), SoundEvents.SPYGLASS_USE, SoundSource.PLAYERS, 0.7F, 0.8F);
         } else if (inHand && state == CombiStickState.OPENING) {
             // Advance OPENING to EXTENDED once the open clip is done; canAttack() is false until then.
-            var since = holder.tickCount - openedAtTick.getOrDefault(stack, holder.tickCount);
+            // The start tick isn't saved: a stick loaded mid-open (relog, restart, chunk reload) starts its count now
+            // rather than counting from "now" every tick and never opening.
+            var since = holder.tickCount - openedAtTick.computeIfAbsent(stack, key -> holder.tickCount);
 
             if (since >= OPEN_TICKS) {
                 setState(stack, CombiStickState.EXTENDED);

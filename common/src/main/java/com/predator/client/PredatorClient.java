@@ -90,6 +90,19 @@ public class PredatorClient {
                 net.minecraft.client.renderer.RenderType.cutout()
             );
 
+        // Two decor pieces have faces that sample see-through pixels of their texture (the banner's tassel tip, the
+        // spine's underside); drawn solid those pixels showed as dark specks.
+        MOD.registries()
+            .registerBlockRenderLayer(
+                com.predator.common.gameplay.wright.WrightBlocks.HONOUR_BANNER,
+                net.minecraft.client.renderer.RenderType.cutout()
+            );
+        MOD.registries()
+            .registerBlockRenderLayer(
+                com.predator.common.gameplay.wright.WrightBlocks.SPINE_TROPHY,
+                net.minecraft.client.renderer.RenderType.cutout()
+            );
+
         // Stone pieces draw cut-out: campfire flames, bead strands and sun discs have see-through pixels. (NeoForge
         // also
         // reads render_type from the models; Fabric needs this.)
@@ -347,7 +360,7 @@ public class PredatorClient {
     private static boolean dyePropertiesRegistered;
 
     /**
-     * /** The dyeable furniture items show their colour: {@code avp_predator:dye} is the colour's index / 16 (0 when
+     * The dyeable furniture items show their colour: {@code avp_predator:dye} is the colour's index / 16 (0 when
      * natural), which the item model's overrides turn into that colour's model. Runs with the shield properties.
      */
     private static void registerDyeProperties() {

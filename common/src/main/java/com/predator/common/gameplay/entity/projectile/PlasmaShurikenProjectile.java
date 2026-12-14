@@ -69,12 +69,20 @@ public class PlasmaShurikenProjectile extends ThrowableItemProjectile {
 
     private boolean returning;
 
+    /**
+     * Thrown by a yautja (which never spends one) or from creative: gives nothing back if its thrower is gone. Saved,
+     * as the thrower may not be loaded when it is read back.
+     */
+    private boolean free;
+
     public PlasmaShurikenProjectile(EntityType<? extends PlasmaShurikenProjectile> type, Level level) {
         super(type, level);
     }
 
     public PlasmaShurikenProjectile(Level level, LivingEntity owner) {
         super(PredatorEntityTypes.PLASMA_SHURIKEN.get(), owner, level);
+        this.free = owner instanceof com.predator.common.gameplay.entity.living.yautja.Yautja
+            || (owner instanceof Player player && player.getAbilities().instabuild);
     }
 
     @Override
@@ -177,11 +185,15 @@ public class PlasmaShurikenProjectile extends ThrowableItemProjectile {
         var victim = result.getEntity();
 
         // Tech scaling by the thrower's tier for a yautja; a player's is unchanged (YautjaTier.scaleTech).
-        victim.hurt(
+        var hurt = victim.hurt(
             damageSources().thrown(this, getOwner()),
             com.predator.common.gameplay.entity.living.yautja.YautjaTier.scaleTech(getOwner(), DAMAGE)
         );
-        victim.igniteForSeconds(IGNITE_SECONDS);
+
+        // No fire where the hit was refused (PvP off, a teammate), or the burn would hurt them anyway.
+        if (hurt) {
+            victim.igniteForSeconds(IGNITE_SECONDS);
+        }
         afterHit();
     }
 
@@ -240,8 +252,10 @@ public class PlasmaShurikenProjectile extends ThrowableItemProjectile {
         var owner = getOwner();
 
         if (!(owner instanceof LivingEntity living) || !living.isAlive() || owner.level() != level()) {
-            // No one to come home to: it drops where it is.
-            spawnAtLocation(getItem().copyWithCount(1));
+            // No one to come home to: it drops where it is (a free throw just goes).
+            if (!free) {
+                spawnAtLocation(getItem().copyWithCount(1));
+            }
             discard();
 
             return;
@@ -276,6 +290,7 @@ public class PlasmaShurikenProjectile extends ThrowableItemProjectile {
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Returning", returning);
+        tag.putBoolean("Free", free);
 
         if (targetId != null) {
             tag.putUUID("Target", targetId);
@@ -286,6 +301,7 @@ public class PlasmaShurikenProjectile extends ThrowableItemProjectile {
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         returning = tag.getBoolean("Returning");
+        free = tag.getBoolean("Free");
         targetId = tag.hasUUID("Target") ? tag.getUUID("Target") : null;
     }
 }

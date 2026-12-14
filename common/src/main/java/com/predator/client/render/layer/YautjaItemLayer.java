@@ -106,9 +106,9 @@ public class YautjaItemLayer extends AzBlockAndItemLayer<UUID, Yautja> {
             context.poseStack().translate(0.0D, 0.1D, -0.1D);
         }
 
-        // Mark the held-item draw so the cloak's crackle skips it (the cloak wraps the whole entity render).
-        // try/finally so
-        // a throw cannot leave every later entity uncloakable.
+        // Mark the held-item draw. The weapon itself is still cloaked with the body (owner's ruling); the mark only
+        // keeps an entity drawn from inside the item draw from being cloaked twice.
+        // try/finally so a throw cannot leave every later entity uncloakable.
         PredatorCloakRendering.beginHeldItem();
 
         try {

@@ -403,7 +403,7 @@ public class YautjaPlasmaCasterGoal extends Goal {
                 continue;
             }
 
-            if (!yautja.hasLineOfSight(candidate) || !PlasmaCaster.isWithinArc(yautja, candidate)) {
+            if (!yautja.getSensing().hasLineOfSight(candidate) || !PlasmaCaster.isWithinArc(yautja, candidate)) {
                 continue;
             }
 

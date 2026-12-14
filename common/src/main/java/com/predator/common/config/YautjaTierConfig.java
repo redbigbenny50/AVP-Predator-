@@ -86,6 +86,14 @@ public final class YautjaTierConfig {
                 }
             }
 
+            // Older files carry an out-of-date note; refresh only the note, every value stays as the player set it.
+            var note = defaultsJson().get("_comment");
+
+            if (!note.equals(json.get("_comment"))) {
+                json.add("_comment", note);
+                Files.writeString(path, new com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(json));
+            }
+
             // Keep the player's values and add every option an older file is missing.
             com.blib.api.common.settings.v1.JsonFileSettings.fillMissing(path, defaultsJson());
         } catch (Exception exception) {
@@ -145,7 +153,8 @@ public final class YautjaTierConfig {
         root.addProperty(
             "_comment",
             "Yautja class ranks. deflect_chance is 0..1; hunter_* are the extra a HUNTER gets on top, as a fraction."
-                + " What actually spawns is blooded (tier 2). champion_bonus is the extra a Champion (the Wolf) gets on"
+                + " Natural spawns are 75% youngblood and 25% blooded; the classic spawn egg and /summon give blooded."
+                + " champion_bonus is the extra a Champion (the Wolf) gets on"
                 + " top of its tier, as a fraction. Delete this file to restore defaults."
         );
 

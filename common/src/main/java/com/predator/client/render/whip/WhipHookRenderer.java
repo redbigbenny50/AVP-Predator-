@@ -98,7 +98,7 @@ public class WhipHookRenderer extends EntityRenderer<WhipHookEntity> {
         }
 
         poseStack.pushPose();
-        WhipCordRenderer.draw(poseStack, buffers, hookPos, points, packedLight, 0.0F);
+        WhipCordRenderer.draw(poseStack, buffers, hookPos, points, packedLight, 0.0F, CHAIN_TEXTURE);
         poseStack.popPose();
     }
 

@@ -106,7 +106,9 @@ public final class HandCasterClient {
             return;
         }
 
-        var holding = isHolding(player) && minecraft.screen == null && player.isAlive();
+        // Only while the player sees from their own eyes: looking through another entity (avp_human's turret camera)
+        // the trigger belongs to that view, and the caster would fire from the body.
+        var holding = isHolding(player) && minecraft.screen == null && player.isAlive() && minecraft.getCameraEntity() == player;
         var down = minecraft.options.keyAttack.isDown();
 
         if (!charging && holding && down) {

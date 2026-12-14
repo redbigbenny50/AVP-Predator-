@@ -49,6 +49,11 @@ public final class PredatorPathDebug {
         return enabled ? WATCHERS.add(player.getUUID()) : WATCHERS.remove(player.getUUID());
     }
 
+    /** Switches everyone off (server stop), so the next world in this session starts quiet. */
+    public static void clear() {
+        WATCHERS.clear();
+    }
+
     public static boolean isWatching(ServerPlayer player) {
         return WATCHERS.contains(player.getUUID());
     }

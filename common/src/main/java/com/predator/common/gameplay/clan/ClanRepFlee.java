@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
+import java.lang.ref.WeakReference;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -36,18 +37,30 @@ public final class ClanRepFlee {
 
         private final UUID player;
 
+        /**
+         * The player object the fight began with. A player who dies and respawns (or relogs) comes back as a new object
+         * under the same UUID and entity id, so this is how a death is told apart from running away when the
+         * doImmediateRespawn game rule skips the death screen.
+         */
+        private final WeakReference<Player> body;
+
         private final boolean playerStarted;
 
         private long lastContactTick;
 
-        private Fight(UUID player, boolean playerStarted, long now) {
-            this.player = player;
+        private Fight(Player player, boolean playerStarted, long now) {
+            this.player = player.getUUID();
+            this.body = new WeakReference<>(player);
             this.playerStarted = playerStarted;
             this.lastContactTick = now;
         }
 
         UUID player() {
             return player;
+        }
+
+        boolean sameBody(Player other) {
+            return body.get() == other;
         }
 
         boolean playerStarted() {
@@ -69,8 +82,8 @@ public final class ClanRepFlee {
         var fight = FIGHTS.get(yautja);
         var now = yautja.level().getGameTime();
 
-        if (fight == null || !fight.player().equals(player.getUUID())) {
-            FIGHTS.put(yautja, new Fight(player.getUUID(), yautja.getTarget() != player, now));
+        if (fight == null || !fight.sameBody(player)) {
+            FIGHTS.put(yautja, new Fight(player, yautja.getTarget() != player, now));
         } else {
             fight.lastContactTick = now;
         }
@@ -87,7 +100,7 @@ public final class ClanRepFlee {
 
         // The yautja came for a player first: it started this one.
         if (fight == null && yautja.getTarget() instanceof ServerPlayer target && !target.isCreative() && !target.isSpectator()) {
-            fight = new Fight(target.getUUID(), false, now);
+            fight = new Fight(target, false, now);
             FIGHTS.put(yautja, fight);
         }
 
@@ -97,7 +110,8 @@ public final class ClanRepFlee {
 
         var player = level.getServer().getPlayerList().getPlayer(fight.player());
 
-        if (player == null || !player.isAlive()) {
+        // Dead, logged off, or already respawned/relogged as a new player object: none of these is fleeing.
+        if (player == null || !player.isAlive() || !fight.sameBody(player)) {
             FIGHTS.remove(yautja);
             return;
         }

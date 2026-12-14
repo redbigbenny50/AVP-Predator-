@@ -21,9 +21,9 @@ import org.jetbrains.annotations.NotNull;
  * Draws the net shrink-wrapped over any netted mob by re-rendering the mob's own model with the net texture, so it
  * follows the silhouette and animation.
  * <p>
- * UVs are scaled by {@link NetTextureScale} so the mesh is the same size on every texture sheet. The texture matrix is
- * GL state applied at draw time, so this batch is flushed while it is set, and the matrix is always reset afterwards or
- * every later entity's UVs would be scaled.
+ * UVs are scaled by {@link NetTextureScale} so the mesh is the same size on every texture sheet. The scaling is done on
+ * each vertex as it is written (a {@code ScaledUvVertexConsumer} wraps the buffer), so no GL texture matrix is set and
+ * nothing else drawn after it is affected.
  */
 public class NetOverlayLayer<T extends Entity, M extends EntityModel<T>> extends RenderLayer<T, M> {
 

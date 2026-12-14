@@ -100,9 +100,12 @@ public class DyeCauldronBlock extends LayeredCauldronBlock {
             return ItemInteractionResult.SUCCESS;
         }
 
-        // Client side the dyeable table (server data) isn't loaded: answer SUCCESS for any non-empty hand and let the
-        // server decide.
-        return stack.isEmpty() ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION : ItemInteractionResult.SUCCESS;
+        // Client side the dyeable table (server data) isn't loaded. Every dyeable family is a block item (wool, glass,
+        // terracotta, beds, candles...), so only those answer SUCCESS and the server decides; food, a bow, a pearl or a
+        // potion pass on and are used as normal.
+        return stack.getItem() instanceof net.minecraft.world.item.BlockItem
+            ? ItemInteractionResult.SUCCESS
+            : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     private static void swapOne(Player player, InteractionHand hand, ItemStack held, ItemStack result) {

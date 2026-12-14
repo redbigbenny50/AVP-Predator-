@@ -12,8 +12,58 @@ import net.minecraft.world.level.block.Blocks;
  * What the gauntlet's plasma detonation does to one sampled block: air inside the sphere, fire seeded on the crater
  * floor, and a scorched rim. Simpler than avp_human's nuke: no fallout or radiation. Rim conversions come from
  * data-pack JSON ({@link PlasmaConversions}), defaulting to blackstone.
+ * <p>
+ * No block in a locked spot (a fighting arena) is changed. A blast a mob armed (a killed Hunter's gauntlet) also keeps
+ * to the world's rules: with mobGriefing off it changes no block at all, and it leaves player land claims alone. Its
+ * damage is dealt either way.
  */
 public final class PlasmaDetonationEffects {
+
+    private final boolean respectsRules;
+
+    /** Read once when the carve starts or resumes, so one blast never half-follows a rule changed mid-carve. */
+    private Boolean mobGriefing;
+
+    /**
+     * Per chunk: whether a player claim covers it. The 3x3-chunk crater asks the claim map nine times, not per block.
+     */
+    private final it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap claimedChunks =
+        new it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap();
+
+    /** @param respectsRules whether this blast keeps to mobGriefing and player claims (a mob armed it) */
+    public PlasmaDetonationEffects(boolean respectsRules) {
+        this.respectsRules = respectsRules;
+    }
+
+    /** Whether this blast may change the block at {@code pos} (see the class notes). */
+    private boolean mayChange(ServerLevel level, BlockPos pos) {
+        if (com.blib.api.common.block.v1.BlockChangeLocks.isLocked(level, pos)) {
+            return false;
+        }
+
+        if (!respectsRules) {
+            return true;
+        }
+
+        if (mobGriefing == null) {
+            mobGriefing = level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING);
+        }
+
+        if (!mobGriefing) {
+            return false;
+        }
+
+        var chunk = net.minecraft.world.level.ChunkPos.asLong(pos);
+
+        if (!claimedChunks.containsKey(chunk)) {
+            claimedChunks.put(
+                chunk,
+                com.predator.Predator.MOD.territory().isPlayerClaimed(level, new net.minecraft.world.level.ChunkPos(chunk))
+            );
+        }
+
+        return !claimedChunks.get(chunk);
+    }
 
     /** Normalized ellipsoid distance beyond which a block is only scorched, not removed. */
     public static double RIM_BAND = 0.93;
@@ -54,7 +104,7 @@ public final class PlasmaDetonationEffects {
         var distance = horizontal + (double) (y * y) / (verticalRadius * verticalRadius) * yScaleFactor;
         var state = level.getBlockState(pos);
 
-        if (state.isAir()) {
+        if (state.isAir() || !mayChange(level, pos)) {
             return;
         }
 

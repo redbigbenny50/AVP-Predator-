@@ -63,7 +63,7 @@ public class WhipHookEntity extends ThrowableItemProjectile {
         this(PredatorEntityTypes.WHIP_HOOK.get(), level);
         this.weapon = weapon.copy();
         setOwner(owner);
-        setPos(WhipCord.handOrigin(owner, 1.0F));
+        setPos(WhipCord.openHandOrigin(owner));
         origin = position();
         shootFromRotation(owner, owner.getXRot(), owner.getYRot(), 0.0F, WhipTuning.HOOK_SPEED, 0.0F);
     }
@@ -91,6 +91,18 @@ public class WhipHookEntity extends ThrowableItemProjectile {
             }
 
             return;
+        }
+
+        // A hook its owner's grapple no longer knows (one loaded back from a save, which keeps neither its anchor nor
+        // where it was thrown from) would hang in the air for good: gone.
+        if (!level().isClientSide && WhipGrapple.hookOf(living) != this) {
+            discard();
+            return;
+        }
+
+        // The client's own record, for the whip's "chain is out" model: the server's map is not on this side.
+        if (level().isClientSide) {
+            WhipGrapple.noteClientHook(living, this);
         }
 
         // Client-side the owner may not have resolved on the first tick; do not discard over it.
@@ -141,6 +153,8 @@ public class WhipHookEntity extends ThrowableItemProjectile {
 
         victim.hurt(source, damage);
         anchorTo(victim);
+        // Vanilla moves the hook by its velocity right after this hit; stopped here so it does not fly on past the mob.
+        setDeltaMovement(Vec3.ZERO);
         sparks(position(), 10);
         level().playSound(null, blockPosition(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.9F, 1.2F);
     }
@@ -148,10 +162,15 @@ public class WhipHookEntity extends ThrowableItemProjectile {
     @Override
     protected void onHitBlock(@NotNull BlockHitResult result) {
         if (level().isClientSide) {
+            // The client stops too, so its copy does not fly on into the wall until the server's anchor arrives.
+            setDeltaMovement(Vec3.ZERO);
             return;
         }
 
         setPos(Vec3.atCenterOf(result.getBlockPos()).add(Vec3.atLowerCornerOf(result.getDirection().getNormal()).scale(0.5D)));
+        // Vanilla moves the hook by its velocity right after this hit. Without the stop it would sink up to a full
+        // flight step into the wall (or through a thin one), and the reel would pull toward a point inside the block.
+        setDeltaMovement(Vec3.ZERO);
         entityData.set(ANCHORED, true);
         entityData.set(ANCHORED_ENTITY, 0);
         sparks(position(), 8);

@@ -102,7 +102,7 @@ public class YautjaInventoryScreen extends AbstractContainerScreen<YautjaInvento
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        // super.render draws the background (and the menu blur) itself; drawing it here too did it twice a frame.
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
     }

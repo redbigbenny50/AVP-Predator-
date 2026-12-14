@@ -39,6 +39,15 @@ public class HuntersJournalScreen extends Screen {
 
     private static final int PANEL_WIDTH = 350;
 
+    /** Narrowest the panel gets; only the page column narrows, and its text wraps to fit. */
+    private static final int MIN_PANEL_WIDTH = 300;
+
+    /** Room kept between the panel and each side of the window. */
+    private static final int PANEL_MARGIN = 2;
+
+    /** Width of the texture's right-hand strip (glyphs and corner marks) that is always drawn whole. */
+    private static final int TEXTURE_RIGHT_PART = 110;
+
     private static final int PANEL_HEIGHT = 210;
 
     private static final int TITLE = 0xFF2A1C10;
@@ -81,10 +90,19 @@ public class HuntersJournalScreen extends Screen {
         rebuildManualWidgets();
     }
 
+    /**
+     * The panel's width for this window. GUI scale Auto only promises a 320-wide screen, narrower than the full panel,
+     * so on a narrow window the page column gives up the difference; the font is never scaled.
+     */
+    private int panelWidth() {
+        return Math.max(MIN_PANEL_WIDTH, Math.min(PANEL_WIDTH, this.width - 2 * PANEL_MARGIN));
+    }
+
     private void rebuildManualWidgets() {
         clearWidgets();
 
-        int x = (this.width - PANEL_WIDTH) / 2;
+        int panelWidth = panelWidth();
+        int x = (this.width - panelWidth) / 2;
         int y = (this.height - PANEL_HEIGHT) / 2;
         int buttonY = y + PANEL_HEIGHT - 25;
 
@@ -100,12 +118,12 @@ public class HuntersJournalScreen extends Screen {
         );
         addRenderableWidget(
             Button.builder(Component.literal(">"), button -> nextPage())
-                .bounds(x + PANEL_WIDTH - 66, buttonY, 24, 18)
+                .bounds(x + panelWidth - 66, buttonY, 24, 18)
                 .build()
         );
         addRenderableWidget(
             Button.builder(Component.literal(">>"), button -> nextSection())
-                .bounds(x + PANEL_WIDTH - 36, buttonY, 28, 18)
+                .bounds(x + panelWidth - 36, buttonY, 28, 18)
                 .build()
         );
 
@@ -131,11 +149,25 @@ public class HuntersJournalScreen extends Screen {
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        int x = (this.width - PANEL_WIDTH) / 2;
+        int panelWidth = panelWidth();
+        int x = (this.width - panelWidth) / 2;
         int y = (this.height - PANEL_HEIGHT) / 2;
 
         // The journal itself: a mud-stained leather cover round a parchment page, drawn 1:1 at the panel's size.
-        graphics.blit(JOURNAL_TEXTURE, x, y, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_HEIGHT);
+        // A narrowed panel drops a strip of plain parchment from the middle of the right page, keeping both edges.
+        int leftPart = panelWidth - TEXTURE_RIGHT_PART;
+        graphics.blit(JOURNAL_TEXTURE, x, y, 0, 0, leftPart, PANEL_HEIGHT, PANEL_WIDTH, PANEL_HEIGHT);
+        graphics.blit(
+            JOURNAL_TEXTURE,
+            x + leftPart,
+            y,
+            PANEL_WIDTH - TEXTURE_RIGHT_PART,
+            0,
+            TEXTURE_RIGHT_PART,
+            PANEL_HEIGHT,
+            PANEL_WIDTH,
+            PANEL_HEIGHT
+        );
 
         ManualSection section = currentSection();
         ManualPage page = currentPage();
@@ -144,7 +176,7 @@ public class HuntersJournalScreen extends Screen {
 
         int contentX = x + 160;
         int contentY = y + 30;
-        int contentWidth = PANEL_WIDTH - 182;
+        int contentWidth = panelWidth - 182;
         int maxY = y + PANEL_HEIGHT - 33;
         int viewportHeight = Math.max(1, maxY - contentY);
         this.hoveredItem = ItemStack.EMPTY;
@@ -176,7 +208,7 @@ public class HuntersJournalScreen extends Screen {
         graphics.drawString(
             this.font,
             Component.literal(count),
-            x + PANEL_WIDTH / 2 - this.font.width(count) / 2,
+            x + panelWidth / 2 - this.font.width(count) / 2,
             y + PANEL_HEIGHT - 21,
             TEXT,
             false
@@ -205,11 +237,12 @@ public class HuntersJournalScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        int x = (this.width - PANEL_WIDTH) / 2;
+        int panelWidth = panelWidth();
+        int x = (this.width - panelWidth) / 2;
         int y = (this.height - PANEL_HEIGHT) / 2;
         int contentX = x + 160;
         int contentY = y + 30;
-        int contentWidth = PANEL_WIDTH - 182;
+        int contentWidth = panelWidth - 182;
         int maxY = y + PANEL_HEIGHT - 33;
 
         if (mouseX >= contentX && mouseX < contentX + contentWidth + 8 && mouseY >= contentY && mouseY < maxY && this.maxScroll > 0) {

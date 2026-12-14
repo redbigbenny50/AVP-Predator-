@@ -5,7 +5,8 @@ import com.blib.api.client.animation.v1.command.AzTarget;
 import com.blib.api.client.animation.v1.command.play_behavior.AzPlayBehaviors;
 
 /**
- * Plays the yautja's animation clips; every method is a no-op on the server (Az commands run client side). Locomotion
+ * Plays the yautja's animation clips. Az commands run client side, so every method is a no-op on the server, except the
+ * bow ones: the bow goal runs on the server, so there they stamp the bow state into synced data for clients. Locomotion
  * runs on {@code full_body}, attacks and the spear on {@code attack}, the caster on {@code caster}, so they don't fight
  * over bones. {@code walk} and {@code run} set a speed derived from {@link YautjaMovement} or the feet skate. Looping
  * and held poses are {@code idempotent}; one-shot events are {@code replay} so two in a row both play.
@@ -53,19 +54,6 @@ public class YautjaAnimationDispatcher {
             AzTarget.track(YautjaAnimationRefs.FULL_BODY_CONTROLLER_NAME),
             YautjaAnimationRefs.SWIM_ANIMATION_NAME,
             AzPlayBehaviors.LOOP
-        )
-        .setSpeed(
-            AzTarget.track(YautjaAnimationRefs.FULL_BODY_CONTROLLER_NAME),
-            YautjaMovement.NORMAL_ANIMATION_SPEED
-        )
-        .build();
-
-    /** Replay: a dodge is an event, and two rolls in a row must both play. */
-    private static final AzCommand<Yautja> DODGE = AzCommand.<Yautja>replay()
-        .play(
-            AzTarget.track(YautjaAnimationRefs.FULL_BODY_CONTROLLER_NAME),
-            YautjaAnimationRefs.DODGE_ANIMATION_NAME,
-            AzPlayBehaviors.PLAY_ONCE
         )
         .setSpeed(
             AzTarget.track(YautjaAnimationRefs.FULL_BODY_CONTROLLER_NAME),
@@ -278,11 +266,7 @@ public class YautjaAnimationDispatcher {
         dispatch(SWIM);
     }
 
-    public void dodge() {
-        dispatch(DODGE);
-    }
-
-    /** One replay command per evade clip, like {@link #DODGE}, at the clip's own speed. */
+    /** One replay command per evade clip (replay, so two rolls in a row both play), at the clip's own speed. */
     private static final java.util.Map<com.predator.common.gameplay.entity.living.yautja.animation.YautjaEvadeClip, AzCommand<Yautja>> EVADES =
         buildEvades();
 
@@ -334,31 +318,6 @@ public class YautjaAnimationDispatcher {
         )
         .build();
 
-    /** Idempotent and played once: a pose held while lining up, not re-triggered every tick. */
-    private static final AzCommand<Yautja> WRIST_AIM = AzCommand.<Yautja>idempotent()
-        .play(
-            AzTarget.track(YautjaAnimationRefs.ATTACK_CONTROLLER_NAME),
-            YautjaAnimationRefs.WRIST_AIM_ANIMATION_NAME,
-            AzPlayBehaviors.PLAY_ONCE
-        )
-        .setSpeed(
-            AzTarget.track(YautjaAnimationRefs.ATTACK_CONTROLLER_NAME),
-            YautjaMovement.NORMAL_ANIMATION_SPEED
-        )
-        .build();
-
-    private static final AzCommand<Yautja> WRIST_FIRE = AzCommand.<Yautja>replay()
-        .play(
-            AzTarget.track(YautjaAnimationRefs.ATTACK_CONTROLLER_NAME),
-            YautjaAnimationRefs.WRIST_FIRE_ANIMATION_NAME,
-            AzPlayBehaviors.PLAY_ONCE
-        )
-        .setSpeed(
-            AzTarget.track(YautjaAnimationRefs.ATTACK_CONTROLLER_NAME),
-            YautjaMovement.NORMAL_ANIMATION_SPEED
-        )
-        .build();
-
     public void spearOpen() {
         dispatch(SPEAR_OPEN);
     }
@@ -367,23 +326,33 @@ public class YautjaAnimationDispatcher {
         dispatch(SPEAR_CLOSE);
     }
 
-    public void wristAim() {
-        dispatch(WRIST_AIM);
-    }
-
-    public void wristFire() {
-        dispatch(WRIST_FIRE);
-    }
-
+    /** Server: stamps the raise for clients. Client: plays it. */
     public void bowReady() {
+        if (!yautja.level().isClientSide) {
+            yautja.stampBowAnimation(Yautja.BOW_READY);
+            return;
+        }
+
         dispatch(BOW_READY);
     }
 
+    /** Server: stamps a shot for clients. Client: plays it. */
     public void bowShoot() {
+        if (!yautja.level().isClientSide) {
+            yautja.stampBowAnimation(Yautja.BOW_SHOOT);
+            return;
+        }
+
         dispatch(BOW_SHOOT);
     }
 
+    /** Server: stamps the lowering for clients (only if the bow was raised). Client: plays it. */
     public void bowPutaway() {
+        if (!yautja.level().isClientSide) {
+            yautja.stampBowAnimation(Yautja.BOW_PUTAWAY);
+            return;
+        }
+
         dispatch(BOW_PUTAWAY);
     }
 

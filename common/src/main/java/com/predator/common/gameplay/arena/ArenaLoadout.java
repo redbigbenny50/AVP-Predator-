@@ -29,9 +29,6 @@ public final class ArenaLoadout {
 
     private boolean infiniteAmmo;
 
-    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
-    private final net.minecraft.nbt.ListTag unread = new net.minecraft.nbt.ListTag();
-
     public ArenaLoadout(String name) {
         this.name = clean(name);
     }
@@ -89,14 +86,14 @@ public final class ArenaLoadout {
         var tag = new CompoundTag();
         tag.putString("name", name);
         tag.putBoolean("infinite_ammo", infiniteAmmo);
-        com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, slots, true, registries, unread);
+        net.minecraft.world.ContainerHelper.saveAllItems(tag, slots, true, registries);
         return tag;
     }
 
     public static ArenaLoadout load(CompoundTag tag, HolderLookup.Provider registries) {
         var loadout = new ArenaLoadout(tag.getString("name"));
         loadout.infiniteAmmo = tag.getBoolean("infinite_ammo");
-        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, loadout.slots, registries, loadout.unread);
+        net.minecraft.world.ContainerHelper.loadAllItems(tag, loadout.slots, registries);
         return loadout;
     }
 }

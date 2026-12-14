@@ -102,7 +102,10 @@ public final class HuntLedger extends SavedData {
         /** The tier rolled for this hunt; the return keeps it. */
         String hunterTier = "";
 
-        /** Hunts this player has faced (a Hunter actually sent). The first is always a Youngblood. */
+        /**
+         * Hunts this player has faced (a Hunter actually sent). A count only: each Hunter's tier comes from the rank
+         * roll.
+         */
         int huntsFaced;
 
         /**
@@ -348,6 +351,11 @@ public final class HuntLedger extends SavedData {
     /** {@return every entry with a hunt in progress, online player or not} */
     java.util.List<Entry> runningHunts() {
         return entries.values().stream().filter(e -> e.stage != Stage.NONE).toList();
+    }
+
+    /** {@return the running hunts with their players' ids} */
+    java.util.List<java.util.Map.Entry<UUID, Entry>> runningHuntsByPlayer() {
+        return entries.entrySet().stream().filter(e -> e.getValue().stage != Stage.NONE).toList();
     }
 
     /** {@return every exempted player, in no particular order} */

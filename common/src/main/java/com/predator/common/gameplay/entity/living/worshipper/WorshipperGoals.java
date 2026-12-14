@@ -44,7 +44,11 @@ public final class WorshipperGoals {
 
         private final WorshipperEntity worshipper;
 
-        private int cooldown;
+        /**
+         * Tick count of the next allowed throw. Measured against tickCount because an idle goal's canUse only runs
+         * every other tick, so a counter decremented there would double every gap.
+         */
+        private int nextThrowTick;
 
         private int windup;
 
@@ -55,7 +59,7 @@ public final class WorshipperGoals {
 
         @Override
         public boolean canUse() {
-            if (--cooldown > 0 || !worshipper.isWarrior()) {
+            if (worshipper.tickCount < nextThrowTick || !worshipper.isWarrior()) {
                 return false;
             }
             var target = worshipper.getTarget();
@@ -92,7 +96,7 @@ public final class WorshipperGoals {
             worshipper.getLookControl().setLookAt(target, 30.0F, 30.0F);
             if (--windup == 0) {
                 worshipper.throwSpear(target);
-                cooldown = 80 + worshipper.getRandom().nextInt(40);
+                nextThrowTick = worshipper.tickCount + 80 + worshipper.getRandom().nextInt(41);
             }
         }
     }

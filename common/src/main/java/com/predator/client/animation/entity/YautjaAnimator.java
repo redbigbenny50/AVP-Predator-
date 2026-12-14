@@ -31,6 +31,15 @@ public class YautjaAnimator extends AzEntityAnimator<Yautja> {
      */
     private static final float BODY_CENTRE_HEIGHT = 20.0F;
 
+    /**
+     * Whether the dreadlocks were built with the caster collider, or null before they are built. The caster comes and
+     * goes without a new model (shackling takes it, promotion past Youngblood gives it), so it is watched each frame.
+     */
+    private Boolean dreadlocksHaveCaster;
+
+    private com.predator.common.gameplay.entity.living.yautja.YautjaBody dreadlockBody =
+        com.predator.common.gameplay.entity.living.yautja.YautjaBody.JUNGLE;
+
     public YautjaAnimator() {
         super(AzAnimatorConfig.defaultConfig());
     }
@@ -68,14 +77,32 @@ public class YautjaAnimator extends AzEntityAnimator<Yautja> {
     @Override
     protected void registerPoseModifiers(AzPoseModifierRegistry<Yautja> modifiers) {
         // Chain length follows the body (Elder, Brute Leader and Ancient have longer dreadlocks), and with no caster
-        // the
-        // dreadlocks must not bend around a hidden one. Read once, when BLib registers the pose for this animator.
+        // the dreadlocks must not bend around a hidden one. The body is read once (a new body is a new model and a new
+        // animator); a caster change rebuilds the chains in updateDreadlockCaster.
         var poseContext = context();
         var yautja = poseContext != null ? poseContext.animatable() : null;
         var body = yautja != null ? yautja.getBody() : com.predator.common.gameplay.entity.living.yautja.YautjaBody.JUNGLE;
         var carriesCaster = yautja == null || yautja.carriesCaster();
 
         YautjaDreadlockPhysics.register(modifiers, body, carriesCaster);
+        dreadlockBody = body;
+        dreadlocksHaveCaster = carriesCaster;
+    }
+
+    /** Rebuilds the dreadlock chains when the caster appears or goes away, so they collide with what is drawn. */
+    private void updateDreadlockCaster(Yautja animatable) {
+        if (dreadlocksHaveCaster == null || dreadlocksHaveCaster == animatable.carriesCaster()) {
+            return;
+        }
+
+        var modifiers = getPoseModifiers();
+
+        for (int i = 0; modifiers.remove(YautjaDreadlockPhysics.ID_PREFIX + i); i++) {
+            // Chains are numbered from 0 with no gaps; stop at the first missing one.
+        }
+
+        dreadlocksHaveCaster = animatable.carriesCaster();
+        YautjaDreadlockPhysics.register(modifiers, dreadlockBody, dreadlocksHaveCaster);
     }
 
     @Override
@@ -83,6 +110,7 @@ public class YautjaAnimator extends AzEntityAnimator<Yautja> {
         showHelmet(animatable, context());
         showWristBlades(animatable, context());
         showShoulderCaster(animatable, context());
+        updateDreadlockCaster(animatable);
         applySwimPitch(animatable, context());
         applyCasterAim(animatable, context());
         applyHangTilt(animatable, context());

@@ -367,6 +367,8 @@ public final class HonorShop {
             ClanReputation.useToday(player, "trophy_honor", value);
             var ledger = HonorLedger.get(player.server);
             ledger.add(player.getUUID(), value, YautjaHonorConfig.unlockThreshold());
+            // A sale can carry them past the unlock threshold.
+            com.predator.common.gameplay.hunt.YautjaHonor.awardWorthyIfDue(player);
             ClanReputation.change(player, YautjaClan.JUNGLE, ClanReputation.rounded(value * SELL_REP_PERCENT / 100.0D), "sold a trophy");
             player.level().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.6F, 0.7F);
             return;

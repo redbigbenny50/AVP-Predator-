@@ -97,4 +97,36 @@ public final class WhipCord {
 
         return eye.add(side.scale(HAND_SIDE)).subtract(0.0D, HAND_DROP, 0.0D).add(look.scale(HAND_FORWARD));
     }
+
+    /**
+     * {@return the grip for hits, pulled back out of any block it sits in} The grip is a fixed offset from the eyes, so
+     * with a wall close on the right it can land inside the wall. Left there, the lash (every cord point is offset from
+     * the grip) would hit nothing all swing, and a hook would catch the wall beside you. Pulling the grip back along
+     * the eyes-to-hand line to just short of the wall keeps both in the open. Server side; drawing still uses
+     * {@link #handOrigin}.
+     */
+    public static Vec3 openHandOrigin(LivingEntity owner) {
+        var hand = handOrigin(owner, 1.0F);
+        var eyes = owner.getEyePosition();
+        var hit = owner.level()
+            .clip(
+                new net.minecraft.world.level.ClipContext(
+                    eyes,
+                    hand,
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE,
+                    owner
+                )
+            );
+
+        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+            return hand;
+        }
+
+        var back = eyes.subtract(hit.getLocation());
+        var length = back.length();
+
+        // A tenth of a block short of the wall, but never past the eyes.
+        return length < 1.0E-6D ? eyes : hit.getLocation().add(back.scale(Math.min(0.1D, length) / length));
+    }
 }

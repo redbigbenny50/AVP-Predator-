@@ -120,7 +120,9 @@ public class YautjaGrenadeGoal extends Goal {
                     return;
                 }
 
-                if (item != null && target != null && target.isAlive() && yautja.hasLineOfSight(target) && isSafe(item, target)) {
+                if (
+                    item != null && target != null && target.isAlive() && yautja.getSensing().hasLineOfSight(target) && isSafe(item, target)
+                ) {
                     release(item, target);
                 }
             }
@@ -133,7 +135,7 @@ public class YautjaGrenadeGoal extends Goal {
         }
 
         // Prey above it that it failed to climb to (YautjaSiege): a sticky at the floor under them.
-        if (!yautja.hasLineOfSight(target) && trySiegeThrow()) {
+        if (!yautja.getSensing().hasLineOfSight(target) && trySiegeThrow()) {
             return;
         }
 
@@ -149,7 +151,7 @@ public class YautjaGrenadeGoal extends Goal {
 
         var distance = yautja.distanceTo(target);
 
-        if (distance < MIN_RANGE || distance > MAX_RANGE || !yautja.hasLineOfSight(target)) {
+        if (distance < MIN_RANGE || distance > MAX_RANGE || !yautja.getSensing().hasLineOfSight(target)) {
             return;
         }
 

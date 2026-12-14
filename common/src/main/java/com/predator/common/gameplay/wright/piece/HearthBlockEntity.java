@@ -26,7 +26,8 @@ import java.util.Optional;
 
 /**
  * What is roasting on a hearth: four on the clay hearth's spit, two on the mantel's grate. Cooks like a campfire, with
- * campfire recipes, popping each item out in front when done. Ticks only while something is on it.
+ * campfire recipes, popping each item out in front when done. Ticks always; an empty hearth's tick is a short slot
+ * loop.
  */
 public class HearthBlockEntity extends BlockEntity {
 
@@ -94,6 +95,18 @@ public class HearthBlockEntity extends BlockEntity {
         return false;
     }
 
+    /**
+     * Client: the spit turns on its own. The server only sends the hearth when something goes on or comes off, so the
+     * progress it sent would otherwise stay at 0 and the spit never turned. The server's count is the one that cooks.
+     */
+    public static void clientTick(Level level, BlockPos pos, BlockState state, HearthBlockEntity hearth) {
+        for (int slot = 0; slot < hearth.slots(); slot++) {
+            if (!hearth.items.get(slot).isEmpty() && hearth.progress[slot] < hearth.time[slot]) {
+                hearth.progress[slot]++;
+            }
+        }
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, HearthBlockEntity hearth) {
         var changed = false;
 
@@ -155,19 +168,16 @@ public class HearthBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
-        com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, items, true, registries, itemsUnread);
+        net.minecraft.world.ContainerHelper.saveAllItems(tag, items, true, registries);
         tag.putIntArray("progress", progress);
         tag.putIntArray("time", time);
     }
-
-    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
-    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
 
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         items.clear();
-        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, items, registries, itemsUnread);
+        net.minecraft.world.ContainerHelper.loadAllItems(tag, items, registries);
         copy(tag.getIntArray("progress"), progress);
         copy(tag.getIntArray("time"), time);
     }

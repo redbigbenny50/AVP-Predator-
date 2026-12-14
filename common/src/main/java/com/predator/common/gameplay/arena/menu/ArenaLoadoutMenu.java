@@ -50,7 +50,7 @@ public class ArenaLoadoutMenu extends AbstractContainerMenu {
 
     private final ContainerData data = new SimpleContainerData(4);
 
-    private ArenaLoadout working = new ArenaLoadout("Loadout");
+    private ArenaLoadout working = new ArenaLoadout(BLANK_NAME);
 
     private String name = "Loadout";
 
@@ -97,6 +97,9 @@ public class ArenaLoadoutMenu extends AbstractContainerMenu {
         return data;
     }
 
+    /** The name of the blank loadout shown when the altar has none saved. */
+    public static final String BLANK_NAME = "Loadout";
+
     private void load(ArenaAltarBlockEntity altar, int index) {
         var source = altar.loadout(index);
 
@@ -120,7 +123,14 @@ public class ArenaLoadoutMenu extends AbstractContainerMenu {
 
     /** From the name field (C2S payload). */
     public void rename(String newName) {
-        name = ArenaLoadout.clean(newName);
+        var cleaned = ArenaLoadout.clean(newName);
+
+        // The screen echoes the saved name back when a loadout is picked; that is not an edit.
+        if (cleaned.equals(name)) {
+            return;
+        }
+
+        name = cleaned;
         working.setName(name);
         data.set(D_DIRTY, 1);
     }
@@ -191,9 +201,12 @@ public class ArenaLoadoutMenu extends AbstractContainerMenu {
             }
 
             if (altar.loadouts().isEmpty()) {
-                working = new ArenaLoadout("Loadout");
+                // A fresh blank loadout: nothing unsaved, so a later SAVE prompt can't bring the deleted one back.
+                working = new ArenaLoadout(BLANK_NAME);
                 name = working.name();
                 data.set(D_SELECTED, -1);
+                data.set(D_AMMO, 0);
+                data.set(D_DIRTY, 0);
                 refreshView();
             } else {
                 load(altar, Math.min(index, altar.loadouts().size() - 1));

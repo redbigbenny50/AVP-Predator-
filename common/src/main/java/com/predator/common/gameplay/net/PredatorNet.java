@@ -29,11 +29,11 @@ import java.util.UUID;
  */
 public final class PredatorNet {
 
-    /** Ticks a netted mob stays caught before it works itself free. */
+    /**
+     * Ticks a netted player stays caught before the net lets go. Mobs never time out: they roll to escape every
+     * {@link NetEscape#ROLL_INTERVAL_TICKS} or end up captured.
+     */
     public static final int ESCAPE_TICKS = 600;
-
-    /** Ticks between struggles. */
-    public static int STRUGGLE_INTERVAL_TICKS = 45;
 
     /** Sideways lurch of a struggle, blocks per tick. */
     public static double STRUGGLE_LURCH = 0.16D;
@@ -57,6 +57,12 @@ public final class PredatorNet {
      * Players in a net, by the game time it lets go. Game time, not tickCount, which restarts at 0 on a relog.
      */
     private static final Map<UUID, Long> NETTED = new HashMap<>();
+
+    /**
+     * The dimension each netted player was last seen in. The client drops its net state when it changes level, its own
+     * included, so a netted player carried through a portal is told again (or they stand frozen with no struggle).
+     */
+    private static final Map<UUID, net.minecraft.resources.ResourceKey<Level>> NETTED_LEVEL = new HashMap<>();
 
     /**
      * Mobs that were already noAi before the net, so releasing one never unfreezes a deliberately disabled mob. Saved
@@ -294,6 +300,7 @@ public final class PredatorNet {
         } else if (NETTED.remove(living.getUUID()) == null) {
             return;
         } else {
+            NETTED_LEVEL.remove(living.getUUID());
             // A released player gets a grace period, or the hunter would just net them again at once. Mobs need none.
             NET_IMMUNE_UNTIL.put(living.getUUID(), living.level().getGameTime() + ESCAPE_GRACE_TICKS);
         }
@@ -352,6 +359,7 @@ public final class PredatorNet {
                 }
 
                 NETTED.remove(id);
+                NETTED_LEVEL.remove(id);
                 WAS_ALREADY_NO_AI.remove(id);
 
                 continue;
@@ -365,8 +373,24 @@ public final class PredatorNet {
             }
 
             // The hold is a transient modifier, gone when a player logs out; a relog inside the window walked free
-            // while still counted as netted. Put back if missing (a no-op otherwise).
-            holdStill(living);
+            // while still counted as netted. Put back if missing (a no-op otherwise). When it was missing, this is a
+            // fresh login: tell the player's own client too (its net state went with the old entity id), or it never
+            // sends struggle input and the player stands frozen for the whole window.
+            var speed = living.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (speed != null && speed.getModifier(NET_SPEED_MODIFIER) == null) {
+                holdStill(living);
+                if (living instanceof ServerPlayer relogged) {
+                    Predator.MOD.networking().sendToClient(relogged, new S2CNetStatePayload(relogged.getId(), true));
+                }
+            }
+
+            if (living instanceof ServerPlayer moved) {
+                var previous = NETTED_LEVEL.put(id, serverLevel.dimension());
+
+                if (previous != null && previous != serverLevel.dimension()) {
+                    Predator.MOD.networking().sendToClient(moved, new S2CNetStatePayload(moved.getId(), true));
+                }
+            }
         }
     }
 
@@ -396,6 +420,7 @@ public final class PredatorNet {
     public static void clear() {
         NET_IMMUNE_UNTIL.clear();
         NETTED.clear();
+        NETTED_LEVEL.clear();
         WAS_ALREADY_NO_AI.clear();
     }
 

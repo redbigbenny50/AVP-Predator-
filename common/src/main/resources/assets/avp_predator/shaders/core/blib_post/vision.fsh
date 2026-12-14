@@ -224,7 +224,7 @@ float blockHeatAt(vec3 worldOffset) {
 // — which is how a cow came out uniformly molten with white hooves, exactly inverted from life.
 //
 // Measuring the silhouette gets there without needing skeletal data: a torso has depth in every direction, an arm is
-// thin whichever way you look. Two rings of eight taps, and the search radius scales with how close the creature is —
+// thin whichever way you look. Three rings of eight taps (24), and the search radius scales with how close the creature is —
 // a fixed pixel radius vanishes against a creature filling the screen and swallows one at distance.
 float entityCoreness(vec2 uv, float viewDistance) {
     vec2 texel = 1.0 / vec2(textureSize(entityMask, 0));
@@ -235,18 +235,20 @@ float entityCoreness(vec2 uv, float viewDistance) {
     float radius = clamp(260.0 / max(viewDistance, 1.0), 8.0, 90.0);
     float hits = 0.0;
 
+    // textureLod, not texture: this runs inside a per-pixel branch, where implicit derivatives are undefined.
+    // The mask target has no mipmaps, so level 0 is exactly what texture() returned.
     for (int ring = 0; ring < 3; ring++) {
         float r = radius * (ring == 0 ? 0.4 : (ring == 1 ? 0.7 : 1.0));
         float d = r * 0.7071;
 
-        hits += step(0.75, texture(entityMask, uv + vec2( r, 0.0) * texel).r);
-        hits += step(0.75, texture(entityMask, uv + vec2(-r, 0.0) * texel).r);
-        hits += step(0.75, texture(entityMask, uv + vec2(0.0,  r) * texel).r);
-        hits += step(0.75, texture(entityMask, uv + vec2(0.0, -r) * texel).r);
-        hits += step(0.75, texture(entityMask, uv + vec2( d,  d) * texel).r);
-        hits += step(0.75, texture(entityMask, uv + vec2( d, -d) * texel).r);
-        hits += step(0.75, texture(entityMask, uv + vec2(-d,  d) * texel).r);
-        hits += step(0.75, texture(entityMask, uv + vec2(-d, -d) * texel).r);
+        hits += step(0.75, textureLod(entityMask, uv + vec2( r, 0.0) * texel, 0.0).r);
+        hits += step(0.75, textureLod(entityMask, uv + vec2(-r, 0.0) * texel, 0.0).r);
+        hits += step(0.75, textureLod(entityMask, uv + vec2(0.0,  r) * texel, 0.0).r);
+        hits += step(0.75, textureLod(entityMask, uv + vec2(0.0, -r) * texel, 0.0).r);
+        hits += step(0.75, textureLod(entityMask, uv + vec2( d,  d) * texel, 0.0).r);
+        hits += step(0.75, textureLod(entityMask, uv + vec2( d, -d) * texel, 0.0).r);
+        hits += step(0.75, textureLod(entityMask, uv + vec2(-d,  d) * texel, 0.0).r);
+        hits += step(0.75, textureLod(entityMask, uv + vec2(-d, -d) * texel, 0.0).r);
     }
 
     float raw = hits / 24.0;
@@ -386,14 +388,18 @@ vec3 computeThermal(vec3 src, vec3 srcDim, float mask, vec4 drawData, vec4 specu
     float pbrWeight = clamp(specular.g, 0.0, 1.0);
     float entityHeat = mix(entityHeatNonPBR, entityHeatPBR, pbrWeight);
 
-    // Core-to-extremity falloff. An outline pixel keeps 60% of the body's heat, an interior pixel all of it — enough
-    // to walk a torso down through orange to green at the legs without losing the creature against the background.
-    // Skipped entirely for background-reclassified entities, which have no business having a body shape here.
-    // The core-to-extremity falloff. 0.30 at the outline against 1.0 in the body is a wide enough spread to walk a
-    // torso from red down through orange and yellow to green at the hooves, which is what the reference footage shows.
-    // Milder than this and the creature reads as one flat colour, which is the state this replaced.
-    float coreDistance = length(reconstructWorldOffset(texCoord, texture(depthtex0, texCoord).r));
-    float coreness = entityCoreness(texCoord, coreDistance);
+    // Core-to-extremity falloff: how far each entity pixel sits from the silhouette edge. The actual spread (outline
+    // floor against core boost, by body size) is set where it is applied, below. Skipped entirely for
+    // background-reclassified entities, which have no business having a body shape here.
+    //
+    // Only foreground entity pixels use coreness (it is multiplied by catEntity below), so the 24-tap silhouette
+    // search and the depth read are skipped everywhere else. Terrain, sky and particles took them on every pixel.
+    float coreness = 1.0;
+    if (catEntity > 0.5) {
+        // textureLod: implicit derivatives are undefined in a non-uniform branch (the depth target has no mipmaps).
+        float coreDistance = length(reconstructWorldOffset(texCoord, textureLod(depthtex0, texCoord, 0.0).r));
+        coreness = entityCoreness(texCoord, coreDistance);
+    }
 
     // The material byte carries TWO dials: heat tier in the low nibble, body size in the high nibble. See
     // PredatorHeatMaterials — the attachment is R8 and only six tier values were ever used, so the second dial rides
@@ -452,9 +458,9 @@ vec3 computeThermal(vec3 src, vec3 srcDim, float mask, vec4 drawData, vec4 specu
 
     // Per-material heat additions. Tiers 1-5 span ordinary biology, from large-mammal warmth down to a fish.
     //
-    // Tier 6 is not biology at all: blazes, magma cubes and ghasts are made of fire, and a hunter should read them the
-    // way it reads lava rather than the way it reads a cow. 1.10 puts them past the top of the gradient, so they come
-    // out white-hot against a world where a player is merely red.
+    // Tier 6 is not biology at all: blazes and magma cubes are made of fire (a ghast only while charging a shot), and
+    // a hunter should read them the way it reads lava rather than the way it reads a cow. 1.10 puts them past the top
+    // of the gradient, so they come out white-hot against a world where a player is merely red.
     float materialBoost =
         (heatTier == 1 ? 0.45 : 0.0)
         + (heatTier == 2 ? 0.30 : 0.0)
@@ -647,15 +653,15 @@ void main() {
     // Compute each side's coloring with its own per-lane flag — old uses laneA (right of wipe), new uses laneB
     // (left of wipe). That's two extra computeThermal/computeEm calls compared to the old single-flag layout but
     // it's the only way to give an entity that's visible under exactly one mode the right routing on each side
-    // simultaneously. When oldMode == newMode (no transition active) bgLaneA == bgLaneB and the two halves
-    // collapse to the same result, so the wipe short-circuits below.
+    // simultaneously. The new side is only computed while a wipe is running (oldMode != newMode) and only for
+    // pixels left of the band's right edge; with no wipe the old side alone is the answer, so each pixel pays for
+    // one mode, not two.
     vec3 oldRgb = modeRgb(oldMode, src, srcDim, mask, drawData, specular, materialId, dimFactor, effectiveBgOld, blockHeat);
-    vec3 newRgb = modeRgb(newMode, src, srcDim, mask, drawData, specular, materialId, dimFactor, effectiveBgNew, blockHeat);
 
     // Debug view (-Davp_predator.heatDebug=true). Three independent signals in one image, so a single screenshot says
     // which link of the chain is broken instead of another round of guessing:
     //   RED   = blockHeat at this pixel. Any red at all means sources are reaching the shader AND the falloff resolves.
-    //   GREEN = reconstructed distance from the camera / 32. Should rise smoothly with depth. Flat or black means the
+    //   GREEN = reconstructed distance from the camera / 16. Should rise smoothly with depth. Flat or black means the
     //           world-position reconstruction is wrong, which would make every falloff evaluate to zero.
     //   BLUE  = 1 when heatSourceCount > 0. Black screen means the count uniform never arrived.
     if (heatDebugView != 0) {
@@ -683,6 +689,8 @@ void main() {
         return;
     }
 
+    vec3 newRgb = modeRgb(newMode, src, srcDim, mask, drawData, specular, materialId, dimFactor, effectiveBgNew, blockHeat);
+
     if (distFromLine < -BAND_HALF_WIDTH) {
         // Left of the band — pure new vision.
         fragColor = vec4(newRgb, 1.0);
@@ -706,7 +714,8 @@ void main() {
         texCoord + vec2(pixelNoise - 0.5, pixelNoise2 - 0.5) * dislocateAmount,
         vec2(0.001), vec2(0.999)
     );
-    vec3 displacedSrc = texture(DiffuseSampler, displacedCoord).rgb * dimFactor;
+    // textureLod: this runs after per-pixel early returns, where implicit derivatives are undefined (no mipmaps anyway).
+    vec3 displacedSrc = textureLod(DiffuseSampler, displacedCoord, 0.0).rgb * dimFactor;
 
     // Red tint envelope: 0 at the edges of the band, peaks at the middle. Pixels in the center of the band read as
     // bright red ash; pixels just inside the right edge are barely tinted; pixels just inside the left edge are

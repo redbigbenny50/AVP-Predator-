@@ -59,6 +59,9 @@ public class ShurikenProjectile extends ThrowableItemProjectile implements LeafP
      */
     private boolean creative;
 
+    /** Ticks spent lodged. Saved, so a free blade's one-minute stay does not restart on a reload. */
+    private int lodgedTicks;
+
     /** Synced: the client renderer needs it to stop the spin once the blade sticks. */
     private static final EntityDataAccessor<Boolean> LODGED = SynchedEntityData.defineId(
         ShurikenProjectile.class,
@@ -80,12 +83,17 @@ public class ShurikenProjectile extends ThrowableItemProjectile implements LeafP
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Creative", creative);
+        // Lodged is saved so a stuck blade stays stuck after a reload; vanilla already saves NoGravity and Motion.
+        tag.putBoolean("Lodged", isLodged());
+        tag.putInt("LodgedTicks", lodgedTicks);
     }
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.creative = tag.getBoolean("Creative");
+        entityData.set(LODGED, tag.getBoolean("Lodged"));
+        this.lodgedTicks = tag.getInt("LodgedTicks");
     }
 
     @Override
@@ -93,12 +101,22 @@ public class ShurikenProjectile extends ThrowableItemProjectile implements LeafP
         return PredatorItems.SHURIKEN.get();
     }
 
+    /** How long a lodged creative or yautja blade stays (a minute, as a stuck arrow). */
+    private static final int LODGED_CREATIVE_TICKS = 1200;
+
     @Override
     public void tick() {
         super.tick();
 
-        // A lodged blade is never reaped by the lifetime timer; it waits to be collected.
+        // A lodged blade is never reaped by the lifetime timer; it waits to be collected. Except a creative or yautja
+        // throw, which gives nothing when collected: like a skeleton's stuck arrow, it goes after a minute, or every
+        // miss of a yautja's endless supply stayed in the world (and the save) for good.
         if (isLodged()) {
+            lodgedTicks++;
+
+            if (creative && !level().isClientSide && lodgedTicks > LODGED_CREATIVE_TICKS) {
+                discard();
+            }
             return;
         }
 
@@ -109,6 +127,21 @@ public class ShurikenProjectile extends ThrowableItemProjectile implements LeafP
         }
     }
 
+    /** Claim mods answer through the break event, asked as a question so break listeners change nothing. */
+    private boolean mayChipBlock(net.minecraft.core.BlockPos pos) {
+        if (getOwner() instanceof net.minecraft.world.entity.player.Player player) {
+            var state = level().getBlockState(pos);
+
+            return player.mayBuild()
+                && level().mayInteract(player, pos)
+                && com.blib.api.common.block.v1.BlockBreakQuery.ask(
+                    () -> com.predator.Predator.MOD.events().preBlockBreak().dispatcher().invoke(level(), player, pos, state)
+                );
+        }
+
+        return level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING);
+    }
+
     @Override
     protected void onHitBlock(@NotNull BlockHitResult result) {
         super.onHitBlock(result);
@@ -117,7 +150,11 @@ public class ShurikenProjectile extends ThrowableItemProjectile implements LeafP
             return;
         }
 
-        BlockBreakProgressManager.damage(level(), result.getBlockPos(), BLOCK_DAMAGE);
+        // A player's throw chips blocks only where that player could break them (not adventure mode, spawn protection
+        // or a land claim); anyone else's only with mobGriefing on, as with every other yautja block effect.
+        if (mayChipBlock(result.getBlockPos())) {
+            BlockBreakProgressManager.damage(level(), result.getBlockPos(), BLOCK_DAMAGE);
+        }
 
         // A blade that does not break lodges in what it hit; only a break drops anything (the shard).
         if (random.nextFloat() < BREAK_CHANCE) {

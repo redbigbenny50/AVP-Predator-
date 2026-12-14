@@ -67,6 +67,11 @@ public class YautjaNetGoal extends Goal {
         // recover and has something to heal with, or by a clan that closes in (the Midnight), to pin prey while it
         // closes
         // the distance. MIN_RANGE keeps it from netting anything close up.
+        // No target, no net: checked first so a calm yautja never runs the crowd search below.
+        if (yautja.getTarget() == null) {
+            return;
+        }
+
         if (
             !yautja.closesIn()
                 && !YautjaThreatAssessment.isOutnumbered(yautja)
@@ -82,7 +87,7 @@ public class YautjaNetGoal extends Goal {
                 || !target.isAlive()
                 || !YautjaPredicates.isValidTarget(yautja, target)
                 || !PredatorNet.canBeNetted(target)
-                || !yautja.hasLineOfSight(target)
+                || !yautja.getSensing().hasLineOfSight(target)
         ) {
             return;
         }
@@ -94,6 +99,7 @@ public class YautjaNetGoal extends Goal {
         }
 
         nextShotTick = yautja.tickCount + COOLDOWN_TICKS;
+        com.predator.common.gameplay.entity.living.yautja.ai.YautjaCombat.faceTarget(yautja, target);
 
         // The gauntlet fires the net on land, so it plays the wrist clips; the aim is stamped before the projectile so
         // the
@@ -102,7 +108,12 @@ public class YautjaNetGoal extends Goal {
 
         var net = new NetProjectile(yautja.level(), yautja);
 
-        net.shootFromRotation(yautja, yautja.getXRot(), yautja.getYRot(), 0.0F, 1.4F, 1.0F);
+        // At the target, not along the body's facing (look control turns the head, so a strafing yautja's net left
+        // sideways). A little lift for the net's drop, as a snow golem aims its snowballs.
+        var aim = target.getBoundingBox().getCenter().subtract(yautja.getEyePosition());
+        var lift = Math.sqrt(aim.x * aim.x + aim.z * aim.z) * 0.2D;
+
+        net.shoot(aim.x, aim.y + lift, aim.z, 1.4F, 1.0F);
         yautja.level().addFreshEntity(net);
 
         // The same launch sound as the player's gauntlet net (GauntletLauncher: volume 0.8, pitch 1.0), hostile

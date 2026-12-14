@@ -106,7 +106,7 @@ public final class YautjaSiege {
         if (
             target.getY() - yautja.getY() < PlasmaCaster.ABOVE_HEIGHT
                 || yautja.distanceToSqr(target) > PlasmaCaster.MAX_RANGE * PlasmaCaster.MAX_RANGE
-                || yautja.hasLineOfSight(target)
+                || yautja.getSensing().hasLineOfSight(target)
         ) {
             return null;
         }

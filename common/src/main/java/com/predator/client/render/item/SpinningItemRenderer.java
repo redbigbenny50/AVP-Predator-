@@ -105,9 +105,11 @@ public class SpinningItemRenderer<T extends Entity & ItemSupplier> extends Entit
                     poseStack.mulPose(Axis.XP.rotationDegrees(90));
                 }
 
-                float rotation = (entity.tickCount + partialTicks) * 15.0F;
+                // 30 degrees a tick (600 a second): a smooth, quick spin. It was fed to rotation() as radians, 15 of
+                // them a tick, which jumped so far each frame that it flickered instead of turning.
+                float rotation = (entity.tickCount + partialTicks) * 30.0F;
 
-                poseStack.mulPose(Axis.ZP.rotation(rotation));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(rotation));
             }
             this.itemRenderer.renderStatic(
                 entity.getItem(),

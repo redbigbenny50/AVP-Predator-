@@ -194,7 +194,7 @@ public class PlasmaBoltProjectile extends ThrowableProjectile {
 
     @Override
     public void tick() {
-        // The parent moves it, runs the hit sweep and calls onHit (the overrides below). Its updateRotation() lerp
+        // The parent runs the hit sweep and calls onHit (the overrides below), then moves it. Its updateRotation() lerp
         // is harmless because launch() already set the true angle.
         super.tick();
 
@@ -283,10 +283,17 @@ public class PlasmaBoltProjectile extends ThrowableProjectile {
         }
 
         if (level() instanceof ServerLevel serverLevel) {
-            PlasmaCaster.spawnImpact(serverLevel, result.getLocation());
+            // An entity hit's location is only the mob's feet: the burst goes where the bolt's flight met the mob.
+            var from = position();
+            var at = struck.getBoundingBox()
+                .inflate(0.3D)
+                .clip(from, from.add(getDeltaMovement()))
+                .orElse(struck.getBoundingBox().getCenter());
+
+            PlasmaCaster.spawnImpact(serverLevel, at);
 
             // The explosion effect on every bolt that hits a mob; nothing extra is dealt and no block is touched.
-            boom(serverLevel, result.getLocation());
+            boom(serverLevel, at);
         }
 
         discard();
@@ -304,6 +311,30 @@ public class PlasmaBoltProjectile extends ThrowableProjectile {
         boolean fromAttack
     ) {
         return false;
+    }
+
+    /**
+     * Whether a plasma bolt or arrow may burn away the leaves at {@code pos}: never with projectilesCanBreakBlocks off;
+     * a player's only where that player could break them (not adventure mode, spawn protection or a land claim, asked
+     * as a question so break listeners change nothing); anyone else's only with mobGriefing on. A fighting arena's
+     * leaves are refused by the arena's own lock.
+     */
+    static boolean mayBurnLeaves(net.minecraft.world.level.Level level, @Nullable Entity owner, net.minecraft.core.BlockPos pos) {
+        if (!level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_PROJECTILESCANBREAKBLOCKS)) {
+            return false;
+        }
+
+        if (owner instanceof net.minecraft.world.entity.player.Player player) {
+            var state = level.getBlockState(pos);
+
+            return player.mayBuild()
+                && level.mayInteract(player, pos)
+                && com.blib.api.common.block.v1.BlockBreakQuery.ask(
+                    () -> com.predator.Predator.MOD.events().preBlockBreak().dispatcher().invoke(level, player, pos, state)
+                );
+        }
+
+        return level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING);
     }
 
     /**
@@ -328,13 +359,9 @@ public class PlasmaBoltProjectile extends ThrowableProjectile {
             }
 
             // The bolt burns through leaves and carries on, so it can reach prey in a canopy. No drops, or the caster
-            // would be a sapling harvester. A yautja's only where mobs may grief (mobGriefing); otherwise the leaves
-            // stop it like any block.
-            if (
-                level().getBlockState(pos).is(BlockTags.LEAVES)
-                    && (getOwner() instanceof net.minecraft.world.entity.player.Player
-                        || level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING))
-            ) {
+            // would be a sapling harvester. Only where the shooter may break the leaves (see mayBurnLeaves); otherwise
+            // the leaves stop it like any block.
+            if (level().getBlockState(pos).is(BlockTags.LEAVES) && mayBurnLeaves(level(), getOwner(), pos)) {
                 level().destroyBlock(pos, false);
 
                 if (level() instanceof ServerLevel serverLevel) {
@@ -343,6 +370,13 @@ public class PlasmaBoltProjectile extends ThrowableProjectile {
 
                 return;
             }
+
+            // The hit runs before vanilla moves the bolt, so position() is still where this tick's flight began, up to
+            // a full step short of the wall. Burst (and explode) just outside the face that was struck, so the blast
+            // does not start inside the block.
+            var face = result.getDirection();
+            setPos(result.getLocation().add(face.getStepX() * 0.05D, face.getStepY() * 0.05D, face.getStepZ() * 0.05D));
+            setDeltaMovement(Vec3.ZERO);
 
             PlasmaCaster.spawnImpact((ServerLevel) level(), position());
 

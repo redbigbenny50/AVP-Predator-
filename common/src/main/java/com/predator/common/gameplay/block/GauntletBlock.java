@@ -121,7 +121,8 @@ public class GauntletBlock extends BaseEntityBlock {
         @NotNull BlockState newState,
         boolean movedByPiston
     ) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof GauntletBlockEntity entity) {
+        // Not on a move (a Sable ship): the gauntlet and its contents travel with the block entity's data.
+        if (!state.is(newState.getBlock()) && !movedByPiston && level.getBlockEntity(pos) instanceof GauntletBlockEntity entity) {
             var gauntlet = entity.getGauntlet();
 
             if (!gauntlet.isEmpty() && level instanceof ServerLevel serverLevel) {

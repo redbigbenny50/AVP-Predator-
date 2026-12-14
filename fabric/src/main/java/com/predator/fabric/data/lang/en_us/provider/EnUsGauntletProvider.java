@@ -33,7 +33,7 @@ public final class EnUsGauntletProvider {
         builder.add("gamerule.disableYoungbloodChallenges.description", "Stops new Youngblood Challenge events from appearing");
         // Reputation messages in chat.
         builder.add("gamerule.repnotice", "Reputation messages");
-        builder.add("gamerule.repnotice.description", "Whether reputation gains and losses are shown in chat, for every module");
+        builder.add("gamerule.repnotice.description", "Whether clan reputation gains and losses are shown in chat");
         builder.add("gamerule.arenaBosses", "Arena bosses");
         builder.add("gamerule.arenaBosses.description", "Whether boss mobs can be picked as arena opponents");
         // The predator mask's HUD frame.

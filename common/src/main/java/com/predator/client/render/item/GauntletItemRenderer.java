@@ -16,8 +16,9 @@ import org.jetbrains.annotations.NotNull;
  * Renders the wrist gauntlet, always from gauntlet_player.geo.
  * <p>
  * Don't swap models per view: once a bone cache exists, {@code AzProvider.provideBakedModel} ignores the model
- * location, so whichever model the hotbar cached first wins. {@link GauntletAnimator} hides the arm bones outside first
- * person instead. {@code useNewOffset(true)} matches every other item renderer here.
+ * location, so whichever model the hotbar cached first wins. BLib only draws the skin arm in first-person contexts, so
+ * the arm bones don't show elsewhere; {@link GauntletAnimator} only hides the arm on the side the clip doesn't use.
+ * {@code useNewOffset(true)} matches every other item renderer here.
  */
 public class GauntletItemRenderer extends AzItemRenderer {
 
@@ -28,8 +29,8 @@ public class GauntletItemRenderer extends AzItemRenderer {
     private static final ResourceLocation TEXTURE = PredatorResources.itemTextureLocation(NAME);
 
     /**
-     * Whether the pass being drawn is a first-person hand, for {@link GauntletAnimator}, which cannot see the display
-     * context; the arm bones only exist in first person.
+     * Whether the pass being drawn is a first-person hand. Nothing reads it at present; kept for an animator that needs
+     * the display context.
      */
     private static final ThreadLocal<Boolean> FIRST_PERSON = ThreadLocal.withInitial(() -> false);
 

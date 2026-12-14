@@ -88,8 +88,39 @@ public final class YautjaAimSense {
     /** Yautja whose awareness was stretched, and the game time it shrinks back. */
     private static final Map<Yautja, Long> STRETCHED = new WeakHashMap<>();
 
+    /**
+     * Server-side yautja, added as each joins a level; removed ones are dropped at the next scan. Weak keys. Kept so a
+     * scan never walks every entity in the dimension just to find the few yautja.
+     */
+    private static final java.util.Set<Yautja> LOADED = java.util.Collections.newSetFromMap(new WeakHashMap<>());
+
     private YautjaAimSense() {
         throw new UnsupportedOperationException();
+    }
+
+    /** Entity-load hook: remembers each server-side yautja for the scan. */
+    public static void onEntityLoad(net.minecraft.world.entity.Entity entity) {
+        if (entity instanceof Yautja yautja && !yautja.level().isClientSide) {
+            LOADED.add(yautja);
+        }
+    }
+
+    /** {@return the living yautja loaded in this level} Prunes removed ones as it goes. */
+    private static java.util.List<Yautja> loadedIn(ServerLevel level) {
+        var result = new java.util.ArrayList<Yautja>();
+        var iterator = LOADED.iterator();
+
+        while (iterator.hasNext()) {
+            var yautja = iterator.next();
+
+            if (yautja.isRemoved()) {
+                iterator.remove();
+            } else if (yautja.level() == level && yautja.isAlive()) {
+                result.add(yautja);
+            }
+        }
+
+        return result;
     }
 
     public static void tickLevel(Level level) {
@@ -117,7 +148,7 @@ public final class YautjaAimSense {
             }
 
             if (loaded == null) {
-                loaded = serverLevel.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Yautja.class), Yautja::isAlive);
+                loaded = loadedIn(serverLevel);
             }
 
             tickPlayer(serverLevel, player, now, loaded);

@@ -74,6 +74,13 @@ public final class PredatorCloakManager {
 
         /** Entity id the runtime was last seen under. Ids change on every login, so a mismatch means a new session. */
         private int lastEntityId = -1;
+
+        /**
+         * Dimension the player was last ticked in. The client throws away every cloak state when it changes level
+         * (portal or respawn elsewhere), its own included, so a change queues the same resend as a login.
+         */
+        @Nullable
+        private net.minecraft.resources.ResourceKey<Level> lastDimension;
     }
 
     public static boolean isCloaked(@Nullable LivingEntity entity) {
@@ -160,12 +167,22 @@ public final class PredatorCloakManager {
 
         NO_DEVICE_NEXT_SCAN.remove(player.getUUID());
 
-        // Re-send the state a second after login, to the player and everyone tracking them: payloads sent in the first
-        // ticks can be missed. The client cache is keyed by id, so a duplicate is harmless.
+        var dimension = player.level().dimension();
+
+        if (runtime.lastDimension != dimension) {
+            if (runtime.lastDimension != null && runtime.resyncAtTick == 0) {
+                runtime.resyncAtTick = now + RESYNC_DELAY_TICKS;
+            }
+
+            runtime.lastDimension = dimension;
+        }
+
+        // Re-send the state a second after login or a dimension change, to the player and everyone tracking them:
+        // payloads sent in the first ticks can be missed, and a level change clears the player's own client cache.
+        // The tracking send already includes the player itself on both loaders.
         if (runtime.resyncAtTick != 0 && now >= runtime.resyncAtTick) {
             runtime.resyncAtTick = 0;
             var resync = new S2CCloakStatePayload(player.getId(), runtime.cloaked);
-            Predator.MOD.networking().sendToClient(player, resync);
             Predator.MOD.networking().sendToAllClientsTrackingEntity(player, resync);
         }
 
@@ -322,7 +339,6 @@ public final class PredatorCloakManager {
         }
     }
 
-    /** Drops the entity's runtime so the map does not grow without bound. */
     /**
      * Forgets every wearer when the server stops. The deadlines are server tick counts, which restart at 0 in the next
      * world, so a yautja that had fired or overloaded would refuse to cloak for as long as the last session ran.
@@ -332,8 +348,23 @@ public final class PredatorCloakManager {
         NO_DEVICE_NEXT_SCAN.clear();
     }
 
+    /** Drops the entity's runtime so the map does not grow without bound. */
     public static void forget(Entity entity) {
         RUNTIMES.remove(entity.getUUID());
+    }
+
+    /**
+     * A dying player's devices are switched off on the stack, so a kept or picked-up device does not re-cloak anyone
+     * through the relog restore. The cooldown stays on the device.
+     */
+    public static void onDeath(ServerPlayer player) {
+        var runtime = RUNTIMES.get(player.getUUID());
+
+        if (runtime != null && runtime.cloaked) {
+            setCloaked(player, runtime, false);
+        }
+
+        setStoredActivation(player, false);
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -342,7 +373,8 @@ public final class PredatorCloakManager {
 
     /**
      * Registered against {@code onPlayerStartTrackingEntity}. Sends the cloak state to a player who comes into range of
-     * an already-cloaked wearer, which would otherwise render visible until the next change.
+     * a wearer. An uncloaked wearer is sent too: the watcher may have left range while it was cloaked, missed the
+     * uncloak, and still hold the old state for the same entity.
      */
     public static void onStartTracking(Entity tracked, Player observer) {
         if (!(observer instanceof ServerPlayer serverObserver) || !(tracked instanceof LivingEntity living)) {
@@ -358,11 +390,16 @@ public final class PredatorCloakManager {
                 .sendToClient(serverObserver, new S2CMudStatePayload(tracked.getId(), mudTicks));
         }
 
-        if (!isCloaked(living)) {
+        // A mob without a runtime has never cloaked while loaded, so it sends nothing. Players always send: a player's
+        // runtime is dropped once they put the device away, possibly after the watcher missed the uncloak.
+        var runtime = RUNTIMES.get(living.getUUID());
+
+        if (runtime == null && !(living instanceof Player)) {
             return;
         }
 
-        Predator.MOD.networking().sendToClient(serverObserver, new S2CCloakStatePayload(tracked.getId(), true));
+        Predator.MOD.networking()
+            .sendToClient(serverObserver, new S2CCloakStatePayload(tracked.getId(), runtime != null && runtime.cloaked));
     }
 
     /**
@@ -450,8 +487,8 @@ public final class PredatorCloakManager {
     }
 
     /**
-     * Per-tick rules for non-player wearers: water tolerance, melee-reveal expiry and the overload. Driven from
-     * {@code YautjaCloakGoal}, so only mobs that have a cloak pay for it.
+     * Per-tick rule for a cloaked non-player wearer: water tolerance. Driven from {@code YautjaCloakGoal}, so only mobs
+     * that have a cloak pay for it; that goal also re-cloaks after a melee reveal (through {@link #isRevealed}).
      */
     public static void tickNonPlayer(LivingEntity entity) {
         if (!(entity.level() instanceof ServerLevel serverLevel)) {
@@ -529,9 +566,8 @@ public final class PredatorCloakManager {
         }
 
         var payload = new S2CCloakStatePayload(player.getId(), cloaked);
+        // Includes the wearer (BLib sends to trackers and self).
         Predator.MOD.networking().sendToAllClientsTrackingEntity(player, payload);
-        // Trackers exclude the entity itself, so the wearer needs their own copy.
-        Predator.MOD.networking().sendToClient(player, payload);
     }
 
     private static void startCooldown(ServerPlayer player, Runtime runtime, int now) {

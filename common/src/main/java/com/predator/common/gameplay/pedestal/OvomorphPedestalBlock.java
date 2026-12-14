@@ -79,6 +79,59 @@ public class OvomorphPedestalBlock extends HorizontalDirectionalBlock implements
         builder.add(FACING, PART_X, PART_Z, DIAGONAL);
     }
 
+    /**
+     * A structure or a moved ship turns the model and moves each block to a new spot round the centre, so the world
+     * offsets turn with it; otherwise every block but the centre would point at the wrong centre.
+     */
+    @Override
+    protected @NotNull BlockState rotate(@NotNull BlockState state, @NotNull net.minecraft.world.level.block.Rotation rotation) {
+        int dx = state.getValue(PART_X) - 1, dz = state.getValue(PART_Z) - 1;
+        int nx, nz;
+
+        // The same turn as a structure gives a block's position: clockwise sends (x, z) to (-z, x).
+        switch (rotation) {
+            case CLOCKWISE_90 -> {
+                nx = -dz;
+                nz = dx;
+            }
+            case CLOCKWISE_180 -> {
+                nx = -dx;
+                nz = -dz;
+            }
+            case COUNTERCLOCKWISE_90 -> {
+                nx = dz;
+                nz = -dx;
+            }
+            default -> {
+                nx = dx;
+                nz = dz;
+            }
+        }
+
+        return part(state.setValue(FACING, rotation.rotate(state.getValue(FACING))), nx, nz);
+    }
+
+    /** As {@link #rotate}; a diagonal (45 degrees clockwise of FACING) mirrors to 45 degrees anticlockwise. */
+    @Override
+    protected @NotNull BlockState mirror(@NotNull BlockState state, @NotNull net.minecraft.world.level.block.Mirror mirror) {
+        int dx = state.getValue(PART_X) - 1, dz = state.getValue(PART_Z) - 1;
+        var facing = mirror.mirror(state.getValue(FACING));
+
+        switch (mirror) {
+            case LEFT_RIGHT -> dz = -dz;
+            case FRONT_BACK -> dx = -dx;
+            default -> {
+                return state;
+            }
+        }
+
+        if (state.getValue(DIAGONAL)) {
+            facing = facing.getCounterClockWise();
+        }
+
+        return part(state.setValue(FACING, facing), dx, dz);
+    }
+
     // Parts
 
     /**
@@ -202,7 +255,9 @@ public class OvomorphPedestalBlock extends HorizontalDirectionalBlock implements
         @NotNull BlockState newState,
         boolean movedByPiston
     ) {
-        if (!state.is(newState.getBlock())) {
+        // Not on a move (a Sable ship carries every part and the egg, data included; pistons cannot push pedestals):
+        // ejecting or dropping here would duplicate them.
+        if (!state.is(newState.getBlock()) && !movedByPiston) {
             // An egg inside is never lost: it comes out, still tied, where the pedestal stood.
             if (
                 isCentre(state) && level instanceof ServerLevel serverLevel && level.getBlockEntity(
@@ -292,6 +347,12 @@ public class OvomorphPedestalBlock extends HorizontalDirectionalBlock implements
         @NotNull Player player,
         @NotNull BlockHitResult hit
     ) {
+        // Loading needs a carried egg (it rides the player). Holding an item and carrying nothing, the click is left to
+        // the item, so a block can be placed against the pedestal.
+        if (!player.getMainHandItem().isEmpty() && player.getPassengers().isEmpty()) {
+            return InteractionResult.PASS;
+        }
+
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }

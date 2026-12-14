@@ -330,14 +330,23 @@ public final class YoungbloodChallenge {
     }
 
     private static void tickGroup(ServerLevel level, Store store, Group group, long now) {
-        // Unloaded is not gone: nothing happens while the challenge's ground is not loaded.
-        if (!level.isLoaded(group.anchor) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(group.anchor))) {
-            return;
-        }
-
         var members = loadedMembers(level, group);
 
-        if (members.isEmpty()) {
+        if (!members.isEmpty()) {
+            // The ground follows the fight: a chase that leads them away from where they spawned no longer leaves
+            // the challenge frozen (and its members stranded) once that spot unloads.
+            var at = members.getFirst().blockPosition();
+
+            if (!at.equals(group.anchor)) {
+                group.anchor = at;
+                store.setDirty();
+            }
+        } else {
+            // Unloaded is not gone: nothing happens while the challenge's ground is not loaded.
+            if (!level.isLoaded(group.anchor) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(group.anchor))) {
+                return;
+            }
+
             store.remove(group);
             return;
         }
@@ -645,6 +654,11 @@ public final class YoungbloodChallenge {
             return;
         }
 
+        // Vanilla's hurt runs die() before it returns, so for a killing blow the hurt hook comes too late (the member
+        // is already gone). The blow is read as a hit here first: a challenger's one-hit opener starts the duel and
+        // wins it below, and a kill of a non-duelist mid-duel breaks the fight, as a hit would.
+        onHurt(yautja, source);
+
         group.members.remove(yautja.getUUID());
         store.byMember.remove(yautja.getUUID());
         group.defending.remove(yautja.getUUID());
@@ -653,13 +667,21 @@ public final class YoungbloodChallenge {
         var challenger = group.challenger == null ? null : level.getServer().getPlayerList().getPlayer(group.challenger);
         var remaining = loadedMembers(level, group);
 
+        // The challenger's own kill: their blow, or a death they set up with no attacker of its own (their Fire Aspect
+        // or Flame burning, their weapon's poison), which the game still credits to them.
+        var byChallenger = challenger != null
+            && (source.getEntity() == challenger || (source.getEntity() == null && yautja.getKillCredit() == challenger));
+        // Their tamed pet's kill: counts in the melee (a pet joining is what turns a duel into one), never in a duel.
+        var byChallengersPet = challenger != null
+            && source.getEntity() instanceof net.minecraft.world.entity.OwnableEntity pet
+            && challenger.getUUID().equals(pet.getOwnerUUID());
+
         var wonDuel = group.phase == Phase.DUEL
             && yautja.getUUID().equals(group.duelist)
-            && challenger != null
-            && source.getEntity() == challenger;
+            && byChallenger;
 
         // Only the challenger's own kills count: in a duel, or in the melee once the fair fight was broken.
-        var fairKill = wonDuel || (group.phase == Phase.MELEE && challenger != null && source.getEntity() == challenger);
+        var fairKill = wonDuel || (group.phase == Phase.MELEE && (byChallenger || byChallengersPet));
 
         if (!fairKill && group.phase.ordinal() >= Phase.ANNOUNCED.ordinal()) {
             group.voided = true;
@@ -889,6 +911,10 @@ public final class YoungbloodChallenge {
 
     /** Dry, solid, open-sky ground at a column, or null. */
     private static @Nullable BlockPos groundAt(ServerLevel level, int x, int z) {
+        // The side spots can fall in the next chunk over; never load one just to look.
+        if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
+            return null;
+        }
         var y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         var pos = new BlockPos(x, y, z);
         var below = pos.below();

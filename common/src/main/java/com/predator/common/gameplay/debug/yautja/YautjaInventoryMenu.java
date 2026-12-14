@@ -53,14 +53,20 @@ public class YautjaInventoryMenu extends AbstractContainerMenu {
 
     private final @Nullable Yautja yautja;
 
-    /** The yautja's entity id, synced to the client so the screen can name what it is holding. */
-    private final DataSlot yautjaId = DataSlot.standalone();
+    /**
+     * The yautja's entity id, synced to the client so the screen can name what it is holding. Split into low and high
+     * 16 bits: vanilla sends a data slot as a short, and entity ids pass 32767 on a server that has run a while.
+     */
+    private final DataSlot yautjaIdLow = DataSlot.standalone();
+
+    private final DataSlot yautjaIdHigh = DataSlot.standalone();
 
     private final Inventory playerInventory;
 
     /**
      * Client constructor. No extra data buffer: {@code openMenu(provider, buffer)} is NeoForge-only and fails in
-     * {@code :common}. The yautja's id arrives through the {@link #yautjaId} data slot instead.
+     * {@code :common}. The yautja's id arrives through the {@link #yautjaIdLow}/{@link #yautjaIdHigh} data slots
+     * instead.
      */
     public YautjaInventoryMenu(int containerId, Inventory playerInventory) {
         // Sized for every yautja slot (rack, hand, armour): the server syncs one item per slot, and a smaller container
@@ -75,10 +81,12 @@ public class YautjaInventoryMenu extends AbstractContainerMenu {
         this.yautja = yautja;
         this.playerInventory = playerInventory;
 
-        addDataSlot(yautjaId);
+        addDataSlot(yautjaIdLow);
+        addDataSlot(yautjaIdHigh);
 
         if (yautja != null) {
-            yautjaId.set(yautja.getId());
+            yautjaIdLow.set(yautja.getId() & 0xFFFF);
+            yautjaIdHigh.set(yautja.getId() >>> 16);
         }
 
         container.startOpen(playerInventory.player);
@@ -155,7 +163,8 @@ public class YautjaInventoryMenu extends AbstractContainerMenu {
             return yautja;
         }
 
-        var id = yautjaId.get();
+        // The client reads each half back as a signed short, so mask both before joining them.
+        var id = (yautjaIdHigh.get() & 0xFFFF) << 16 | yautjaIdLow.get() & 0xFFFF;
 
         return id != 0 && playerInventory.player.level().getEntity(id) instanceof Yautja found ? found : null;
     }

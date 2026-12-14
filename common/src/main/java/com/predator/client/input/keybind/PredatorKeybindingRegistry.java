@@ -38,7 +38,8 @@ public class PredatorKeybindingRegistry {
 
             var player = Minecraft.getInstance().player;
 
-            if (player == null) {
+            // A spectator sees nothing through the mask, so the key does nothing.
+            if (player == null || player.isSpectator()) {
                 return;
             }
 
@@ -48,20 +49,25 @@ public class PredatorKeybindingRegistry {
                 return;
             }
 
+            // Always false now (visions run with Sodium); kept so the block can come back in one place.
             if (PredatorClientCompatibility.areVisionsDisabledBySodium()) {
                 PredatorClientCompatibility.sendSodiumVisionIncompatibleMessage(player);
                 return;
             }
 
-            // Ignore the press while a transition is still running; the wipe's length doubles as the cooldown.
-            if (PredatorVisionTransition.isActive()) {
+            // Ignore the press while a transition is still running (the wipe's length doubles as the cooldown) or
+            // while the last pick is still on its way to the server: a press then would be worked out from the old
+            // mode and step the server twice.
+            if (PredatorVisionTransition.isActive() || PredatorVisionAccessor.isAwaitingServer()) {
                 return;
             }
 
-            // Start the wipe locally so it feels responsive; the server packet saves the new mode on the helmet.
+            // Predict the new mode and start the wipe locally so it feels responsive; the server packet saves the new
+            // mode on the helmet, and the prediction holds until that comes back.
             var current = PredatorVisionAccessor.currentVisionMode();
             var next = current.cycleNext();
 
+            PredatorVisionAccessor.predict(current, next);
             PredatorVisionTransition.begin(current, next);
 
             // Client-side only: the sound is helmet feedback for the wearer, not something bystanders should hear.
@@ -69,8 +75,8 @@ public class PredatorKeybindingRegistry {
 
             Predator.MOD.networking().sendToServer(C2SCyclePredatorVisionPayload.INSTANCE);
 
-            // Under a shader pack the mode still cycles but is not drawn, so tell the wearer which mode was picked;
-            // otherwise the key looks broken.
+            // For when a shader pack hides the vision: the mode still cycles, so tell the wearer which one was picked.
+            // Always false now (the vision draws under packs); kept so the notice can come back in one place.
             if (PredatorClientCompatibility.isVisionDisplaySuppressedByShaderPack()) {
                 PredatorClientCompatibility.sendShaderPackVisionSuppressedMessage(player, next);
             }
@@ -100,7 +106,7 @@ public class PredatorKeybindingRegistry {
 
             var player = Minecraft.getInstance().player;
 
-            if (player == null || GauntletItem.equipped(player).isEmpty()) {
+            if (player == null || player.isSpectator() || GauntletItem.equipped(player).isEmpty()) {
                 return;
             }
 
@@ -121,7 +127,7 @@ public class PredatorKeybindingRegistry {
 
             var player = Minecraft.getInstance().player;
 
-            if (player == null || GauntletItem.equipped(player).isEmpty()) {
+            if (player == null || player.isSpectator() || GauntletItem.equipped(player).isEmpty()) {
                 return;
             }
 

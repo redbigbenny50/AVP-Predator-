@@ -54,6 +54,12 @@ public abstract class MixinLivingEntityRenderer_VisionPerBoneLight {
             return;
         }
 
+        // No vision showing (off, third person, spectator): nothing reads the lanes or the material id, so skip the
+        // classification and the batch flushes. The frame above is still pushed, so RETURN stays paired.
+        if (!com.predator.client.vision.PredatorVisionPostEffects.isRunning()) {
+            return;
+        }
+
         var classification = PredatorVisionClassification.classify(entity);
 
         if (classification.isInactive()) {

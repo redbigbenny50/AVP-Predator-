@@ -35,12 +35,6 @@ public final class ArenaStorage extends SavedData {
     private final Map<UUID, List<Stored>> stored = new HashMap<>();
 
     /**
-     * Stored entries whose item's mod is not installed, kept as saved per player and written back, so a player's own
-     * gear returns with the mod. They used to be skipped on load and so deleted at the next save.
-     */
-    private final Map<UUID, ListTag> unread = new HashMap<>();
-
-    /**
      * Each fighter's experience when the fight began (level, progress, total), restored when they leave so arena gear
      * can never be turned into experience.
      */
@@ -70,6 +64,11 @@ public final class ArenaStorage extends SavedData {
     public void markWipe(UUID player) {
         wipe.add(player);
         setDirty();
+    }
+
+    /** {@return whether this player left a fight offline and still awaits the wipe} (without forgetting it) */
+    public boolean pendingWipe(UUID player) {
+        return wipe.contains(player);
     }
 
     /** {@return whether this player's inventory must be wiped before a restore} (and forgets it) */
@@ -201,7 +200,11 @@ public final class ArenaStorage extends SavedData {
 
             // The 2x2 crafting grid hands its items back to the inventory when the screen closes, so arena gear left
             // there would come out after the wipe.
-            player.inventoryMenu.getCraftSlots().clearContent();
+            // Slot by slot through setItem, so the result slot recomputes; clearContent() left a crafted item showing.
+            var craftSlots = player.inventoryMenu.getCraftSlots();
+            for (var slot = 0; slot < craftSlots.getContainerSize(); slot++) {
+                craftSlots.setItem(slot, net.minecraft.world.item.ItemStack.EMPTY);
+            }
         } else {
             stripArenaItems(player);
         }
@@ -286,25 +289,16 @@ public final class ArenaStorage extends SavedData {
             var player = (CompoundTag) entry;
             var list = new ArrayList<Stored>();
 
-            var kept = new ListTag();
-
             for (var item : player.getList("items", Tag.TAG_COMPOUND)) {
                 var itemTag = (CompoundTag) item;
                 var parsed = ItemStack.parse(registries, itemTag.getCompound("stack"));
 
-                if (parsed.isPresent()) {
-                    list.add(new Stored(itemTag.getInt("slot"), parsed.get()));
-                } else {
-                    kept.add(itemTag.copy());
-                }
+                // An item whose mod is not installed is skipped (lost, the vanilla way).
+                parsed.ifPresent(stack -> list.add(new Stored(itemTag.getInt("slot"), stack)));
             }
 
             if (!list.isEmpty() && player.hasUUID("id")) {
                 storage.stored.put(player.getUUID("id"), list);
-            }
-
-            if (!kept.isEmpty() && player.hasUUID("id")) {
-                storage.unread.put(player.getUUID("id"), kept);
             }
         }
 
@@ -314,15 +308,13 @@ public final class ArenaStorage extends SavedData {
     @Override
     public @NotNull CompoundTag save(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         var players = new ListTag();
-        var ids = new java.util.LinkedHashSet<UUID>(stored.keySet());
-        ids.addAll(unread.keySet());
 
-        for (var id : ids) {
+        for (var id : stored.keySet()) {
             var player = new CompoundTag();
             player.putUUID("id", id);
             var items = new ListTag();
 
-            for (var item : stored.getOrDefault(id, List.of())) {
+            for (var item : stored.get(id)) {
                 if (item.stack().isEmpty()) {
                     continue;
                 }
@@ -331,10 +323,6 @@ public final class ArenaStorage extends SavedData {
                 itemTag.putInt("slot", item.slot());
                 itemTag.put("stack", item.stack().save(registries));
                 items.add(itemTag);
-            }
-
-            for (var keptEntry : unread.getOrDefault(id, new ListTag())) {
-                items.add(keptEntry.copy());
             }
 
             player.put("items", items);

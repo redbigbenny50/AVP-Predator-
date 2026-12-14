@@ -76,13 +76,14 @@ public class YautjaPlasmaShurikenGoal extends Goal {
 
         var target = yautja.getTarget();
 
-        if (target == null || !target.isAlive() || !YautjaPredicates.isValidTarget(yautja, target) || !yautja.hasLineOfSight(target)) {
+        if (target == null || !target.isAlive() || !YautjaPredicates.isValidTarget(yautja, target)) {
             return;
         }
 
         var distanceSqr = yautja.distanceToSqr(target);
 
-        if (distanceSqr < MIN_RANGE * MIN_RANGE || distanceSqr > MAX_RANGE * MAX_RANGE) {
+        // Range first: it is cheap, the sight check is a raycast.
+        if (distanceSqr < MIN_RANGE * MIN_RANGE || distanceSqr > MAX_RANGE * MAX_RANGE || !yautja.getSensing().hasLineOfSight(target)) {
             return;
         }
 

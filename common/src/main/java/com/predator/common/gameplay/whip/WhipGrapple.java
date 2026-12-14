@@ -19,11 +19,17 @@ import java.util.UUID;
  */
 public final class WhipGrapple {
 
-    /** Live hooks, by owner. Server side only; cleared when a hook dies. */
+    /** Live hooks, by owner. Server thread only; cleared when a hook dies. */
     private static final Map<UUID, WhipHookEntity> ACTIVE = new HashMap<>();
 
-    /** Players owed fall-damage immunity, by the game time it expires. */
+    /** Players owed fall-damage immunity, by the game time it expires. Server thread only. */
     private static final Map<UUID, Long> FALL_GRACE = new HashMap<>();
+
+    /**
+     * Client thread only: the hooks this client can see, by owner entity id, filled by each hook's own client tick. In
+     * single player the client must never touch the server maps above: they are plain maps on another thread.
+     */
+    private static final Map<Integer, WhipHookEntity> CLIENT_ACTIVE = new HashMap<>();
 
     /** How far past the anchor still counts as "arrived" rather than "let it pull me back", blocks. */
     private static final double OVERSHOOT_RANGE = 6.0D;
@@ -33,10 +39,19 @@ public final class WhipGrapple {
     }
 
     public static void register(LivingEntity owner, WhipHookEntity hook) {
+        if (owner.level().isClientSide) {
+            return;
+        }
+
         ACTIVE.put(owner.getUUID(), hook);
     }
 
+    /** {@return the owner's live hook} On the client, the one the client sees (for the whip's model). */
     public static @Nullable WhipHookEntity hookOf(LivingEntity owner) {
+        if (owner.level().isClientSide) {
+            return clientHookOf(owner);
+        }
+
         var hook = ACTIVE.get(owner.getUUID());
 
         if (hook != null && !hook.isAlive()) {
@@ -45,6 +60,32 @@ public final class WhipGrapple {
         }
 
         return hook;
+    }
+
+    /** A hook's client tick: note it under its owner, so the whip's model can tell the chain is out. */
+    public static void noteClientHook(LivingEntity owner, WhipHookEntity hook) {
+        // Hooks that died unasked about would hold on to their level: drop them as the map grows.
+        if (CLIENT_ACTIVE.size() > 16) {
+            CLIENT_ACTIVE.values().removeIf(old -> !old.isAlive());
+        }
+
+        CLIENT_ACTIVE.put(owner.getId(), hook);
+    }
+
+    private static @Nullable WhipHookEntity clientHookOf(LivingEntity owner) {
+        var hook = CLIENT_ACTIVE.get(owner.getId());
+
+        if (hook != null && (!hook.isAlive() || hook.level() != owner.level() || hook.getOwner() != owner)) {
+            CLIENT_ACTIVE.remove(owner.getId());
+            return null;
+        }
+
+        return hook;
+    }
+
+    /** Entity ids are per world: forget the client's hooks on leaving one. */
+    public static void clearClient() {
+        CLIENT_ACTIVE.clear();
     }
 
     /** {@return whether this player currently has a hook out} Public for the gauntlet, which fires the hook. */
@@ -78,6 +119,10 @@ public final class WhipGrapple {
     }
 
     public static void release(LivingEntity owner) {
+        if (owner.level().isClientSide) {
+            return;
+        }
+
         var hook = ACTIVE.remove(owner.getUUID());
 
         if (hook != null) {
@@ -163,6 +208,10 @@ public final class WhipGrapple {
     public static int MAX_YANK_TICKS = 60;
 
     public static void grantFallGrace(LivingEntity owner) {
+        if (owner.level().isClientSide) {
+            return;
+        }
+
         var now = owner.level().getGameTime();
 
         // Entries go only when asked about, and a yautja that let go may never be; drop the expired ones as it grows.
@@ -173,7 +222,12 @@ public final class WhipGrapple {
         FALL_GRACE.put(owner.getUUID(), now + WhipTuning.FALL_GRACE_TICKS);
     }
 
+    /** Server only: the client never deals fall damage itself, so it never needs to ask. */
     public static boolean hasFallGrace(LivingEntity owner) {
+        if (owner.level().isClientSide) {
+            return false;
+        }
+
         var until = FALL_GRACE.get(owner.getUUID());
 
         if (until == null) {

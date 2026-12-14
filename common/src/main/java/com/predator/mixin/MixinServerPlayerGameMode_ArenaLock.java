@@ -22,7 +22,7 @@ public abstract class MixinServerPlayerGameMode_ArenaLock {
 
     @Inject(method = "destroyBlock", at = @At("HEAD"), cancellable = true)
     private void avp_predator$arenaLock(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
-        if (ArenaManager.locked(level, pos)) {
+        if (ArenaManager.lockedForPlayer(level, pos)) {
             cir.setReturnValue(false);
         }
     }

@@ -43,6 +43,12 @@ public abstract class MixinBlockEntityRenderDispatcher_VisionBackground {
             return;
         }
 
+        // No vision showing (off, third person, spectator): no per-block-entity work. The frame above is still pushed,
+        // so RETURN stays paired.
+        if (!com.predator.client.vision.PredatorVisionPostEffects.isRunning()) {
+            return;
+        }
+
         var classification = PredatorVisionClassification.nonLivingClassification();
         var pushLaneA = classification.isBackgroundUnderOld();
         var pushLaneB = classification.isBackgroundUnderNew();

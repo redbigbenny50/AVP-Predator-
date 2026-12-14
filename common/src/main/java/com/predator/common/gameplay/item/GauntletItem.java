@@ -184,6 +184,11 @@ public class GauntletItem extends Item {
 
         var pos = context.getClickedPos().above();
 
+        // Adventure mode and build rules, as for any placed block.
+        if (!player.mayUseItemAt(pos, Direction.UP, stack)) {
+            return InteractionResult.PASS;
+        }
+
         if (
             !level.getBlockState(pos).canBeReplaced() || !level.getBlockState(context.getClickedPos())
                 .isFaceSturdy(level, context.getClickedPos(), Direction.UP)

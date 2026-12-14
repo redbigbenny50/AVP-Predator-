@@ -523,7 +523,9 @@ public class WrightPieceBlock extends HorizontalDirectionalBlock {
         @NotNull BlockState newState,
         boolean movedByPiston
     ) {
-        if (!state.is(newState.getBlock())) {
+        // Not on a move (a Sable ship carries every part, data included; pistons cannot push pieces): dropping or
+        // clearing parts here would duplicate the piece and what it holds.
+        if (!state.is(newState.getBlock()) && !movedByPiston) {
             if (isOrigin(state) && level.getBlockEntity(pos) instanceof WrightStorageBlockEntity storage) {
                 // What was stored comes out with it.
                 Containers.dropContents(level, pos, storage);

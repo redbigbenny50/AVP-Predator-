@@ -117,6 +117,17 @@ public final class PredatorHeatSourceScanner {
             return 0;
         }
 
+        // Only thermal reads block heat (vision.fsh skips the source loop otherwise), so night vision, EM and a wipe
+        // between them don't scan at all.
+        var thermal = com.predator.common.gameplay.component.PredatorVisionMode.THERMAL;
+        if (
+            PredatorVisionAccessor.viewedVisionMode() != thermal
+                && !(PredatorVisionTransition.isActive()
+                    && (PredatorVisionTransition.oldMode() == thermal || PredatorVisionTransition.newMode() == thermal))
+        ) {
+            return 0;
+        }
+
         refreshIfDue(level, camera.getBlockPosition());
         repack(camera.getPosition().x, camera.getPosition().y, camera.getPosition().z);
         logForDebug();
@@ -135,6 +146,7 @@ public final class PredatorHeatSourceScanner {
         lastRefreshAtMillis = 0L;
         passActive = false;
         passChunks = java.util.List.of();
+        clearPublishState();
     }
 
     /**
@@ -162,9 +174,10 @@ public final class PredatorHeatSourceScanner {
     /**
      * Re-examines the volume, a slice per frame. A pass starts when the timer is due and reads at most
      * {@link #SECTIONS_PER_FRAME} hot sections each frame until it has covered the volume (or hit
-     * {@link #MAX_HOT_BLOCKS}); only then are the new sources published, so the old ones show until the new set is
-     * whole. Doing a whole pass in one frame was a stutter four times a second over a lava sea. Skips whole chunk
-     * sections whose palette holds nothing hot, which is nearly all of them.
+     * {@link #MAX_HOT_BLOCKS}); then the boxes are built, also a slice per frame (see {@link #publishStep()}), and only
+     * then are the new sources published, so the old ones show until the new set is whole. Doing a whole pass in one
+     * frame was a stutter four times a second over a lava sea. Skips whole chunk sections whose palette holds nothing
+     * hot, which is nearly all of them.
      */
     private static void refreshIfDue(ClientLevel level, BlockPos cameraPos) {
         if (!passActive) {
@@ -226,8 +239,11 @@ public final class PredatorHeatSourceScanner {
         passActive = true;
     }
 
+    /** Reused by every pass's block reads. Client thread only. */
+    private static final BlockPos.MutableBlockPos CURSOR = new BlockPos.MutableBlockPos();
+
     private static void continuePass(ClientLevel level) {
-        var cursor = new BlockPos.MutableBlockPos();
+        var cursor = CURSOR;
         var budget = SECTIONS_PER_FRAME;
 
         while (passChunkIndex < passChunks.size() && WORKING.size() < MAX_HOT_BLOCKS) {
@@ -278,8 +294,11 @@ public final class PredatorHeatSourceScanner {
             }
         }
 
-        passActive = false;
-        publish();
+        // Reading is done. The pass stays active while the boxes are built over the next frames, so no new pass can
+        // touch WORKING mid-build; the timer only starts again once they are published.
+        if (publishStep()) {
+            passActive = false;
+        }
     }
 
     /** Hot sections read per frame during a pass; each is at most 4,096 block reads. */
@@ -408,26 +427,99 @@ public final class PredatorHeatSourceScanner {
         return PredatorHeatSources.heatOf(level.getBlockState(NEIGHBOUR)) <= 0.0F;
     }
 
+    /** Hot blocks sorted into layers per frame while the boxes are built. A full 250,000-block scan takes 8 frames. */
+    private static final int PUBLISH_BLOCKS_PER_FRAME = 32_768;
+
+    /** Layered blocks meshed per frame; at least one layer goes each frame, however big. */
+    private static final int MESH_BLOCKS_PER_FRAME = 32_768;
+
+    /** Layers being built, keyed by {@link #layerKey}. Only between a pass's end and its publish. */
+    private static it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<LongOpenHashSet> publishLayers =
+        new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+
     /**
-     * Turns the scan's hot blocks into boxes: per height layer and heat, greedy meshing, then vertical merging. Over
-     * {@link #MAX_SOURCES}, only the nearest are kept.
+     * Where sorting {@link #WORKING} into layers has got to; null when not sorting. WORKING is not changed meanwhile.
      */
-    private static void publish() {
-        var layers = new HashMap<LayerKey, LongOpenHashSet>();
+    private static it.unimi.dsi.fastutil.objects.ObjectIterator<it.unimi.dsi.fastutil.longs.Long2FloatMap.Entry> publishBlocks;
 
-        // Primitive iteration: no Long or Float boxing.
-        for (var entry : WORKING.long2FloatEntrySet()) {
-            var pos = entry.getLongKey();
-            var key = new LayerKey(BlockPos.getY(pos), entry.getFloatValue());
+    /** The layers to mesh, in order; null until sorting is done. */
+    private static long[] publishLayerKeys;
 
-            layers.computeIfAbsent(key, k -> new LongOpenHashSet()).add(pos);
+    private static int publishLayerIndex;
+
+    private static List<Box> publishBoxes = new ArrayList<>();
+
+    private static void clearPublishState() {
+        publishBlocks = null;
+        publishLayerKeys = null;
+        publishLayerIndex = 0;
+        publishLayers = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+        publishBoxes = new ArrayList<>();
+    }
+
+    /** A layer's height and heat packed in one long, so sorting blocks into layers makes no key object per block. */
+    private static long layerKey(int y, float heat) {
+        return ((long) y << 32) | (Float.floatToIntBits(heat) & 0xFFFFFFFFL);
+    }
+
+    /**
+     * Turns the scan's hot blocks into boxes, a slice per frame: sort them into layers by height and heat, greedy-mesh
+     * each layer, then merge vertically. Over {@link #MAX_SOURCES}, only the nearest are kept. Done in one frame it was
+     * a spike every pass over a lava sea, the very thing slicing the read was for.
+     *
+     * @return true once the new boxes are published
+     */
+    private static boolean publishStep() {
+        if (publishBlocks == null && publishLayerKeys == null) {
+            publishLayers = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+            publishBlocks = WORKING.long2FloatEntrySet().fastIterator();
         }
 
-        var boxes = new ArrayList<Box>();
+        if (publishBlocks != null) {
+            // Primitive iteration with a reused entry: no Long or Float boxing.
+            var budget = PUBLISH_BLOCKS_PER_FRAME;
 
-        for (var layer : layers.entrySet()) {
-            meshLayer(layer.getKey(), layer.getValue(), boxes);
+            while (budget-- > 0 && publishBlocks.hasNext()) {
+                var entry = publishBlocks.next();
+                var pos = entry.getLongKey();
+                var key = layerKey(BlockPos.getY(pos), entry.getFloatValue());
+                var layer = publishLayers.get(key);
+
+                if (layer == null) {
+                    layer = new LongOpenHashSet();
+                    publishLayers.put(key, layer);
+                }
+
+                layer.add(pos);
+            }
+
+            if (publishBlocks.hasNext()) {
+                return false;
+            }
+
+            publishBlocks = null;
+            publishLayerKeys = publishLayers.keySet().toLongArray();
+            publishLayerIndex = 0;
+            publishBoxes = new ArrayList<>();
+
+            return false;
         }
+
+        var meshed = 0;
+
+        while (publishLayerIndex < publishLayerKeys.length && meshed < MESH_BLOCKS_PER_FRAME) {
+            var key = publishLayerKeys[publishLayerIndex++];
+            var blocks = publishLayers.get(key);
+
+            meshLayer((int) (key >> 32), Float.intBitsToFloat((int) key), blocks, publishBoxes);
+            meshed += blocks.size();
+        }
+
+        if (publishLayerIndex < publishLayerKeys.length) {
+            return false;
+        }
+
+        var boxes = publishBoxes;
 
         mergeVertically(boxes);
 
@@ -438,13 +530,18 @@ public final class PredatorHeatSourceScanner {
         }
 
         published = List.copyOf(boxes);
+
+        // Let go of the layer sets: a lava sea's are large.
+        clearPublishState();
+
+        return true;
     }
 
     /**
      * Greedy meshing of one height layer: grow along x, then grow that row along z, then claim. Large layers are first
      * snapped to a {@value #GRID}-block grid, rounding outward, so a ragged lake fits in {@value #MAX_SOURCES} boxes.
      */
-    private static void meshLayer(LayerKey key, LongOpenHashSet blocks, List<Box> into) {
+    private static void meshLayer(int layerY, float layerHeat, LongOpenHashSet blocks, List<Box> into) {
         // Small layers keep 1-block resolution so a torch is not drawn four times its size.
         var grid = blocks.size() >= COARSEN_ABOVE ? GRID : 1;
         var coarse = new LongOpenHashSet();
@@ -455,7 +552,7 @@ public final class PredatorHeatSourceScanner {
             var cellX = Math.floorDiv(BlockPos.getX(pos), grid);
             var cellZ = Math.floorDiv(BlockPos.getZ(pos), grid);
 
-            coarse.add(BlockPos.asLong(cellX, key.y(), cellZ));
+            coarse.add(BlockPos.asLong(cellX, layerY, cellZ));
         }
 
         var remaining = new LongOpenHashSet(coarse);
@@ -471,19 +568,19 @@ public final class PredatorHeatSourceScanner {
             var z = BlockPos.getZ(start);
             var width = 1;
 
-            while (remaining.contains(BlockPos.asLong(x + width, key.y(), z))) {
+            while (remaining.contains(BlockPos.asLong(x + width, layerY, z))) {
                 width++;
             }
 
             var depth = 1;
 
-            while (rowPresent(remaining, x, key.y(), z + depth, width)) {
+            while (rowPresent(remaining, x, layerY, z + depth, width)) {
                 depth++;
             }
 
             for (var dx = 0; dx < width; dx++) {
                 for (var dz = 0; dz < depth; dz++) {
-                    remaining.remove(BlockPos.asLong(x + dx, key.y(), z + dz));
+                    remaining.remove(BlockPos.asLong(x + dx, layerY, z + dz));
                 }
             }
 
@@ -491,12 +588,12 @@ public final class PredatorHeatSourceScanner {
             into.add(
                 new Box(
                     (double) x * grid,
-                    key.y(),
+                    layerY,
                     (double) z * grid,
                     (double) (x + width) * grid,
-                    key.y() + 1.0,
+                    layerY + 1.0,
                     (double) (z + depth) * grid,
-                    key.heat()
+                    layerHeat
                 )
             );
         }
@@ -542,7 +639,8 @@ public final class PredatorHeatSourceScanner {
                 continue;
             }
 
-            // Sorted by height so one forward sweep absorbs each touching neighbour.
+            // Sorted by height so one forward sweep absorbs each touching neighbour. Touching or overlapping only: a
+            // gap of even one block stays a gap, or the heat would be painted through the solid layer between.
             stack.sort(Comparator.comparingDouble(Box::minY));
 
             var current = stack.get(0);
@@ -550,7 +648,7 @@ public final class PredatorHeatSourceScanner {
             for (var index = 1; index < stack.size(); index++) {
                 var next = stack.get(index);
 
-                if (next.minY() <= current.maxY() + 1.0) {
+                if (next.minY() <= current.maxY()) {
                     current = new Box(
                         current.minX(),
                         Math.min(current.minY(), next.minY()),
@@ -579,11 +677,6 @@ public final class PredatorHeatSourceScanner {
         double maxX,
         double minZ,
         double maxZ,
-        float heat
-    ) {}
-
-    private record LayerKey(
-        int y,
         float heat
     ) {}
 

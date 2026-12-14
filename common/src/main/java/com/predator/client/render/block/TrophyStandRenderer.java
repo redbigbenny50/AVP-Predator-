@@ -50,4 +50,12 @@ public class TrophyStandRenderer extends AzBlockEntityRenderer<TrophyStandBlockE
         // A large skull reaches well outside its block; keep it drawn while the block itself is just off screen.
         return true;
     }
+
+    /**
+     * NeoForge's culling box (an interface default there, a plain method on Fabric): an empress skull on a stand
+     * reaches about 7 blocks out and up.
+     */
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(TrophyStandBlockEntity entity) {
+        return new net.minecraft.world.phys.AABB(entity.getBlockPos()).inflate(7.0D, 0.0D, 7.0D).expandTowards(0.0D, 8.0D, 0.0D);
+    }
 }

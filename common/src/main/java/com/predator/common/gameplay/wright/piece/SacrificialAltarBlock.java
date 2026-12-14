@@ -241,9 +241,9 @@ public class SacrificialAltarBlock extends WrightPieceBlock {
         }
 
         // Diagonal: the parent's axis-aligned part lookup would hit the wrong block, possibly a neighbouring altar, so
-        // the
-        // other part is removed here. The altar has no block entity.
-        if (!state.is(newState.getBlock())) {
+        // the other part is removed here. The altar has no block entity. Not on a move (a Sable ship carries both
+        // parts; pistons cannot push the altar): dropping or clearing would duplicate it.
+        if (!state.is(newState.getBlock()) && !movedByPiston) {
             var origin = originOfAny(pos, state);
 
             // A part other than the origin removed by anything but a player's hand (an explosion, hive carving, a

@@ -102,4 +102,12 @@ public class XenoSkullRenderer extends AzBlockEntityRenderer<XenoSkullBlockEntit
         // Queen and empress skulls are several blocks across; keep them drawn while their own block is off screen.
         return true;
     }
+
+    /**
+     * NeoForge's culling box (an interface default there, a plain method on Fabric): an empress skull reaches about 7
+     * blocks out and up.
+     */
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(XenoSkullBlockEntity entity) {
+        return new net.minecraft.world.phys.AABB(entity.getBlockPos()).inflate(7.0D, 0.0D, 7.0D).expandTowards(0.0D, 7.0D, 0.0D);
+    }
 }

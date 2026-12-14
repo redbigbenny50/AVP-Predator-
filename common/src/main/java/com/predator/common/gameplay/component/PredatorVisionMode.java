@@ -83,10 +83,21 @@ public enum PredatorVisionMode {
         return values[(ordinal() + 1) % values.length];
     }
 
+    /** An unknown saved name (a mode renamed or removed later, or edited data) reads as regular instead of failing. */
     public static final Codec<PredatorVisionMode> CODEC = Codec.STRING.xmap(
-        PredatorVisionMode::valueOf,
+        PredatorVisionMode::byNameOrRegular,
         PredatorVisionMode::name
     );
+
+    private static PredatorVisionMode byNameOrRegular(String name) {
+        for (var mode : values()) {
+            if (mode.name().equals(name)) {
+                return mode;
+            }
+        }
+
+        return REGULAR;
+    }
 
     public static final StreamCodec<PredatorVisionMode> STREAM_CODEC = new StreamCodec<>() {
 

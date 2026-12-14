@@ -63,6 +63,14 @@ public class Predator {
         // The settings screen (/avp predator settings).
         com.predator.common.settings.PredatorSettings.register();
 
+        // The water-cauldron wash for dyed furniture: at common setup, on both sides, once the items exist. From the
+        // server's data reload alone, a client on a dedicated server never had it and mispredicted a placement.
+        MOD.events().onCommonSetup().register(com.predator.common.gameplay.wright.piece.DyeablePieces::registerWashing);
+
+        // A fighting arena is locked against the block changes no player event sees: acid, digging mobs, gunfire,
+        // sprayed vapor and fire from any of the AVP mods.
+        com.blib.api.common.block.v1.BlockChangeLocks.register(com.predator.common.gameplay.arena.ArenaManager::locked);
+
         // The yautja capture and freeze rules, shared through BLib with every capture tool and freeze source.
         com.predator.common.gameplay.capture.PredatorCaptureRules.register();
 
@@ -104,6 +112,14 @@ public class Predator {
         // to a player who walks into range of an already-cloaked predator.
         MOD.events().preLevelTick().register(PredatorCloakManager::tickLevel);
         MOD.events().onPlayerStartTrackingEntity().register(PredatorCloakManager::onStartTracking);
+        // Caster charge poses and shoulder-caster lasers: a watcher coming back into range gets the current state, not
+        // whatever it last saw before it left.
+        MOD.events()
+            .onPlayerStartTrackingEntity()
+            .register(com.predator.common.gameplay.item.HandCasterItem::onStartTracking);
+        MOD.events()
+            .onPlayerStartTrackingEntity()
+            .register(com.predator.common.gameplay.item.gauntlet.ShoulderCaster::onStartTracking);
 
         // Net: the sweep ages every net and frees expired ones; the tracking hook (registered below) shows the overlay
         // to a player who walks into view of an already-netted mob.
@@ -146,24 +162,48 @@ public class Predator {
             com.predator.common.gameplay.cloak.PredatorCloakLostTrack.clear();
             com.predator.common.gameplay.entity.living.yautja.YautjaTaunts.clear();
             com.predator.common.gameplay.item.battleaxe.BattleaxeItem.clear();
+            com.predator.common.gameplay.item.combistick.CombiStickDelayedStrike.clear();
+            com.predator.common.gameplay.item.HandCasterItem.clear();
+            com.predator.common.gameplay.arena.ArenaSetup.clear();
             // A debug switch; the next world in this session must not start with every yautja in test mode.
             com.predator.common.debug.PredatorCasterTestMode.setEnabled(false);
+            com.predator.common.debug.PredatorPathDebug.clear();
+            // Path diagnostics are a debug switch too; turning them off also empties their per-yautja state.
+            com.predator.common.debug.PredatorPathDiagnostics.setEnabled(false);
+            com.predator.common.gameplay.entity.living.yautja.YautjaThreatAssessment.clear();
             com.predator.common.gameplay.entity.living.worshipper.WorshipperTrades.clearTempleCache();
         });
-        // A non-player cloak wearer that dies or is removed leaves no runtime behind (servers ran up one per yautja).
+        // A non-player cloak wearer that dies, is removed, unloads with its chunk or changes dimension leaves no
+        // runtime
+        // behind (servers ran up one per yautja). One that loads back in starts uncloaked and its cloak goal
+        // re-engages.
         MOD.events().onEntityRemove().register((entity, reason) -> {
             if (
                 !entity.level().isClientSide()
                     && !(entity instanceof net.minecraft.world.entity.player.Player)
-                    && (reason == net.minecraft.world.entity.Entity.RemovalReason.KILLED
-                        || reason == net.minecraft.world.entity.Entity.RemovalReason.DISCARDED)
             ) {
                 com.predator.common.gameplay.cloak.PredatorCloakManager.forget(entity);
+            }
+        });
+        // A player who logs out is never ticked again: end a net struggle (its boss bar holds the player) and drop the
+        // per-player combat state, so nothing keeps the old player object or fires after a relog.
+        MOD.events().onEntityRemove().register((entity, reason) -> {
+            if (
+                entity instanceof net.minecraft.server.level.ServerPlayer player
+                    && reason == net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_WITH_PLAYER
+            ) {
+                com.predator.common.gameplay.net.NetStruggle.end(player);
+                com.predator.common.gameplay.item.combistick.CombiStickDelayedStrike.forget(player);
+                com.predator.common.gameplay.item.gauntlet.ShoulderCaster.forget(player);
+                com.predator.common.gameplay.item.HandCasterItem.forget(player);
+                // Path drawing is per watcher; a watcher who has left should not keep it running.
+                com.predator.common.debug.PredatorPathDebug.toggle(player, false);
             }
         });
         MOD.events().onEntityLoad().register(com.predator.common.gameplay.arena.ArenaFights::onEntityLoad);
         // A weapon held on a yautja for 2-3 s turns it on the shooter. See YautjaAimSense.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.entity.living.yautja.YautjaAimSense::tickLevel);
+        MOD.events().onEntityLoad().register(com.predator.common.gameplay.entity.living.yautja.YautjaAimSense::onEntityLoad);
         // The freeze grenade's ice: thaws it back to what it was, and keeps whatever stands in it freezing.
         MOD.events().postLevelTick().register(com.predator.common.gameplay.hunt.FreezePatches::tickLevel);
         MOD.events().onServerStarted().register(PredatorGameRules::applySingleplayerDefault);

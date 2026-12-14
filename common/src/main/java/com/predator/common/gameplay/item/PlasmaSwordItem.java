@@ -155,11 +155,19 @@ public class PlasmaSwordItem extends SwordItem {
     }
 
     /**
-     * Sets fire on the struck face of a flammable block. The player must be able to interact with that block and
-     * position (reach, spawn protection, adventure mode): this runs before vanilla's own checks.
+     * Sets fire on the struck face of a flammable block. Called after vanilla's and the loader's own hit checks
+     * (claims, reach, spawn protection, adventure mode); this adds the spectator guard and the arena lock, which keeps
+     * fire out of a fighting arena the way flint and steel is kept out.
      */
     public static void igniteBlock(ServerLevel level, ServerPlayer player, BlockPos pos, Direction face) {
         if (player.isSpectator() || !player.canInteractWithBlock(pos, 1.0D) || !level.mayInteract(player, pos)) {
+            return;
+        }
+
+        if (
+            com.predator.common.gameplay.arena.ArenaManager.locked(level, pos)
+                || com.predator.common.gameplay.arena.ArenaManager.locked(level, pos.relative(face))
+        ) {
             return;
         }
 

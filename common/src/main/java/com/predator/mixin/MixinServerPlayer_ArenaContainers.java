@@ -1,7 +1,6 @@
 package com.predator.mixin;
 
 import com.predator.common.gameplay.arena.ArenaContainers;
-import com.predator.common.gameplay.arena.ArenaFightState;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
@@ -33,7 +32,7 @@ public abstract class MixinServerPlayer_ArenaContainers {
     private void avp_predator$noArenaHorseStorage(AbstractHorse horse, Container container, CallbackInfo ci) {
         var self = (ServerPlayer) (Object) this;
 
-        if (ArenaFightState.isFighting(self)) {
+        if (ArenaContainers.guarded(self)) {
             ArenaContainers.tell(self);
             ci.cancel();
         }

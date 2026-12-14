@@ -137,6 +137,12 @@ public final class YautjaBloodTrail {
             return;
         }
 
+        // The splash dries away but a replaced plant or snow layer never comes back, so with mobGriefing off the trail
+        // only goes into empty air.
+        if (!current.isAir() && !level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING)) {
+            return;
+        }
+
         var state = YautjaBloodBlock.splashFor(level, pos, level.getRandom());
 
         if (state != null) {

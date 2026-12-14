@@ -14,7 +14,8 @@ import net.minecraft.world.level.material.FogType;
 /**
  * The vision post-effect. One shader handles every non-regular mode through a mode-id uniform, and runs while a
  * non-regular mode is active or a {@link PredatorVisionTransition} is in flight (so the wipe back to REGULAR shows).
- * {@code oldMode} and {@code newMode} are {@link PredatorVisionMode} ordinals; when equal, the shader skips the wipe.
+ * {@code oldMode} and {@code newMode} are shader indices ({@link PredatorVisionMode#shaderIndex()}, not ordinals: night
+ * is ordinal 1 but index 3); when equal, the shader skips the wipe.
  */
 public final class PredatorVisionPostEffects {
 
@@ -60,6 +61,8 @@ public final class PredatorVisionPostEffects {
                     .withUniform(new BLibPostEffectUniform.Int1("cameraSubmerged", PredatorVisionPostEffects::cameraSubmerged))
                     .withUniform(new BLibPostEffectUniform.Float1("rainLevel", PredatorVisionPostEffects::rainLevel))
                     .enabledWhen(PredatorVisionPostEffects::shouldRun)
+                    // Night vision only recolours the scene, so under a shader pack it skips BLib's entity redraw.
+                    .needsEntitiesWhen(PredatorVisionClassification::isClassifying)
                     .priority(100)
                     .build()
             );
@@ -117,11 +120,9 @@ public final class PredatorVisionPostEffects {
             return false;
         }
 
-        // Off outside first person: the modes are what the mask shows, and a detached camera would heat-colour the
-        // wearer and give away their position.
-        var cameraType = Minecraft.getInstance().options.getCameraType();
-
-        if (cameraType != null && !cameraType.isFirstPerson()) {
+        // Off unless the wearer looks through their own mask: not in third person, as a spectator, or on another
+        // entity's camera.
+        if (!PredatorVisionAccessor.isLookingThroughMask()) {
             return false;
         }
 

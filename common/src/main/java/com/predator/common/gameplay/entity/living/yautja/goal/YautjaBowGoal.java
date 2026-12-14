@@ -94,14 +94,14 @@ public class YautjaBowGoal extends Goal {
             && YautjaPredicates.isValidTarget(yautja, target)
             && yautja.distanceToSqr(target) <= MAX_RANGE * MAX_RANGE
             && yautja.distanceToSqr(target) > YautjaSensors.meleeReachSqr(yautja)
-            && yautja.hasLineOfSight(target);
+            && yautja.getSensing().hasLineOfSight(target);
 
         // A draw that reaches its release frame is loosed at a live target still in sight. Checked before the lowering
         // below, so a due draw still fires.
         if (releaseAtTick >= 0 && yautja.tickCount >= releaseAtTick) {
             releaseAtTick = -1;
 
-            if (isBow && target != null && target.isAlive() && yautja.hasLineOfSight(target)) {
+            if (isBow && target != null && target.isAlive() && yautja.getSensing().hasLineOfSight(target)) {
                 loose(held, target);
             }
         }

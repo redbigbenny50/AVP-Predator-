@@ -1,6 +1,5 @@
 package com.predator.common.gameplay.entity.living.yautja;
 
-import com.blib.api.common.codec.v1.BLibCodecs;
 import com.blib.api.common.data_sync.v1.model.DataUser;
 import com.blib.api.common.goap.v1.GOAPUser;
 import com.blib.api.common.inventory.v1.BLibInventory;
@@ -150,9 +149,16 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     /**
      * The last attack animation, stamped with a sequence number. Attacks are decided on the server but Az clips
      * dispatch on the client; without the counter two identical stabs in a row would write the same byte and the second
-     * would not play. Low three bits carry the clip, the rest the counter.
+     * would not play. The low ATTACK_CLIP_BITS bits carry the clip, the rest the counter.
      */
     private static final EntityDataAccessor<Byte> DATA_ATTACK_ANIMATION =
+        SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BYTE);
+
+    /**
+     * The bow clips. The bow goal runs on the server but Az clips play on the client, so the server writes the bow
+     * state here: the low two bits are raised (1) or lowered (2), the rest a shot counter so every shot plays.
+     */
+    private static final EntityDataAccessor<Byte> DATA_BOW_ANIMATION =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BYTE);
 
     /** Blocks per tick below which there is no reliable travel direction to read a pitch from. */
@@ -230,11 +236,13 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         builder.define(DATA_CRAWLING, false);
         builder.define(DATA_CLIMB_VAULTING, false);
         builder.define(DATA_CLIMB_HANGING, false);
+        builder.define(DATA_CLIMB_FAST, false);
         builder.define(DATA_DODGE_SEQUENCE, (byte) 0);
         builder.define(DATA_EVADE_CLIP, (byte) 0);
         builder.define(DATA_HUNTER, false);
         builder.define(DATA_ROAR_SEQUENCE, (byte) 0);
         builder.define(DATA_ATTACK_ANIMATION, (byte) 0);
+        builder.define(DATA_BOW_ANIMATION, (byte) 0);
     }
 
     public YautjaVariant getVariant() {
@@ -1000,45 +1008,12 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
     private int nextHealTick;
 
-    private float regenRemaining;
-
-    private float regenPerTick;
-
-    private int absorptionUntilTick;
-
     public int getNextHealTick() {
         return nextHealTick;
     }
 
     public void setNextHealTick(int tick) {
         this.nextHealTick = tick;
-    }
-
-    public int getAbsorptionUntilTick() {
-        return absorptionUntilTick;
-    }
-
-    public void setAbsorptionUntilTick(int tick) {
-        this.absorptionUntilTick = tick;
-    }
-
-    /** Heals {@code total} spread evenly over {@code ticks}. A second one simply adds to what is left. */
-    public void startRegeneration(float total, int ticks) {
-        regenRemaining += total;
-        regenPerTick = Math.max(regenPerTick, total / Math.max(1, ticks));
-    }
-
-    public void tickRegeneration() {
-        if (regenRemaining <= 0.0F) {
-            regenPerTick = 0.0F;
-
-            return;
-        }
-
-        var step = Math.min(regenPerTick, regenRemaining);
-
-        regenRemaining -= step;
-        heal(step);
     }
 
     /** {@return the rack slot of a healing item, HAND_HEALING_SLOT if it is in the hand, or -1} */
@@ -1171,7 +1146,6 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         return false;
     }
 
-    /** {@return the weapon that answers what the target is holding, or null when nothing needs matching} */
     /** Ticks between re-checking whether the fight's distance calls for the other weapon. */
     private static final int WEAPON_RANGE_CHECK_TICKS = 20;
 
@@ -1243,6 +1217,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         // The plasma sword is a SwordItem, so it counts as melee here.
     }
 
+    /** {@return the weapon that answers what the target is holding, or null when nothing needs matching} */
     private @Nullable Item weaponMatching(@Nullable LivingEntity target) {
         if (target == null) {
             return null;
@@ -1293,6 +1268,13 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     private static final EntityDataAccessor<Boolean> DATA_CLIMB_HANGING =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BOOLEAN);
 
+    /**
+     * True while it climbs at chase speed (it has a target). Synced because the target itself is server-only, and the
+     * client needs it to pick the fast climb clip.
+     */
+    private static final EntityDataAccessor<Boolean> DATA_CLIMB_FAST =
+        SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BOOLEAN);
+
     /** Bumped per dodge so tracking clients play the roll; a counter, so two rolls in a row both fire. */
     private static final EntityDataAccessor<Byte> DATA_DODGE_SEQUENCE =
         SynchedEntityData.defineId(Yautja.class, EntityDataSerializers.BYTE);
@@ -1324,7 +1306,10 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
      */
     public static final double STANDING_HEIGHT = 2.48;
 
-    /** Server-side: the tick the current roar ends, and the tick the next one is allowed. */
+    /**
+     * The tick the current roar ends (set on the server and, from the synced counter, on clients), and the tick the
+     * next one is allowed (server).
+     */
     private int roarUntilTick;
 
     private int nextRoarTick;
@@ -1430,7 +1415,12 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
      */
     @Override
     protected float getDamageAfterArmorAbsorb(@NotNull DamageSource source, float amount) {
-        if (source.is(DamageTypeTags.BYPASSES_ARMOR)) {
+        // BLib's armour-only bypass (the ravager's claws) too: this override replaces LivingEntity's, so
+        // MixinLivingEntity_BypassesArmorOnly never reaches a yautja.
+        if (
+            source.is(DamageTypeTags.BYPASSES_ARMOR)
+                || source.is(com.blib.api.common.tag.v1.BLibDamageTypeTags.BYPASSES_ARMOR_ONLY)
+        ) {
             return amount;
         }
 
@@ -1442,7 +1432,9 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
         var tier = getTier();
         var hunter = isHunter();
-        var defence = huntDefenceScale() * championScale();
+        // The attacker's armour penetration (avp_human's gene), which reaches vanilla armour through a mixin this
+        // override also skips.
+        var defence = huntDefenceScale() * championScale() * com.blib.api.common.entity.v1.BLibArmorPenetration.armorKept(source);
 
         // A plasma caster bolt bypasses 80% of armour and ignores toughness, tier armour included. This override
         // replaces
@@ -1556,7 +1548,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
         if (
             !level().isClientSide && YautjaDodge.isDodgeable(this, source)
-            // Heavy hits (12+ raw, or any blast) get the roll, lighter ones the sidestep.
+                && !com.predator.common.gameplay.net.PredatorNet.isNetted(this)
+                // Heavy hits (12+ raw, or any blast) get the roll, lighter ones the sidestep.
                 && tryDodge(YautjaDodge.threatFrom(source, this), !YautjaDodge.isHeavy(source, amount))
         ) {
             if (source.is(DamageTypeTags.IS_EXPLOSION)) {
@@ -1758,6 +1751,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         if (!climbing) {
             climbLostContactTicks = 0;
             setClimbHanging(false);
+            setClimbFast(false);
         }
     }
 
@@ -1902,6 +1896,17 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
     public boolean isClimbVaulting() {
         return entityData.get(DATA_CLIMB_VAULTING);
+    }
+
+    /** {@return whether it is climbing at chase speed} Synced, so the client can read it. */
+    public boolean isClimbFast() {
+        return entityData.get(DATA_CLIMB_FAST);
+    }
+
+    public void setClimbFast(boolean fast) {
+        if (entityData.get(DATA_CLIMB_FAST) != fast) {
+            entityData.set(DATA_CLIMB_FAST, fast);
+        }
     }
 
     public int getClimbStallTicks() {
@@ -2171,6 +2176,12 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     /** Client: whether the dodge counter has been seen once, so the first sighting is not taken as a new dodge. */
     private boolean dodgeSequenceSeen;
 
+    /**
+     * Client: whether the roar and attack counters have been seen once. A client that starts tracking a yautja gets the
+     * counters of its last roar and attack; without this it replayed them on its first tick.
+     */
+    private boolean actionSequencesSeen;
+
     private void dispatchRoarAnimation() {
         var stamped = entityData.get(DATA_ROAR_SEQUENCE);
 
@@ -2180,9 +2191,97 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
         lastDispatchedRoar = stamped;
 
+        // First sight (walking into range, relogging): the stamp is an old roar, not a new one.
+        if (!actionSequencesSeen) {
+            return;
+        }
+
         // Zero is the initial value, so a yautja that has never roared does not roar on load.
         if (stamped != 0) {
+            // The client holds the body too, as the dodge does: YautjaBodyState reads isRoaring() here, and without
+            // the hold a locomotion change cut the roar off, or the clip ended with nothing re-dispatched.
+            roarUntilTick = tickCount + YautjaRoar.ROAR_TICKS;
+            lastDispatchedBodyState = null;
             animationDispatcher.roar();
+        }
+    }
+
+    /** Kinds for stampBowAnimation. */
+    public static final int BOW_READY = 1;
+
+    public static final int BOW_PUTAWAY = 2;
+
+    public static final int BOW_SHOOT = 3;
+
+    private static final int BOW_STATE_MASK = 3;
+
+    /** Server: records a bow clip for tracking clients. A lowering is only sent when the bow is raised. */
+    public void stampBowAnimation(int kind) {
+        if (level().isClientSide) {
+            return;
+        }
+
+        var current = entityData.get(DATA_BOW_ANIMATION) & 0xFF;
+        var state = current & BOW_STATE_MASK;
+        var shots = current >> 2;
+
+        if (kind == BOW_SHOOT) {
+            shots = (shots + 1) & 0x3F;
+        } else if (kind == BOW_READY) {
+            if (state == BOW_READY) {
+                return;
+            }
+
+            state = BOW_READY;
+        } else if (kind == BOW_PUTAWAY) {
+            if (state != BOW_READY) {
+                return;
+            }
+
+            state = BOW_PUTAWAY;
+        } else {
+            return;
+        }
+
+        entityData.set(DATA_BOW_ANIMATION, (byte) ((shots << 2) | state));
+    }
+
+    /** Client-side: the last bow stamp played. */
+    private byte lastDispatchedBow;
+
+    private void dispatchBowAnimations() {
+        var stamped = entityData.get(DATA_BOW_ANIMATION);
+
+        if (stamped == lastDispatchedBow) {
+            return;
+        }
+
+        var previous = lastDispatchedBow;
+
+        lastDispatchedBow = stamped;
+
+        var state = stamped & BOW_STATE_MASK;
+        var stateChanged = state != (previous & BOW_STATE_MASK);
+
+        // First sight: a raised bow is a held pose, so show it; old shots and lowerings are not replayed.
+        if (!actionSequencesSeen) {
+            if (state == BOW_READY) {
+                animationDispatcher.bowReady();
+            }
+
+            return;
+        }
+
+        if (stateChanged) {
+            if (state == BOW_READY) {
+                animationDispatcher.bowReady();
+            } else if (state == BOW_PUTAWAY) {
+                animationDispatcher.bowPutaway();
+            }
+        }
+
+        if (((stamped & 0xFF) >> 2) != ((previous & 0xFF) >> 2)) {
+            animationDispatcher.bowShoot();
         }
     }
 
@@ -2194,6 +2293,10 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         }
 
         lastDispatchedAttack = stamped;
+
+        if (!actionSequencesSeen) {
+            return;
+        }
 
         var animation = YautjaAttackAnimation.byId(stamped & ATTACK_CLIP_MASK);
 
@@ -2289,7 +2392,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         tag.putString(CLASS_TAG, getYautjaClass().serializedName());
         tag.putString(BODY_TAG, getBody().serializedName());
         tag.putBoolean(CLOAK_TAG, com.predator.common.gameplay.cloak.PredatorCloak.isCloaked(this));
-        tag.put(NBT_INVENTORY, BLibInventory.CODEC.encode(BLibCodecs.Schema.NBT, inventory));
+        // With the registries: plain NBT could not write an enchanted item, which crashed the entity save.
+        tag.put(NBT_INVENTORY, BLibInventory.saveNbt(inventory, registryAccess()));
         // Persisted so a test setup survives a reload.
         tag.putBoolean(DEBUG_WEAPON_LOCK_TAG, debugWeaponLocked);
 
@@ -2300,6 +2404,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        // The attributes are loaded by now: drop the golden apple's old absorption cap if an older save still has it.
+        YautjaHealing.clearOldAbsorption(this);
         // Shackled once, disarmed for good (see disarm). Absent in older saves: armed.
         entityData.set(DATA_DISARMED, tag.getBoolean("Disarmed"));
 
@@ -2356,18 +2462,12 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
 
         if (tag.contains(NBT_INVENTORY)) {
             // The inventory is final and the codec returns a new one, so contents are copied across.
-            BLibInventory.CODEC.decode(BLibCodecs.Schema.NBT, tag.get(NBT_INVENTORY)).ifOk(loaded -> {
-                inventory.clear();
-
-                // In saved order, never merged; anything that no longer fits goes through the normal add.
-                for (var stack : loaded.getSerializedItemStacks()) {
-                    if (!stack.isEmpty() && !inventory.placeInFirstEmptySlot(stack)) {
-                        inventory.addItemStack(stack);
-                    }
-                }
-
-                // A removed mod's items are kept as saved, so they come back if the mod does.
-                inventory.keepUnreadFrom(loaded);
+            com.just.core.functional.result.Result.<BLibInventory, net.minecraft.nbt.Tag>ok(
+                BLibInventory.loadNbt(tag.get(NBT_INVENTORY), registryAccess())
+            ).ifOk(loaded -> {
+                // Each stack goes back in its saved slot, never merged; anything that no longer fits goes through the
+                // normal add.
+                inventory.restoreSlots(loaded);
             });
         }
 
@@ -2541,7 +2641,12 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         // trap goal stands down during an ambush.
         var ambush = new com.predator.common.gameplay.entity.living.yautja.goal.YautjaAmbushGoal(this);
 
-        goalSelector.addGoal(2, ambush);
+        // Gated like the trap goal: the ambush plants a mine, and a bare-handed fight uses no weapons. The trap goal
+        // keeps the inner goal, which the gate still ticks, for its isActive() check.
+        goalSelector.addGoal(
+            2,
+            new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(ambush, this::mayUseWeapons)
+        );
         goalSelector.addGoal(
             2,
             new com.predator.common.gameplay.entity.living.yautja.goal.YautjaGatedGoal(
@@ -2615,6 +2720,15 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
                 target -> YautjaPredicates.isThreateningTarget(this, target)
             ).setUnseenMemoryTicks(DOOR_PERSISTENCE_TICKS)
         );
+    }
+
+    /**
+     * Never a worshipper: they serve the yautja. Covers the targets the predicate gate does not see, such as revenge
+     * after a stray worshipper spear (HurtByTargetGoal) and the alert passed to nearby yautja.
+     */
+    @Override
+    public boolean canAttack(@NotNull LivingEntity target) {
+        return !YautjaPredicates.isWorshipper(target) && super.canAttack(target);
     }
 
     /**
@@ -2817,8 +2931,15 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             com.predator.common.gameplay.clan.ClanRepFlee.tick(this);
         }
 
+        // A netted yautja is held as well: no dodge, climb, leap or queued strike (the net only stops its planner and
+        // walking, and these move it directly). A strike queued before the net hit is dropped.
+        var netted = !level().isClientSide && com.predator.common.gameplay.net.PredatorNet.isNetted(this);
+        if (netted) {
+            clearPendingStrike();
+        }
+
         // A shackled yautja does none of its own reactions; it only heals with its own items. See Shackles.yautjaActs.
-        if (!level().isClientSide && com.predator.common.gameplay.shackle.Shackles.yautjaActs(this)) {
+        if (!level().isClientSide && com.predator.common.gameplay.shackle.Shackles.yautjaActs(this) && !netted) {
             // The rush is granted here so it fires whether or not the fall-back leap does. Also decays the burst-damage
             // window.
             YautjaThreatAssessment.tickRush(this);
@@ -2849,9 +2970,13 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             perfLap = com.blib.api.common.perf.v1.BLibPerf.lap(this, "yautja.posture", perfLap);
 
             // Spot a rocket in flight and roll before it lands. Gated on the dodge cooldown rather than isDodging(),
-            // since the
-            // weave's hops also hold the body as a dodge.
-            if (tickCount >= nextDodgeTick) {
+            // since the weave's hops also hold the body as a dodge. The box query runs every tick only in a fight (a
+            // target, or hurt in the last 5 seconds); a calm yautja looks every 4th tick, staggered by id, which still
+            // catches a rocket fired at it from 8 blocks out.
+            if (
+                tickCount >= nextDodgeTick
+                    && (getTarget() != null || getLastHurtByMob() != null || (tickCount + getId()) % 4 == 0)
+            ) {
                 var threat = YautjaDodge.incomingThreat(this, THREAT_WATCH_RADIUS);
 
                 if (threat != null) {
@@ -2870,10 +2995,7 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             // A blow waiting for its clip's impact frame lands here (YautjaCombat.tickPendingStrike).
             YautjaCombat.tickPendingStrike(this);
 
-            // Scaled regeneration over time, and the apple's absorption ending on schedule.
             perfLap = com.blib.api.common.perf.v1.BLibPerf.lap(this, "yautja.pendingStrike", perfLap);
-            YautjaHealing.tick(this);
-            perfLap = com.blib.api.common.perf.v1.BLibPerf.lap(this, "yautja.healing", perfLap);
 
             // A mob's held item is never ticked by vanilla, so the combi stick's extend/retract is driven here.
             if (getMainHandItem().getItem() instanceof CombiStickItem) {
@@ -2896,6 +3018,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
             dispatchCasterAnimations();
             dispatchAttackAnimations();
             dispatchRoarAnimation();
+            dispatchBowAnimations();
+            actionSequencesSeen = true;
             dispatchDodgeAnimation();
             dispatchSpearAnimations();
         }
@@ -3171,6 +3295,8 @@ public class Yautja extends Monster implements DataUser, GOAPUser<Yautja>, PathN
         @NotNull MobSpawnType mobSpawnType,
         @Nullable SpawnGroupData spawnGroupData
     ) {
+        // Seen by the spacing check for the rest of this tick (YautjaSpawning caches positions per tick).
+        YautjaSpawning.noteSpawning(serverLevelAccessor.getLevel(), getX(), getY(), getZ());
         // The look is rolled from the class. A /summon's NBT and a spawn egg's SpawnClass load after finalizeSpawn, so
         // they
         // override this roll.

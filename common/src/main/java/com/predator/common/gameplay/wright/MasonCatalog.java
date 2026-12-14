@@ -80,7 +80,10 @@ public final class MasonCatalog {
         return costs;
     }
 
-    /** Guard: the statue order must match {@link StatueKind}'s, which {@link #kind} relies on. */
+    /**
+     * Whether the statue order matches {@link StatueKind}'s, which {@link #kind} relies on. Nothing calls it: the list
+     * is built by walking {@link StatueKind#values()} in order, so it always holds. Kept for a test or a debug check.
+     */
     static boolean consistent() {
         return DESIGNS.size() == StatueKind.values().length
             && Arrays.stream(StatueKind.values()).allMatch(kind -> DESIGNS.get(kind.ordinal()).id().equals(kind.id()));

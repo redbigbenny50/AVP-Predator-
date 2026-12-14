@@ -22,8 +22,8 @@ public final class GauntletAnimationDispatcher {
     private static final Map<ItemStack, String> LAST_PLAYED = new WeakHashMap<>();
 
     /**
-     * Keeps a running one-shot from being overwritten: {@code ready} is dispatched every frame and would replace a
-     * fire, open or close clip on the next frame.
+     * Keeps a running one-shot from being overwritten: once wired, {@code ready} would be dispatched every frame and
+     * would replace a fire, open or close clip on the next frame.
      */
     private static final Map<ItemStack, Long> HOLD_UNTIL = new WeakHashMap<>();
 
@@ -31,7 +31,7 @@ public final class GauntletAnimationDispatcher {
         throw new UnsupportedOperationException();
     }
 
-    /** The looping resting pose. Called every frame from the animator, so it must stay idempotent. */
+    /** The looping resting pose. Meant to be called every frame once wired, so it must stay idempotent. */
     public static void ready(Player player, ItemStack stack) {
         if (!GauntletItem.isEquipped(player, stack)) {
             LAST_PLAYED.remove(stack);

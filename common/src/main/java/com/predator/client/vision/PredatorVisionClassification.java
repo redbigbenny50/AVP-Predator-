@@ -53,6 +53,29 @@ public final class PredatorVisionClassification {
         public boolean isInactive() {
             return underOld == Result.NONE && underNew == Result.NONE;
         }
+
+        /** {@return the shared instance for this pair} Every pair is made once, so classifying allocates nothing. */
+        public static Classification of(Result underOld, Result underNew) {
+            return ALL_PAIRS[underOld.ordinal() * 3 + underNew.ordinal()];
+        }
+    }
+
+    /** One record per (old, new) pair, indexed by {@code old.ordinal() * 3 + new.ordinal()}. */
+    private static final Classification[] ALL_PAIRS = buildAllPairs();
+
+    private static final Classification INACTIVE = Classification.of(Result.NONE, Result.NONE);
+
+    private static Classification[] buildAllPairs() {
+        var results = Result.values();
+        var pairs = new Classification[results.length * results.length];
+
+        for (var old : results) {
+            for (var next : results) {
+                pairs[old.ordinal() * results.length + next.ordinal()] = new Classification(old, next);
+            }
+        }
+
+        return pairs;
     }
 
     private PredatorVisionClassification() {
@@ -66,11 +89,20 @@ public final class PredatorVisionClassification {
      * {@link PredatorVisionPostEffects}.
      */
     public static Classification classify(LivingEntity entity) {
-        var modes = activeModes();
-        return new Classification(
-            classifyUnder(modes.old, entity),
-            classifyUnder(modes.next, entity)
-        );
+        var old = activeOldMode();
+        var next = activeNewMode();
+
+        // Nothing to sort (no vision shown): the shared inactive result, so no allocation per entity per frame.
+        if (!old.classifiesEntities() && !next.classifiesEntities()) {
+            return INACTIVE;
+        }
+
+        return Classification.of(classifyUnder(old, entity), classifyUnder(next, entity));
+    }
+
+    /** {@return whether either side of the view sorts entities (thermal or EM, wipe included)} */
+    public static boolean isClassifying() {
+        return activeOldMode().classifiesEntities() || activeNewMode().classifiesEntities();
     }
 
     /**
@@ -78,10 +110,9 @@ public final class PredatorVisionClassification {
      * under REGULAR.
      */
     public static Classification nonLivingClassification() {
-        var modes = activeModes();
-        return new Classification(
-            !modes.old.classifiesEntities() ? Result.NONE : Result.BACKGROUND,
-            !modes.next.classifiesEntities() ? Result.NONE : Result.BACKGROUND
+        return Classification.of(
+            !activeOldMode().classifiesEntities() ? Result.NONE : Result.BACKGROUND,
+            !activeNewMode().classifiesEntities() ? Result.NONE : Result.BACKGROUND
         );
     }
 
@@ -92,31 +123,44 @@ public final class PredatorVisionClassification {
      *         transitioning into.
      */
     public static @Nullable PredatorVisionMode visibleMode(LivingEntity entity) {
-        var modes = activeModes();
+        var old = activeOldMode();
+        var next = activeNewMode();
 
-        if (isVisibleUnder(modes.next, entity)) {
-            return modes.next;
+        if (isVisibleUnder(next, entity)) {
+            return next;
         }
 
-        if (modes.old != modes.next && isVisibleUnder(modes.old, entity)) {
-            return modes.old;
+        if (old != next && isVisibleUnder(old, entity)) {
+            return old;
         }
 
         return null;
     }
 
-    private record ModePair(
-        PredatorVisionMode old,
-        PredatorVisionMode next
-    ) {}
-
-    private static ModePair activeModes() {
-        if (PredatorVisionTransition.isActive()) {
-            return new ModePair(PredatorVisionTransition.oldMode(), PredatorVisionTransition.newMode());
+    /**
+     * The mode on the shader's old side: the wipe's old mode during a transition, else the mask's mode. REGULAR when
+     * the wearer isn't looking through the mask (third person, spectator, another entity's camera), so the vision
+     * mixins do no per-entity work then.
+     */
+    private static PredatorVisionMode activeOldMode() {
+        if (!PredatorVisionAccessor.isLookingThroughMask()) {
+            return PredatorVisionMode.REGULAR;
         }
 
-        var current = PredatorVisionAccessor.currentVisionMode();
-        return new ModePair(current, current);
+        return PredatorVisionTransition.isActive()
+            ? PredatorVisionTransition.oldMode()
+            : PredatorVisionAccessor.currentVisionMode();
+    }
+
+    /** The mode on the shader's new side; see {@link #activeOldMode()}. */
+    private static PredatorVisionMode activeNewMode() {
+        if (!PredatorVisionAccessor.isLookingThroughMask()) {
+            return PredatorVisionMode.REGULAR;
+        }
+
+        return PredatorVisionTransition.isActive()
+            ? PredatorVisionTransition.newMode()
+            : PredatorVisionAccessor.currentVisionMode();
     }
 
     private static Result classifyUnder(PredatorVisionMode mode, LivingEntity entity) {

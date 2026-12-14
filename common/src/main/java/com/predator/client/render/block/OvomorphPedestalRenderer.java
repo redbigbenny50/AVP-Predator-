@@ -113,6 +113,14 @@ public class OvomorphPedestalRenderer extends AzBlockEntityRenderer<OvomorphPede
         return true;
     }
 
+    /**
+     * NeoForge's culling box (an interface default there, a plain method on Fabric): 1.5 blocks wide, with an egg
+     * standing on top.
+     */
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(OvomorphPedestalBlockEntity entity) {
+        return new net.minecraft.world.phys.AABB(entity.getBlockPos()).inflate(1.0D, 0.0D, 1.0D).expandTowards(0.0D, 2.0D, 0.0D);
+    }
+
     @Override
     public int getViewDistance() {
         return 64;

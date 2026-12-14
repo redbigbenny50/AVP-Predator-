@@ -521,7 +521,13 @@ public final class PredatorFactionHub implements FactionHubModule {
                 panel = new FactionHubView.Panel(
                     panelName(picked.getHoverName().getString().toUpperCase(Locale.ROOT)),
                     List.of(
-                        FactionHubInfo.section("PAYS:", number(value) + " honor", Math.round(value * 0.15F) + " reputation"),
+                        FactionHubInfo.section(
+                            "PAYS:",
+                            number(value) + " honor",
+                            com.predator.common.gameplay.clan.ClanReputation.rounded(
+                                value * com.predator.common.gameplay.clan.HonorShop.SELL_REP_PERCENT / 100.0D
+                            ) + " reputation"
+                        ),
                         today
                     ),
                     rank.hostile() ? List.of() : List.of("SELL ONE")

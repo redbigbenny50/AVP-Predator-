@@ -26,6 +26,15 @@ public class MudBucketInteractions {
             return InteractionResult.PASS;
         }
 
+        // This hook runs before the game's own spectator and build checks, so it makes them itself, as a bucket does.
+        if (
+            player.isSpectator()
+                || !level.mayInteract(player, blockPos)
+                || !player.mayUseItemAt(blockPos, hitResult.getDirection(), itemStack)
+        ) {
+            return InteractionResult.PASS;
+        }
+
         if (!level.isClientSide) {
             var mudBucket = new ItemStack(PredatorItems.MUD_BUCKET.get());
             level.destroyBlock(blockPos, false, player);

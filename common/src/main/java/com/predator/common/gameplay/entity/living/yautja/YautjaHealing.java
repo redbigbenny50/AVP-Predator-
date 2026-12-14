@@ -25,7 +25,7 @@ public final class YautjaHealing {
 
     /**
      * The absorption-cap modifier the golden apple used to add. Apples no longer heal, but a yautja saved mid-buff in
-     * an older version still carries it, so {@link #tick} keeps taking it off on schedule.
+     * an older version may still carry it, so {@link #clearOldAbsorption} takes it off when the yautja loads.
      */
     private static final ResourceLocation ABSORPTION_CAP_ID = ResourceLocation.fromNamespaceAndPath(
         "avp_predator",
@@ -82,22 +82,14 @@ public final class YautjaHealing {
     }
 
     /**
-     * Server tick: finishes any heal-over-time or apple absorption a yautja was saved with in an older version. Nothing
-     * starts either any more.
+     * On load: removes the old apple absorption cap if the save still has it (nothing adds it any more, and nothing
+     * else would ever take it off), then clamps absorption to the restored cap as vanilla does when its effect ends.
      */
-    public static void tick(Yautja yautja) {
-        yautja.tickRegeneration();
+    public static void clearOldAbsorption(Yautja yautja) {
+        var cap = yautja.getAttribute(Attributes.MAX_ABSORPTION);
 
-        if (yautja.getAbsorptionUntilTick() > 0 && yautja.tickCount >= yautja.getAbsorptionUntilTick()) {
-            yautja.setAbsorptionUntilTick(0);
-
-            var cap = yautja.getAttribute(Attributes.MAX_ABSORPTION);
-
-            if (cap != null) {
-                cap.removeModifier(ABSORPTION_CAP_ID);
-            }
-
-            // Clamp to the restored cap, as vanilla does when its own absorption effect ends.
+        if (cap != null && cap.hasModifier(ABSORPTION_CAP_ID)) {
+            cap.removeModifier(ABSORPTION_CAP_ID);
             yautja.setAbsorptionAmount(Math.min(yautja.getAbsorptionAmount(), yautja.getMaxAbsorption()));
         }
     }

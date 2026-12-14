@@ -1,17 +1,17 @@
 package com.predator.common.registry.init;
 
-import com.blib.internal.mixin.MixinGameRulesAccessor;
-import com.blib.internal.mixin.MixinGameRulesBooleanValueAccessor;
 import com.predator.common.gameplay.gauntlet.destruct.GauntletDestructRegistry;
+import com.predator.mixin.MixinGameRulesAccessor;
+import com.predator.mixin.MixinGameRulesBooleanValueAccessor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 
 /**
  * Game rules this mod adds: per world, kept across restarts, and changeable by an operator mid-session. Registered
- * through BLib's mixin accessors since {@code GameRules.register} is private. Registration happens in the static
- * initialiser, so the class must be loaded during setup ({@link #touch}). Game rules are not synced to clients on their
- * own; client-side rules need their own packet.
+ * through this mod's own GameRules accessor mixins since {@code GameRules.register} is private. Registration happens in
+ * the static initialiser, so the class must be loaded during setup ({@link #touch}). Game rules are not synced to
+ * clients on their own; client-side rules need their own packet.
  */
 public final class PredatorGameRules {
 
@@ -20,10 +20,10 @@ public final class PredatorGameRules {
      * player's cloaking device.
      */
     public static final GameRules.Key<GameRules.BooleanValue> PREDATOR_CLOAKING = MixinGameRulesAccessor
-        .blib$register(
+        .avp_predator$register(
             "predatorCloaking",
             GameRules.Category.MOBS,
-            MixinGameRulesBooleanValueAccessor.blib$create(true)
+            MixinGameRulesBooleanValueAccessor.avp_predator$create(true)
         );
 
     /**
@@ -32,10 +32,10 @@ public final class PredatorGameRules {
      * registry's saved data), so an op's {@code /gamerule prednuke true} then sticks.
      */
     public static final GameRules.Key<GameRules.BooleanValue> PRED_NUKE = MixinGameRulesAccessor
-        .blib$register(
+        .avp_predator$register(
             "prednuke",
             GameRules.Category.MISC,
-            MixinGameRulesBooleanValueAccessor.blib$create(true)
+            MixinGameRulesBooleanValueAccessor.avp_predator$create(true)
         );
 
     /**
@@ -43,10 +43,10 @@ public final class PredatorGameRules {
      * checking how a yautja holds and swings a weapon. Default off.
      */
     public static final GameRules.Key<GameRules.BooleanValue> YAUTJA_DEBUG_INVENTORY = MixinGameRulesAccessor
-        .blib$register(
+        .avp_predator$register(
             "yautjaDebugInventory",
             GameRules.Category.MISC,
-            MixinGameRulesBooleanValueAccessor.blib$create(false)
+            MixinGameRulesBooleanValueAccessor.avp_predator$create(false)
         );
 
     /**
@@ -54,18 +54,18 @@ public final class PredatorGameRules {
      * keeps accruing. Default off.
      */
     public static final GameRules.Key<GameRules.BooleanValue> DISABLE_YAUTJA_HUNTS = MixinGameRulesAccessor
-        .blib$register(
+        .avp_predator$register(
             "disableYautjaHunts",
             GameRules.Category.MOBS,
-            MixinGameRulesBooleanValueAccessor.blib$create(false)
+            MixinGameRulesBooleanValueAccessor.avp_predator$create(false)
         );
 
     /** Turns the Youngblood Challenge event off (no new challenges appear). Default off. */
     public static final GameRules.Key<GameRules.BooleanValue> DISABLE_YOUNGBLOOD_CHALLENGES = MixinGameRulesAccessor
-        .blib$register(
+        .avp_predator$register(
             "disableYoungbloodChallenges",
             GameRules.Category.MOBS,
-            MixinGameRulesBooleanValueAccessor.blib$create(false)
+            MixinGameRulesBooleanValueAccessor.avp_predator$create(false)
         );
 
     /**
@@ -76,7 +76,9 @@ public final class PredatorGameRules {
     public static final GameRules.Key<GameRules.BooleanValue> GUN_BALANCING = sharedBoolean("gunBalancing", GameRules.Category.MOBS, true);
 
     /**
-     * {@code repnotice}: reputation messages in chat, for every module. Default on. Shared by id, like gunBalancing.
+     * {@code repnotice}: clan reputation messages in chat (only avp_predator sends reputation chat). Default on. Shared
+     * by id, like gunBalancing, so a sibling mod could reuse it. BLib's faction hub names it in its footer only when it
+     * is registered.
      */
     public static final GameRules.Key<GameRules.BooleanValue> REP_NOTICE = sharedBoolean("repnotice", GameRules.Category.CHAT, true);
 
@@ -85,10 +87,10 @@ public final class PredatorGameRules {
      * The HUD is client-side, so MaskHudSync sends the rule to each player.
      */
     public static final GameRules.Key<GameRules.BooleanValue> PRED_MASK_HUD = MixinGameRulesAccessor
-        .blib$register(
+        .avp_predator$register(
             "predMaskHud",
             GameRules.Category.PLAYER,
-            MixinGameRulesBooleanValueAccessor.blib$create(true)
+            MixinGameRulesBooleanValueAccessor.avp_predator$create(true)
         );
 
     /**
@@ -114,7 +116,11 @@ public final class PredatorGameRules {
                 return found[0];
             }
 
-            return MixinGameRulesAccessor.blib$register(id, category, MixinGameRulesBooleanValueAccessor.blib$create(defaultValue));
+            return MixinGameRulesAccessor.avp_predator$register(
+                id,
+                category,
+                MixinGameRulesBooleanValueAccessor.avp_predator$create(defaultValue)
+            );
         }
     }
 
@@ -156,9 +162,9 @@ public final class PredatorGameRules {
 
     /** {@code arenaBosses}: whether bosses can be picked as arena opponents. Default off. */
     public static final GameRules.Key<GameRules.BooleanValue> ARENA_BOSSES = MixinGameRulesAccessor
-        .blib$register(
+        .avp_predator$register(
             "arenaBosses",
             GameRules.Category.MOBS,
-            MixinGameRulesBooleanValueAccessor.blib$create(false)
+            MixinGameRulesBooleanValueAccessor.avp_predator$create(false)
         );
 }

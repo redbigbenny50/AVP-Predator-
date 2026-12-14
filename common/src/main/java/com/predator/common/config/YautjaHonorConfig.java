@@ -422,8 +422,9 @@ public final class YautjaHonorConfig {
                 }
 
                 if (added) {
-                    Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json));
-                    Predator.LOGGER.info("Honor config: added the Youngblood Challenge advancements to {}", FILE_NAME);
+                    if (migrate(path, json)) {
+                        Predator.LOGGER.info("Honor config: added the Youngblood Challenge advancements to {}", FILE_NAME);
+                    }
                 }
 
                 values = read;
@@ -435,8 +436,9 @@ public final class YautjaHonorConfig {
                     readChallenge(json.getAsJsonObject("challenge"));
                 } else {
                     json.add("challenge", challengeJson());
-                    Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json));
-                    Predator.LOGGER.info("Honor config: added the challenge block to {}", FILE_NAME);
+                    if (migrate(path, json)) {
+                        Predator.LOGGER.info("Honor config: added the challenge block to {}", FILE_NAME);
+                    }
                 }
             } catch (Exception exception) {
                 challengeChance = DEFAULT_CHALLENGE_CHANCE;
@@ -451,8 +453,9 @@ public final class YautjaHonorConfig {
                     readBounties(json.getAsJsonObject("bounties"));
                 } else {
                     json.add("bounties", bountiesJson());
-                    Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json));
-                    Predator.LOGGER.info("Honor config: added the bounties block to {}", FILE_NAME);
+                    if (migrate(path, json)) {
+                        Predator.LOGGER.info("Honor config: added the bounties block to {}", FILE_NAME);
+                    }
                 }
             } catch (Exception exception) {
                 bountyDailyLimit = DEFAULT_BOUNTY_DAILY_LIMIT;
@@ -467,8 +470,9 @@ public final class YautjaHonorConfig {
                     readWorshippers(json.getAsJsonObject("worshippers"));
                 } else {
                     json.add("worshippers", worshippersJson());
-                    Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json));
-                    Predator.LOGGER.info("Honor config: added the worshippers block to {}", FILE_NAME);
+                    if (migrate(path, json)) {
+                        Predator.LOGGER.info("Honor config: added the worshippers block to {}", FILE_NAME);
+                    }
                 }
             } catch (Exception exception) {
                 tradesPerHonor = DEFAULT_TRADES_PER_HONOR;
@@ -476,8 +480,9 @@ public final class YautjaHonorConfig {
                 Predator.LOGGER.warn("{}: the worshippers block could not be read; using defaults ({})", FILE_NAME, exception.getMessage());
             }
 
-            // The hunters block is handled on its own, so a typo in it (or a read-only file) never throws the whole
-            // config back to defaults and loses a pack's advancement list.
+            // The hunters block is handled on its own, so a typo in it never throws the whole config back to defaults
+            // and loses a pack's advancement list. Upgrade writes never throw (migrate), so a read-only file keeps
+            // every value that was read.
             try {
                 if (json.has("hunters")) {
                     var hunters = json.getAsJsonObject("hunters");
@@ -510,28 +515,31 @@ public final class YautjaHonorConfig {
                         }
 
                         json.addProperty(KILL_HONOR_MIGRATED, true);
-                        Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json));
+                        migrate(path, json);
                     }
 
                     readHunters(hunters);
 
                     // The ladder settings no longer do anything, so they are taken out.
                     if (stripLadder(hunters)) {
-                        Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json));
-                        Predator.LOGGER.info("Honor config: removed the old Hunter ladder settings from {}", FILE_NAME);
+                        if (migrate(path, json)) {
+                            Predator.LOGGER.info("Honor config: removed the old Hunter ladder settings from {}", FILE_NAME);
+                        }
                     }
 
                     // A file written before loss_honor existed gets the line added, nothing else touched.
                     if (!hunters.has("loss_honor")) {
                         hunters.addProperty("loss_honor", DEFAULT_LOSS_HONOR);
-                        Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json));
-                        Predator.LOGGER.info("Honor config: added loss_honor to {}", FILE_NAME);
+                        if (migrate(path, json)) {
+                            Predator.LOGGER.info("Honor config: added loss_honor to {}", FILE_NAME);
+                        }
                     }
                 } else {
                     // A file written before the hunters block existed gets it with the defaults.
                     json.add("hunters", huntersJson());
-                    Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json));
-                    Predator.LOGGER.info("Honor config: added the hunters block to {}", FILE_NAME);
+                    if (migrate(path, json)) {
+                        Predator.LOGGER.info("Honor config: added the hunters block to {}", FILE_NAME);
+                    }
                 }
             } catch (Exception exception) {
                 killHonor = DEFAULT_KILL_HONOR.clone();
@@ -549,6 +557,20 @@ public final class YautjaHonorConfig {
             killHonor = DEFAULT_KILL_HONOR.clone();
             lossHonor = DEFAULT_LOSS_HONOR;
             Predator.LOGGER.warn("Could not read {}; using the built-in honor list.", FILE_NAME, exception);
+        }
+    }
+
+    /**
+     * Writes an upgraded file back. A failed write (a read-only or managed config on a server pack) only logs: what was
+     * read stays in use, rather than the whole config falling back to the built-in defaults.
+     */
+    private static boolean migrate(Path path, JsonObject json) {
+        try {
+            Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json));
+            return true;
+        } catch (IOException | RuntimeException exception) {
+            Predator.LOGGER.warn("{}: could not write the upgraded file; using what was read ({})", FILE_NAME, exception.toString());
+            return false;
         }
     }
 
@@ -579,6 +601,12 @@ public final class YautjaHonorConfig {
         root.add("challenge", challengeJson());
         root.add("bounties", bountiesJson());
         root.addProperty(KILL_HONOR_MIGRATED, true);
+
+        // Already in the list above, so marked as added: deleting them later keeps them deleted.
+        for (var id : ADDED_LATER) {
+            root.addProperty("_added_" + id, true);
+        }
+
         return root;
     }
 
