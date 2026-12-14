@@ -1,6 +1,7 @@
 package com.predator.client.vision;
 
 import com.blib.api.client.mod.v1.BLibClientMod;
+import com.blib.api.client.shader.v1.BLibDistantHorizonsDepth;
 import com.blib.api.client.shader.v1.BLibPostEffectInput;
 import com.blib.api.client.shader.v1.BLibPostEffectSpec;
 import com.blib.api.client.shader.v1.BLibPostEffectUniform;
@@ -44,6 +45,12 @@ public final class PredatorVisionPostEffects {
                     .withInput(BLibPostEffectInput.ENTITY_SPECULAR)
                     .withInput(BLibPostEffectInput.ENTITY_MATERIAL_ID)
                     .withInput(BLibPostEffectInput.DEPTH_TEXTURE)
+                    // Distant Horizons' LODs leave Minecraft's depth at the far plane, so without DH's own depth they
+                    // read
+                    // as sky. The shader colours them as cold terrain (no heat sources or mobs out there).
+                    .withInput(BLibPostEffectInput.DISTANT_HORIZONS_DEPTH)
+                    .withUniform(new BLibPostEffectUniform.Int1("dhDepthActive", () -> BLibDistantHorizonsDepth.textureId() > 0 ? 1 : 0))
+                    .withUniform(new BLibPostEffectUniform.Float1("dhFarDepth", BLibDistantHorizonsDepth::farDepth))
                     .withUniform(new BLibPostEffectUniform.Float1("wipeLineX", PredatorVisionPostEffects::wipeLineX))
                     .withUniform(new BLibPostEffectUniform.Int1("oldMode", PredatorVisionPostEffects::oldMode))
                     .withUniform(new BLibPostEffectUniform.Int1("newMode", PredatorVisionPostEffects::newMode))

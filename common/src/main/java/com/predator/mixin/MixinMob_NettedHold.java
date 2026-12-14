@@ -102,6 +102,12 @@ public abstract class MixinMob_NettedHold implements NettedMob {
         self.zza = 0.0F;
         self.setSpeed(0.0F);
 
+        // Its AI is held, so its look control never levels its head: without this it kept looking wherever it last
+        // looked (often straight up at something it was fighting).
+        if (!self.level().isClientSide) {
+            com.predator.common.gameplay.shackle.HeldHeadLeveling.levelHead(self);
+        }
+
         if (!(self.level() instanceof ServerLevel serverLevel)) {
             return;
         }

@@ -14,7 +14,8 @@
         { "name": "entityDrawData" },
         { "name": "entitySpecular" },
         { "name": "entityMaterialId" },
-        { "name": "depthtex0" }
+        { "name": "depthtex0" },
+        { "name": "dhDepthTex" }
     ],
     "uniforms": [
         { "name": "sunAngle",                 "type": "float",     "count": 1,  "values": [0.0] },
@@ -34,6 +35,8 @@
         { "name": "heatSourceRange",           "type": "float",     "count": 1,  "values": [12.0] },
         { "name": "heatDebugView",             "type": "int",       "count": 1,  "values": [0] },
         { "name": "cameraSubmerged",           "type": "int",       "count": 1,  "values": [0] },
-        { "name": "rainLevel",                 "type": "float",     "count": 1,  "values": [0.0] }
+        { "name": "rainLevel",                 "type": "float",     "count": 1,  "values": [0.0] },
+        { "name": "dhDepthActive",             "type": "int",       "count": 1,  "values": [0] },
+        { "name": "dhFarDepth",                "type": "float",     "count": 1,  "values": [1.0] }
     ]
 }

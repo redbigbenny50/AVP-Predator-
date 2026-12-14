@@ -80,7 +80,8 @@
     "MixinLivingEntity_WorkstationDeaths",
     "MixinWolf_MountArmor",
     "MixinLivingEntity_SacrificeBound",
-    "MixinAbstractVillager_Leashable"
+    "MixinAbstractVillager_Leashable",
+    "MixinWorldGenRegion_NoStateBlockEntity"
   ],
   "client": [
     "vision.MixinFogRenderer_PredatorNightVision",

@@ -61,6 +61,12 @@ public abstract class MixinMob_ShackledHold implements ShackledMob {
         self.zza = 0.0F;
         self.setSpeed(0.0F);
 
+        // Its AI is held, so its look control never levels its head: without this it kept looking wherever it last
+        // looked (often straight up at something it was fighting).
+        if (!self.level().isClientSide) {
+            com.predator.common.gameplay.shackle.HeldHeadLeveling.levelHead(self);
+        }
+
         // The GOAP agent's off switch isn't saved, and other code (avp_alien's restoreFreedom) turns it back on, so
         // hold it again right after a load and then once a second.
         if (!self.level().isClientSide && (!avp_predator$agentHeld || self.tickCount % 20 == 0)) {

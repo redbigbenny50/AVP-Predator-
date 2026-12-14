@@ -31,6 +31,11 @@ uniform mat4 gbufferModelViewInverse;
 // lantern can be bright and cold while a lit furnace is hot behind a door. Under Sodium there is no terrain block
 // light in the auxiliary attachments at all, so this is the only source of world heat.
 uniform sampler2D depthtex0;
+// Distant Horizons' depth (BLibDistantHorizonsDepth). Only valid while dhDepthActive is 1; an LOD is drawn wherever it
+// differs from dhFarDepth (1.0 forward depth, 0.0 reversed).
+uniform sampler2D dhDepthTex;
+uniform int dhDepthActive;
+uniform float dhFarDepth;
 uniform vec4 heatSources[64];
 uniform int heatSourceCount;
 uniform float heatSourceRange;
@@ -601,6 +606,16 @@ void main() {
     float geometryDepth = texture(depthtex0, texCoord).r;
 
     if (geometryDepth < 1.0 && mask < 0.125) {
+        mask = 0.5;
+    }
+
+    // Distant Horizons draws its far-away terrain (LODs) into its own target and copies only the colour into the frame,
+    // so Minecraft's depth stays at the far plane behind it and it arrived here as sky: the thermal sky gradient was
+    // painted over the whole distant landscape. DH's own depth says where its terrain is; colour it as terrain. Its
+    // depth is in a different range, so it is never used for a world position: block heat stays 0 (heat sources and
+    // mobs only exist within the normal render distance), which is the cold distant ground it should read as.
+    if (dhDepthActive != 0 && geometryDepth >= 1.0 && mask < 0.125
+            && abs(texture(dhDepthTex, texCoord).r - dhFarDepth) > 0.000001) {
         mask = 0.5;
     }
     // mask.g packs two background-entity lanes from BLib: lane A (oldMode side of the wipe) contributes 0.25, lane
